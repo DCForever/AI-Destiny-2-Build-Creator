@@ -35,6 +35,18 @@ jobs:
       - name: Ban paid InsertSocketPlug / dismantle / DeleteItem
         run: node scripts/ci/check-bungie-writes.mjs
 
+      - name: Self-test monorepo layout fixtures
+        run: node test/ci/check-monorepo-layout.self-test.mjs
+
+      - name: Enforce Next under web/NextJS and Dart under flutter/
+        run: node scripts/ci/check-monorepo-layout.mjs
+
+      - name: Self-test debug-docs fixtures
+        run: node test/ci/check-debug-docs.self-test.mjs
+
+      - name: Keep DEBUG.md routes + production 404 gate in sync
+        run: node scripts/ci/check-debug-docs.mjs
+
   weakened-tests:
     name: weakened-test heuristic
     runs-on: ubuntu-latest
