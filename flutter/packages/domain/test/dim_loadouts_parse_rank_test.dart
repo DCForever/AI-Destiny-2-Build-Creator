@@ -52,7 +52,9 @@ void main() {
         '"shareId": "syn-share-contraverse-001"',
       );
       final result = parseCachedDimLoadouts(duplicated);
+      expect(result.status, CachedDimLoadoutsParseStatus.ok);
       expect(result.isOk, isTrue);
+      expect(result.catalog, isA<CachedDimLoadoutCatalog>());
       expect(result.loadouts, hasLength(3));
       expect(
         result.loadouts.where((l) => l.shareId == 'syn-share-contraverse-001'),
@@ -65,6 +67,11 @@ void main() {
           'Linked Priority Build',
           'Quiet Aesthetic Loadout',
         ],
+      );
+      // Unique third row still present — one duplicate must not unload catalog.
+      expect(
+        result.loadouts.where((l) => l.shareId == 'syn-share-unknown-003'),
+        hasLength(1),
       );
     });
   });
