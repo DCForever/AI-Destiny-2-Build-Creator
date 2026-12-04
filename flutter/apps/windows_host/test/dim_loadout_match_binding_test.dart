@@ -170,4 +170,41 @@ void main() {
       expect(find.text('NOTES_FOR_SHARE_BBB'), findsNothing);
     },
   );
+
+  testWidgets(
+    'duplicate shareId shows ambiguous (2 loadouts) and never first-wins',
+    (tester) async {
+      final dupes = [
+        cached(
+          shareId: 'share-dup',
+          name: 'Dup Name A',
+          notes: 'NOTES_FOR_DUP_A',
+        ),
+        cached(
+          shareId: 'share-dup',
+          name: 'Dup Name B',
+          notes: 'NOTES_FOR_DUP_B',
+        ),
+      ];
+      final build = mockBuild(
+        name: 'Dup Name A',
+        dimLink: 'https://dim.gg/share-dup',
+      );
+      final controller = BuildsMockController(
+        fixture: fixtureFor(build),
+        dimStatus: DimLoadoutsPanelStatus.loaded,
+        dimLoadouts: dupes,
+      );
+      await pumpPage(tester, controller);
+
+      await tester.tap(find.byKey(const Key('builds_mock_card_bind_01')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('ambiguous (2 loadouts)'), findsOneWidget);
+      expect(find.byKey(const Key('dim_loadout_details_ambiguous')), findsOneWidget);
+      expect(find.text('NOTES_FOR_DUP_A'), findsNothing);
+      expect(find.text('NOTES_FOR_DUP_B'), findsNothing);
+    },
+  );
 }

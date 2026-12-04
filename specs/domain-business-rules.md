@@ -114,6 +114,7 @@ Identity is what makes two loadouts the “same build” vs a different build.
 | DBR-PLT-002 | Unknown perk text (`perk not specified`), a missing element, a blank loop, and disagreements between source rows stay unresolved. The pilot does not invent a default and does not let an optimizer result fill those fields. |
 | DBR-PLT-003 | A pilot row whose exotic is Solipsism and whose stated subclass is not Prismatic is **invalid**. An unstated subclass is not treated as Prismatic. Perk labels that differ (`Spirit of Apotheosis` versus `Apotheosis`) are not aliased. |
 | DBR-PLT-004 | Armor proposals and DIM JSON in the pilot use **synthetic** fixtures. They are labeled synthetic in the UI and in JSON notes. They are not an account-verified loadout. An invalid or unresolved case produces no personal DIM output. Parsing a row or showing a proposal does not write the source file or equip gear. Round-trip of the JSON shape is not DIM acceptance. |
+| DBR-PLT-005 | Builds bind to the compiled DIM loadouts catalog by **dim.gg shareId first** (exact), then **exact name**. Duplicate shareIds or duplicate exact names are **ambiguous** (`ambiguous (N loadouts)`) and never first-wins. Exotic-only overlap is also ambiguous. Duplicate shareIds must **not** make the whole catalog unreadable — other loadouts still load. Matching is display-only and never writes the DIM file, matrix, or user data. |
 
 ---
 
@@ -366,7 +367,7 @@ The read-only Warlock community matrix flags Solipsism builds whose subclass is 
 
 ### Offline contrasting pilot 2026-11-08
 
-Five named community rows can be reviewed offline from a trimmed fixture (DBR-PLT-001–004). The list flag in DBR-SUB-011 is unchanged. The pilot additionally rejects a stated non-Prismatic Solipsism row and refuses to export unresolved rows.
+Five named community rows can be reviewed offline from a trimmed fixture (DBR-PLT-001–005). The list flag in DBR-SUB-011 is unchanged. The pilot additionally rejects a stated non-Prismatic Solipsism row and refuses to export unresolved rows. Duplicate compiled DIM shareIds bind as ambiguous without unloading the catalog (DBR-PLT-005).
 
 ---
 
