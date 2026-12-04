@@ -113,14 +113,14 @@ void main() {
       final build = _contraverseBuild();
       final controller = BuildsMockController(fixture: _singleFixture(build));
 
-      final readResult = await DimLoadoutsReader(root: root).load();
+      final noFileRead = await DimLoadoutsReader(root: root).load();
       controller.adoptDimLoadouts(
-        status: _panelStatusFromRead(readResult.status),
-        loadouts: readResult.loadouts,
+        status: _panelStatusFromRead(noFileRead.status),
+        loadouts: noFileRead.loadouts,
       );
       final noFileBinding = controller.dimBindingFor(build);
 
-      expect(readResult.status, DimLoadoutsReadStatus.notLoaded);
+      expect(noFileRead.status, DimLoadoutsReadStatus.notLoaded);
       expect(noFileBinding.status, DimLoadoutsPanelStatus.notLoaded);
       expect(noFileBinding.loadout, isNull);
       expect(Directory(root.dimLoadoutsDir).existsSync(), isFalse);
@@ -135,14 +135,14 @@ void main() {
       final build = _contraverseBuild();
       final controller = BuildsMockController(fixture: _singleFixture(build));
 
-      final readResult = await DimLoadoutsReader(root: root).load();
+      final validRead = await DimLoadoutsReader(root: root).load();
       controller.adoptDimLoadouts(
-        status: _panelStatusFromRead(readResult.status),
-        loadouts: readResult.loadouts,
+        status: _panelStatusFromRead(validRead.status),
+        loadouts: validRead.loadouts,
       );
       final validBinding = controller.dimBindingFor(build);
 
-      expect(readResult.status, DimLoadoutsReadStatus.loaded);
+      expect(validRead.status, DimLoadoutsReadStatus.loaded);
       expect(validBinding.status, DimLoadoutsPanelStatus.loaded);
       expect(validBinding.loadout?.shareId, 'syn-share-contraverse-001');
       expect(
@@ -158,14 +158,14 @@ void main() {
       final build = _contraverseBuild();
       final controller = BuildsMockController(fixture: _singleFixture(build));
 
-      final readResult = await DimLoadoutsReader(root: root).load();
+      final missingPathRead = await DimLoadoutsReader(root: root).load();
       controller.adoptDimLoadouts(
-        status: _panelStatusFromRead(readResult.status),
-        loadouts: readResult.loadouts,
+        status: _panelStatusFromRead(missingPathRead.status),
+        loadouts: missingPathRead.loadouts,
       );
       final missingBinding = controller.dimBindingFor(build);
 
-      expect(readResult.status, DimLoadoutsReadStatus.notLoaded);
+      expect(missingPathRead.status, DimLoadoutsReadStatus.notLoaded);
       expect(missingBinding.status, DimLoadoutsPanelStatus.notLoaded);
       expect(File(root.dimLoadoutsCachePath).existsSync(), isFalse);
     });
@@ -179,14 +179,14 @@ void main() {
       final build = _contraverseBuild();
       final controller = BuildsMockController(fixture: _singleFixture(build));
 
-      final readResult = await DimLoadoutsReader(root: root).load();
+      final corruptRead = await DimLoadoutsReader(root: root).load();
       controller.adoptDimLoadouts(
-        status: _panelStatusFromRead(readResult.status),
-        loadouts: readResult.loadouts,
+        status: _panelStatusFromRead(corruptRead.status),
+        loadouts: corruptRead.loadouts,
       );
       final corruptBinding = controller.dimBindingFor(build);
 
-      expect(readResult.status, DimLoadoutsReadStatus.unreadable);
+      expect(corruptRead.status, DimLoadoutsReadStatus.unreadable);
       expect(corruptBinding.status, DimLoadoutsPanelStatus.unreadable);
       expect(corruptBinding.loadout, isNull);
       expect(
