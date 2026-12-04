@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 2,
+  "builds": {
+    "matrix_0": {
+      "missing": [],
+      "applied": [
+        {
+          "slot": "helmet",
+          "label": "Cowl of Verification",
+          "originalLabel": "Helmet",
+          "instanceId": "9000000000000001",
+          "itemHash": 101001
+        },
+        {
+          "slot": "arms",
+          "label": "Gloves of Verification",
+          "originalLabel": "Arms",
+          "instanceId": "9000000000000002",
+          "itemHash": 101002
+        },
+        {
+          "slot": "chest",
+          "label": "Starfire Protocol",
+          "originalLabel": "Starfire Protocol",
+          "instanceId": "9000000000000003",
+          "itemHash": 2082483156
+        },
+        {
+          "slot": "legs",
+          "label": "Boots of Verification",
+          "originalLabel": "Legs",
+          "instanceId": "9000000000000004",
+          "itemHash": 101004
+        },
+        {
+          "slot": "class_item",
+          "label": "Bond of Verification",
+          "originalLabel": "Class Item",
+          "instanceId": "9000000000000005",
+          "itemHash": 101005
+        },
+        {
+          "slot": "primary",
+          "label": "Verify Fatebringer",
+          "originalLabel": "Primary",
+          "instanceId": "9000000000000006",
+          "itemHash": 201001
+        },
+        {
+          "slot": "special",
+          "label": "Sunshot",
+          "originalLabel": "Sunshot",
+          "instanceId": "9000000000000007",
+          "itemHash": 2907129557
+        },
+        {
+          "slot": "heavy",
+          "label": "Verify Apex Predator",
+          "originalLabel": "Heavy",
+          "instanceId": "9000000000000008",
+          "itemHash": 201003
+        }
+      ],
+      "rows": [
+        {"slot": "helmet", "slotLabel": "Helmet", "state": "filled", "itemName": "Cowl of Verification"},
+        {"slot": "arms", "slotLabel": "Arms", "state": "filled", "itemName": "Gloves of Verification"},
+        {"slot": "chest", "slotLabel": "Chest", "state": "held", "itemName": "Starfire Protocol"},
+        {"slot": "legs", "slotLabel": "Legs", "state": "filled", "itemName": "Boots of Verification"},
+        {"slot": "class_item", "slotLabel": "Class Item", "state": "filled", "itemName": "Bond of Verification"},
+        {"slot": "primary", "slotLabel": "Primary", "state": "filled", "itemName": "Verify Fatebringer"},
+        {"slot": "special", "slotLabel": "Special", "state": "filled", "itemName": "Sunshot"},
+        {"slot": "heavy", "slotLabel": "Heavy", "state": "filled", "itemName": "Verify Apex Predator"}
+      ],
+      "updatedAt": "2026-12-04T15:00:00Z"
+    }
+  }
+}

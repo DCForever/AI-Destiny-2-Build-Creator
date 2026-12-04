@@ -1,0 +1,186 @@
+{
+  "memberships": {
+    "primaryMembershipId": "fixture-membership-0001",
+    "destinyMemberships": [
+      {
+        "membershipType": 3,
+        "membershipId": "fixture-membership-0001",
+        "bungieGlobalDisplayName": "VerifyGuardian",
+        "displayName": "VerifyGuardian"
+      }
+    ]
+  },
+  "characters": {
+    "characters": {
+      "data": {
+        "2305843009264904821": {
+          "characterId": "2305843009264904821",
+          "classType": 2,
+          "light": 2010,
+          "dateLastPlayed": "2026-12-04T15:00:00Z"
+        }
+      }
+    }
+  },
+  "inventory": {
+    "profileInventory": {
+      "data": {
+        "items": [
+          {
+            "itemHash": 101001,
+            "itemInstanceId": "9000000000000001",
+            "bucketHash": 3448274439,
+            "transferStatus": 0,
+            "state": 0
+          },
+          {
+            "itemHash": 2907129557,
+            "itemInstanceId": "9000000000000007",
+            "bucketHash": 2465295065,
+            "transferStatus": 0,
+            "state": 0
+          }
+        ]
+      }
+    },
+    "characterInventories": {
+      "data": {
+        "2305843009264904821": {
+          "items": [
+            {
+              "itemHash": 101002,
+              "itemInstanceId": "9000000000000002",
+              "bucketHash": 3551918588,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 2082483156,
+              "itemInstanceId": "9000000000000003",
+              "bucketHash": 14239492,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 101004,
+              "itemInstanceId": "9000000000000004",
+              "bucketHash": 20886954,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 101005,
+              "itemInstanceId": "9000000000000005",
+              "bucketHash": 1585787867,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 201001,
+              "itemInstanceId": "9000000000000006",
+              "bucketHash": 1498876634,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 201003,
+              "itemInstanceId": "9000000000000008",
+              "bucketHash": 953998645,
+              "transferStatus": 0,
+              "state": 0
+            }
+          ]
+        }
+      }
+    },
+    "characterEquipment": {
+      "data": {
+        "2305843009264904821": {
+          "items": [
+            {
+              "itemHash": 109001,
+              "itemInstanceId": "9000000000000091",
+              "bucketHash": 3448274439,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 109002,
+              "itemInstanceId": "9000000000000092",
+              "bucketHash": 3551918588,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 109003,
+              "itemInstanceId": "9000000000000093",
+              "bucketHash": 14239492,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 109004,
+              "itemInstanceId": "9000000000000094",
+              "bucketHash": 20886954,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 109005,
+              "itemInstanceId": "9000000000000095",
+              "bucketHash": 1585787867,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 209001,
+              "itemInstanceId": "9000000000000096",
+              "bucketHash": 1498876634,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 209002,
+              "itemInstanceId": "9000000000000097",
+              "bucketHash": 2465295065,
+              "transferStatus": 0,
+              "state": 0
+            },
+            {
+              "itemHash": 209003,
+              "itemInstanceId": "9000000000000098",
+              "bucketHash": 953998645,
+              "transferStatus": 0,
+              "state": 0
+            }
+          ]
+        }
+      }
+    },
+    "itemComponents": {
+      "instances": {
+        "data": {
+          "9000000000000001": {"primaryStat": {"value": 2010}, "canEquip": true, "gearTier": 3},
+          "9000000000000002": {"primaryStat": {"value": 2010}, "canEquip": true, "gearTier": 3},
+          "9000000000000003": {"primaryStat": {"value": 2010}, "canEquip": true, "gearTier": 3},
+          "9000000000000004": {"primaryStat": {"value": 2010}, "canEquip": true, "gearTier": 3},
+          "9000000000000005": {"primaryStat": {"value": 2010}, "canEquip": true, "gearTier": 3},
+          "9000000000000006": {"primaryStat": {"value": 2010}, "canEquip": true},
+          "9000000000000007": {"primaryStat": {"value": 2010}, "canEquip": true},
+          "9000000000000008": {"primaryStat": {"value": 2010}, "canEquip": true},
+          "9000000000000091": {"primaryStat": {"value": 2000}, "canEquip": true},
+          "9000000000000092": {"primaryStat": {"value": 2000}, "canEquip": true},
+          "9000000000000093": {"primaryStat": {"value": 2000}, "canEquip": true},
+          "9000000000000094": {"primaryStat": {"value": 2000}, "canEquip": true},
+          "9000000000000095": {"primaryStat": {"value": 2000}, "canEquip": true},
+          "9000000000000096": {"primaryStat": {"value": 2000}, "canEquip": true},
+          "9000000000000097": {"primaryStat": {"value": 2000}, "canEquip": true},
+          "9000000000000098": {"primaryStat": {"value": 2000}, "canEquip": true}
+        }
+      },
+      "sockets": {"data": {}},
+      "reusablePlugs": {"data": {}},
+      "stats": {"data": {}}
+    }
+  }
+}

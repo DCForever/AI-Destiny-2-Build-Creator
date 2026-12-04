@@ -1,0 +1,34 @@
+{
+  "exotics": {
+    "Starfire Protocol": {
+      "solar": {
+        "builds": [
+          {
+            "name": "Starfire Solar Verification",
+            "creator": "Verify Fixture"
+          }
+        ]
+      }
+    },
+    "Nezarec's Sin": {
+      "void": {
+        "builds": [
+          {
+            "name": "Nezarec Void Verification",
+            "creator": "Verify Fixture"
+          }
+        ]
+      }
+    },
+    "Getaway Artist": {
+      "arc": {
+        "builds": [
+          {
+            "name": "Getaway Arc Verification",
+            "creator": "Verify Fixture"
+          }
+        ]
+      }
+    }
+  }
+}
