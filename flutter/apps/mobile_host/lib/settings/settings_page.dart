@@ -184,6 +184,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     'below to download tables and build entity stores '
                     '(GAP-INV-06).',
                     key: const Key('entity_cache_empty_warning_text'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onTertiaryContainer,
+                    ),
                   ),
                 ),
               ),
