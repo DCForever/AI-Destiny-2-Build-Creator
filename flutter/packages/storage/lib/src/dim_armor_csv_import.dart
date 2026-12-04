@@ -100,10 +100,10 @@ class DimArmorCsvImporter {
 
     try {
       await _writeCacheAtomic(bytes);
-    } catch (e) {
-      return DimArmorCsvImportResult.couldNotRead(
-        "Couldn't write cache: $e",
-      );
+    } catch (_) {
+      // Plain user-facing copy only — do not interpolate the exception
+      // (can embed absolute paths via PathNotFoundException / FileSystemException).
+      return DimArmorCsvImportResult.couldNotRead("Couldn't write cache");
     }
     return DimArmorCsvImportResult.ok(parsed.items!);
   }

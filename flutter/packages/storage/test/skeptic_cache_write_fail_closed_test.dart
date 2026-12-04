@@ -52,7 +52,9 @@ void main() {
       );
       final second = await failing.importFromPath(mutated.path);
       expect(second.isOk, isFalse);
-      expect(second.error, contains("Couldn't write cache"));
+      expect(second.error, equals("Couldn't write cache"));
+      expect(second.error, isNot(contains('StateError')));
+      expect(second.error, isNot(contains('simulated write failure')));
 
       final after = await File(importer.cachePath).readAsBytes();
       expect(sha256.convert(after).toString(), beforeHash.toString());
