@@ -360,6 +360,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     'not solely an inventory sync problem. Use Refresh manifest '
                     'below so entity stores are built (GAP-INV-06).',
                     key: const Key('entity_cache_empty_warning_text'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onTertiaryContainer,
+                    ),
                   ),
                 ),
               ),
@@ -375,6 +378,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     'legendary-armor). Catalog Weapons will show legendaries only. '
                     'Use Refresh manifest below to rebuild all MVP stores.',
                     key: const Key('entity_cache_incomplete_warning_text'),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onTertiaryContainer,
+                    ),
                   ),
                 ),
               ),

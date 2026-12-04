@@ -12,6 +12,7 @@ import 'package:destiny2_windows_host/settings/dim_csv_import_controller.dart';
 import 'package:destiny2_windows_host/settings/inventory_sync_controller.dart';
 import 'package:destiny2_windows_host/settings/settings_page.dart';
 import 'package:destiny2_windows_host/settings/warlock_matrix_path_controller.dart';
+import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'test_material_theme.dart';
@@ -427,4 +428,66 @@ void main() {
     expect(find.byKey(const Key('status_error_text')), findsOneWidget);
     // Do not dispose errServices — it shares services.db closed in tearDown.
   });
+
+  testWidgets(
+    'entity_cache_empty_warning text meets WCAG AA 4.5:1 in light and dark',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      refresh.setStatus(
+        const ManifestStatus(
+          cachedVersion: null,
+          remoteVersion: null,
+          isStale: true,
+          entityCache: null,
+        ),
+      );
+
+      Future<void> assertWarningContrast(ThemeData theme, String label) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: _settingsUnderTest(services),
+          ),
+        );
+        await _pumpFrames(tester);
+
+        final card = tester.widget<Card>(
+          find.byKey(const Key('entity_cache_empty_warning')),
+        );
+        final text = tester.widget<Text>(
+          find.byKey(const Key('entity_cache_empty_warning_text')),
+        );
+        final bg = card.color;
+        final fg = text.style?.color;
+        expect(bg, isNotNull, reason: '$label card color');
+        expect(fg, isNotNull, reason: '$label text color');
+        expect(
+          _contrastRatio(fg!, bg!),
+          greaterThanOrEqualTo(4.5),
+          reason: '$label contrast fg=$fg bg=$bg',
+        );
+      }
+
+      await assertWarningContrast(
+        testMaterialTheme(),
+        'light',
+      );
+      await assertWarningContrast(
+        buildFlapTheme(brightness: Brightness.dark)
+            .copyWith(splashFactory: NoSplash.splashFactory),
+        'dark',
+      );
+    },
+  );
+}
+
+/// WCAG relative-luminance contrast ratio (AA body text needs ≥ 4.5:1).
+double _contrastRatio(Color foreground, Color background) {
+  final a = foreground.computeLuminance();
+  final b = background.computeLuminance();
+  final lighter = a > b ? a : b;
+  final darker = a > b ? b : a;
+  return (lighter + 0.05) / (darker + 0.05);
 }
