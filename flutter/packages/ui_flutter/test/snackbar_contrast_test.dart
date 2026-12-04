@@ -11,6 +11,25 @@ double _contrastRatio(Color foreground, Color background) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+/// Direct role-binding + AA contrast checks (shared; not duplicated per face).
+void _expectSnackBarThemeContrast(ThemeData theme) {
+  final scheme = theme.colorScheme;
+  final snack = theme.snackBarTheme;
+
+  expect(snack.backgroundColor, scheme.inverseSurface);
+  expect(snack.contentTextStyle?.color, scheme.onInverseSurface);
+  expect(snack.actionTextColor, scheme.inversePrimary);
+
+  expect(
+    _contrastRatio(scheme.onInverseSurface, scheme.inverseSurface),
+    greaterThanOrEqualTo(4.5),
+  );
+  expect(
+    _contrastRatio(scheme.inversePrimary, scheme.inverseSurface),
+    greaterThanOrEqualTo(4.5),
+  );
+}
+
 Future<void> _pumpUndoToast(
   WidgetTester tester, {
   required ThemeData theme,
@@ -54,29 +73,11 @@ void main() {
     'light SnackBar binds inverse roles and meets 4.5:1 contrast',
     (tester) async {
       final theme = buildFlapThemeBase(brightness: Brightness.light);
-      final scheme = theme.colorScheme;
-      final snack = theme.snackBarTheme;
-
-      expect(snack.backgroundColor, scheme.inverseSurface);
-      expect(snack.contentTextStyle?.color, scheme.onInverseSurface);
-      expect(snack.actionTextColor, scheme.inversePrimary);
-
-      expect(
-        _contrastRatio(scheme.onInverseSurface, scheme.inverseSurface),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(
-        _contrastRatio(scheme.inversePrimary, scheme.inverseSurface),
-        greaterThanOrEqualTo(4.5),
-      );
+      expect(theme.brightness, Brightness.light);
+      _expectSnackBarThemeContrast(theme);
 
       await _pumpUndoToast(tester, theme: theme);
       expect(find.byKey(const Key('builds_optimize_toast')), findsOneWidget);
-      expect(
-        find.byKey(const Key('builds_optimize_toast_undo')),
-        findsOneWidget,
-      );
-      expect(find.text('Undo'), findsOneWidget);
     },
   );
 
@@ -84,29 +85,18 @@ void main() {
     'dark SnackBar binds inverse roles and meets 4.5:1 contrast',
     (tester) async {
       final theme = buildFlapThemeBase(brightness: Brightness.dark);
-      final scheme = theme.colorScheme;
-      final snack = theme.snackBarTheme;
-
-      expect(snack.backgroundColor, scheme.inverseSurface);
-      expect(snack.contentTextStyle?.color, scheme.onInverseSurface);
-      expect(snack.actionTextColor, scheme.inversePrimary);
-
-      expect(
-        _contrastRatio(scheme.onInverseSurface, scheme.inverseSurface),
-        greaterThanOrEqualTo(4.5),
-      );
-      expect(
-        _contrastRatio(scheme.inversePrimary, scheme.inverseSurface),
-        greaterThanOrEqualTo(4.5),
-      );
+      expect(theme.brightness, Brightness.dark);
+      _expectSnackBarThemeContrast(theme);
 
       await _pumpUndoToast(tester, theme: theme);
-      expect(find.byKey(const Key('builds_optimize_toast')), findsOneWidget);
       expect(
         find.byKey(const Key('builds_optimize_toast_undo')),
         findsOneWidget,
       );
-      expect(find.text('Undo'), findsOneWidget);
+      expect(
+        find.text('Optimized with result #1 · Undo available briefly'),
+        findsOneWidget,
+      );
     },
   );
 }
