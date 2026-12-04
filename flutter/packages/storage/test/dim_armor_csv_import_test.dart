@@ -140,8 +140,10 @@ void main() {
     // Re-import same bytes but force failure after .tmp flush, before rename.
     final second = await failing.importFromPath(source.path);
     expect(second.isOk, isFalse);
-    expect(second.error, contains("Couldn't write cache"));
+    expect(second.error, equals("Couldn't write cache"));
     expect(second.error, isNot(contains("Couldn't read file")));
+    expect(second.error, isNot(contains('StateError')));
+    expect(second.error, isNot(contains('simulated write failure')));
 
     final after = await File(importer.cachePath).readAsBytes();
     expect(sha256.convert(after).toString(), beforeHash.toString());
