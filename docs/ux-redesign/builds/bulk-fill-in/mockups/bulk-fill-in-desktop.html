@@ -301,6 +301,44 @@
       display: flex;
       align-items: center;
     }
+    .filter.active {
+      background: var(--accent-wash);
+      border-color: var(--line-strong);
+      color: var(--fg);
+    }
+    .active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line-strong);
+      background: var(--accent-wash);
+      font-family: var(--font-m);
+      font-size: 10px;
+      color: var(--fg);
+    }
+    .scope-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--raised);
+      font-size: 12px;
+    }
+    .scope-banner .mono {
+      font-family: var(--font-m);
+      font-size: 11px;
+      color: var(--muted);
+    }
     .rail-section {
       font-family: var(--font-d);
       font-size: 9px;
@@ -658,9 +696,9 @@
     <span class="spacer"></span>
     <span class="scenario-label">Scenario</span>
     <select id="scenario" class="scenario-select" aria-label="Scenario">
-      <option value="entry">1 · Entry — Builds AppBar “Fill In all builds”</option>
-      <option value="dryrun">2 · Dry-run results — counts + reasons + Unfilled filter</option>
-      <option value="progress">3 · Progress / Cancel — applying confirmed plan</option>
+      <option value="entry">1 · Entry — filtered AppBar “Fill In 42 filtered builds”</option>
+      <option value="dryrun">2 · Dry-run — complete-fill skips + frozen filtered scope</option>
+      <option value="progress">3 · Progress / Cancel — applying frozen filtered plan</option>
     </select>
   </div>
 
@@ -678,8 +716,8 @@
         <header class="appbar">
           <h2>Builds</h2>
           <span class="spacer"></span>
-          <button class="btn tonal" id="bulk-entry" type="button" title="Visible when Settings → Bulk Fill In is on">
-            Fill In all builds
+          <button class="btn tonal" id="bulk-entry" type="button" title="Visible when Settings → Bulk Fill In is on · AppBar only">
+            Fill In 42 filtered builds
           </button>
           <div class="cap">
             Cap
@@ -690,35 +728,39 @@
         <div class="body">
           <aside class="rail">
             <div class="search">⌕ Search builds</div>
-            <div class="count">Showing 1,742 of 1,742 builds</div>
+            <div class="count">Showing 42 of 1,742 builds</div>
+            <div class="active-chips" aria-label="Active filters">
+              <span class="active-chip">Subclass · Solar ×</span>
+              <span class="active-chip">Readiness · Empty slots ×</span>
+            </div>
             <div class="filters">
               <div class="filter">Exotic armor</div>
               <div class="filter">Exotic weapon</div>
-              <div class="filter">Subclass</div>
+              <div class="filter active">Subclass · Solar</div>
               <div class="filter">Set</div>
-              <div class="filter">Readiness</div>
+              <div class="filter active">Readiness · Empty</div>
             </div>
             <div class="rail-section">BUILDS</div>
             <div class="build-list">
               <div class="build-row selected">
-                <div class="name">Nezarec Prismatic · Solipsism</div>
-                <div class="meta">matrix_0 · empty slots</div>
-              </div>
-              <div class="build-row">
-                <div class="name">Getaway Artist · Arc</div>
-                <div class="meta">matrix_1 · partial</div>
-              </div>
-              <div class="build-row">
-                <div class="name">Osmiomancy · Stasis</div>
-                <div class="meta">matrix_2 · filled</div>
-              </div>
-              <div class="build-row">
                 <div class="name">Cenotaph · Solar</div>
                 <div class="meta">matrix_3 · empty slots</div>
               </div>
               <div class="build-row">
                 <div class="name">Starfire Protocol · Solar</div>
                 <div class="meta">matrix_4 · empty slots</div>
+              </div>
+              <div class="build-row">
+                <div class="name">Sunbracers · Solar</div>
+                <div class="meta">matrix_18 · empty slots</div>
+              </div>
+              <div class="build-row">
+                <div class="name">Dawn Chorus · Solar</div>
+                <div class="meta">matrix_22 · empty slots</div>
+              </div>
+              <div class="build-row">
+                <div class="name">Prometheum Spur · Solar</div>
+                <div class="meta">matrix_31 · already filled</div>
               </div>
             </div>
           </aside>
@@ -727,51 +769,55 @@
             <div class="browse-head">
               <div>
                 <h3>Library</h3>
-                <p>Bulk Fill In reuses the single-build Fill In engine across every imported matrix build. Owned gear only. No Bungie writes.</p>
+                <p>Bulk Fill In reuses the single-build Fill In engine on the current filtered list. Owned gear only. No Bungie writes. No filter → “Fill In all builds”.</p>
               </div>
               <span class="pill">Feature on</span>
             </div>
+            <div class="scope-banner">
+              <strong>Filtered scope</strong>
+              <span class="mono">Subclass=Solar · Readiness=Empty · 42 builds</span>
+            </div>
             <div class="cards">
               <div class="card">
-                <div class="title">Nezarec Prismatic · Solipsism</div>
+                <div class="title">Cenotaph · Solar</div>
                 <div class="bits">
                   <span>3 empty armor · 1 weapon</span>
                   <span>Pins: none</span>
                 </div>
               </div>
               <div class="card">
-                <div class="title">Getaway Artist · Arc</div>
+                <div class="title">Starfire Protocol · Solar</div>
                 <div class="bits">
                   <span>Helmet pinned</span>
                   <span>2 empty</span>
                 </div>
               </div>
               <div class="card">
-                <div class="title">Osmiomancy · Stasis</div>
+                <div class="title">Sunbracers · Solar</div>
                 <div class="bits">
-                  <span>Already filled</span>
-                  <span>Ready to Apply</span>
+                  <span>Complete fill possible</span>
+                  <span>Ready for dry-run</span>
                 </div>
               </div>
             </div>
             <div class="callout">
               <div>
                 <strong>Entry point</strong><br />
-                <span>AppBar action on Builds (library view). Hidden when Settings toggle is off.</span>
+                <span>Builds AppBar only. Label uses filtered count when search/filters active; Settings toggle gates visibility (default OFF).</span>
               </div>
-              <button class="btn primary" type="button">Fill In all builds</button>
+              <button class="btn primary" type="button">Fill In 42 filtered builds</button>
             </div>
           </main>
         </div>
       </div>
 
       <div class="settings-hint" aria-label="Settings toggle callout">
-        <div class="kicker">Settings · Feature toggle</div>
+        <div class="kicker">Settings · Gate only (default OFF)</div>
         <div class="toggle-row">
           <div>
             <div style="font-weight:500">Bulk Fill In</div>
             <div style="color:var(--muted);font-size:11px;margin-top:2px">
-              Show “Fill In all builds” on Builds
+              Show AppBar action on Builds · no Settings entry button
             </div>
           </div>
           <div class="toggle on" aria-hidden="true"><i></i></div>
@@ -782,9 +828,9 @@
         <div class="dialog">
           <div class="dialog-head">
             <div>
-              <h3>Fill In all builds</h3>
-              <p class="dryrun-only">Dry-run against Daniel’s owned inventory. Nothing written until Confirm.</p>
-              <p class="progress-only">Writing Fill In plans into the app-owned build store. Cancel stops; completed rows stay until Undo.</p>
+              <h3>Fill In 42 filtered builds</h3>
+              <p class="dryrun-only">Dry-run on the frozen filtered id list (Subclass=Solar · Empty). Complete-fill only — any empty slot left → skipped. Nothing written until Confirm.</p>
+              <p class="progress-only">Writing Fill In plans for the frozen 42-id scope. Cancel stops; completed rows stay until Undo bulk Fill In.</p>
             </div>
             <span class="spacer"></span>
             <button class="btn ghost" type="button">✕</button>
@@ -792,17 +838,17 @@
 
           <div class="dryrun-only">
             <div class="summary">
-              <div class="stat"><div class="n">1,486</div><div class="l">Would fill</div></div>
-              <div class="stat"><div class="n">198</div><div class="l">Skipped</div></div>
-              <div class="stat"><div class="n">58</div><div class="l">Already filled</div></div>
-              <div class="stat"><div class="n">1,742</div><div class="l">Total</div></div>
+              <div class="stat"><div class="n">28</div><div class="l">Would fill</div></div>
+              <div class="stat"><div class="n">11</div><div class="l">Skipped</div></div>
+              <div class="stat"><div class="n">3</div><div class="l">Already filled</div></div>
+              <div class="stat"><div class="n">42</div><div class="l">In scope</div></div>
             </div>
             <div class="toolbar">
               <button class="chip on" type="button">All</button>
               <button class="chip" type="button">Unfilled / skipped</button>
               <button class="chip" type="button">Would fill</button>
               <span class="spacer"></span>
-              <span class="count">Filter · 1,742 rows · switch to Unfilled for skips only</span>
+              <span class="count">Frozen filter · 42 rows · later list filters ignored</span>
             </div>
             <div class="rows">
               <table>
@@ -819,59 +865,59 @@
                     <td>Cenotaph · Solar<br /><span class="mono">matrix_3</span></td>
                     <td><span class="pill skip">Skipped</span></td>
                     <td class="mono">—</td>
-                    <td>No owned match for exotic armor (Cenotaph)</td>
+                    <td>Incomplete — no owned exotic armor; empty slots would remain</td>
                   </tr>
                   <tr>
                     <td>Starfire Protocol · Solar<br /><span class="mono">matrix_4</span></td>
                     <td><span class="pill skip">Skipped</span></td>
                     <td class="mono">helmet, arms</td>
-                    <td>Incomplete kit — missing exotic weapon type in inventory</td>
+                    <td>Incomplete — energy weapon empty after Fill In; skip whole build</td>
                   </tr>
                   <tr>
-                    <td>Nezarec Prismatic · Solipsism<br /><span class="mono">matrix_0</span></td>
+                    <td>Sunbracers · Solar<br /><span class="mono">matrix_18</span></td>
                     <td><span class="pill ok">Would fill</span></td>
                     <td class="mono">helmet, arms, chest, legs, energy</td>
-                    <td>Owned substitutes planned; pins preserved</td>
+                    <td>Complete fill planned; pins preserved</td>
                   </tr>
                   <tr>
-                    <td>Getaway Artist · Arc<br /><span class="mono">matrix_1</span></td>
+                    <td>Dawn Chorus · Solar<br /><span class="mono">matrix_22</span></td>
                     <td><span class="pill ok">Would fill</span></td>
-                    <td class="mono">arms, chest, power</td>
-                    <td>Helmet pin kept; remaining empty slots filled</td>
+                    <td class="mono">arms, chest, legs, power</td>
+                    <td>Helmet pin kept; all remaining empties filled</td>
                   </tr>
                   <tr>
-                    <td>Osmiomancy · Stasis<br /><span class="mono">matrix_2</span></td>
+                    <td>Prometheum Spur · Solar<br /><span class="mono">matrix_31</span></td>
                     <td><span class="pill">Already filled</span></td>
                     <td class="mono">—</td>
-                    <td>No empty slots after existing Fill In</td>
+                    <td>No empty slots — nothing to write</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <div class="dialog-foot">
-              <div class="note">Confirm writes only to the app build store + Fill In plan files. Never calls Bungie. One Undo restores the pre-bulk snapshot.</div>
+              <div class="note">Confirm writes only the frozen 42 builds to the app store + Fill In plans. Never calls Bungie. Builds outside the filter are untouched. One Undo bulk Fill In restores the pre-bulk snapshot.</div>
               <button class="btn ghost" type="button">Cancel</button>
-              <button class="btn primary" type="button">Confirm Fill In (1,486)</button>
+              <button class="btn primary" type="button">Confirm Fill In (28)</button>
             </div>
           </div>
 
           <div class="progress-only">
             <div class="progress-block">
               <div class="progress-label">
-                <span>Applying · 731 / 1,486</span>
-                <span>42%</span>
+                <span>Applying filtered · 12 / 28</span>
+                <span>43%</span>
               </div>
-              <div class="bar"><i></i></div>
+              <div class="bar"><i style="width:43%"></i></div>
             </div>
             <div class="live-log">
-              <div class="ok">✓ matrix_118 · filled 5 slots</div>
-              <div class="ok">✓ matrix_119 · filled 3 slots (1 pin kept)</div>
-              <div class="skip">↷ matrix_120 · skipped — no owned exotic armor</div>
-              <div class="ok">✓ matrix_121 · filled 4 slots</div>
-              <div>… matrix_122 · planning substitutes</div>
+              <div class="ok">✓ matrix_18 · filled completely (5 slots)</div>
+              <div class="ok">✓ matrix_22 · filled completely (4 slots, 1 pin kept)</div>
+              <div class="skip">↷ matrix_3 · skipped — incomplete (empty slots remain)</div>
+              <div class="ok">✓ matrix_40 · filled completely</div>
+              <div>… matrix_41 · planning substitutes</div>
             </div>
             <div class="dialog-foot">
-              <div class="note">UI stays responsive. Cancel stops the loop; already-written builds remain until you Undo the bulk pass.</div>
+              <div class="note">UI stays responsive. Cancel keeps already-applied builds; Undo bulk Fill In reverts the whole frozen run.</div>
               <button class="btn danger" type="button">Cancel</button>
             </div>
           </div>
