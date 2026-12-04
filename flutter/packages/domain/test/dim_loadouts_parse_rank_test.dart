@@ -46,17 +46,26 @@ void main() {
       expect(result.loadouts, isEmpty);
     });
 
-    test('duplicate shareId is unreadable with empty loadouts', () {
+    test('duplicate shareId keeps all loadouts (match flags ambiguous)', () {
       final duplicated = fixtureText.replaceFirst(
         '"shareId": "syn-share-linked-stats-002"',
         '"shareId": "syn-share-contraverse-001"',
       );
       final result = parseCachedDimLoadouts(duplicated);
-      expect(result.status, CachedDimLoadoutsParseStatus.unreadable);
-      expect(result.loadouts, isEmpty);
-      expect(result.catalog, isNull);
-      expect(result.detail, contains('duplicate shareId'));
-      expect(result.detail, contains('syn-share-contraverse-001'));
+      expect(result.isOk, isTrue);
+      expect(result.loadouts, hasLength(3));
+      expect(
+        result.loadouts.where((l) => l.shareId == 'syn-share-contraverse-001'),
+        hasLength(2),
+      );
+      expect(
+        result.loadouts.map((l) => l.name).toList(),
+        [
+          'Contraverse Grenade Core',
+          'Linked Priority Build',
+          'Quiet Aesthetic Loadout',
+        ],
+      );
     });
   });
 

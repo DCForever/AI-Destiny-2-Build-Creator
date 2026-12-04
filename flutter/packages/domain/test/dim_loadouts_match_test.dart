@@ -90,5 +90,48 @@ void main() {
       expect(match.ambiguousCount, 2);
       expect(match.ambiguousLabel, 'ambiguous (2 loadouts)');
     });
+
+    test('duplicate shareId is ambiguous and never first-wins', () {
+      final dupes = [
+        loadout(
+          shareId: 'share-dup',
+          name: 'Dup Name A',
+          exotic: 'Contraverse Hold',
+          notes: 'notes A',
+        ),
+        loadout(
+          shareId: 'share-dup',
+          name: 'Dup Name B',
+          exotic: 'Synthoceps',
+          notes: 'notes B',
+        ),
+        loadout(
+          shareId: 'share-unique',
+          name: 'Unique Loadout',
+          exotic: 'Getaway Artist',
+          notes: 'notes unique',
+        ),
+      ];
+      final ambiguous = matchCachedDimLoadout(
+        loadouts: dupes,
+        dimLink: 'https://dim.gg/share-dup',
+        buildName: 'Dup Name A',
+        exoticName: 'Contraverse Hold',
+      );
+      expect(ambiguous.kind, CachedDimLoadoutMatchKind.ambiguous);
+      expect(ambiguous.loadout, isNull);
+      expect(ambiguous.ambiguousCount, 2);
+      expect(ambiguous.ambiguousLabel, 'ambiguous (2 loadouts)');
+
+      final unique = matchCachedDimLoadout(
+        loadouts: dupes,
+        dimLink: 'https://dim.gg/share-unique',
+        buildName: 'ignored',
+        exoticName: 'ignored',
+      );
+      expect(unique.kind, CachedDimLoadoutMatchKind.matched);
+      expect(unique.loadout!.shareId, 'share-unique');
+      expect(unique.loadout!.notes, 'notes unique');
+    });
   });
 }

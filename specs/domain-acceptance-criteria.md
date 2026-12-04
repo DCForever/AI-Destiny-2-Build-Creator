@@ -414,6 +414,15 @@ Feature specs under `specs/00N-*/` remain the place for implementation slices; t
 **And** a perk match requires the exotic name and the exact perk strings, not the name alone  
 **Refs**: DBR-PLT-003
 
+### DAC-PLT-004 — Duplicate DIM shareId is ambiguous, catalog still loads
+
+**Given** a compiled DIM loadouts file where two loadouts share one dim.gg shareId (different names) and at least one other loadout has a unique shareId  
+**When** Builds binds a matrix row whose dim link uses the duplicated shareId  
+**Then** that bind is `ambiguous (2 loadouts)` and does not pick either row  
+**And** a matrix row whose dim link uses the unique shareId still matches that loadout  
+**And** the catalog is loaded (not whole-file unreadable)  
+**Refs**: DBR-PLT-005
+
 ---
 
 ## Naming & browsing

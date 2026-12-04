@@ -120,7 +120,6 @@ CachedDimLoadoutsParseResult parseCachedDimLoadouts(
   }
 
   final loadouts = <CachedDimLoadout>[];
-  final seenShareIds = <String>{};
   for (var i = 0; i < rawLoadouts.length; i++) {
     final row = rawLoadouts[i];
     if (row is! Map) {
@@ -132,13 +131,9 @@ CachedDimLoadoutsParseResult parseCachedDimLoadouts(
     if (parsed.error != null) {
       return CachedDimLoadoutsParseResult.unreadable(parsed.error!);
     }
-    final loadout = parsed.loadout!;
-    if (!seenShareIds.add(loadout.shareId)) {
-      return CachedDimLoadoutsParseResult.unreadable(
-        'duplicate shareId "${loadout.shareId}"',
-      );
-    }
-    loadouts.add(loadout);
+    // Duplicate shareIds stay in the catalog; matchCachedDimLoadout flags
+    // multi-hit shareId binds as ambiguous without discarding other rows.
+    loadouts.add(parsed.loadout!);
   }
 
   return CachedDimLoadoutsParseResult.ok(

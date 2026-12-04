@@ -64,8 +64,9 @@ String? parseDimGgShareId(String? link) {
 
 /// Bind a card to a compiled loadout: shareId first, then exact name.
 ///
-/// Exotic-only overlap never selects a row — returns [CachedDimLoadoutMatch.ambiguous]
-/// with the exotic hit count (or [none] when there are no exotic hits either).
+/// Duplicate shareId or exact-name hits return [CachedDimLoadoutMatch.ambiguous]
+/// (never first-wins). Exotic-only overlap never selects a row — ambiguous with
+/// the exotic hit count (or [none] when there are no exotic hits either).
 CachedDimLoadoutMatch matchCachedDimLoadout({
   required List<CachedDimLoadout> loadouts,
   String? dimLink,
@@ -74,10 +75,15 @@ CachedDimLoadoutMatch matchCachedDimLoadout({
 }) {
   final shareId = parseDimGgShareId(dimLink);
   if (shareId != null) {
-    for (final row in loadouts) {
-      if (row.shareId == shareId) {
-        return CachedDimLoadoutMatch.matched(row);
-      }
+    final byShare = <CachedDimLoadout>[
+      for (final row in loadouts)
+        if (row.shareId == shareId) row,
+    ];
+    if (byShare.length == 1) {
+      return CachedDimLoadoutMatch.matched(byShare.first);
+    }
+    if (byShare.length > 1) {
+      return CachedDimLoadoutMatch.ambiguous(byShare.length);
     }
   }
 
