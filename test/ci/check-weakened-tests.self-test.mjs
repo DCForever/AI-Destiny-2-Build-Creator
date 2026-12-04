@@ -112,6 +112,33 @@ ok("skip:true and skip:'reason' and @Skip and *.skip flag weakening", () => {
   }
 });
 
+ok("xit/xtest/xdescribe, *.only, and skip:<expr> flag weakening", () => {
+  const cases = [
+    "xit('x', () => {});",
+    "xtest('x', () => {});",
+    "xdescribe('x', () => {});",
+    "it.only('x', () => {});",
+    "test.only('x', () => {});",
+    "describe.only('x', () => {});",
+    "test('x', () {}, skip: kIsWeb);",
+    "test('x', () {}, skip: !enabled);",
+  ];
+  for (const added of cases) {
+    const diff = [
+      "diff --git a/test/skeptic_guard_test.dart b/test/skeptic_guard_test.dart",
+      "--- a/test/skeptic_guard_test.dart",
+      "+++ b/test/skeptic_guard_test.dart",
+      "@@ -1 +1 @@",
+      "-expect(x, isFalse);",
+      `+${added}`,
+    ].join("\n");
+    const f = analyzeWeakenedDiff(diff);
+    if (!f.some((x) => x.kind === "test-weakening")) {
+      throw new Error(`expected test-weakening for ${added}: ${JSON.stringify(f)}`);
+    }
+  }
+});
+
 ok("expectLater and verify count as asserts", () => {
   const diff = [
     "diff --git a/test/a_test.dart b/test/a_test.dart",

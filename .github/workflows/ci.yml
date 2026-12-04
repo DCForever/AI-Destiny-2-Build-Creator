@@ -20,6 +20,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Self-test size/risk fail-closed fixtures
         run: node test/ci/measure-size-risk.self-test.mjs
@@ -62,6 +63,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Self-test weakened-test fail-closed fixtures
         run: node test/ci/check-weakened-tests.self-test.mjs
@@ -81,6 +83,8 @@ jobs:
       - name: Checkout
         # actions/checkout@v4
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         # actions/setup-node@v4
@@ -200,6 +204,8 @@ jobs:
       - name: Checkout
         # actions/checkout@v4
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - name: Install gitleaks
         run: |

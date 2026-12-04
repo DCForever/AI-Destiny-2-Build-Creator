@@ -160,7 +160,12 @@ function regenerate() {
   const expand = (ids) => expandRuleRefs(ids, byId);
   const xml = buildMxFile(inv.pages ?? [], byId, expand, { atlasIndex });
   fs.writeFileSync(DRAWIO_PATH, xml, "utf8");
-  const reverse = buildReverseAtlasMap(inv, atlasIndex);
+  // Stable stamp for CI dirty checks — same hub meta as product-map generate.
+  const hub = loadHub();
+  const stamp = hub.meta.updated || hub.meta.version || "1";
+  const reverse = buildReverseAtlasMap(inv, atlasIndex, {
+    generatedAt: String(stamp),
+  });
   fs.writeFileSync(
     ATLAS_UI_RULES_LINKS_PATH,
     JSON.stringify(reverse, null, 2) + "\n",
