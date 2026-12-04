@@ -66,28 +66,27 @@ describe("elementsForVerbs / assertVerbsMapCleanly", () => {
 
 describe("gradeSynergyStrength", () => {
   it("returns none when no curated verbs matched", () => {
-    expect(gradeSynergyStrength("Increases mobility.", [])).toBe("none");
-    expect(gradeSynergyStrength("Increases mobility.", [])).not.toBe("strong");
-    expect(gradeSynergyStrength("Increases mobility.", [])).not.toBe("weak");
+    const grade = gradeSynergyStrength("Increases mobility.", []);
+    expect(grade).toBe("none");
+    expect(grade === "strong" || grade === "weak").toBe(false);
   });
 
-  it("grades strong when text grants/applies/spreads the verb", () => {
-    const text =
-      "Final blows grant Bolt Charge.\nWhile amplified, final blows grant additional Bolt Charge.";
+  it("grades strong when text grants the verb (and not weak-only)", () => {
+    const text = "Final blows grant Bolt Charge.";
     const verbs = matchCuratedVerbsInText(text);
-    expect(gradeSynergyStrength(text, verbs)).toBe("strong");
-    expect(gradeSynergyStrength(text, verbs)).not.toBe("weak");
-    expect(gradeSynergyStrength(text, verbs)).not.toBe("none");
+    const grade = gradeSynergyStrength(text, verbs);
+    expect(grade).toBe("strong");
+    expect(grade === "weak").toBe(false);
   });
 
-  it("grades weak when text only reacts while/when amplified", () => {
+  it("grades weak when text only reacts while amplified", () => {
     const text =
       "While amplified, ammo is gradually transferred from reserves to the magazine.";
     const verbs = matchCuratedVerbsInText(text);
     expect(verbs).toEqual(["Amplified"]);
-    expect(gradeSynergyStrength(text, verbs)).toBe("weak");
-    expect(gradeSynergyStrength(text, verbs)).not.toBe("strong");
-    expect(gradeSynergyStrength(text, verbs)).not.toBe("none");
+    const grade = gradeSynergyStrength(text, verbs);
+    expect(grade).toBe("weak");
+    expect(grade === "strong").toBe(false);
   });
 
   it("takes strong when both producer and reactive cues appear", () => {
@@ -95,13 +94,14 @@ describe("gradeSynergyStrength", () => {
       "Dealing repeated damage with this weapon inflicts Jolt.\nWhile amplified, Jolt is applied faster.";
     const verbs = matchCuratedVerbsInText(text);
     expect(verbs).toEqual(expect.arrayContaining(["Jolt", "Amplified"]));
-    expect(gradeSynergyStrength(text, verbs)).toBe("strong");
-    expect(gradeSynergyStrength(text, verbs)).not.toBe("weak");
+    const grade = gradeSynergyStrength(text, verbs);
+    expect(grade).toBe("strong");
+    expect(["weak", "none"].includes(grade)).toBe(false);
   });
 });
 
 describe("buildStaticCoverageRow grades (real description rows)", () => {
-  it("strong: Rolling Storm grants Bolt Charge (not weak/none)", () => {
+  it("strong: Rolling Storm grants Bolt Charge", () => {
     const row = buildStaticCoverageRow({
       category: "weapon-perk",
       name: "Rolling Storm",
@@ -111,15 +111,14 @@ describe("buildStaticCoverageRow grades (real description rows)", () => {
         "Final blows grant Bolt Charge.\nWhile amplified, final blows grant additional Bolt Charge.",
     });
     expect(row.grade).toBe("strong");
-    expect(row.grade).not.toBe("weak");
-    expect(row.grade).not.toBe("none");
+    expect(["weak", "none"].includes(row.grade)).toBe(false);
     expect(row.verbsMatched).toEqual(
       expect.arrayContaining(["Bolt Charge", "Amplified"]),
     );
     expect(row.elements).toEqual(["Arc"]);
   });
 
-  it("weak: Supercharged Magazine only reacts while amplified (not strong/none)", () => {
+  it("weak: Supercharged Magazine only reacts while amplified", () => {
     const row = buildStaticCoverageRow({
       category: "weapon-perk",
       name: "Supercharged Magazine",
@@ -129,13 +128,12 @@ describe("buildStaticCoverageRow grades (real description rows)", () => {
         "While amplified, ammo is gradually transferred from reserves to the magazine.",
     });
     expect(row.grade).toBe("weak");
-    expect(row.grade).not.toBe("strong");
-    expect(row.grade).not.toBe("none");
+    expect(["strong", "none"].includes(row.grade)).toBe(false);
     expect(row.verbsMatched).toEqual(["Amplified"]);
-    expect(row.elements).toEqual(["Arc"]);
+    expect(row.elements.join(",")).toBe("Arc");
   });
 
-  it("none: Arrowhead Brake has no curated verb (not strong/weak)", () => {
+  it("none: Arrowhead Brake has no curated verb", () => {
     const row = buildStaticCoverageRow({
       category: "weapon-perk",
       name: "Arrowhead Brake",
@@ -145,13 +143,12 @@ describe("buildStaticCoverageRow grades (real description rows)", () => {
         "Lightly vented barrel.\n  •  Greatly controls recoil\n  •  Increases handling speed",
     });
     expect(row.grade).toBe("none");
-    expect(row.grade).not.toBe("strong");
-    expect(row.grade).not.toBe("weak");
+    expect(["strong", "weak"].includes(row.grade)).toBe(false);
     expect(row.verbsMatched).toEqual([]);
     expect(row.ruleMatched).toBe("none");
   });
 
-  it("both cues → strong: Jolting Feedback (not weak)", () => {
+  it("both cues → strong: Jolting Feedback", () => {
     const row = buildStaticCoverageRow({
       category: "weapon-perk",
       name: "Jolting Feedback",
@@ -161,11 +158,11 @@ describe("buildStaticCoverageRow grades (real description rows)", () => {
         "Dealing repeated damage with this weapon inflicts Jolt.\n\nWhile amplified, Jolt is applied faster.",
     });
     expect(row.grade).toBe("strong");
-    expect(row.grade).not.toBe("weak");
-    expect(row.grade).not.toBe("none");
+    expect(row.grade === "weak" || row.grade === "none").toBe(false);
     expect(row.verbsMatched).toEqual(
       expect.arrayContaining(["Jolt", "Amplified"]),
     );
+    expect(row.elements).toContain("Arc");
   });
 });
 
@@ -329,8 +326,7 @@ describe("collectStaticCoverageSources + completeness", () => {
     expect(sources.some((s) => s.category === "exotic-weapon-catalyst")).toBe(
       true,
     );
-    expect(sources.some((s) => s.category === "ability")).toBe(true);
-    expect(sources.some((s) => s.category === "ability")).not.toBe(false);
+    expect(sources.filter((s) => s.category === "ability")).toHaveLength(1);
   });
 
   it("spot-checks bolt charge → Arc and scorch → Solar on real hashes", () => {
@@ -367,15 +363,11 @@ describe("collectStaticCoverageSources + completeness", () => {
     const rows = buildStaticCoverageRows(sources);
     const summary = summarizeStaticCoverage(rows, "test");
     expect(summary.totalRows).toBe(3);
-    expect(summary.perGrade.none).toBe(1);
-    expect(summary.perGrade.strong).toBe(1);
-    expect(summary.perGrade.weak).toBe(1);
-    expect(summary.perGrade.none).not.toBe(0);
+    expect(summary.perGrade).toEqual({ strong: 1, weak: 1, none: 1 });
     expect(summary.perVerb.Jolt).toBe(1);
     expect(summary.perVerb.Amplified).toBe(2);
-    expect(formatStaticCoverageCsv(rows)).toContain("weapon-perk");
-    expect(formatStaticCoverageCsv(rows)).toContain(",strong,");
-    expect(formatStaticCoverageCsv(rows)).toContain(",weak,");
-    expect(formatStaticCoverageCsv(rows)).toContain(",none,");
+    expect(formatStaticCoverageCsv(rows)).toMatch(/,strong,/);
+    expect(formatStaticCoverageCsv(rows)).toMatch(/,weak,/);
+    expect(formatStaticCoverageCsv(rows)).toMatch(/,none,/);
   });
 });
