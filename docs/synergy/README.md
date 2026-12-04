@@ -1,0 +1,51 @@
+# Static synergy coverage table
+
+Daniel review surface (2026-12-04): every offline entity-store description scanned for curated synergy verbs, including rows with **no synergy**.
+
+**Not** optimizer wiring, **not** app UI, **not** a toggle. Read-only toward Bungie / entity stores.
+
+| Artifact | Path |
+| --- | --- |
+| Table (CSV) | [`coverage-table.csv`](./coverage-table.csv) |
+| Table (Markdown) | [`coverage-table.md`](./coverage-table.md) |
+| Source snapshot (CI input) | [`source-snapshot.json`](./source-snapshot.json) |
+| Generator | `web/NextJS/scripts/synergy/generate-coverage-table.mts` |
+| Match logic | `web/NextJS/src/lib/synergies/staticCoverageTable.ts` |
+
+## Rules used (existing — not invented)
+
+| Concern | Source | Behavior in this table |
+| --- | --- | --- |
+| Verb vocabulary | `web/NextJS/src/data/synergyVerbs.ts` (+ Dart `sandbox_data` port) | Curated keyword verbs only |
+| Verb aliases / plurals / element-prefix | `resolveVerbSubType` | e.g. Suppress → Suppression; Stasis Shards → Stasis Shard |
+| Description tagging | Spec 013 `deriveAbilityVerbs` word-boundary | `\bVerb\b` on description text; no loose substring |
+| Element implication | **DBR-SYN-013** / `impliedElementForVerb` | Scorch → Solar, Bolt Charge → Arc, …; agnostic verbs stay element-null |
+| Build coverage tiers | **DBR-GUID-001** `supported` / `weak` / `missing` | **Not applied per item** (those tiers need evidence-link matches on a build). See open questions. |
+
+### Categories covered (entity stores)
+
+armor-mod, artifact-perk, weapon-perk, weapon-intrinsic, origin-trait, set-bonus, exotic-armor-perk, exotic-weapon-perk, exotic-weapon-catalyst, aspect, fragment.
+
+Abilities are **out of scope** for this table (013 already tags ability `verbs[]` in the ability store). Confirm if Daniel wants them added.
+
+## Regenerate
+
+From `web/NextJS` after a local entity-cache rebuild (`.cache/entities/<version>/`):
+
+```bash
+npx tsx scripts/synergy/generate-coverage-table.mts --from-entities
+npx tsx scripts/synergy/generate-coverage-table.mts --check
+```
+
+CI regenerates from the committed `source-snapshot.json` (no Bungie download) and fails if CSV/MD are stale, if any source row is missing, or if a matched verb fails glossary / element mapping.
+
+Spot-checks (equality): Rolling Storm `3218042543` → Bolt Charge → Arc; Incandescent `4293542123` → Scorch → Solar.
+
+## Open questions for Daniel
+
+1. **Item-level grade:** Existing grading (**DBR-GUID-001**) is build evidence-link coverage (`supported` / `weak` / `missing`). This table uses `has synergy` | `no synergy` for description rows. Prefer a different label set?
+2. **Abilities:** Include subclass abilities (already verb-enriched in 013) in a follow-up pass?
+3. **Barrel / magazine / sight plugs:** Included under `weapon-perk` because you asked for every perk. Gap-scan (`collectObjectTexts`) excludes barrels/mags for *novel keyword discovery* — should this coverage table also exclude them?
+4. **Artifact dedupe:** Rows are unique per `category + hash + name`. Shared perk hashes across historical artifact trees appear once. Prefer one row per artifact×perk even when hashes collide?
+5. **Agnostic verbs:** Armor Charge, Exhaust, Sliding match with empty `elements` (glossary `element: null`). Confirm that is correct for the “matched verb must map to an element” gate (implemented as: must resolve in glossary; null element allowed for agnostic entries).
+6. **Novel / object-text keywords:** Gap-scan can propose Title-Case keywords not yet in `synergyVerbs.ts`. This table only marks **curated** verbs. Should novel hits be a second column later?

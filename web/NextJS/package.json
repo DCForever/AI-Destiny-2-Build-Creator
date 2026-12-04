@@ -34,7 +34,10 @@
     "product-map:seed-flutter": "node scripts/product-map/seed-flutter-windows.mjs",
     "product-map:capture-stub": "node scripts/product-map/capture-stub.mjs",
     "product-map:add-surface": "node scripts/product-map/add-surface.mjs",
-    "product-map:add-flow": "node scripts/product-map/add-flow.mjs"
+    "product-map:add-flow": "node scripts/product-map/add-flow.mjs",
+    "synergy:coverage:generate": "tsx scripts/synergy/generate-coverage-table.mts",
+    "synergy:coverage:from-entities": "tsx scripts/synergy/generate-coverage-table.mts --from-entities",
+    "synergy:coverage:check": "tsx scripts/synergy/generate-coverage-table.mts --check"
   },
   "dependencies": {
     "@destinyitemmanager/dim-api-types": "^1.40.0",

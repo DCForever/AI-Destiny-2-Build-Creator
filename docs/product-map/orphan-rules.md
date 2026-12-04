@@ -1,17 +1,17 @@
 # Orphan rules (not on product map)
 
-Generated: 2026-11-22
+Generated: 2026-12-04
 
 Rules listed here exist in domain/feature markdown but are **not** referenced by any surface or flow phase `rules:` list.
 That can be intentional (backend-only, not yet mapped, superseded).
 
 | Layer | Total | Attached | Orphan |
 |-------|-------|----------|--------|
-| DAC | 51 | 42 | 9 |
-| DBR | 165 | 117 | 48 |
+| DAC | 52 | 42 | 10 |
+| DBR | 166 | 117 | 49 |
 | BR | 148 | 108 | 40 |
 
-## DAC (9)
+## DAC (10)
 
 | ID | Section |
 |----|---------|
@@ -21,11 +21,12 @@ That can be intentional (backend-only, not yet mapped, superseded).
 | `DAC-DST-014` | — |
 | `DAC-DST-015` | — |
 | `DAC-P2-003a` | — |
+| `DAC-PLT-004` | — |
 | `DAC-VAR-004a` | — |
 | `DAC-VAR-004b` | — |
 | `DAC-VAR-004c` | — |
 
-## DBR (48)
+## DBR (49)
 
 | ID | Section |
 |----|---------|
@@ -56,6 +57,7 @@ That can be intentional (backend-only, not yet mapped, superseded).
 | `DBR-MOD-004` | 11. Armor energy / tier / mods |
 | `DBR-NAME-003` | 4. Naming |
 | `DBR-NAME-005` | 4. Naming |
+| `DBR-PLT-005` | 5b. Offline contrasting-build pilot |
 | `DBR-ROLL-003` | 8. Rolls, instances, wishlist |
 | `DBR-ROLL-009` | 8. Rolls, instances, wishlist |
 | `DBR-SETB-001` | 12. Armor set bonuses |
