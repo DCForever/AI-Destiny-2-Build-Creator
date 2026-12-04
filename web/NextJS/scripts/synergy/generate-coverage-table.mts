@@ -73,6 +73,7 @@ async function loadStoresFromEntities(): Promise<{
     exoticWeapons,
     aspects,
     fragments,
+    abilities,
   ] = await Promise.all([
     readJson(path.join(dir, "mods.json")),
     readJson(path.join(dir, "artifacts.json")),
@@ -83,6 +84,7 @@ async function loadStoresFromEntities(): Promise<{
     readJson(path.join(dir, "exotic-weapons.json")),
     readJson(path.join(dir, "aspects.json")),
     readJson(path.join(dir, "fragments.json")),
+    readJson(path.join(dir, "abilities.json")),
   ]);
 
   return {
@@ -97,6 +99,7 @@ async function loadStoresFromEntities(): Promise<{
       exoticWeapons,
       aspects,
       fragments,
+      abilities,
     } as StaticCoverageEntityStores,
   };
 }
@@ -174,7 +177,7 @@ async function main(): Promise<void> {
       process.exit(1);
     }
     console.log(
-      `OK: synergy coverage up to date (${summary.totalRows} rows, ${summary.hasSynergyCount} with synergy, ${summary.noSynergyCount} no synergy)`,
+      `OK: synergy coverage up to date (${summary.totalRows} rows; strong ${summary.perGrade.strong}, weak ${summary.perGrade.weak}, none ${summary.perGrade.none})`,
     );
     return;
   }
@@ -191,9 +194,10 @@ async function main(): Promise<void> {
   console.log(`Wrote ${MD_PATH}`);
   console.log(`Wrote ${SNAPSHOT_PATH}`);
   console.log(
-    `Summary: ${summary.totalRows} rows; has synergy ${summary.hasSynergyCount}; no synergy ${summary.noSynergyCount}`,
+    `Summary: ${summary.totalRows} rows; strong ${summary.perGrade.strong}, weak ${summary.perGrade.weak}, none ${summary.perGrade.none}`,
   );
   console.log("Per category:", summary.perCategory);
+  console.log("Per grade:", summary.perGrade);
 }
 
 main().catch((err) => {

@@ -4,6 +4,7 @@
  * word-boundary tagging rule as ability enrichment (013 deriveAbilityVerbs).
  *
  * Element implication uses impliedElementForVerb (DBR-SYN-013).
+ * Item-level grade: strong / weak / none (see gradeSynergyStrength).
  * No optimizer / UI wiring — documentation + CI only.
  */
 
@@ -16,6 +17,7 @@ import {
   type SynergyVerbEntry,
 } from "@/data/synergyVerbs";
 import type {
+  AbilityRecord,
   ArtifactRecord,
   AspectRecord,
   ExoticArmorRecord,
@@ -27,16 +29,22 @@ import type {
   SetBonusRecord,
 } from "@/lib/manifest/types/records";
 
-/** Match rule id recorded on every hit (013 ability enrichment). */
+/** Match rule id recorded on every curated-verb hit (013 ability enrichment). */
 export const STATIC_COVERAGE_MATCH_RULE =
   "013 deriveAbilityVerbs word-boundary + SYNERGY_VERB_ALIASES";
 
+/** Grade rule id when at least one curated verb matched. */
+export const STATIC_COVERAGE_GRADE_RULE =
+  "staticCoverage gradeSynergyStrength strong>weak>none";
+
 /**
- * Item-level grade labels for this table.
- * DBR-GUID-001 supported/weak/missing is build evidence-link coverage — not
- * applicable per description row. See docs/synergy/README.md open questions.
+ * Item-level grade (Daniel 2026-12-04):
+ * - strong: text produces/applies the keyword
+ * - weak: text only reacts to / benefits from it
+ * - none: no curated verb matched
+ * Any strong cue on any matched verb wins over weak.
  */
-export type StaticCoverageGrade = "has synergy" | "no synergy";
+export type StaticCoverageGrade = "strong" | "weak" | "none";
 
 export type StaticCoverageCategory =
   | "armor-mod"
@@ -49,7 +57,8 @@ export type StaticCoverageCategory =
   | "exotic-weapon-perk"
   | "exotic-weapon-catalyst"
   | "aspect"
-  | "fragment";
+  | "fragment"
+  | "ability";
 
 export type StaticCoverageSourceItem = {
   category: StaticCoverageCategory;
@@ -74,8 +83,7 @@ export type StaticCoverageRow = {
 export type StaticCoverageSummary = {
   totalRows: number;
   perCategory: Record<string, number>;
-  noSynergyCount: number;
-  hasSynergyCount: number;
+  perGrade: Record<StaticCoverageGrade, number>;
   perVerb: Record<string, number>;
   manifestVersion: string | null;
 };
@@ -90,6 +98,7 @@ export type StaticCoverageEntityStores = {
   exoticWeapons: ExoticWeaponRecord[];
   aspects: AspectRecord[];
   fragments: FragmentRecord[];
+  abilities: AbilityRecord[];
 };
 
 function escapeRegExp(value: string): string {
@@ -135,7 +144,6 @@ export function elementsForVerbs(verbs: string[]): string[] {
 /**
  * Every matched verb must resolve in the curated glossary.
  * Agnostic verbs (element: null) are allowed — Armor Charge, Exhaust, Sliding.
- * Fails closed when a string cannot be resolved or glossary entry is missing.
  */
 export function assertVerbsMapCleanly(verbs: string[]): void {
   for (const verb of verbs) {
@@ -151,7 +159,6 @@ export function assertVerbsMapCleanly(verbs: string[]): void {
         `Matched verb "${verb}" resolved to "${canonical}" but has no glossary entry`,
       );
     }
-    // Element-implying verbs must map; agnostic verbs keep element === null.
     if (entry.element !== null) {
       const mapped = impliedElementForVerb(canonical);
       if (mapped !== entry.element) {
@@ -161,6 +168,82 @@ export function assertVerbsMapCleanly(verbs: string[]): void {
       }
     }
   }
+}
+
+/** Producer / apply cues near a verb → strong. */
+const STRONG_CUE_BEFORE = new RegExp(
+  String.raw`\b(?:creates?|grants?|applies?|apply|spawns?|causes?|spreads?|inflicts?|generates?|gains?|gives?|provides?|adds?|builds?|triggers?|makes?\s+you|become)\b[\s\S]{0,80}?`,
+  "i",
+);
+
+/** Reactive / benefit cues near a verb → weak. */
+const WEAK_CUE_BEFORE = new RegExp(
+  String.raw`\b(?:while|when|after|against|to|from|vs\.?|versus|bonus(?:es)?\s+(?:to|against|from)|damage\s+to|benefiting\s+from)\b[\s\S]{0,80}?`,
+  "i",
+);
+
+function verbForms(verb: string): string[] {
+  const forms = new Set<string>([verb]);
+  const lower = verb.toLowerCase();
+  forms.add(lower);
+  // Participial / plural-ish surface forms used in Bungie text (scorched, jolted).
+  if (!/s$/i.test(verb)) {
+    forms.add(`${lower}ed`);
+    forms.add(`${lower}ing`);
+    forms.add(`${lower}s`);
+  }
+  if (/y$/i.test(verb)) {
+    forms.add(`${lower.slice(0, -1)}ied`);
+  }
+  return [...forms];
+}
+
+function textHasCueNearVerb(
+  text: string,
+  verb: string,
+  cueBefore: RegExp,
+): boolean {
+  for (const form of verbForms(verb)) {
+    const verbRe = new RegExp(`\\b${escapeRegExp(form)}\\b`, "i");
+    if (!verbRe.test(text)) continue;
+    // Cue appears in a window ending at the verb match.
+    const combined = new RegExp(
+      `${cueBefore.source}(${verbRe.source})`,
+      cueBefore.flags.includes("i") ? "i" : "",
+    );
+    if (combined.test(text)) return true;
+    // "become Amplified" / "makes you Amplified" already in STRONG_CUE_BEFORE.
+    // Also: verb then producer ("Scorch stacks lead to…") — rare; skip.
+  }
+  return false;
+}
+
+/**
+ * Grade one description given already-matched curated verbs.
+ * strong wins over weak when both cues appear (any verb).
+ * Verb present with neither cue → weak (conservative; not producer-proven).
+ */
+export function gradeSynergyStrength(
+  description: string,
+  verbsMatched: string[],
+): StaticCoverageGrade {
+  if (verbsMatched.length === 0) return "none";
+
+  let anyStrong = false;
+  let anyWeak = false;
+  for (const verb of verbsMatched) {
+    if (textHasCueNearVerb(description, verb, STRONG_CUE_BEFORE)) {
+      anyStrong = true;
+    }
+    if (textHasCueNearVerb(description, verb, WEAK_CUE_BEFORE)) {
+      anyWeak = true;
+    }
+  }
+
+  if (anyStrong) return "strong";
+  if (anyWeak) return "weak";
+  // Curated verb mentioned without a classified cue → weak (not producer-proven).
+  return "weak";
 }
 
 function pushUnique(
@@ -291,6 +374,16 @@ export function collectStaticCoverageSources(
     });
   }
 
+  for (const ability of stores.abilities) {
+    pushUnique(out, seen, {
+      category: "ability",
+      name: ability.name,
+      hash: ability.hash,
+      source: `entities/abilities:${ability.kind}`,
+      description: ability.description ?? "",
+    });
+  }
+
   return out;
 }
 
@@ -300,7 +393,7 @@ export function buildStaticCoverageRow(
   const verbsMatched = matchCuratedVerbsInText(item.description);
   assertVerbsMapCleanly(verbsMatched);
   const elements = elementsForVerbs(verbsMatched);
-  const hasSynergy = verbsMatched.length > 0;
+  const grade = gradeSynergyStrength(item.description, verbsMatched);
   return {
     category: item.category,
     name: item.name,
@@ -309,8 +402,11 @@ export function buildStaticCoverageRow(
     description: item.description,
     verbsMatched,
     elements,
-    grade: hasSynergy ? "has synergy" : "no synergy",
-    ruleMatched: hasSynergy ? STATIC_COVERAGE_MATCH_RULE : "no synergy",
+    grade,
+    ruleMatched:
+      grade === "none"
+        ? "none"
+        : `${STATIC_COVERAGE_MATCH_RULE}; ${STATIC_COVERAGE_GRADE_RULE}`,
   };
 }
 
@@ -326,13 +422,15 @@ export function summarizeStaticCoverage(
 ): StaticCoverageSummary {
   const perCategory: Record<string, number> = {};
   const perVerb: Record<string, number> = {};
-  let noSynergyCount = 0;
-  let hasSynergyCount = 0;
+  const perGrade: Record<StaticCoverageGrade, number> = {
+    strong: 0,
+    weak: 0,
+    none: 0,
+  };
 
   for (const row of rows) {
     perCategory[row.category] = (perCategory[row.category] ?? 0) + 1;
-    if (row.grade === "no synergy") noSynergyCount += 1;
-    else hasSynergyCount += 1;
+    perGrade[row.grade] += 1;
     for (const verb of row.verbsMatched) {
       perVerb[verb] = (perVerb[verb] ?? 0) + 1;
     }
@@ -341,8 +439,7 @@ export function summarizeStaticCoverage(
   return {
     totalRows: rows.length,
     perCategory,
-    noSynergyCount,
-    hasSynergyCount,
+    perGrade,
     perVerb,
     manifestVersion,
   };
@@ -404,13 +501,17 @@ export function formatStaticCoverageMarkdown(
   lines.push(
     "Matching rule: word-boundary curated verbs (`013 deriveAbilityVerbs`) + aliases; elements via `impliedElementForVerb` (DBR-SYN-013).",
   );
+  lines.push(
+    "Grade: `strong` (produces/applies keyword) · `weak` (reacts to / benefits from) · `none` (no curated verb); strong wins if both.",
+  );
   lines.push("");
   if (summary.manifestVersion) {
     lines.push(`- Manifest version: \`${summary.manifestVersion}\``);
   }
   lines.push(`- Total rows: **${summary.totalRows}**`);
-  lines.push(`- Has synergy: **${summary.hasSynergyCount}**`);
-  lines.push(`- No synergy: **${summary.noSynergyCount}**`);
+  lines.push(`- Grade strong: **${summary.perGrade.strong}**`);
+  lines.push(`- Grade weak: **${summary.perGrade.weak}**`);
+  lines.push(`- Grade none: **${summary.perGrade.none}**`);
   lines.push("");
   lines.push("## Counts by category");
   lines.push("");
@@ -418,6 +519,14 @@ export function formatStaticCoverageMarkdown(
   lines.push("| --- | ---: |");
   for (const [cat, count] of sortRecord(summary.perCategory)) {
     lines.push(`| ${cat} | ${count} |`);
+  }
+  lines.push("");
+  lines.push("## Counts by grade");
+  lines.push("");
+  lines.push("| Grade | Count |");
+  lines.push("| --- | ---: |");
+  for (const g of ["strong", "weak", "none"] as const) {
+    lines.push(`| ${g} | ${summary.perGrade[g]} |`);
   }
   lines.push("");
   lines.push("## Counts by matched verb");
