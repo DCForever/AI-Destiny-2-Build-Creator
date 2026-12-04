@@ -430,7 +430,7 @@ void main() {
   });
 
   testWidgets(
-    'entity_cache_empty_warning text meets WCAG AA 4.5:1 in light and dark',
+    'entity_cache_empty_warning meets WCAG AA 4.5:1 in light theme',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(800, 2400));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -444,40 +444,76 @@ void main() {
         ),
       );
 
-      Future<void> assertWarningContrast(ThemeData theme, String label) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: theme,
-            home: _settingsUnderTest(services),
-          ),
-        );
-        await _pumpFrames(tester);
-
-        final card = tester.widget<Card>(
-          find.byKey(const Key('entity_cache_empty_warning')),
-        );
-        final text = tester.widget<Text>(
-          find.byKey(const Key('entity_cache_empty_warning_text')),
-        );
-        final bg = card.color;
-        final fg = text.style?.color;
-        expect(bg, isNotNull, reason: '$label card color');
-        expect(fg, isNotNull, reason: '$label text color');
-        expect(
-          _contrastRatio(fg!, bg!),
-          greaterThanOrEqualTo(4.5),
-          reason: '$label contrast fg=$fg bg=$bg',
-        );
-      }
-
-      await assertWarningContrast(
-        testMaterialTheme(),
-        'light',
+      final lightTheme = testMaterialTheme();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: lightTheme,
+          home: _settingsUnderTest(services),
+        ),
       );
-      await assertWarningContrast(
-        buildFlapTheme(brightness: Brightness.dark)
-            .copyWith(splashFactory: NoSplash.splashFactory),
-        'dark',
+      await _pumpFrames(tester);
+
+      final lightCard = tester.widget<Card>(
+        find.byKey(const Key('entity_cache_empty_warning')),
+      );
+      final lightText = tester.widget<Text>(
+        find.byKey(const Key('entity_cache_empty_warning_text')),
+      );
+      final lightScheme = lightTheme.colorScheme;
+      expect(lightCard.color, equals(lightScheme.tertiaryContainer));
+      expect(lightText.style?.color, equals(lightScheme.onTertiaryContainer));
+      expect(
+        _contrastRatio(
+          lightScheme.onTertiaryContainer,
+          lightScheme.tertiaryContainer,
+        ),
+        greaterThanOrEqualTo(4.5),
+        reason: 'light onTertiaryContainer vs tertiaryContainer',
+      );
+    },
+  );
+
+  testWidgets(
+    'entity_cache_empty_warning meets WCAG AA 4.5:1 in dark theme',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      refresh.setStatus(
+        const ManifestStatus(
+          cachedVersion: null,
+          remoteVersion: null,
+          isStale: true,
+          entityCache: null,
+        ),
+      );
+
+      final darkTheme = buildFlapTheme(brightness: Brightness.dark)
+          .copyWith(splashFactory: NoSplash.splashFactory);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: darkTheme,
+          home: _settingsUnderTest(services),
+        ),
+      );
+      await _pumpFrames(tester);
+
+      final darkCard = tester.widget<Card>(
+        find.byKey(const Key('entity_cache_empty_warning')),
+      );
+      final darkText = tester.widget<Text>(
+        find.byKey(const Key('entity_cache_empty_warning_text')),
+      );
+      final darkScheme = darkTheme.colorScheme;
+      expect(darkCard.color, equals(darkScheme.tertiaryContainer));
+      expect(darkText.style?.color, equals(darkScheme.onTertiaryContainer));
+      expect(
+        _contrastRatio(
+          darkScheme.onTertiaryContainer,
+          darkScheme.tertiaryContainer,
+        ),
+        greaterThanOrEqualTo(4.5),
+        reason: 'dark onTertiaryContainer vs tertiaryContainer',
       );
     },
   );
