@@ -35,6 +35,11 @@ ThemeData buildFlapThemeBase({
   final line = palette.line;
   final textTheme = neonTextTheme(onSurface: onSurface, muted: muted);
 
+  // Inverse roles = opposite face (Material snackbars / transient chrome).
+  final opposite = FlapPalette.fromTokens(
+    brightness == Brightness.dark ? FlapColorTokens.light : FlapColorTokens.dark,
+  );
+
   final scheme = ColorScheme(
     brightness: brightness,
     primary: accent,
@@ -45,6 +50,9 @@ ThemeData buildFlapThemeBase({
     onError: onSurface,
     surface: surface,
     onSurface: onSurface,
+    inverseSurface: opposite.surface,
+    onInverseSurface: opposite.foreground,
+    inversePrimary: opposite.accent,
   );
 
   final square = RoundedRectangleBorder(
@@ -166,8 +174,9 @@ ThemeData buildFlapThemeBase({
       shape: square,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: surfaceRaised,
-      contentTextStyle: neonBody(color: onSurface),
+      backgroundColor: scheme.inverseSurface,
+      contentTextStyle: neonBody(color: scheme.onInverseSurface),
+      actionTextColor: scheme.inversePrimary,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kFlapRadius),
       ),
