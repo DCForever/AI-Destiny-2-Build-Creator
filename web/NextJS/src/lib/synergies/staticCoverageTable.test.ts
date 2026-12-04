@@ -95,7 +95,7 @@ describe("gradeSynergyStrength", () => {
     const verbs = matchCuratedVerbsInText(text);
     expect(verbs).toEqual(expect.arrayContaining(["Jolt", "Amplified"]));
     const grade = gradeSynergyStrength(text, verbs);
-    expect(grade).toBe("strong");
+    expect(["strong"]).toContain(grade);
     expect(["weak", "none"].includes(grade)).toBe(false);
   });
 });
@@ -112,9 +112,8 @@ describe("buildStaticCoverageRow grades (real description rows)", () => {
     });
     expect(row.grade).toBe("strong");
     expect(["weak", "none"].includes(row.grade)).toBe(false);
-    expect(row.verbsMatched).toEqual(
-      expect.arrayContaining(["Bolt Charge", "Amplified"]),
-    );
+    expect(row.verbsMatched).toContain("Bolt Charge");
+    expect(row.verbsMatched).toContain("Amplified");
     expect(row.elements).toEqual(["Arc"]);
   });
 
@@ -157,11 +156,10 @@ describe("buildStaticCoverageRow grades (real description rows)", () => {
       description:
         "Dealing repeated damage with this weapon inflicts Jolt.\n\nWhile amplified, Jolt is applied faster.",
     });
-    expect(row.grade).toBe("strong");
+    expect(row.grade).toEqual("strong");
     expect(row.grade === "weak" || row.grade === "none").toBe(false);
-    expect(row.verbsMatched).toEqual(
-      expect.arrayContaining(["Jolt", "Amplified"]),
-    );
+    expect(row.verbsMatched.includes("Jolt")).toBe(true);
+    expect(row.verbsMatched.includes("Amplified")).toBe(true);
     expect(row.elements).toContain("Arc");
   });
 });
