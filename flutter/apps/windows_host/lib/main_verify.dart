@@ -32,6 +32,7 @@ Future<void> main() async {
 
   final env = Platform.environment;
   final dataDir = (env['VERIFY_DATA_DIR'] ?? '').trim();
+  final expectedSessionId = (env['VERIFY_SESSION_ID'] ?? '').trim();
   final auditLogPath = (env['VERIFY_AUDIT_LOG'] ?? '').trim();
   final fixturePath = (env['VERIFY_PROFILE_FIXTURE'] ?? '').trim();
   final useFixtureSession = _isTruthy(env['VERIFY_FIXTURE_SESSION']);
@@ -45,6 +46,15 @@ Future<void> main() async {
         message: 'VERIFY_DATA_DIR must be set to an isolated temp directory.',
       ),
     );
+    return;
+  }
+
+  final markerError = _validateOwnedDataDir(
+    dataDir: dataDir,
+    expectedSessionId: expectedSessionId,
+  );
+  if (markerError != null) {
+    runApp(_VerifyConfigErrorApp(message: markerError));
     return;
   }
 
@@ -98,6 +108,39 @@ Future<void> main() async {
 bool _isTruthy(String? raw) {
   final v = (raw ?? '').trim().toLowerCase();
   return v == '1' || v == 'true' || v == 'yes';
+}
+
+const String _verifyOwnershipMarkerName = '.verify-destiny-owned';
+
+String? _validateOwnedDataDir({
+  required String dataDir,
+  required String expectedSessionId,
+}) {
+  final dirType = FileSystemEntity.typeSync(dataDir, followLinks: false);
+  if (dirType != FileSystemEntityType.directory) {
+    return 'Refusing VERIFY_DATA_DIR "$dataDir": must be a real directory '
+        '(not missing or a symlink).';
+  }
+  final sep = Platform.pathSeparator;
+  final normalized = dataDir.endsWith(sep)
+      ? dataDir.substring(0, dataDir.length - sep.length)
+      : dataDir;
+  final markerPath = '$normalized$sep$_verifyOwnershipMarkerName';
+  final markerType = FileSystemEntity.typeSync(markerPath, followLinks: false);
+  if (markerType != FileSystemEntityType.file) {
+    return 'Refusing VERIFY_DATA_DIR "$dataDir": missing ownership marker '
+        '$_verifyOwnershipMarkerName. Launch via launch.sh.';
+  }
+  final markerValue = File(markerPath).readAsStringSync().trim();
+  if (markerValue.isEmpty) {
+    return 'Refusing VERIFY_DATA_DIR "$dataDir": ownership marker '
+        '$_verifyOwnershipMarkerName is empty.';
+  }
+  if (expectedSessionId.isNotEmpty && markerValue != expectedSessionId) {
+    return 'Refusing VERIFY_DATA_DIR "$dataDir": ownership marker session '
+        'mismatch.';
+  }
+  return null;
 }
 
 Map<String, dynamic>? _loadProfileFixture(String path) {
@@ -348,15 +391,17 @@ class _LoopbackOnlyHttpClient implements HttpClient {
     String host,
     int port,
     String path,
-  ) {
+  ) async {
     _guardHost(host, port, method);
-    return _inner.open(method, host, port, path);
+    final req = await _inner.open(method, host, port, path);
+    return _NoRedirectHttpClientRequest(req);
   }
 
   @override
-  Future<HttpClientRequest> openUrl(String method, Uri url) {
+  Future<HttpClientRequest> openUrl(String method, Uri url) async {
     _guardHost(url.host, url.port, method);
-    return _inner.openUrl(method, url);
+    final req = await _inner.openUrl(method, url);
+    return _NoRedirectHttpClientRequest(req);
   }
 
   @override
@@ -476,6 +521,91 @@ class _LoopbackOnlyHttpClient implements HttpClient {
     HttpClientCredentials credentials,
   ) =>
       _inner.addProxyCredentials(host, port, realm, credentials);
+}
+
+/// Wraps loopback [HttpClientRequest]s so redirects can never escape loopback,
+/// even if a client library (such as `package:http`) tries to re-enable them.
+class _NoRedirectHttpClientRequest implements HttpClientRequest {
+  _NoRedirectHttpClientRequest(this._inner) {
+    _inner.followRedirects = false;
+    _inner.maxRedirects = 0;
+  }
+
+  final HttpClientRequest _inner;
+
+  @override
+  bool get followRedirects => false;
+
+  @override
+  set followRedirects(bool value) {
+    _inner.followRedirects = false;
+  }
+
+  @override
+  int get maxRedirects => 0;
+
+  @override
+  set maxRedirects(int value) {
+    _inner.maxRedirects = 0;
+  }
+
+  @override
+  bool get bufferOutput => _inner.bufferOutput;
+  @override
+  set bufferOutput(bool value) => _inner.bufferOutput = value;
+  @override
+  int get contentLength => _inner.contentLength;
+  @override
+  set contentLength(int value) => _inner.contentLength = value;
+  @override
+  Encoding get encoding => _inner.encoding;
+  @override
+  set encoding(Encoding value) => _inner.encoding = value;
+  @override
+  bool get persistentConnection => _inner.persistentConnection;
+  @override
+  set persistentConnection(bool value) => _inner.persistentConnection = value;
+  @override
+  HttpConnectionInfo? get connectionInfo => _inner.connectionInfo;
+  @override
+  List<Cookie> get cookies => _inner.cookies;
+  @override
+  Future<HttpClientResponse> get done => _inner.done;
+  @override
+  HttpHeaders get headers => _inner.headers;
+  @override
+  String get method => _inner.method;
+  @override
+  Uri get uri => _inner.uri;
+  @override
+  void abort([Object? exception, StackTrace? stackTrace]) =>
+      _inner.abort(exception, stackTrace);
+  @override
+  void add(List<int> data) => _inner.add(data);
+  @override
+  void addError(Object error, [StackTrace? stackTrace]) =>
+      _inner.addError(error, stackTrace);
+  @override
+  Future<dynamic> addStream(Stream<List<int>> stream) =>
+      _inner.addStream(stream);
+  @override
+  Future<HttpClientResponse> close() {
+    _inner.followRedirects = false;
+    _inner.maxRedirects = 0;
+    return _inner.close();
+  }
+
+  @override
+  Future<dynamic> flush() => _inner.flush();
+  @override
+  void write(Object? object) => _inner.write(object);
+  @override
+  void writeAll(Iterable<dynamic> objects, [String separator = '']) =>
+      _inner.writeAll(objects, separator);
+  @override
+  void writeCharCode(int charCode) => _inner.writeCharCode(charCode);
+  @override
+  void writeln([Object? object = '']) => _inner.writeln(object);
 }
 
 class _VerifyConfigErrorApp extends StatelessWidget {
