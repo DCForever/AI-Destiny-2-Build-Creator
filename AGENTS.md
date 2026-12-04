@@ -1,6 +1,6 @@
 # Agent guide — monorepo root
 
-This repository is a **multi-stack monorepo**. Read the stack-specific guide for the area you are changing.
+Multi-stack monorepo. Read the stack guide for the area you change.
 
 | Area | Path | Agent guide |
 | --- | --- | --- |
@@ -10,89 +10,43 @@ This repository is a **multi-stack monorepo**. Read the stack-specific guide for
 
 `CLAUDE.md` at repo root is `@AGENTS.md` (this file).
 
-## Layout (do not undo)
+## Layout
 
-```text
-web/NextJS/     # Next.js app root (package.json, src/, scripts/)
-flutter/        # Melos/pub workspace (packages/, apps/, tool/)
-docs/           # product-map hub, atlas, architecture index, ux-redesign
-docs-site/      # curated Starlight doc site (read / review / propose CRs)
-specs/          # LIVE: DBR/DAC/BR + new Spec Kit only; history in specs/_archive/
-package.json    # thin npm proxy (Next + product-map + docs-site)
-```
+Next lives under `web/NextJS/`; Dart/Melos under `flutter/`; shared docs/Spec Kit at monorepo root (`docs/`, `specs/`, `.specify/`). **Enforced:** `node scripts/ci/check-monorepo-layout.mjs` (CI). Do not undo the nest.
 
-- **Do not** put Next app source back at monorepo root.
-- **Do not** put Dart packages outside `flutter/`.
-- Shared docs and Spec Kit stay at monorepo root (`docs/`, `specs/`, `.specify/`).
+Root [`package.json`](package.json) is an npm **proxy** into `web/NextJS` (and docs-site). Dart commands: **cwd = `flutter/`**.
 
 ## High-level product requirements (Obsidian)
 
-Working product descriptions live in the **ProjectTracker** vault, not as duplicated bodies under `docs/products/`.
+Working product descriptions live in the **ProjectTracker** vault (not duplicated under `docs/products/`).
 
 | | |
 | --- | --- |
-| Soft link | [`requirements/`](requirements/) → `C:\Users\Owner\SyncThing\Obsidian\ProjectTracker` |
+| Soft link | [`requirements/`](requirements/) → ProjectTracker vault |
 | Recreate | `pwsh -File scripts/link-projecttracker-requirements.ps1` |
-| **Read first for intent/scope** | `requirements/Projects/Destiny 2 Build Creator/` (`Products.md`, `Domains/`, `Areas/`, `Destiny Objects/`) |
+| **Read first for intent/scope** | `requirements/Projects/Destiny 2 Build Creator/` |
 | Git pointer | [`docs/products/README.md`](docs/products/README.md) |
 
-When planning product behavior, check that folder for high-level requirements, then enforce via domain specs below.
+**Doc layers:** [`docs/README.md`](docs/README.md). Law: three `specs/domain-*.md` / `business-rules.md`. Shipped Spec Kit history: [`specs/_archive/`](specs/_archive/) — do not extend. Curated site: `npm run docs:dev`.
 
-**Documentation layers (read first):** [`docs/README.md`](docs/README.md). PRDs are vault product notes. Law is the three `specs/domain-*.md` / `business-rules.md` files. Shipped Spec Kit lives in [`specs/_archive/`](specs/_archive/) — do not extend. Curated site: `npm run docs:dev`.
-
-## Domain & feature rules (always consult + keep current)
+## Domain & feature rules
 
 When **planning** or **implementing** product behavior (any stack):
 
-1. **Read first** (domain wins on conflict):
-   - High-level intent: `requirements/Projects/Destiny 2 Build Creator/` (if mount present)
-   - [`specs/domain-business-rules.md`](specs/domain-business-rules.md) — `DBR-*`
-   - [`specs/domain-acceptance-criteria.md`](specs/domain-acceptance-criteria.md) — `DAC-*`
-   - [`specs/business-rules.md`](specs/business-rules.md) — `BR-*` (feature layer)
+1. **Read first** (domain wins on conflict): vault intent (if mounted) → [`specs/domain-business-rules.md`](specs/domain-business-rules.md) (`DBR-*`) → [`specs/domain-acceptance-criteria.md`](specs/domain-acceptance-criteria.md) (`DAC-*`) → [`specs/business-rules.md`](specs/business-rules.md) (`BR-*`).
+2. **Update those docs in the same change** when you ship or decide a product rule not already captured. Do not leave rules only in commits or chat.
+3. Pure UI polish stays out of domain P1/P2 gates unless it encodes product semantics.
+4. New system slices: `specs/dart-*`; product: `specs/046-*`+. Align with DBR/DAC. Index: [`specs/README.md`](specs/README.md).
 
-2. **Update those docs in the same change** when you ship or decide a product rule that is not already captured (new/changed DBR, DAC, BR; supersession notes; **Updated** date). Do not leave rules only in commits or chat. Vault product notes update when description meaning changes.
+## Product map / App Atlas
 
-3. **Pure UI polish** (density, chrome collapse, viewport lock) stays out of domain P1/P2 gates unless it encodes product semantics — note trackers under `docs/` if needed.
+When changing user-visible UI (screens, tabs, modals, flows, gates): edit [`docs/product-map/`](docs/product-map/) hub YAML in the **same change**, then `npm run product-map:sync` and commit generated outputs. Rule **wording** stays in domain markdown; hub holds IDs/structure. Checklist: [`docs/product-map/CHECKLIST.md`](docs/product-map/CHECKLIST.md). Multi-platform: same surface id + `platforms.flutter-windows` ([`docs/product-map/FLUTTER.md`](docs/product-map/FLUTTER.md)) — do not fork DBR/DAC per platform. **Gate:** `npm run product-map:ci` (also on `npm run gate` / CI). Skip with `GATE_SKIP_PRODUCT_MAP=1` only when necessary.
 
-4. **New** feature specs under `specs/dart-*` (system) or `specs/046-*` remain slice-level; still align them with domain when they contradict DBR/DAC. Historical slices: [`specs/_archive/`](specs/_archive/). Index: [`specs/README.md`](specs/README.md).
+## Spec Kit vs UI/UX
 
-## Product map / App Atlas (UI structure SSoT)
+- Spec Kit (`.specify/`, live `specs/`): **non-UI / system** work. **D-LANES:** UI/UX uses [`docs/ux-redesign/`](docs/ux-redesign/README.md). Split features that need both. See [`docs/multiplatform-dart-port-decisions.md`](docs/multiplatform-dart-port-decisions.md).
+- Default feature git base: `.specify/extensions/git/git-config.yml` (`base_branch`). Numbering: [`specs/_numbering.json`](specs/_numbering.json).
 
-When **planning** or **implementing** user-visible UI (screens, tabs, modals, flows, gates) on **any** platform:
+## Decisions
 
-1. **Read / update** [`docs/product-map/`](docs/product-map/) in the **same change**:
-   - `surfaces.yaml` — product places + `rules:` attachments + platform bindings
-   - `flows.yaml` — journeys / subflows / phases
-   - `transitions.yaml` — map edges
-2. Rule **wording** still lives in domain markdown (above); hub holds **IDs** and structure only.
-3. After hub edits: `npm run product-map:sync` from monorepo root (proxies into `web/NextJS`) or `cd web/NextJS && npm run product-map:sync`.
-4. Scaffold: `npm run product-map:add-surface` / `product-map:add-flow`.
-5. Checklist: [`docs/product-map/CHECKLIST.md`](docs/product-map/CHECKLIST.md).
-6. Do **not** hand-edit generated `docs/ui-rules/ui-map.drawio`, `docs/ui-rules/inventory.yaml`, or generated Atlas path blocks — edit the hub and sync.
-7. Multi-platform: same surface id; seed/update `platforms.flutter-windows` via `npm run product-map:seed-flutter` — do not fork DBR/DAC per platform. See [`docs/product-map/FLUTTER.md`](docs/product-map/FLUTTER.md).
-8. Hierarchical flows: use `include`, `branch`, `loop`, and `gate` on phases so Atlas and Draw.io show nested subflows.
-9. Flutter parity: `npm run product-map:parity` (report under `docs/product-map/parity-flutter-windows.md`).
-10. **Gate / CI**: `npm run product-map:ci` runs on `npm run gate` and GitHub Actions — after hub edits always `product-map:sync` and commit generated `inventory.yaml`, `ui-map.drawio`, `manifest.json`, `ui-rules-links.json`. Skip with `GATE_SKIP_PRODUCT_MAP=1` only when necessary.
-
-## Commands (monorepo root)
-
-Root [`package.json`](package.json) **proxies** into `web/NextJS` (no Next deps at root):
-
-| Command | Effect |
-| --- | --- |
-| `npm run dev` / `build` / `test` / `lint` / `typecheck` / `gate` | `npm --prefix web/NextJS run …` |
-| `npm run product-map:*` | product-map / atlas scripts under `web/NextJS/scripts/` |
-| `npm run docs:dev` / `docs:sync` / `docs:build` | curated Starlight site (`docs-site/`) |
-
-Dart / Flutter commands: **cwd must be `flutter/`** (see [`flutter/AGENTS.md`](flutter/AGENTS.md)).
-
-## Spec Kit
-
-- Config: [`.specify/`](.specify/)
-- Feature slices: live [`specs/`](specs/) for **new** system work; shipped history in [`specs/_archive/`](specs/_archive/). Index: [`specs/README.md`](specs/README.md). Numbering: [`specs/_numbering.json`](specs/_numbering.json) (next product **046**, dart **070+**).
-- Default git base branch for new features: see `.specify/extensions/git/git-config.yml` (`base_branch`)
-- **Going forward (D-LANES):** Spec Kit is for **non-UI / system** work (domain, data, models, IO). **UI/UX** (mockups, chrome, dual-truth) uses [`docs/ux-redesign/`](docs/ux-redesign/README.md) — not Spec Kit. Split features that need both. See [`docs/multiplatform-dart-port-decisions.md`](docs/multiplatform-dart-port-decisions.md) **D-LANES**.
-
-## Decisions & tracking
-
-Structural layout decisions (e.g. `flutter/` nest, `web/NextJS` nest) belong in ProjectTracker decisions and, when durable for the port, [`docs/multiplatform-dart-port-decisions.md`](docs/multiplatform-dart-port-decisions.md).
+Structural layout decisions belong in ProjectTracker and, when durable for the port, [`docs/multiplatform-dart-port-decisions.md`](docs/multiplatform-dart-port-decisions.md).

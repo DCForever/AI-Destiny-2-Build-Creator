@@ -1,20 +1,13 @@
 ---
 description: Keep DEBUG.md in sync when debug UI, catalog, inventory, or Bungie sync changes
-globs: src/app/debug/**,src/app/api/catalog/**,src/app/api/user/inventory/**,src/app/api/bungie/**,specs/**/quickstart.md,specs/**/contracts/*debug*,specs/**/contracts/inventory*
+globs: web/NextJS/src/app/debug/**,web/NextJS/src/app/api/catalog/**,web/NextJS/src/app/api/user/inventory/**,web/NextJS/src/app/api/bungie/**,specs/**/quickstart.md,specs/**/contracts/*debug*,specs/**/contracts/inventory*,DEBUG.md
 alwaysApply: false
 ---
 
 # Debug documentation
 
-`DEBUG.md` at the repo root is the **canonical operator guide** for `/debug/*` flows, prerequisites, and owned-catalog/inventory chains.
+Root `DEBUG.md` is the **canonical operator guide** for `/debug/*` flows and prerequisites.
 
-When your change affects any of the following, **update `DEBUG.md` in the same commit**:
+**Enforced in CI:** `node scripts/ci/check-debug-docs.mjs` — every `web/NextJS/src/app/debug/*/page.tsx` must appear as `/debug/<name>` in `DEBUG.md`, and `layout.tsx` must `notFound()` in production.
 
-- Debug routes, layout, or page behavior (`src/app/debug/**`)
-- Owned catalog, instance APIs, or sync (`/api/catalog/*`, `/api/user/inventory/*`, `/api/bungie/sync`)
-- Prerequisites (manifest, OAuth, sync steps) or edge-case tables
-- New debug pages or removed routes
-
-Also bump the **Last reviewed** date in `DEBUG.md` when you edit it.
-
-Feature `specs/*/quickstart.md` files stay as scenario checklists; do not duplicate full flow docs there—link to `DEBUG.md` instead when adding cross-cutting prerequisites.
+When your change affects debug routes, owned catalog/inventory/sync, or prerequisites, **update `DEBUG.md` in the same commit** and bump **Last reviewed**. Feature `quickstart.md` files stay scenario checklists — link here for cross-cutting prerequisites.

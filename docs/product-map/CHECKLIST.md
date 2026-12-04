@@ -16,7 +16,7 @@ Use when shipping **user-visible UI** (screens, tabs, modals, flows, gates) or *
 
 ## Do not
 
-- Hand-edit generated `docs/ui-rules/inventory.yaml`, `ui-map.drawio`, or Atlas path blocks
+- Hand-edit generated `docs/ui-rules/inventory.yaml`, `ui-map.drawio`, or Atlas path blocks — `npm run product-map:check-dirty` / `product-map:ci` fails closed
 - Fork DBR/DAC per platform — add `platforms.flutter-windows` (etc.) on the same surface
 
 ## Commands
