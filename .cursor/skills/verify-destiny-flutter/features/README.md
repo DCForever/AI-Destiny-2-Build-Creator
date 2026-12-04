@@ -7,7 +7,7 @@ Index of user-facing journeys for `.cursor/skills/verify-destiny-flutter/`. Ever
 | Apply (DRY-RUN) | [`apply-dry-run.md`](apply-dry-run.md) | `apply-dry-run` | `apply-dry-run` | Proven end-to-end |
 | Fill In | [`fill-in.md`](fill-in.md) | `fill-in` | `fill-in` | Proven end-to-end |
 | Builds library | [`builds-library.md`](builds-library.md) | `builds-library` | `builds-library` | Proven end-to-end |
-| DIM CSV import | [`dim-csv-import.md`](dim-csv-import.md) | `dim-csv-import` | `dim-csv-import` | Blocked at native file picker (reported honestly in Gotchas) |
+| DIM CSV import | [`dim-csv-import.md`](dim-csv-import.md) | `dim-csv-import` | `dim-csv-import` | Types fixture paths into source fields; Browse opens OS picker (avoid under headless Driver) |
 
 ## Adding a new feature
 
