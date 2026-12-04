@@ -6,9 +6,9 @@ Daniel review surface (2026-12-04): every offline entity-store description scann
 
 | Artifact | Path |
 | --- | --- |
-| Table (CSV) | [`coverage-table.csv`](./coverage-table.csv) |
-| Table (Markdown) | [`coverage-table.md`](./coverage-table.md) |
-| Source snapshot (CI input) | [`source-snapshot.json`](./source-snapshot.json) |
+| Table (CSV) | [`coverage-table.csv`](./coverage-table.csv) — full per-item rows |
+| Summary (Markdown) | [`coverage-table.md`](./coverage-table.md) — counts only; points at CSV |
+| Source snapshot (CI input) | [`source-snapshot.json.gz`](./source-snapshot.json.gz) — gzipped for CI diff size |
 | Generator | `web/NextJS/scripts/synergy/generate-coverage-table.mts` |
 | Match logic | `web/NextJS/src/lib/synergies/staticCoverageTable.ts` |
 
@@ -37,7 +37,7 @@ npx tsx scripts/synergy/generate-coverage-table.mts --from-entities
 npx tsx scripts/synergy/generate-coverage-table.mts --check
 ```
 
-CI regenerates from the committed `source-snapshot.json` (no Bungie download) and fails if CSV/MD are stale, if any source row is missing, or if a matched verb fails glossary / element mapping.
+CI regenerates from the committed `source-snapshot.json.gz` (no Bungie download) and fails if CSV/MD are stale, if any source row is missing, or if a matched verb fails glossary / element mapping. Snapshot is gzipped so `git diff` stays under Node’s default `execSync` maxBuffer used by CI gate scripts.
 
 Spot-checks (equality): Rolling Storm `3218042543` → Bolt Charge → Arc; Incandescent `4293542123` → Scorch → Solar.
 

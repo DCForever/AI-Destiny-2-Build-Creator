@@ -18,7 +18,7 @@ const docsDir = join(repoRoot, "docs/synergy");
 const required = [
   "coverage-table.csv",
   "coverage-table.md",
-  "source-snapshot.json",
+  "source-snapshot.json.gz",
   "README.md",
 ];
 

@@ -433,27 +433,11 @@ export function formatStaticCoverageMarkdown(
     }
   }
   lines.push("");
-  lines.push("## Rows");
+  lines.push("## Full rows");
   lines.push("");
   lines.push(
-    "| Category | Item | Hash | Source | Verbs | Elements | Grade | Rule | Description |",
+    "Per-item rows (description + matched verbs) live in [`coverage-table.csv`](./coverage-table.csv) so the Markdown stay reviewable and CI diffs stay under Node `execSync` default maxBuffer.",
   );
-  lines.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
-
-  const sorted = [...rows].sort((a, b) => {
-    const c = a.category.localeCompare(b.category);
-    if (c !== 0) return c;
-    const n = a.name.localeCompare(b.name);
-    if (n !== 0) return n;
-    return a.hash - b.hash;
-  });
-
-  for (const row of sorted) {
-    const desc = row.description.replace(/\|/g, "\\|").replace(/\n/g, " ");
-    lines.push(
-      `| ${row.category} | ${row.name.replace(/\|/g, "\\|")} | ${row.hash} | ${row.source.replace(/\|/g, "\\|")} | ${row.verbsMatched.join("; ") || "—"} | ${row.elements.join("; ") || "—"} | ${row.grade} | ${row.ruleMatched.replace(/\|/g, "\\|")} | ${desc} |`,
-    );
-  }
   lines.push("");
   return lines.join("\n");
 }
