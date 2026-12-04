@@ -102,10 +102,11 @@ void main() {
       expect(changed, <String>[r'D:\picked\armor.csv']);
     });
 
-    testWidgets('typing a path still works without opening the picker',
-        (tester) async {
+    testWidgets(
+        'tapping the field does not open the picker; typing sets the path; '
+        'Browse still opens the picker', (tester) async {
       final controller = TextEditingController();
-      final pick = _FakePicker(r'D:\should-not-appear.csv');
+      final pick = _FakePicker(r'D:\picked\from-browse.csv');
       var last = '';
 
       await tester.pumpWidget(
@@ -126,6 +127,11 @@ void main() {
       );
       await _pumpFrames(tester);
 
+      // Field tap focuses for typing — must not invoke the open-file picker.
+      await tester.tap(find.byKey(const Key('path_field')));
+      await _pumpFrames(tester);
+      expect(pick.calls, 0);
+
       await tester.enterText(
         find.byKey(const Key('path_field')),
         r'D:\typed\path.csv',
@@ -135,6 +141,14 @@ void main() {
       expect(pick.calls, 0);
       expect(controller.text, r'D:\typed\path.csv');
       expect(last, r'D:\typed\path.csv');
+
+      // Browse button remains the only picker trigger.
+      await tester.tap(find.byKey(const Key('path_browse')));
+      await _pumpFrames(tester);
+
+      expect(pick.calls, 1);
+      expect(controller.text, r'D:\picked\from-browse.csv');
+      expect(last, r'D:\picked\from-browse.csv');
     });
   });
 

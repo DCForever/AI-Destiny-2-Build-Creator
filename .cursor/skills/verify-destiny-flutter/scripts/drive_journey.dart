@@ -395,11 +395,12 @@ Future<Map<String, Object?>> _runDimCsvImport({
     of: find.byValueKey('settings_page'),
     matching: find.byType('ListView'),
   );
+  // Small dyScroll avoids overshooting past DIM cards in the Settings ListView.
   await driver.scrollUntilVisible(
     settingsList,
-    find.byValueKey('dim_armor_csv_import_import'),
-    dyScroll: -200,
-    timeout: const Duration(seconds: 15),
+    find.byValueKey('dim_armor_csv_import_source_field'),
+    dyScroll: -80,
+    timeout: const Duration(seconds: 30),
   );
   final beforeStatus =
       await driver.getText(find.byValueKey('dim_armor_csv_import_status'));
@@ -410,7 +411,7 @@ Future<Map<String, Object?>> _runDimCsvImport({
 
   await driver.tap(
     find.byValueKey('dim_armor_csv_import_source_field'),
-    timeout: const Duration(seconds: 5),
+    timeout: const Duration(seconds: 15),
   );
   await driver.enterText(armorCsv);
   await driver.tap(find.byValueKey('dim_armor_csv_import_import'));
@@ -420,13 +421,13 @@ Future<Map<String, Object?>> _runDimCsvImport({
 
   await driver.scrollUntilVisible(
     settingsList,
-    find.byValueKey('dim_weapons_csv_import_import'),
-    dyScroll: -200,
-    timeout: const Duration(seconds: 15),
+    find.byValueKey('dim_weapons_csv_import_source_field'),
+    dyScroll: -80,
+    timeout: const Duration(seconds: 30),
   );
   await driver.tap(
     find.byValueKey('dim_weapons_csv_import_source_field'),
-    timeout: const Duration(seconds: 5),
+    timeout: const Duration(seconds: 15),
   );
   await driver.enterText(weaponsCsv);
   await driver.tap(find.byValueKey('dim_weapons_csv_import_import'));

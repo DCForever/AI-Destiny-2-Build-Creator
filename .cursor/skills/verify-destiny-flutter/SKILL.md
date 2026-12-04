@@ -65,7 +65,7 @@ Available journeys (see [`features/README.md`](features/README.md) for per-featu
 - `apply-dry-run` — opens `builds_row_matrix_0`, asserts target character label (`builds_apply_target_label`), taps `builds_apply_to_character`, asserts `builds_apply_result` (`8 applied, 0 failed`), verifies intercepted dry-run `TransferItem` + `EquipItems` with `network_sent_count == 0` and `mutated_data_files == []`.
 - `fill-in` — opens `builds_row_matrix_0`, taps `builds_fill_in_button`, verifies `builds_optimize_toast`, confirms `fill_in/missing_by_build.json` and `fill_in/optimize_by_build.json` are created with zero Bungie calls.
 - `builds-library` — asserts `builds_count` (`Showing 3 of 3 builds`), filters via `builds_search_field` (`Nezarec` → `Showing 1 of 3 builds`), opens `builds_row_matrix_1`, confirms `builds_detail_view`, navigates back via `builds_detail_back`.
-- `dim-csv-import` — navigates to Settings (`settings_page`), scrolls the `ListView` to the DIM CSV cards, and attempts field tap (currently fails fast on the native GTK file picker modal; see [`features/dim-csv-import.md`](features/dim-csv-import.md)).
+- `dim-csv-import` — navigates to Settings (`settings_page`), scrolls the `ListView` to the DIM CSV cards, types fixture CSV paths into the source fields, imports Armor + Weapons, and asserts `fill_in/` cache files (see [`features/dim-csv-import.md`](features/dim-csv-import.md)).
 
 ### Harness selector rules
 

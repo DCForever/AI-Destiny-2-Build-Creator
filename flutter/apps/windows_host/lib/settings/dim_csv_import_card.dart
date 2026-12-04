@@ -6,8 +6,8 @@ import 'path_file_field.dart';
 
 /// Settings card: path TextField + Browse + Import for DIM Armor or Weapons CSV.
 ///
-/// Browse / field tap opens a native open-file picker (.csv). Picking fills the
-/// path only — Import is still required (no auto-import).
+/// Browse opens a native open-file picker (.csv); the field accepts typed paths.
+/// Picking fills the path only — Import is still required (no auto-import).
 class DimCsvImportCard extends StatefulWidget {
   const DimCsvImportCard({
     super.key,
