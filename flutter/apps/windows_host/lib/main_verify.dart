@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:destiny2_bungie/destiny2_bungie.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
+import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_driver/driver_extension.dart';
 
@@ -28,6 +29,9 @@ import 'theme/flap_theme.dart';
 Future<void> main() async {
   enableFlutterDriverExtension();
   WidgetsFlutterBinding.ensureInitialized();
+  // Offline fonts only — Inter/JetBrains from assets/google_fonts/; Orbitron
+  // from destiny2_ui_flutter fonts:. Blocks fonts.gstatic.com fetch attempts.
+  configureOfflineNeonFonts();
   registerBundledFontLicenses();
 
   final env = Platform.environment;

@@ -1,7 +1,8 @@
 /// Typography metrics + family names — Neon Network / Vex Network Interface.
 ///
-/// Font **binaries are not shipped** here. Hosts may load Orbitron / Inter /
-/// JetBrains Mono later; until then system sans/mono fallbacks are acceptable.
+/// Font **binaries are not shipped** here. Flutter hosts load Orbitron from
+/// `destiny2_ui_flutter` `fonts:` and Inter / JetBrains Mono via google_fonts
+/// assets; until then system sans/mono fallbacks are acceptable.
 library;
 
 /// Display face (module titles, section marks, construct IDs).

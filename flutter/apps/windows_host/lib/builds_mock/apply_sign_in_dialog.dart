@@ -331,6 +331,7 @@ class _ApplySignInDialogState extends State<ApplySignInDialog> {
             ),
           ),
         const SizedBox(height: 20),
+        // Orbitron labelLarge is wider than Inter; keep actions on one row.
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
@@ -340,10 +341,16 @@ class _ApplySignInDialogState extends State<ApplySignInDialog> {
               child: const Text('Cancel'),
             ),
             const SizedBox(width: 8),
-            FilledButton(
-              key: const Key('apply_sign_in_open'),
-              onPressed: _onOpenSignIn,
-              child: const Text(kApplySignInOpenButton),
+            Flexible(
+              child: FilledButton(
+                key: const Key('apply_sign_in_open'),
+                onPressed: _onOpenSignIn,
+                child: const Text(
+                  kApplySignInOpenButton,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
+                ),
+              ),
             ),
           ],
         ),

@@ -36,11 +36,11 @@ void main() {
       expect(theme.colorScheme.primary.toARGB32(), kFlapAccentLight);
       // Neutral charcoal primary (light default)
       expect(kFlapAccentLight, 0xFF1A1A1A);
-      // google_fonts registers Orbitron / Inter faces on the theme.
+      // Orbitron is the bundled display family; Inter still via google_fonts.
       expect(theme.textTheme.titleLarge?.fontFamily, isNotNull);
       expect(
         theme.textTheme.titleLarge!.fontFamily!.toLowerCase(),
-        anyOf(contains('orbitron'), contains('Orbitron')),
+        contains('orbitron'),
       );
       expect(
         theme.textTheme.bodyLarge?.fontFamily?.toLowerCase() ?? '',
