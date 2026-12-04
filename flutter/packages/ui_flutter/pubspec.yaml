@@ -33,3 +33,13 @@ flutter:
     - assets/destiny-icons/weapons/
     - assets/destiny-icons/general/
     - assets/bungie-content/icons/
+    # OFL text next to bundled Orbitron faces (LicenseRegistry is host-side).
+    - assets/fonts/Orbitron-OFL.txt
+  fonts:
+    # Bundled offline — never fetch Orbitron via google_fonts / fonts.gstatic.
+    - family: Orbitron
+      fonts:
+        - asset: assets/fonts/Orbitron-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Orbitron-SemiBold.ttf
+          weight: 600

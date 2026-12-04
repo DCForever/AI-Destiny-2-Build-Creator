@@ -1,14 +1,23 @@
-/// Neon Network type faces via [google_fonts] (Orbitron · Inter · JetBrains Mono).
+/// Neon Network type faces (Orbitron bundled · Inter / JetBrains via [google_fonts]).
 ///
 /// Token family names live in [destiny2_ui_tokens]; this file loads real faces
-/// for Flutter hosts. Web/Jaspr loads the same stacks via Google Fonts CSS.
+/// for Flutter hosts. Orbitron is declared in this package's `fonts:` (no
+/// runtime fetch). Web/Jaspr loads the same stacks via Google Fonts CSS.
 library;
 
 import 'package:destiny2_ui_tokens/destiny2_ui_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Display / module titles (Orbitron).
+/// Disables google_fonts HTTP fetches (Orbitron is bundled; Inter / JetBrains
+/// Mono must be present under the host's `assets/google_fonts/`).
+///
+/// Call once after [WidgetsFlutterBinding.ensureInitialized] in host mains.
+void configureOfflineNeonFonts() {
+  GoogleFonts.config.allowRuntimeFetching = false;
+}
+
+/// Display / module titles (bundled Orbitron — see package `fonts:`).
 TextStyle neonDisplay({
   Color? color,
   double? fontSize,
@@ -18,7 +27,8 @@ TextStyle neonDisplay({
   TextDecoration? decoration,
   double? height,
 }) {
-  return GoogleFonts.orbitron(
+  return TextStyle(
+    fontFamily: kFontDisplay,
     color: color,
     fontSize: fontSize ?? kTypeHeadline.fontSize,
     fontWeight: fontWeight ?? FontWeight.w600,
@@ -113,9 +123,8 @@ TextTheme neonTextTheme({
   );
 }
 
-/// Resolved family names after Google Fonts registration (for ThemeData.fontFamily).
+/// Resolved family names (for ThemeData.fontFamily).
 String get neonBodyFontFamily => GoogleFonts.inter().fontFamily ?? kFontBody;
-String get neonDisplayFontFamily =>
-    GoogleFonts.orbitron().fontFamily ?? kFontDisplay;
+String get neonDisplayFontFamily => kFontDisplay;
 String get neonMonoFontFamily =>
     GoogleFonts.jetBrainsMono().fontFamily ?? kFontMono;

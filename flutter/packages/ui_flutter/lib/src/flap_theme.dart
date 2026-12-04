@@ -15,7 +15,7 @@ typedef FlapThemeCustomize = ThemeData Function(
 ///
 /// - Colors from pure [FlapColorTokens] (not `ColorScheme.fromSeed`).
 /// - Full roles on [FlapPalette] extension (status lamps, element ink).
-/// - Orbitron · Inter · JetBrains Mono via [google_fonts] ([neonTextTheme]).
+/// - Orbitron (bundled) · Inter / JetBrains Mono via [google_fonts] ([neonTextTheme]).
 /// - Square elevation-0 cards; grey hairline structure; charcoal/grey for focus/CTA.
 ThemeData buildFlapThemeBase({
   Brightness brightness = Brightness.light,

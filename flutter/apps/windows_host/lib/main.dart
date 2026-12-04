@@ -1,3 +1,4 @@
+import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_driver/driver_extension.dart';
 
@@ -37,6 +38,9 @@ Future<void> main() async {
   }
 
   WidgetsFlutterBinding.ensureInitialized();
+  // Inter / JetBrains Mono load from assets/google_fonts/; Orbitron is bundled
+  // via destiny2_ui_flutter fonts:. Never hit fonts.gstatic.com at runtime.
+  configureOfflineNeonFonts();
   registerBundledFontLicenses();
 
   // sqlite3 3.x registers native SQLite via Dart build hooks (no flutter_libs).
