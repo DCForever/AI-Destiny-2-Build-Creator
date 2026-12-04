@@ -4,7 +4,7 @@
 
 > **Maintenance (required):** Update this file in the same change whenever you modify debug routes, prerequisites, owned-catalog/inventory flows, sync behavior, or related APIs. Feature `quickstart.md` files are scenario checklists; **this file is the single consolidated reference.**
 
-**Last reviewed:** 2026-07-14 (feature 026 armor set optimizer)
+**Last reviewed:** 2026-12-04 (agent-docs prune: route inventory CI + nest paths)
 
 ---
 
@@ -12,9 +12,10 @@
 
 | Rule | Behavior |
 |------|----------|
-| Environment | `NODE_ENV` must **not** be `production` — all `/debug/*` return **404** in production (`src/app/debug/layout.tsx`). |
+| Environment | `/debug/*` returns **404** in production. **Enforced:** `notFound()` in `web/NextJS/src/app/debug/layout.tsx` + `node scripts/ci/check-debug-docs.mjs`. |
 | Authentication | Signed-in Bungie session required — unsigned users redirect to `/api/auth/login`. |
 | APIs | `/api/user/*` and owned catalog scope use the same session as debug pages. |
+| Route inventory | Every `web/NextJS/src/app/debug/*/page.tsx` must appear as `/debug/<name>` in this file (same CI check). |
 
 ---
 
@@ -23,9 +24,11 @@
 ### 1. Start the app
 
 ```bash
+cd web/NextJS
 npm install
 cp .env.local.example .env.local   # fill values
 npm run dev                        # http://localhost:3000
+# or from monorepo root: npm run dev
 ```
 
 ### 2. Refresh manifest (required for catalog, perks, most APIs)
@@ -79,18 +82,22 @@ Sign in before refreshing manifest if you want the one-step manifest + inventory
 
 ## Debug routes
 
-Nav: header on every debug page (`src/app/debug/layout.tsx`).
+Nav: header on every debug page (`web/NextJS/src/app/debug/layout.tsx`).
 
 | Route | Purpose | Primary APIs |
 |-------|---------|--------------|
-| [`/debug/sets`](src/app/debug/sets/page.tsx) | Set CRUD, concept tags, slot items, `confirmReplace` on slot conflict, **instance disambiguation carousel** (owned copies with Tier/stats/set-bonus or weapon perks), **per-copy weapon perk grid** (DIM-style columns from instance capture), **armor optimizer** (026): manual optimize, constraints editor, on-open improvement check, materialize / apply-in-place | `/api/user/sets`, `/api/concept-tags`, `/api/catalog/{weapons,armor}`, `/api/user/inventory/instances`, `/api/user/inventory/instances/:instanceId/perk-grid`, `/api/bungie/sync`, `/api/user/armor/optimize`, `/api/user/armor/optimize/materialize`, `/api/user/sets/:id/optimize`, `/api/user/sets/:id/apply-combination` |
-| [`/debug/builds`](src/app/debug/builds/page.tsx) | Build pipeline UI: exotic armor/weapon lookup, explicit synergies, structured subclass, variant selection, set attach/detach, suggestions, compare, **armor optimizer** (026): create-sets-from-build, optimize + materialize, soft improvement suggestions | `/api/user/builds`, variants, `/api/manifest/search`, suggest-*, `/api/user/builds/:id/create-sets`, `/api/user/armor/optimize`, `/api/user/armor/optimize/materialize`, `/api/user/armor/improvement-suggestions` |
-| [`/debug/synergies`](src/app/debug/synergies/page.tsx) | Synergy CRUD with auto-generated names, sub-type pickers, catalog-backed link search, description preview | `/api/user/synergies`, `/api/catalog/synergy-pickers/*` |
-| [`/debug/catalog`](src/app/debug/catalog/page.tsx) | Catalog browse (`scope=all\|owned`), owned instance drill-down, weapon synergy badges, synergy reverse lookup, direct instance API panel | `/api/catalog/weapons`, `/api/catalog/armor`, `/api/user/inventory/instances`, `/api/user/synergies/by-target` |
-| [`/debug/suggestions`](src/app/debug/suggestions/page.tsx) | Roll / set / synergy suggestion requests | `/api/user/suggestions/rolls`, build suggest endpoints |
-| [`/debug/loadouts`](src/app/debug/loadouts/page.tsx) | Loadout list exotic armor/weapon filter query builder (API verification) | `/api/user/loadouts` |
+| [`/debug/sets`](web/NextJS/src/app/debug/sets/page.tsx) | Set CRUD, concept tags, slot items, `confirmReplace` on slot conflict, **instance disambiguation carousel** (owned copies with Tier/stats/set-bonus or weapon perks), **per-copy weapon perk grid** (DIM-style columns from instance capture), **armor optimizer** (026): manual optimize, constraints editor, on-open improvement check, materialize / apply-in-place | `/api/user/sets`, `/api/concept-tags`, `/api/catalog/{weapons,armor}`, `/api/user/inventory/instances`, `/api/user/inventory/instances/:instanceId/perk-grid`, `/api/bungie/sync`, `/api/user/armor/optimize`, `/api/user/armor/optimize/materialize`, `/api/user/sets/:id/optimize`, `/api/user/sets/:id/apply-combination` |
+| [`/debug/builds`](web/NextJS/src/app/debug/builds/page.tsx) | Build pipeline UI: exotic armor/weapon lookup, explicit synergies, structured subclass, variant selection, set attach/detach, suggestions, compare, **armor optimizer** (026): create-sets-from-build, optimize + materialize, soft improvement suggestions | `/api/user/builds`, variants, `/api/manifest/search`, suggest-*, `/api/user/builds/:id/create-sets`, `/api/user/armor/optimize`, `/api/user/armor/optimize/materialize`, `/api/user/armor/improvement-suggestions` |
+| [`/debug/synergies`](web/NextJS/src/app/debug/synergies/page.tsx) | Synergy CRUD with auto-generated names, sub-type pickers, catalog-backed link search, description preview | `/api/user/synergies`, `/api/catalog/synergy-pickers/*` |
+| [`/debug/catalog`](web/NextJS/src/app/debug/catalog/page.tsx) | Catalog browse (`scope=all\|owned`), owned instance drill-down, weapon synergy badges, synergy reverse lookup, direct instance API panel | `/api/catalog/weapons`, `/api/catalog/armor`, `/api/user/inventory/instances`, `/api/user/synergies/by-target` |
+| [`/debug/suggestions`](web/NextJS/src/app/debug/suggestions/page.tsx) | Roll / set / synergy suggestion requests | `/api/user/suggestions/rolls`, build suggest endpoints |
+| [`/debug/loadouts`](web/NextJS/src/app/debug/loadouts/page.tsx) | Loadout list exotic armor/weapon filter query builder (API verification) | `/api/user/loadouts` |
+| [`/debug/llm-propose`](web/NextJS/src/app/debug/llm-propose/page.tsx) | LLM propose-for-confirm synergy/evidence pass (operator) | `/api/user/*` LLM propose endpoints |
+| [`/debug/synergy-gaps`](web/NextJS/src/app/debug/synergy-gaps/page.tsx) | Synergy gap scan / coverage operator tools | synergy gap APIs |
 
 Each page: HTML forms → JSON request/response panels. No production design system.
+
+Nav source of truth: `web/NextJS/src/app/debug/layout.tsx`.
 
 ---
 
@@ -346,8 +353,9 @@ Contract reference: [`specs/_archive/product/001-build-sets-synergies/contracts/
 
 | Area | Path |
 |------|------|
-| Debug layout + auth | `src/app/debug/layout.tsx` |
-| Owned catalog auth helper | `src/app/api/catalog/_ownedFilter.ts` |
-| Inventory sync | `src/app/api/bungie/sync/route.ts` |
-| Instance domain | `src/lib/inventory/instances/` |
-| SQLite | `.cache/app.db` (single-process local only) |
+| Debug layout + auth | `web/NextJS/src/app/debug/layout.tsx` |
+| Owned catalog auth helper | `web/NextJS/src/app/api/catalog/_ownedFilter.ts` |
+| Inventory sync | `web/NextJS/src/app/api/bungie/sync/route.ts` |
+| Instance domain | `web/NextJS/src/lib/inventory/instances/` |
+| SQLite | `web/NextJS/.cache/app.db` (single-process local only) |
+| Docs↔routes CI | `scripts/ci/check-debug-docs.mjs` |

@@ -10,147 +10,24 @@ This directory holds **pure and host-shared Dart packages** for the multiplatfor
 
 ## Layout
 
-```text
-pubspec.yaml              # workspace root + Melos 7+ `melos:` scripts
-melos.yaml                # pointer only (config lives in pubspec.yaml)
-analysis_options.yaml     # shared analyzer defaults
-apps/
-  widgetbook/             # Widgetbook isolation app — destiny2_widgetbook (not a product host)
-  windows_host/           # Flutter Windows shell (DART-019…039) — destiny2_windows_host
-    lib/
-      main.dart           # BUNGIE_API_KEY / BUNGIE_CLIENT_ID / BUNGIE_REDIRECT_URI defines
-      host_bootstrap.dart # StorageRoot + single AppDatabase + ManifestRefreshApi + OfflineCatalog + OAuth session
-      auth/               # DART-023: TokenStore, loopback callback, WindowsOAuthSession
-      catalog/            # Offline catalog browse (DART-020/026)
-      sets/               # DART-030: Sets library dual-pane + catalog slot picker
-      synergies/          # DART-031: Synergy library dual-pane + evidence links (designation immutable)
-      settings/           # Manifest status + OAuth account card (sign-in/out)
-      loadouts/           # DART-055: In-Game Loadouts (Bungie component 206)
-      theme/              # DART-029: Flap theme stub
-  mobile_host/            # Flutter Android+iOS shell (DART-040/041) — destiny2_mobile_host
-    lib/
-      main.dart           # optional BUNGIE_API_KEY; never CLIENT_SECRET
-      host_bootstrap.dart # StorageRoot + single AppDatabase + ManifestRefreshApi
-      app.dart            # bottom nav Builds|Settings + Focus Swap nested navigator
-      builds/             # list + reduced-density compose sheets
-      settings/           # path + manifest status
-      theme/              # Matte Flap theme
-  web_host/               # Jaspr web shell (DART-042) — destiny2_web_host (NOT root workspace member)
-    lib/
-      main.client.dart    # client SPA entry (jaspr mode: client)
-      app.dart            # shell + jaspr_router (Settings primary + /loadouts DART-055)
-      pages/              # Hello Settings stub
-      loadouts/           # DART-055: In-Game Loadouts route page
-      theme/              # CSS vars from destiny2_ui_tokens
-    # Resolve with: cd apps/web_host && dart pub get  (Jaspr analyzer vs Flutter meta pin)
+Filesystem layout is the SSoT (`flutter/pubspec.yaml` workspace + each package `pubspec.yaml`). Compact map:
 
-packages/
-  README.md               # this file
-  ui_tokens/              # pure Matte Flap tokens + FlapBoard contracts (DART-029)
-  ui_flutter/             # Flutter-only ThemeExtension + board kit (Windows/mobile only)
-  domain/                 # pure domain (models + evaluators)
-    pubspec.yaml          # package name: destiny2_domain
-    lib/
-      destiny2_domain.dart
-      src/
-        smoke.dart
-        models/           # DART-002 pure DTOs (+ DART-035 combination response types)
-        evaluators/       # DART-003+ pure evaluators (+ DART-035 optimize pipeline)
-    test/
-  sandbox_data/           # pure static sandbox tables (DART-009)
-    pubspec.yaml          # package name: destiny2_sandbox_data
-    lib/
-      destiny2_sandbox_data.dart
-      src/                # stat benefits, verbs, champions, …
-    test/
-  storage/                # StorageRoot paths (DART-012) — not pure
-    pubspec.yaml          # package name: destiny2_storage
-    lib/
-      destiny2_storage.dart
-      src/
-        storage_root.dart
-        version_dir.dart
-    test/
-  db/                     # Drift schema + library/inventory repos (DART-013–016) — not pure
-    pubspec.yaml          # package name: destiny2_db
-    lib/
-      destiny2_db.dart
-      src/
-        tables.dart
-        app_database.dart
-        schema_notes.dart
-        repos/            # DART-015 library CRUD; DART-016 inventory
-    test/
-  manifest/               # Entity stores + MVP extractors + Windows refresh + offline catalog (DART-017–020)
-    pubspec.yaml          # package name: destiny2_manifest
-    lib/
-      destiny2_manifest.dart
-      src/
-        entity_cache.dart
-        catalog/          # DART-020 facets + OfflineCatalog (no inventory)
-        manifest_service.dart   # BungieManifestService download/status
-        manifest_refresh.dart   # WindowsManifestRefresh status/isStale/refresh
-        isolate_rebuild.dart    # rebuild off UI isolate
-        extractors/       # weapons, exotic-armor, aspects, fragments, abilities, mods
-        adapters/         # hard constraints adapters
-        item_resolver.dart
-        perk_validator.dart
-    test/
-  bungie/                 # Shared Bungie Platform HTTP + Public+PKCE OAuth + profile sync (DART-021/022/024)
-    pubspec.yaml          # package name: destiny2_bungie
-    lib/
-      destiny2_bungie.dart
-      src/
-        bungie_http_client.dart   # getJson/postJson + X-API-Key
-        bungie_envelope.dart      # ErrorCode unwrap
-        bungie_errors.dart        # typed exceptions
-        rate_limit.dart           # RateLimitSignal + hooks
-        http_transport.dart       # injectable transport + default HttpClient
-        oauth/                    # DART-022 Public+PKCE (no client_secret)
-          bungie_oauth_client.dart
-          bungie_tokens.dart
-          pkce.dart
-          oauth_state.dart
-          redirect_uri_config.dart
-        profile/                  # DART-024 memberships + GetProfile inventory parse
-        sync/                     # DART-024 full-replace into Drift + 60s freshness
-    test/
-  app/                    # In-process application use cases (DART-027/028/035+) — destiny2_app
-    pubspec.yaml          # package name: destiny2_app
-    lib/
-      destiny2_app.dart
-      src/
-        set_use_cases.dart        # set/synergy library CRUD orchestration
-        synergy_use_cases.dart
-        attachment_use_cases.dart # prepareAttachments + replace-by-type
-        build_use_cases.dart      # DART-028 build create/update + identity hard gates
-        variant_use_cases.dart    # DART-028 variant save + validateVariantSave order
-        coverage_use_cases.dart   # DART-028 soft coverage query (never blocks)
-        hard_gates.dart           # identity + equipment hard gate orchestration
-        hard_gate_ports.dart      # injectable manifest/sandbox ports
-        optimizer_isolate.dart    # DART-035 Isolate.run optimize (UI-thread safe)
-        optimizer_use_cases.dart  # DART-035 confirm-only materialize / apply-in-place
-        mappers.dart              # db records → pure domain models
-        errors.dart
-    test/
-  ui_tokens/              # Matte Flap Ledger tokens + FlapBoard layout contracts (DART-029)
-    pubspec.yaml          # package name: destiny2_ui_tokens (SDK only)
-    README.md             # documented tokens + anti-rules
-    lib/
-      destiny2_ui_tokens.dart
-      src/
-        colors.dart               # dark/light + element ARGB
-        spacing.dart
-        radii.dart                # square board (all 0)
-        typography.dart           # family names + metrics
-        flap_board_layout.dart    # rail 320, gap 0, column templates
-    test/
+```text
+flutter/
+  pubspec.yaml            # Melos workspace root
+  apps/{windows_host,mobile_host,web_host,widgetbook}/
+  packages/{domain,sandbox_data,storage,db,manifest,bungie,app,ui_tokens,ui_flutter}/
+  tool/                   # P0 / purity / cutover gates
 ```
+
+`web_host` is **not** a root workspace member (Jaspr analyzer vs Flutter `meta` pin) — resolve with `cd apps/web_host && dart pub get`.
+
+**Purity:** `domain` + `sandbox_data` SDK-only at runtime — **enforced** by `dart run tool/pure_package_graph_guard.dart` (`tool/pure_packages.dart`). Soft tables never auto-apply / hard-block.
 
 | Package path | Pub name | Role | Allowed deps |
 | ------------ | -------- | ---- | ------------ |
-| `packages/domain` | `destiny2_domain` | Pure domain library (models DART-002; evaluators DART-003+) | **SDK only** at runtime; `test` / pure lints as dev_dependencies. **No** Flutter, Jaspr, Drift, http, path_provider, or other IO/UI packages. |
-| `packages/sandbox_data` | `destiny2_sandbox_data` | Pure static sandbox constants (stat benefits, synergy verbs, exotic ability requirements, archetypes, champion counters, vocabularies) | **SDK only** at runtime. Soft display tables only — never auto-apply / hard-block. |
+| `packages/domain` | `destiny2_domain` | Pure domain library (models DART-002; evaluators DART-003+) | **SDK only** (graph guard). |
+| `packages/sandbox_data` | `destiny2_sandbox_data` | Pure static sandbox constants | **SDK only** (graph guard). Soft display only. |
 | `packages/storage` | `destiny2_storage` | **StorageRoot** app-support path layout (DART-012). Not pure — may use `dart:io` for `ensureLayout`. | `path` (+ SDK). Hosts inject path_provider application-support path; package does **not** depend on Flutter/path_provider. **Not** in P0 pure graph guard list. |
 | `packages/db` | `destiny2_db` | Drift SQLite **schema + migrations + library/inventory repos** (users, inventory, sets, synergies, builds/variants, attachments). schemaVersion 1 create-all (DART-013); ensure* upgrades on open (DART-014); builds/sets/synergies/variants CRUD (DART-015); inventory full-replace + sync meta + busy lock (DART-016). | `drift`, `sqlite3`, `path`. **Not** pure. |
 | `packages/manifest` | `destiny2_manifest` | **Entity store reader + MVP extractors** (DART-017) + **Windows manifest refresh** (DART-018) + **offline catalog facets/browse** (`filterCatalogClient`, `OfflineCatalog`) (DART-020). Offline JSON under StorageRoot; no inventory. | `destiny2_storage`, `destiny2_domain`, `path`. **Not** pure (`dart:io`, `dart:isolate`). Public API key host-injected only; no CLIENT_SECRET. |

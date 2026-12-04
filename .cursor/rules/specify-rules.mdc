@@ -3,7 +3,7 @@ alwaysApply: true
 ---
 
 <!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
-at specs/dart-069-nest-flutter-workspace/plan.md
+Monorepo nest + Spec Kit pointers: read root `AGENTS.md` (layout enforced by
+`scripts/ci/check-monorepo-layout.mjs`). Live Spec Kit under `specs/`; shipped
+history in `specs/_archive/` — do not extend archives. Config: `.specify/`.
 <!-- SPECKIT END -->
