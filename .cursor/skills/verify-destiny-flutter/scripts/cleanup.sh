@@ -3,6 +3,9 @@ set -euo pipefail
 
 # Cleans up ONLY the exact PIDs launched by launch.sh (never kills by process name).
 # Preserves evidence directory intact and confirms evidence survives cleanup.
+# When --remove-data-dir is passed, deletes DATA_DIR ONLY if it is a real
+# directory (not a symlink), resolves under ${TMPDIR:-/tmp}/verify-destiny.*,
+# and holds a .verify-destiny-owned regular file matching SESSION_ID.
 #
 # Usage: cleanup.sh --state-dir <dir> [--remove-data-dir]
 
@@ -75,8 +78,52 @@ for pidfile in "$STATE_DIR/app.pid" "$STATE_DIR/flutter.pid" "$STATE_DIR/stdin_k
   fi
 done
 
-if [[ "$REMOVE_DATA_DIR" -eq 1 && -n "${DATA_DIR:-}" && -d "$DATA_DIR" ]]; then
-  rm -rf "$DATA_DIR"
+if [[ "$REMOVE_DATA_DIR" -eq 1 ]]; then
+  if [[ -z "${DATA_DIR:-}" || -z "${SESSION_ID:-}" ]]; then
+    echo "REFUSE: missing DATA_DIR or SESSION_ID in session.env; deleting nothing." >&2
+    exit 1
+  fi
+  if [[ -L "$DATA_DIR" ]]; then
+    echo "REFUSE: DATA_DIR is a symlink ($DATA_DIR); deleting nothing." >&2
+    exit 1
+  fi
+  if [[ ! -d "$DATA_DIR" ]]; then
+    echo "REFUSE: DATA_DIR is not an existing directory ($DATA_DIR); deleting nothing." >&2
+    exit 1
+  fi
+
+  SAFE_TMP_ROOT="$(realpath -e "${TMPDIR:-/tmp}" 2>/dev/null || true)"
+  if [[ -z "$SAFE_TMP_ROOT" || "$SAFE_TMP_ROOT" == "/" ]]; then
+    echo "REFUSE: unsafe TMPDIR root '$SAFE_TMP_ROOT'; deleting nothing." >&2
+    exit 1
+  fi
+
+  REAL_DATA_DIR="$(realpath -e "$DATA_DIR" 2>/dev/null || true)"
+  if [[ -z "$REAL_DATA_DIR" || "$REAL_DATA_DIR" == "/" ]]; then
+    echo "REFUSE: could not resolve DATA_DIR ($DATA_DIR); deleting nothing." >&2
+    exit 1
+  fi
+
+  DATA_PARENT="$(dirname "$REAL_DATA_DIR")"
+  DATA_BASE="$(basename "$REAL_DATA_DIR")"
+  if [[ "$DATA_PARENT" != "$SAFE_TMP_ROOT" ]] || [[ ! "$DATA_BASE" =~ ^verify-destiny\.[A-Za-z0-9._-]+$ ]]; then
+    echo "REFUSE: DATA_DIR ($REAL_DATA_DIR) is outside allowed prefix ${SAFE_TMP_ROOT}/verify-destiny.*; deleting nothing." >&2
+    exit 1
+  fi
+
+  MARKER="$REAL_DATA_DIR/.verify-destiny-owned"
+  if [[ -L "$MARKER" || ! -f "$MARKER" ]]; then
+    echo "REFUSE: missing or non-regular ownership marker ($MARKER); deleting nothing." >&2
+    exit 1
+  fi
+
+  MARKER_ID="$(tr -d '\r\n' < "$MARKER")"
+  if [[ -z "$MARKER_ID" || "$MARKER_ID" != "$SESSION_ID" ]]; then
+    echo "REFUSE: ownership marker session id mismatch for $REAL_DATA_DIR; deleting nothing." >&2
+    exit 1
+  fi
+
+  rm -rf -- "$REAL_DATA_DIR"
 fi
 
 # Confirm evidence directory survives cleanup (when set).

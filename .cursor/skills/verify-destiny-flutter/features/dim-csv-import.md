@@ -21,10 +21,9 @@ Seed mode: `dim-csv-import` (places source CSVs under `$DATA_DIR/seed_sources/di
 ```bash
 SKILL=".cursor/skills/verify-destiny-flutter"
 STATE="/tmp/verify-state-dim-csv"
-DATA="/tmp/verify-data-dim-csv"
 EVIDENCE="/opt/cursor/artifacts/verify-dim-csv-import"
 
-"$SKILL/scripts/launch.sh" --state-dir "$STATE" --data-dir "$DATA" --evidence-dir "$EVIDENCE" --mode dim-csv-import
+"$SKILL/scripts/launch.sh" --state-dir "$STATE" --evidence-dir "$EVIDENCE" --mode dim-csv-import
 "$SKILL/scripts/doctor.sh" --state-dir "$STATE"
 "$SKILL/scripts/drive.sh" --state-dir "$STATE" --journey dim-csv-import
 "$SKILL/scripts/cleanup.sh" --state-dir "$STATE" --remove-data-dir

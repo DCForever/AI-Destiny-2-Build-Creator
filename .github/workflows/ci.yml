@@ -47,6 +47,12 @@ jobs:
       - name: Keep DEBUG.md routes + production 404 gate in sync
         run: node scripts/ci/check-debug-docs.mjs
 
+      - name: Self-test verify-destiny-flutter ownership guards
+        run: bash .cursor/skills/verify-destiny-flutter/scripts/test_ownership_guards.sh
+
+      - name: Ban main_verify entrypoint in workflows and release scripts
+        run: '! git grep -nE "$(printf "%s_%s\\.%s" main verify dart)" -- .github scripts flutter/tool web/NextJS/scripts ":!.cursor/skills/verify-destiny-flutter/**"'
+
   weakened-tests:
     name: weakened-test heuristic
     runs-on: ubuntu-latest

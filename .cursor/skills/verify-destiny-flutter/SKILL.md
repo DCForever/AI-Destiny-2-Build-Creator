@@ -9,23 +9,21 @@ End-to-end verification harness for `flutter/apps/windows_host` (`destiny2_windo
 
 ## Hard Safety Guarantees
 
-- **Zero live Bungie network traffic:** `lib/main_verify.dart` installs a fail-closed `HttpOverrides.global` that rejects and logs every non-loopback HTTP/HTTPS connection, and injects a dry-run `BungieHttpTransport` into the real production `HttpBungieProfileClient` + `HttpBungieWriteClient` via `HostBootstrap.open(...)`.
+- **Zero live Bungie network traffic:** `lib/main_verify.dart` installs a fail-closed `HttpOverrides.global` that rejects and logs every non-loopback HTTP/HTTPS connection and forces `followRedirects = false` on loopback requests, and injects a dry-run `BungieHttpTransport` into the real production `HttpBungieProfileClient` + `HttpBungieWriteClient` via `HostBootstrap.open(...)`.
 - **Zero Bungie writes:** `TransferItem`, `EquipItem`, `EquipItems`, and `InsertSocketPlugFree` are intercepted at `BungieHttpTransport` before any socket opens (`network_sent: false`) and recorded as JSONL in `verify_audit.jsonl`.
-- **Zero OAuth secrets or user data:** Auth uses in-memory `MemoryTokenStore` + `MemoryClientCredentialStore` with non-secret synthetic tokens, and `StorageRoot` is pinned to an isolated temporary `VERIFY_DATA_DIR` seeded from `.cursor/skills/verify-destiny-flutter/fixtures/`. Never point `VERIFY_DATA_DIR` at a developer's real AppData/home directory.
+- **Zero OAuth secrets or user data:** Auth uses in-memory `MemoryTokenStore` + `MemoryClientCredentialStore` with non-secret synthetic tokens, and `StorageRoot` is pinned to an isolated temp dir created by `launch.sh` under `${TMPDIR:-/tmp}/verify-destiny.XXXXXX` stamped with `.verify-destiny-owned`. Both `main_verify.dart` and `cleanup.sh` refuse any directory lacking a valid ownership marker. Never point `VERIFY_DATA_DIR` at a developer's real AppData/home directory.
 
 ## Launch
 
-Start from an empty data directory (seeded automatically by `launch.sh` via `seed-data.sh`). `launch.sh` builds the Linux debug binary if needed, starts an isolated `Xvfb` display, launches `flutter run -d linux -t lib/main_verify.dart`, waits for the VM Service URI, and **does not succeed until the app is actually usable** (`check_driver_ready.dart` confirms `driver.checkHealth() == ok` AND `host_nav_rail` is present).
+`launch.sh` creates a fresh isolated data directory via `mktemp -d "${TMPDIR:-/tmp}/verify-destiny.XXXXXX"` (or refuses any caller `--data-dir` that already exists or sits outside that prefix), seeds it via `seed-data.sh`, writes the session ID to `.verify-destiny-owned`, starts an isolated `Xvfb` display, launches `flutter run -d linux -t lib/main_verify.dart`, waits for the VM Service URI, and **does not succeed until the app is actually usable** (`check_driver_ready.dart` confirms `driver.checkHealth() == ok` AND `host_nav_rail` is present).
 
 ```bash
 SKILL=".cursor/skills/verify-destiny-flutter"
 STATE="/tmp/verify-state-apply"
-DATA="/tmp/verify-data-apply"
 EVIDENCE="/opt/cursor/artifacts/verify-apply-dry-run"
 
 "$SKILL/scripts/launch.sh" \
   --state-dir "$STATE" \
-  --data-dir "$DATA" \
   --evidence-dir "$EVIDENCE" \
   --mode apply-dry-run
 ```
@@ -107,6 +105,8 @@ Mocks/stubs are permitted **only** at existing production boundaries (`BungieHtt
 
 Kill **only** the exact PIDs recorded in `$STATE/session.env` (`app_pid`, `wrapper_pid`, `xvfb_pid`, plus children of `wrapper_pid`). **Never** kill processes by name (`pkill`/`killall`). Evidence under `--evidence-dir` is intentionally preserved.
 
+When `--remove-data-dir` is passed, `cleanup.sh` deletes `DATA_DIR` **only** if it is a real directory (not a symlink), resolves via `realpath` under `${TMPDIR:-/tmp}/verify-destiny.*`, and contains a non-symlink `.verify-destiny-owned` file matching `SESSION_ID`. Otherwise it refuses, exits non-zero, and deletes nothing.
+
 ```bash
 "$SKILL/scripts/cleanup.sh" --state-dir "$STATE" --remove-data-dir
 ```
@@ -128,10 +128,11 @@ All helper scripts live under `.cursor/skills/verify-destiny-flutter/scripts/` a
 | Script | Invocation | Purpose |
 | --- | --- | --- |
 | `seed-data.sh` | `.cursor/skills/verify-destiny-flutter/scripts/seed-data.sh <empty-data-dir> [apply-dry-run\|fill-in\|builds-library\|dim-csv-import]` | Populates an isolated empty `VERIFY_DATA_DIR` from `fixtures/` without touching real user paths. |
-| `launch.sh` | `.cursor/skills/verify-destiny-flutter/scripts/launch.sh --state-dir <dir> --data-dir <dir> --evidence-dir <dir> [--mode <mode>] [--timeout 120]` | Seeds data if empty, starts isolated Xvfb, builds & runs `lib/main_verify.dart`, waits for `check_driver_ready.dart`, writes `$STATE/session.env`. |
+| `launch.sh` | `.cursor/skills/verify-destiny-flutter/scripts/launch.sh --state-dir <dir> --evidence-dir <dir> [--data-dir <nonexistent-path>] [--mode <mode>] [--timeout 120]` | Creates isolated data dir under `${TMPDIR:-/tmp}/verify-destiny.*` (or refuses existing path), seeds data, stamps `.verify-destiny-owned`, starts Xvfb, runs `lib/main_verify.dart`, waits for `check_driver_ready.dart`, writes `$STATE/session.env`. |
 | `doctor.sh` | `.cursor/skills/verify-destiny-flutter/scripts/doctor.sh --state-dir <dir>` | Read-only check: processes alive, binary matches repo, VM Service port owned by session tree, Flutter Driver healthy, audit log clean. |
 | `drive.sh` | `.cursor/skills/verify-destiny-flutter/scripts/drive.sh --state-dir <dir> --journey <apply-dry-run\|fill-in\|builds-library\|dim-csv-import>` | Drives the named journey via `drive_journey.dart` and writes screenshots + `<journey>_report.json` to `$EVIDENCE_DIR`. |
-| `cleanup.sh` | `.cursor/skills/verify-destiny-flutter/scripts/cleanup.sh --state-dir <dir> [--remove-data-dir]` | Kills only PIDs in `$STATE/session.env`, removes `$STATE` (and `$DATA` if requested), and verifies evidence files survive. |
+| `cleanup.sh` | `.cursor/skills/verify-destiny-flutter/scripts/cleanup.sh --state-dir <dir> [--remove-data-dir]` | Kills only PIDs in `$STATE/session.env`, removes `DATA_DIR` only if real dir under `${TMPDIR:-/tmp}/verify-destiny.*` with matching `.verify-destiny-owned`, and verifies evidence files survive. |
+| `test_ownership_guards.sh` | `.cursor/skills/verify-destiny-flutter/scripts/test_ownership_guards.sh` | Self-test (also run in CI) proving `cleanup.sh` refuses `$HOME`, `/`, repo root, unmarked dir, symlink, and wrong session id, and `launch.sh` refuses non-empty existing dirs. |
 | `check_driver_ready.dart` | `dart run --packages=flutter/.dart_tool/package_config.json .cursor/skills/verify-destiny-flutter/scripts/check_driver_ready.dart <vm-service-url> [timeout-sec]` | Connects via `FlutterDriver.connect`, checks `health == ok` and `host_nav_rail`. |
 | `drive_journey.dart` | `dart run --packages=flutter/.dart_tool/package_config.json .cursor/skills/verify-destiny-flutter/scripts/drive_journey.dart <vm-url> <journey> <data-dir> <evidence-dir> <audit-log>` | Executes user-POV Flutter Driver steps, captures screenshots, diffs `VERIFY_DATA_DIR`, and parses `verify_audit.jsonl`. |
 

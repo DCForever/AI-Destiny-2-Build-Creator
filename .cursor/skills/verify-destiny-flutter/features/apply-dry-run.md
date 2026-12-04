@@ -22,10 +22,9 @@ Seed mode: `apply-dry-run` (copies `warlock_matrix.json`, `dim_armor_inventory.c
 ```bash
 SKILL=".cursor/skills/verify-destiny-flutter"
 STATE="/tmp/verify-state-apply"
-DATA="/tmp/verify-data-apply"
 EVIDENCE="/opt/cursor/artifacts/verify-apply-dry-run"
 
-"$SKILL/scripts/launch.sh" --state-dir "$STATE" --data-dir "$DATA" --evidence-dir "$EVIDENCE" --mode apply-dry-run
+"$SKILL/scripts/launch.sh" --state-dir "$STATE" --evidence-dir "$EVIDENCE" --mode apply-dry-run
 "$SKILL/scripts/doctor.sh" --state-dir "$STATE"
 "$SKILL/scripts/drive.sh" --state-dir "$STATE" --journey apply-dry-run
 "$SKILL/scripts/cleanup.sh" --state-dir "$STATE" --remove-data-dir

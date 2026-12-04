@@ -21,10 +21,9 @@ Seed mode: `builds-library` (seeds `warlock_matrix.json` with 3 Warlock builds: 
 ```bash
 SKILL=".cursor/skills/verify-destiny-flutter"
 STATE="/tmp/verify-state-library"
-DATA="/tmp/verify-data-library"
 EVIDENCE="/opt/cursor/artifacts/verify-builds-library"
 
-"$SKILL/scripts/launch.sh" --state-dir "$STATE" --data-dir "$DATA" --evidence-dir "$EVIDENCE" --mode builds-library
+"$SKILL/scripts/launch.sh" --state-dir "$STATE" --evidence-dir "$EVIDENCE" --mode builds-library
 "$SKILL/scripts/doctor.sh" --state-dir "$STATE"
 "$SKILL/scripts/drive.sh" --state-dir "$STATE" --journey builds-library
 "$SKILL/scripts/cleanup.sh" --state-dir "$STATE" --remove-data-dir

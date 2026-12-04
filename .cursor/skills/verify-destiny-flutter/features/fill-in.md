@@ -22,10 +22,9 @@ Seed mode: `fill-in` (copies `warlock_matrix.json`, `dim_armor_inventory.csv`, a
 ```bash
 SKILL=".cursor/skills/verify-destiny-flutter"
 STATE="/tmp/verify-state-fill-in"
-DATA="/tmp/verify-data-fill-in"
 EVIDENCE="/opt/cursor/artifacts/verify-fill-in"
 
-"$SKILL/scripts/launch.sh" --state-dir "$STATE" --data-dir "$DATA" --evidence-dir "$EVIDENCE" --mode fill-in
+"$SKILL/scripts/launch.sh" --state-dir "$STATE" --evidence-dir "$EVIDENCE" --mode fill-in
 "$SKILL/scripts/doctor.sh" --state-dir "$STATE"
 "$SKILL/scripts/drive.sh" --state-dir "$STATE" --journey fill-in
 "$SKILL/scripts/cleanup.sh" --state-dir "$STATE" --remove-data-dir
