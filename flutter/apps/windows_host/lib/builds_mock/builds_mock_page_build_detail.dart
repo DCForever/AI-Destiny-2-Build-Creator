@@ -301,6 +301,25 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
                         key: const Key('dim_loadout_details_ambiguous'),
                         style: neonMono(color: palette.muted, fontSize: 12),
                       ),
+                    ] else if (binding.status ==
+                        DimLoadoutsPanelStatus.unreadable) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'DIM link details unreadable',
+                        key: const Key('dim_loadout_details_unreadable'),
+                        style: neonMono(
+                          color: Theme.of(context).colorScheme.error,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ] else if (binding.status ==
+                        DimLoadoutsPanelStatus.notLoaded) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'DIM link details not loaded',
+                        key: const Key('dim_loadout_details_not_loaded'),
+                        style: neonMono(color: palette.muted, fontSize: 12),
+                      ),
                     ],
                     const SizedBox(height: 8),
                     BuildsMockLoadoutCard(
