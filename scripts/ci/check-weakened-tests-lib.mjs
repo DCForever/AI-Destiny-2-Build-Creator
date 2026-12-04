@@ -25,9 +25,12 @@ export function stripComments(src) {
 }
 
 const ASSERT_RE = /\b(expectLater|expect|verify|assert\w*)\s*\(/;
-/** skip: true | skip: 'reason' | @Skip | it.skip / test.skip / describe.skip */
+/**
+ * skip: true | skip: 'reason' | skip: <expr> | @Skip |
+ * it/test/describe .skip/.only | xit / xtest / xdescribe
+ */
 const SKIP_WEAK_RE =
-  /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*")|@Skip\b|\b(?:it|test|describe)\.skip\s*\(/;
+  /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*"|\S)|@Skip\b|\b(?:it|test|describe)\.(?:skip|only)\s*\(|\bx(?:it|test|describe)\s*\(/;
 const NEGATIVE_ASSERT_RE =
   /\b(expectLater|expect|verify|assert\w*)\s*\([\s\S]{0,200}?\b(isFalse|isEmpty|throwsA|throws|refuse|ReadFailed|instanceNotOwned|doesNotFit|EnergyCostUnknown|notUnlocked|failClosed|isNull)\b/i;
 const ROOT_EXISTS_PAD_RE =

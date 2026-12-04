@@ -20,6 +20,7 @@ import {
   INVENTORY_PATH,
   UI_RULES_DIR,
 } from "./lib/paths.mjs";
+import { loadHub } from "../product-map/lib/load-hub.mjs";
 
 function main() {
   if (!fs.existsSync(INVENTORY_PATH)) {
@@ -61,7 +62,12 @@ function main() {
   fs.mkdirSync(UI_RULES_DIR, { recursive: true });
   fs.writeFileSync(DRAWIO_PATH, xml, "utf8");
 
-  const reverse = buildReverseAtlasMap(inv, atlasIndex);
+  // Stable stamp for CI dirty checks — same hub meta as product-map generate.
+  const hub = loadHub();
+  const stamp = hub.meta.updated || hub.meta.version || "1";
+  const reverse = buildReverseAtlasMap(inv, atlasIndex, {
+    generatedAt: String(stamp),
+  });
   fs.mkdirSync(path.dirname(ATLAS_UI_RULES_LINKS_PATH), { recursive: true });
   fs.writeFileSync(
     ATLAS_UI_RULES_LINKS_PATH,
