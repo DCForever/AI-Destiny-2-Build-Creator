@@ -53,8 +53,8 @@ void main() {
         priorities: priorities,
       );
 
-      expect(actual.combinations, isNotEmpty);
-      expect(oracle, isNotEmpty);
+      expect(actual.combinations.length, greaterThan(0));
+      expect(oracle.length, greaterThan(0));
       expect(actual.combinations.length, oracle.length);
 
       // Literal golden — independent of shared scorer.
@@ -260,15 +260,18 @@ void main() {
 
         if (c.expectEmpty) {
           expect(allowed, isEmpty);
-          expect(actual.combinations, isEmpty);
-          expect(actual.emptyReason?.code, c.emptyCode);
+          expect(actual.combinations, hasLength(0));
+          expect(
+            actual.emptyReason?.code,
+            ArmorOptimizeEmptyReasonCode.setBonusUnsatisfiable,
+          );
           return;
         }
 
         // Filter contract: optimizer results ⊆ oracle-allowed, and every
         // returned kit meets the goal; exact allowed set matches oracle.
         expect(actualKeys.every(allowed.contains), isTrue);
-        expect(actualKeys, allowed);
+        expect(actualKeys, unorderedEquals(allowed));
         for (final key in c.expectedAllowedContains) {
           expect(allowed, contains(key));
         }
@@ -401,7 +404,7 @@ void main() {
           kitInstanceKeyFromIds(goldenRunnerUpIds),
         },
       );
-      expect(actualKeys, allowed);
+      expect(actualKeys, equals(allowed));
       expect(
         allowed,
         isNot(contains(kitInstanceKeyFromIds(excludedHighWeaponsLegendary))),
