@@ -48,6 +48,21 @@ jobs:
       - name: Keep DEBUG.md routes + production 404 gate in sync
         run: node scripts/ci/check-debug-docs.mjs
 
+      - name: Setup Node.js (synergy coverage check)
+        # actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/NextJS/package-lock.json
+
+      - name: Install Next.js deps for synergy coverage generator
+        run: npm ci
+        working-directory: web/NextJS
+
+      - name: Static synergy coverage table freshness
+        run: node scripts/ci/check-synergy-coverage.mjs
+
       - name: Self-test verify-destiny-flutter ownership guards
         run: bash .cursor/skills/verify-destiny-flutter/scripts/test_ownership_guards.sh
 

@@ -13,6 +13,7 @@ Curated site (local): `npm run docs:dev` → see [`../docs-site/README.md`](../d
 | 3 | **Structure** | [`product-map/`](./product-map/) (YAML). Viewer: `npm run product-map:view` | Rule wording, PRDs |
 | 4 | **This slice** | Vault `Features/` + Spec Kit **system only** (`specs/dart-NNN-*`) **or** [`ux-redesign/`](./ux-redesign/) for chrome | Replacing layers 1–2 |
 | 5 | **Ops / architecture** | [`architecture/README.md`](./architecture/README.md) + living `multiplatform-dart-*.md` | Product law |
+| — | **Synergy coverage (static)** | [`synergy/`](./synergy/) — verb scan of entity-store descriptions for Daniel review | Optimizer / UI |
 | — | **History** | [`../specs/_archive/`](../specs/_archive/), [`_archive/`](./_archive/) | New work |
 
 **Precedence:** domain law wins on conflict with PRD prose and with feature BRs. When PRD **meaning** changes, update the vault note **and** law IDs in the same change. Vault→law **re-sync of the full packs is a gated follow-on** (product notes are still `draft`).

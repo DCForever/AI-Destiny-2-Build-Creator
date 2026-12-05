@@ -21,6 +21,21 @@ export const SYNERGY_VERB_ALIASES: Readonly<Record<string, string>> = {
   Suppress: "Suppression",
   /** Object text often uses plural. */
   "Stasis Shards": "Stasis Shard",
+  "Stasis crystals": "Stasis Crystal",
+  "Stasis Crystals": "Stasis Crystal",
+  Threadlings: "Threadling",
+  overshield: "Void Overshield",
+  overshields: "Void Overshield",
+  Overshield: "Void Overshield",
+  Overshields: "Void Overshield",
+  "Void overshields": "Void Overshield",
+  "Void Overshields": "Void Overshield",
+  invisible: "Invisibility",
+  Invisible: "Invisibility",
+  "damage resistance": "Damage Resistance",
+  "Damage resistance": "Damage Resistance",
+  "damage reduction": "Damage Resistance",
+  "Damage reduction": "Damage Resistance",
 };
 
 export const SYNERGY_VERBS: readonly SynergyVerbEntry[] = [
@@ -197,6 +212,12 @@ export const SYNERGY_VERBS: readonly SynergyVerbEntry[] = [
   {
     name: "Sliding",
     description: "Slide-based movement and slide-shoot interactions.",
+    element: null,
+  },
+  {
+    name: "Damage Resistance",
+    description:
+      "Generic damage resistance / damage reduction (distinct from Woven Mail / Frost Armor).",
     element: null,
   },
 ] as const;
