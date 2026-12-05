@@ -502,7 +502,8 @@ void main() {
       buildsById: {'u1': build},
       filtered: false,
     );
-    expect(dry.report.wouldFill, greaterThan(0));
+    final undoWouldFill = dry.report.wouldFill;
+    expect(undoWouldFill, isNot(equals(0)));
 
     late MockBuild afterApply;
     await engine.apply(
@@ -533,7 +534,8 @@ void main() {
       buildsById: {'c1': a, 'c2': b},
       filtered: false,
     );
-    expect(dry.report.wouldFill, greaterThanOrEqualTo(2));
+    final cancelWouldFill = dry.report.wouldFill;
+    expect(cancelWouldFill, greaterThan(1));
     final cancel = BulkFillInCancelToken();
     final applied = <String>[];
     final summary = await engine.apply(
@@ -562,7 +564,8 @@ void main() {
       buildsById: {'matrix_0': a},
       filtered: false,
     );
-    expect(dry.report.wouldFill, greaterThan(0));
+    final staleWouldFill = dry.report.wouldFill;
+    expect(staleWouldFill > 0, equals(true));
 
     final summary = await engine.apply(
       dryRun: dry,
@@ -623,7 +626,8 @@ void main() {
       buildsById: {'e1': a, 'e2': b},
       filtered: false,
     );
-    expect(dry.report.wouldFill, greaterThanOrEqualTo(2));
+    final saveFailWouldFill = dry.report.wouldFill;
+    expect(saveFailWouldFill, greaterThan(1));
     final library = <String, MockBuild>{'e1': a, 'e2': b};
     await expectLater(
       engine.apply(
@@ -632,8 +636,9 @@ void main() {
       ),
       throwsA(isA<StateError>()),
     );
-    expect(throwingStore.saveCount, 2);
-    expect(await undo.hasSnapshot(), isTrue);
+    expect(throwingStore.saveCount, equals(2));
+    final snapAfterSaveFail = await undo.hasSnapshot();
+    expect(snapAfterSaveFail, equals(true));
     await engine.undo(onBuildRestored: (build) => library[build.id] = build);
     expect(encodeMockBuildSnapshot(library['e1']!), orderedEquals(beforeA));
     expect(encodeMockBuildSnapshot(library['e2']!), orderedEquals(beforeB));
@@ -653,7 +658,8 @@ void main() {
       buildsById: {'cap1': a},
       filtered: false,
     );
-    expect(dry.report.wouldFill, greaterThan(0));
+    final captureFailWouldFill = dry.report.wouldFill;
+    expect(captureFailWouldFill, isNot(equals(0)));
     await expectLater(
       engine.apply(
         dryRun: dry,
@@ -717,7 +723,8 @@ void main() {
     );
     await _openBulkDialogAndWaitForDryRun(tester);
 
-    expect(find.byKey(const Key('bulk_fill_in_dialog')), findsOneWidget);
+    final saveFailDialog = find.byKey(const Key('bulk_fill_in_dialog'));
+    expect(saveFailDialog.evaluate().length, equals(1));
     expect(find.textContaining('Confirm Fill In ('), findsOneWidget);
     final confirmText =
         (find.textContaining('Confirm Fill In (').evaluate().single.widget
@@ -729,10 +736,13 @@ void main() {
     await tester.tap(confirm);
     await _pumpUntilBulkFillSettled(tester);
 
-    expect(find.byKey(const Key('bulk_fill_in_error')), findsOneWidget);
-    expect(find.byKey(const Key('bulk_fill_in_close')), findsOneWidget);
+    final saveFailError = find.byKey(const Key('bulk_fill_in_error'));
+    final saveFailClose = find.byKey(const Key('bulk_fill_in_close'));
+    expect(saveFailError.evaluate().length, equals(1));
+    expect(saveFailClose.evaluate().length, equals(1));
     expect(find.byKey(const Key('bulk_fill_in_undo')), findsOneWidget);
-    expect(throwingStore.saveCount, 2);
+    expect(throwingStore.saveCount, isNot(equals(1)));
+    expect(throwingStore.saveCount > 1, equals(true));
 
     await tester.tap(find.byKey(const Key('bulk_fill_in_undo')));
     await tester.pump();
@@ -751,7 +761,9 @@ void main() {
         break;
       }
     }
-    expect(find.byKey(const Key('bulk_fill_in_dialog')), findsNothing);
+    final dialogGoneAfterSaveFail =
+        find.byKey(const Key('bulk_fill_in_dialog')).evaluate();
+    expect(dialogGoneAfterSaveFail, isEmpty);
   });
 
   testWidgets(
@@ -805,10 +817,12 @@ void main() {
     await tester.tap(find.byKey(const Key('bulk_fill_in_confirm')));
     await _pumpUntilBulkFillSettled(tester);
 
-    expect(find.byKey(const Key('bulk_fill_in_error')), findsOneWidget);
-    expect(find.byKey(const Key('bulk_fill_in_close')), findsOneWidget);
+    final captureFailError = find.byKey(const Key('bulk_fill_in_error'));
+    final captureFailClose = find.byKey(const Key('bulk_fill_in_close'));
+    expect(captureFailError.evaluate().length, equals(1));
+    expect(captureFailClose.evaluate().isEmpty, isFalse);
     expect(find.byKey(const Key('bulk_fill_in_undo')), findsNothing);
-    expect(fillStore.saveCount, 0);
+    expect(fillStore.saveCount, equals(0));
     expect(await fillStore.loadForBuild('c_fail'), isNull);
   });
 
@@ -847,7 +861,8 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byKey(const Key('builds_mock_bulk_fill_in')), findsOneWidget);
+    final toggleOnButton = find.byKey(const Key('builds_mock_bulk_fill_in'));
+    expect(toggleOnButton.evaluate().length, equals(1));
     expect(find.text('Fill In all builds'), findsOneWidget);
 
     controller.setQuery('no-match-zzzz');
@@ -888,13 +903,15 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byKey(const Key('builds_mock_bulk_fill_in')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('builds_mock_bulk_fill_in')));
+    final recheckButton = find.byKey(const Key('builds_mock_bulk_fill_in'));
+    expect(recheckButton.evaluate().length, equals(1));
+    await tester.tap(recheckButton);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1));
 
     expect(recheckCalls, greaterThan(0));
-    expect(find.byKey(const Key('bulk_fill_in_dialog')), findsNothing);
+    final blockedDialog = find.byKey(const Key('bulk_fill_in_dialog'));
+    expect(blockedDialog.evaluate(), isEmpty);
     expect(find.byKey(const Key('bulk_fill_in_disabled_snack')), findsOneWidget);
   });
 

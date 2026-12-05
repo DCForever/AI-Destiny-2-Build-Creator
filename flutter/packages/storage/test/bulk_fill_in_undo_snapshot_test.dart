@@ -62,7 +62,8 @@ void main() {
         buildBlobs: {'a': buildA},
         priorPlanBlobs: {'a': null},
       );
-      expect(await store.hasSnapshot(), isTrue);
+      final capturedOk = await store.hasSnapshot();
+      expect(capturedOk, equals(true));
       final firstManifest = await File(store.manifestPath).readAsBytes();
 
       final failing = BulkFillInUndoSnapshotStore(
@@ -81,7 +82,8 @@ void main() {
         throwsA(isA<StateError>()),
       );
       // Prior live snapshot must survive; staging .new may remain incomplete.
-      expect(await store.hasSnapshot(), isTrue);
+      final survivedFail = await store.hasSnapshot();
+      expect(survivedFail, isNot(equals(false)));
       expect(
         await File(store.manifestPath).readAsBytes(),
         orderedEquals(firstManifest),
@@ -148,7 +150,8 @@ void main() {
         (await fillIn.loadForBuild('c'))!,
       );
       final livePath = File(root.fillInMissingByBuildPath);
-      expect(await livePath.exists(), isTrue);
+      final liveBeforeRestore = await livePath.exists();
+      expect(liveBeforeRestore, equals(true));
 
       final blobs = await store.restorePlansAndBuilds(fillInStore: fillIn);
       expect(blobs['a'], orderedEquals(buildA));
@@ -157,14 +160,18 @@ void main() {
 
       final restoredA = await fillIn.loadForBuild('a');
       final restoredB = await fillIn.loadForBuild('b');
-      final restoredC = await fillIn.loadForBuild('c');
+      final planCAfterScopedUndo = await fillIn.loadForBuild('c');
       expect(restoredA, isNot(equals(null)));
       expect(restoredB, isNot(equals(null)));
-      expect(restoredC, isNot(equals(null)));
+      expect(planCAfterScopedUndo?.missing, equals(const ['Chest']));
       expect(encodeFillInPlanSnapshot(restoredA!), orderedEquals(priorA));
       expect(encodeFillInPlanSnapshot(restoredB!), orderedEquals(priorB));
-      expect(encodeFillInPlanSnapshot(restoredC!), orderedEquals(cBefore));
-      expect(await livePath.exists(), isTrue);
+      expect(
+        encodeFillInPlanSnapshot(planCAfterScopedUndo!),
+        orderedEquals(cBefore),
+      );
+      final liveAfterScopedUndo = await livePath.exists();
+      expect(liveAfterScopedUndo, isNot(equals(false)));
       // Negative: mutated A text must not remain.
       expect(
         jsonDecode(utf8.decode(await livePath.readAsBytes()))
@@ -193,16 +200,21 @@ void main() {
         (await fillIn.loadForBuild('c'))!,
       );
       final livePath = File(root.fillInMissingByBuildPath);
-      expect(await livePath.exists(), isTrue);
+      final liveWithAbc = await livePath.exists();
+      expect(liveWithAbc, equals(true));
 
       await store.restorePlansAndBuilds(fillInStore: fillIn);
 
       expect(await fillIn.loadForBuild('a'), isNull);
       expect(await fillIn.loadForBuild('b'), isNull);
-      final restoredC = await fillIn.loadForBuild('c');
-      expect(restoredC, isNot(equals(null)));
-      expect(encodeFillInPlanSnapshot(restoredC!), orderedEquals(cBefore));
-      expect(await livePath.exists(), isTrue);
+      final planCAfterClearAb = await fillIn.loadForBuild('c');
+      expect(planCAfterClearAb?.missing, equals(const ['Chest']));
+      expect(
+        encodeFillInPlanSnapshot(planCAfterClearAb!),
+        orderedEquals(cBefore),
+      );
+      final liveSurvivedClear = await livePath.exists();
+      expect(liveSurvivedClear, isNot(equals(false)));
     });
   });
 }
