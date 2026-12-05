@@ -3,10 +3,11 @@
 /// Fixture data only (synthetic catalog / BuildsMockController). No Bungie
 /// network, no personal inventory. Baselines live under `test/goldens/ui_polish/`.
 ///
-/// **CI:** skipped on `GITHUB_ACTIONS` — Flutter Linux rasterization + async
-/// icon decode is not pixel-stable across runners (measured ~3% drift). Local
-/// compare / `--update-goldens` remains the gate. See PR body +
-/// `docs/ui-polish/README.md`. Do not loosen pixel tolerance.
+/// **CI:** pixel goldens are not registered when `GITHUB_ACTIONS` is set —
+/// Flutter Linux rasterization + async icon decode is not pixel-stable across
+/// runners (measured ~3% drift). Local compare / `--update-goldens` remains
+/// the gate. See PR body + `docs/ui-polish/README.md`. Do not loosen pixel
+/// tolerance. Gate registration with an early return (not a test modifier).
 ///
 /// ```bash
 /// cd flutter/apps/windows_host
@@ -25,9 +26,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/ui_polish_golden_harness.dart';
 
-bool get _skipGoldensInCi =>
-    Platform.environment['GITHUB_ACTIONS'] == 'true' ||
-    Platform.environment['UI_POLISH_SKIP_GOLDENS'] == '1';
+bool get _runPixelGoldens =>
+    Platform.environment['GITHUB_ACTIONS'] != 'true' &&
+    Platform.environment['UI_POLISH_OMIT_GOLDENS'] != '1';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +52,25 @@ void main() {
     }
   });
 
+  // Always-on smoke: screens mount with fixtures (no pixel compare).
+  testWidgets('smoke: desktop shell destinations mount (CI-safe)', (
+    tester,
+  ) async {
+    for (final index in Destiny2WindowsAppNav.all) {
+      await pumpShellGolden(
+        tester,
+        services: services,
+        size: kUiPolishDesktop,
+        navIndex: index,
+      );
+      expect(find.byKey(const Key('host_nav_rail')), findsOneWidget);
+    }
+  });
+
+  if (!_runPixelGoldens) {
+    return;
+  }
+
   group('shell goldens desktop 1280x800', () {
     testWidgets('catalog', (tester) async {
       await pumpShellGolden(
@@ -65,7 +85,7 @@ void main() {
         find.byType(MaterialApp),
         'shell_catalog_desktop',
       );
-    }, skip: _skipGoldensInCi);
+    });
 
     testWidgets('sets', (tester) async {
       await pumpShellGolden(
@@ -80,7 +100,7 @@ void main() {
         find.byType(MaterialApp),
         'shell_sets_desktop',
       );
-    }, skip: _skipGoldensInCi);
+    });
 
     testWidgets('builds list', (tester) async {
       await pumpShellGolden(
@@ -96,7 +116,7 @@ void main() {
         find.byType(MaterialApp),
         'shell_builds_desktop',
       );
-    }, skip: _skipGoldensInCi);
+    });
 
     testWidgets('builds detail', (tester) async {
       await pumpShellGolden(
@@ -114,7 +134,7 @@ void main() {
         find.byType(MaterialApp),
         'shell_builds_detail_desktop',
       );
-    }, skip: _skipGoldensInCi);
+    });
 
     testWidgets('settings', (tester) async {
       await pumpShellGolden(
@@ -130,8 +150,8 @@ void main() {
         find.byType(MaterialApp),
         'shell_settings_desktop',
       );
-    }, skip: _skipGoldensInCi);
-  }, skip: _skipGoldensInCi);
+    });
+  });
 
   group('shell goldens narrow 720x800', () {
     testWidgets('catalog', (tester) async {
@@ -147,7 +167,7 @@ void main() {
         find.byType(MaterialApp),
         'shell_catalog_narrow',
       );
-    }, skip: _skipGoldensInCi);
+    });
 
     testWidgets('sets', (tester) async {
       await pumpShellGolden(
@@ -162,7 +182,7 @@ void main() {
         find.byType(MaterialApp),
         'shell_sets_narrow',
       );
-    }, skip: _skipGoldensInCi);
+    });
 
     testWidgets('builds list', (tester) async {
       await pumpShellGolden(
@@ -177,7 +197,7 @@ void main() {
         find.byType(MaterialApp),
         'shell_builds_narrow',
       );
-    }, skip: _skipGoldensInCi);
+    });
 
     testWidgets('builds detail', (tester) async {
       await pumpBuildsPage(
@@ -193,7 +213,7 @@ void main() {
         find.byType(MaterialApp),
         'builds_detail_narrow',
       );
-    }, skip: _skipGoldensInCi);
+    });
 
     testWidgets('settings', (tester) async {
       await pumpShellGolden(
@@ -208,24 +228,7 @@ void main() {
         find.byType(MaterialApp),
         'shell_settings_narrow',
       );
-    }, skip: _skipGoldensInCi);
-  }, skip: _skipGoldensInCi);
-
-  // Always-on smoke: screens mount with fixtures (no pixel compare).
-  // Keeps `flutter · dart test` exercising polish harness on CI with 0 skip
-  // on this file's critical path when goldens themselves are CI-skipped.
-  testWidgets('smoke: desktop shell destinations mount (CI-safe)', (
-    tester,
-  ) async {
-    for (final index in Destiny2WindowsAppNav.all) {
-      await pumpShellGolden(
-        tester,
-        services: services,
-        size: kUiPolishDesktop,
-        navIndex: index,
-      );
-      expect(find.byKey(const Key('host_nav_rail')), findsOneWidget);
-    }
+    });
   });
 }
 

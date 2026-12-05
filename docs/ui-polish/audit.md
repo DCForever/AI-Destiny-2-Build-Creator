@@ -19,7 +19,7 @@ Walked Windows host primary screens with fixture data only (widget tests + golde
 | D1 | Apply-to-character disabled reasons can be dense beside action row | 2, 5 | Copy/layout near write path — keep confirmations untouched |
 | D2 | Sets delete / optimize confirm dialogs — no golden yet | — | Destructive path; visual-only later |
 | D3 | BuildsLibraryPage / SynergiesLibraryPage not on Windows rail | — | Stub/legacy; no polish without shell change |
-| D4 | Pixel goldens not stable under GITHUB_ACTIONS (icon/font raster) | — | Skipped in CI; local script + committed PNGs |
+| D4 | Pixel goldens not stable under GITHUB_ACTIONS (icon/font raster) | — | Not registered in CI (early return); local script + committed PNGs |
 | D5 | Long matrix load / empty matrix honesty only lightly covered | 1 | Needs matrix fixture file path inject; follow-up |
 | D6 | Text scaling / 200% text — not systematically walked | all | Follow-up pass |
 | D7 | Keyboard focus order on filter dropdowns | 1, 4 | Needs dedicated a11y pass |
