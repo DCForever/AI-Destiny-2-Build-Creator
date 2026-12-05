@@ -1,0 +1,25 @@
+{
+  "exotics": {
+    "Boots of the Assembler": {
+      "solar": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Solar",
+            "dim": "https://dim.gg/fc5dmnq/Solar",
+            "builders": "https://builders.gg/destiny/dim-builds/fc5dmnq/solar",
+            "youtube": "https://www.youtube.com/watch?v=hUYGgtZImNM",
+            "creator": "M4 Brian",
+            "date": "2026-10-15",
+            "season": "Monument of Triumph - S28",
+            "note": "Uses Lumina, Well of Radiance, Fusion Grenade, Celestial Fire, Healing Rift, Burst Glide",
+            "old": false,
+            "armor_set_proposal": "4pc Seventh Seraph",
+            "does": "Lumina + Well of Radiance support build with overshields and 100% Helion uptime.",
+            "loop": "Heal allies with Lumina's Noble Rounds for Blessing of the Sky."
+          }
+        ]
+      }
+    }
+  }
+}

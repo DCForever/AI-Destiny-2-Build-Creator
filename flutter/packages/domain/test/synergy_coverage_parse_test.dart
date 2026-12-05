@@ -73,6 +73,17 @@ void main() {
       expect(empty.detail, contains('empty'));
       expect(empty.table?.rows, isNull);
     });
+
+    test('fails closed on header-only coverage CSV fixture', () {
+      final headerOnlyText = File(
+        'test/fixtures/synergy/coverage_header_only.csv',
+      ).readAsStringSync();
+      final headerOnly = parseSynergyCoverageTable(headerOnlyText);
+      expect(headerOnly.isUnavailable, isTrue);
+      expect(headerOnly.isOk, isFalse);
+      expect(headerOnly.table, isNull);
+      expect(headerOnly.detail, contains('no data rows'));
+    });
   });
 
   group('synergy asset sync', () {

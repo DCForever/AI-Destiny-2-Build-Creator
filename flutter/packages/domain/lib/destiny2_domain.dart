@@ -141,3 +141,8 @@ export 'src/synergy_assets/lazy_synergy_assets.dart';
 export 'src/synergy_assets/parse_build_loops.dart';
 export 'src/synergy_assets/parse_synergy_coverage.dart';
 export 'src/synergy_assets/synergy_coverage.dart';
+
+// Pure in-memory per-build synergy profile (tags, origins, weights; no I/O)
+export 'src/synergy_profile/build_synergy_profile.dart';
+export 'src/synergy_profile/synergy_profile.dart';
+export 'src/synergy_profile/youtube_video_id.dart';

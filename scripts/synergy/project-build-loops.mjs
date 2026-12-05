@@ -26,10 +26,43 @@
  *     flutter/apps/windows_host/assets/synergy/build-loops.json
  */
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const ALLOWED_KINDS = new Set(["quoted", "inferred"]);
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const ALLOWED_OUT_DIR = resolve(REPO_ROOT, "docs", "synergy");
+
+function isPathInsideDir(parentDir, targetPath) {
+  const rel = relative(parentDir, targetPath);
+  return Boolean(rel) && rel !== "." && !rel.startsWith("..") && !isAbsolute(rel);
+}
+
+function assertAllowedOutPath(outPath) {
+  const resolvedOut = resolve(outPath);
+  if (!isPathInsideDir(ALLOWED_OUT_DIR, resolvedOut)) {
+    console.error(
+      `Refusing to write --out outside docs/synergy/: ${outPath}`,
+    );
+    process.exit(1);
+  }
+  const realAllowedDir = realpathSync(ALLOWED_OUT_DIR);
+  const parent = dirname(resolvedOut);
+  if (existsSync(parent)) {
+    const realParent = realpathSync(parent);
+    if (
+      realParent !== realAllowedDir &&
+      !isPathInsideDir(realAllowedDir, realParent)
+    ) {
+      console.error(
+        `Refusing to write --out via symlink outside docs/synergy/: ${outPath}`,
+      );
+      process.exit(1);
+    }
+  }
+  return resolvedOut;
+}
 
 function usage(exitCode = 1) {
   console.error(`Usage:
@@ -65,7 +98,11 @@ function parseArgs(argv) {
     inputs.push(a);
   }
   if (!source || !out || inputs.length < 1) usage(1);
-  return { source, out: resolve(out), inputs: inputs.map((p) => resolve(p)) };
+  return {
+    source,
+    out: assertAllowedOutPath(out),
+    inputs: inputs.map((p) => resolve(p)),
+  };
 }
 
 function isUsableLoop(loop) {

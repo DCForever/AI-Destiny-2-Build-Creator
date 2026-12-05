@@ -63,6 +63,9 @@ jobs:
       - name: Static synergy coverage table freshness
         run: node scripts/ci/check-synergy-coverage.mjs
 
+      - name: Self-test build-loops projection script
+        run: node test/synergy/project-build-loops.self-test.mjs
+
       - name: Self-test verify-destiny-flutter ownership guards
         run: bash .cursor/skills/verify-destiny-flutter/scripts/test_ownership_guards.sh
 

@@ -3,19 +3,31 @@
  * Self-test for scripts/synergy/project-build-loops.mjs
  * (later file wins; status/kind/loop filters; sort; count).
  */
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { dirname } from "node:path";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const script = join(repoRoot, "scripts/synergy/project-build-loops.mjs");
 const dir = mkdtempSync(join(tmpdir(), "project-build-loops-"));
+const out = join(
+  repoRoot,
+  "docs",
+  "synergy",
+  `.self-test-build-loops-${process.pid}-${Date.now()}.json`,
+);
 
 function fail(msg) {
   console.error(`FAIL: ${msg}`);
+  rmSync(out, { force: true });
   rmSync(dir, { recursive: true, force: true });
   process.exit(1);
 }
@@ -23,7 +35,6 @@ function fail(msg) {
 try {
   const a = join(dir, "a.jsonl");
   const b = join(dir, "b.jsonl");
-  const out = join(dir, "out.json");
 
   writeFileSync(
     a,
@@ -107,7 +118,50 @@ try {
   if (doc.loops[1].loop !== "later Z wins") fail("later file did not win");
   if (doc.loops[1].kind !== "quoted") fail("kind not updated by later file");
 
+  // Negative: --out /tmp/x.json must exit non-zero and write nothing.
+  const outsideTmp = "/tmp/x.json";
+  const outsideRun = spawnSync(
+    process.execPath,
+    [script, "--source", "self-test", "--out", outsideTmp, a],
+    { encoding: "utf8" },
+  );
+  if (outsideRun.status === 0) {
+    fail("expected non-zero exit for --out /tmp/x.json");
+  }
+  if (existsSync(outsideTmp) || existsSync(resolve(outsideTmp))) {
+    fail("--out /tmp/x.json must not write any file");
+  }
+
+  // Negative: --out into temp dir outside docs/synergy/ must exit non-zero.
+  const tempOut = join(dir, "outside.json");
+  const tempRun = spawnSync(
+    process.execPath,
+    [script, "--source", "self-test", "--out", tempOut, a],
+    { encoding: "utf8" },
+  );
+  if (tempRun.status === 0) {
+    fail("expected non-zero exit for --out in os tmpdir");
+  }
+  if (existsSync(tempOut)) {
+    fail("--out in os tmpdir must not write any file");
+  }
+
+  // Negative: parent traversal escaping docs/synergy/ must exit non-zero.
+  const escapeOut = join(repoRoot, "docs", "synergy", "..", "escape.json");
+  const escapeRun = spawnSync(
+    process.execPath,
+    [script, "--source", "self-test", "--out", escapeOut, a],
+    { encoding: "utf8" },
+  );
+  if (escapeRun.status === 0) {
+    fail("expected non-zero exit for docs/synergy/../escape.json");
+  }
+  if (existsSync(resolve(escapeOut))) {
+    fail("traversal --out must not write any file");
+  }
+
   console.log("project-build-loops.self-test: ok");
 } finally {
+  rmSync(out, { force: true });
   rmSync(dir, { recursive: true, force: true });
 }

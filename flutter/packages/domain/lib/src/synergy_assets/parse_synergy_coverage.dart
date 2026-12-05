@@ -106,6 +106,11 @@ SynergyCoverageLoadResult _parseSynergyCoverageTable(
     }
     parsed.add(item);
   }
+  if (parsed.isEmpty) {
+    return SynergyCoverageLoadResult.unavailable(
+      'coverage CSV has no data rows',
+    );
+  }
 
   return SynergyCoverageLoadResult.ok(SynergyTable(parsed));
 }

@@ -215,6 +215,47 @@ void main() {
     expect(unknown.subclassRecognized, isFalse);
     expect(unknown.solipsismNotPrismatic, isFalse);
   });
+
+  test('parser reads loop, does, note, and youtubeUrl and nulls blanks', () {
+    final rows = parseWarlockMatrix({
+      'exotics': {
+        'Boots of the Assembler': {
+          'solar': {
+            'builds': [
+              {
+                'name': 'Assembler Support',
+                'creator': 'M4 Brian',
+                'dim': 'https://dim.gg/fc5dmnq/Solar',
+                'youtube': ' https://www.youtube.com/watch?v=hUYGgtZImNM ',
+                'loop': " Heal allies with Lumina's Noble Rounds. ",
+                'does': ' Support build with overshields. ',
+                'note': ' Uses Lumina, Well of Radiance ',
+              },
+              {
+                'name': 'Blank Fields',
+                'loop': '   ',
+                'does': '',
+                'note': 42,
+              },
+            ],
+          },
+        },
+      },
+    });
+    final populated = rows.firstWhere((b) => b.name == 'Assembler Support');
+    expect(populated.loop, "Heal allies with Lumina's Noble Rounds.");
+    expect(populated.does, 'Support build with overshields.');
+    expect(populated.note, 'Uses Lumina, Well of Radiance');
+    expect(
+      populated.youtubeUrl,
+      'https://www.youtube.com/watch?v=hUYGgtZImNM',
+    );
+    final blank = rows.firstWhere((b) => b.name == 'Blank Fields');
+    expect(blank.loop, isNull);
+    expect(blank.does, isNull);
+    expect(blank.note, isNull);
+    expect(blank.youtubeUrl, isNull);
+  });
 }
 
 List<WarlockMatrixBuild> _loadFixture() {

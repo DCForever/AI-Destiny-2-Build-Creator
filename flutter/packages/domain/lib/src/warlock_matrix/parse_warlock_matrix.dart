@@ -142,23 +142,24 @@ WarlockMatrixBuild? _buildFromMap(
   bool isWeaponExotic = false,
 }) {
   if (item is! Map) return null;
-  final name = item['name'];
-  final creator = item['creator'];
-  final dim = item['dim'];
-  final proposal = item['armor_set_proposal'];
-  final title = name is String ? name.trim() : '';
-  final author = creator is String ? creator.trim() : '';
-  final dimLink = dim is String ? dim.trim() : '';
-  final armorSetProposal =
-      proposal is String ? proposal.trim() : '';
+  final title = _trimmedString(item['name']) ?? 'Untitled build';
   return WarlockMatrixBuild(
     exoticName: exoticName,
     subclassKey: subclassKey,
-    name: title.isEmpty ? 'Untitled build' : title,
-    creator: author.isEmpty ? null : author,
-    dimLink: dimLink.isEmpty ? null : dimLink,
-    armorSetProposal:
-        armorSetProposal.isEmpty ? null : armorSetProposal,
+    name: title,
+    creator: _trimmedString(item['creator']),
+    dimLink: _trimmedString(item['dim']),
+    armorSetProposal: _trimmedString(item['armor_set_proposal']),
+    loop: _trimmedString(item['loop']),
+    does: _trimmedString(item['does']),
+    note: _trimmedString(item['note']),
+    youtubeUrl: _trimmedString(item['youtube']),
     isWeaponExotic: isWeaponExotic,
   );
+}
+
+String? _trimmedString(Object? value) {
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
 }
