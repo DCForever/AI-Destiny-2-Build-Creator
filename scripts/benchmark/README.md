@@ -38,8 +38,13 @@ rankComponent = (N - r + 1) / N if oracle-best at rank r in top-N else 0
 CREATOR_BENCHMARK_INVENTORY=/path/to/dim-armor.csv \
 CREATOR_BENCHMARK_OUT=/cursor/stores/bot/destiny-private/benchmark-out \
 MANIFEST_SET_CACHE=/tmp/bungie-manifest/sets.json \
+MANIFEST_ITEMS_CACHE=/tmp/bungie-manifest/items.json \
   dart run bin/creator_optimizer_benchmark.dart
 ```
+
+Exotic / set matching uses Manifest **identity** (display name + class), not a
+single item hash, so reissues/tiered copies count as owned. Set membership also
+expands setItems hashes to same-name armor defs.
 
 Privacy: the CSV, instance ids, and item names must not enter the public repo,
 PR body, commits, or CI logs. Reports stay under the agent store / out path.

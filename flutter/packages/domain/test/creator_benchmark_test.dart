@@ -192,4 +192,72 @@ void main() {
       expect(ex.setBonusKey, isNull);
     });
   });
+
+  group('exotic / set identity', () {
+    test('skeptic_exotic_reissue_hashes_match_same_identity', () {
+      // Synthetic Manifest rows only — never real inventory.
+      const warlock = 2;
+      final index = ExoticIdentityIndex.fromEntries(const [
+        (1001, 'Fake Brow', warlock),
+        (1002, 'Fake Brow', warlock), // reissue / tier hash
+        (2001, 'Other Exotic', warlock),
+        (1003, 'Fake Brow', 1), // same name, Hunter — must NOT match
+      ]);
+      expect(index.sameExotic(1001, 1002), isTrue);
+      expect(index.equivalents(1001), containsAll(<int>[1001, 1002]));
+      // Negative: different exotic name does not match.
+      expect(index.sameExotic(1001, 2001), isFalse);
+      // Negative: same name, different class does not match.
+      expect(index.sameExotic(1001, 1003), isFalse);
+
+      final target = const CreatorBenchmarkTarget(
+        dimId: 'id-test',
+        name: 'Synthetic',
+        season: 'S28',
+        exoticArmorHash: 1001,
+        exoticSlot: EquipmentSlot.helmet,
+        setGoals: [],
+        legendarySetPieces: [],
+        statPriorities: [ArmorStatName.melee],
+        statModCounts: {ArmorStatName.melee: 1},
+      );
+      final pool = [
+        CandidatePiece(
+          slot: EquipmentSlot.helmet,
+          itemHash: 1002,
+          instanceId: 'owned-reissue',
+          isExotic: true,
+          statValues: {for (final s in ArmorStatName.all) s: 20},
+        ),
+      ];
+      expect(
+        classifyUnsatisfiable(
+          target: target,
+          fullPool: pool,
+          exoticIdentity: index,
+        ),
+        isNull,
+      );
+      // Negative: without identity index, exact hash misses the reissue.
+      expect(
+        classifyUnsatisfiable(target: target, fullPool: pool),
+        CreatorUnsatisfiableReason.missingExotic,
+      );
+    });
+
+    test('set reissue hash inherits canonical set family', () {
+      final expanded = expandSetBonusKeyByItemHash(
+        setItemsHashToSetName: const {501: 'Fake Set'},
+        armorItems: const [
+          (501, 'Zealot Helm', 2),
+          (502, 'Zealot Helm', 2), // reissue not listed in setItems
+          (503, 'Other Helm', 2),
+        ],
+      );
+      expect(expanded[501], 'Fake Set');
+      expect(expanded[502], 'Fake Set');
+      // Negative: unrelated armor name stays unmapped.
+      expect(expanded.containsKey(503), isFalse);
+    });
+  });
 }

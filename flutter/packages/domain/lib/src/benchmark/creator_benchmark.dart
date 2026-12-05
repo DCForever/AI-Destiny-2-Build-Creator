@@ -7,24 +7,42 @@ import '../fill_in/fill_in_inventory.dart';
 import '../models/equipment.dart';
 import '../models/optimizer.dart';
 import '../models/soft_stats.dart';
+import 'creator_benchmark_identity.dart';
 import 'creator_benchmark_oracle.dart';
 import 'creator_benchmark_pool.dart';
 import 'creator_benchmark_types.dart';
 
+export 'creator_benchmark_identity.dart';
 export 'creator_benchmark_oracle.dart';
 export 'creator_benchmark_parse.dart';
 export 'creator_benchmark_report.dart';
+
+bool _isTargetExotic(
+  CandidatePiece p,
+  CreatorBenchmarkTarget target, {
+  ExoticIdentityIndex? exoticIdentity,
+}) {
+  final want = target.exoticArmorHash;
+  if (want == null || !p.isExotic) return false;
+  if (exoticIdentity != null) return exoticIdentity.sameExotic(p.itemHash, want);
+  return p.itemHash == want;
+}
 
 /// Shrink real inventory for an exact bounded oracle (oversize → skipped).
 List<CandidatePiece> filterPoolForBoundedOracle({
   required List<CandidatePiece> pool,
   required CreatorBenchmarkTarget target,
+  ExoticIdentityIndex? exoticIdentity,
 }) {
   final neededSets = {
     for (final g in target.setGoals) g.setBonusKey.trim().toLowerCase(),
   };
   final primary =
       target.statPriorities.isEmpty ? null : target.statPriorities.first;
+  final lockedHashes = target.exoticArmorHash == null
+      ? const <int>{}
+      : (exoticIdentity?.equivalents(target.exoticArmorHash!) ??
+          {target.exoticArmorHash!});
 
   final kept = <CandidatePiece>[];
   final fillersBySlot = <EquipmentSlot, List<CandidatePiece>>{
@@ -34,22 +52,25 @@ List<CandidatePiece> filterPoolForBoundedOracle({
   for (final p in pool) {
     if (target.exoticArmorHash != null &&
         p.isExotic &&
-        p.itemHash != target.exoticArmorHash) {
+        !lockedHashes.contains(p.itemHash)) {
       continue;
     }
     if (target.exoticArmorHash != null &&
         target.exoticSlot != null &&
         p.slot == target.exoticSlot &&
         p.isExotic &&
-        p.itemHash != target.exoticArmorHash) {
+        !lockedHashes.contains(p.itemHash)) {
       continue;
     }
 
     final key = p.setBonusKey?.trim().toLowerCase();
     final contributes =
         !p.isExotic && key != null && neededSets.contains(key);
-    final isLockedExotic = target.exoticArmorHash != null &&
-        p.itemHash == target.exoticArmorHash;
+    final isLockedExotic = _isTargetExotic(
+      p,
+      target,
+      exoticIdentity: exoticIdentity,
+    );
 
     if (isLockedExotic || contributes) {
       kept.add(p);
@@ -96,6 +117,7 @@ CreatorBenchmarkReport runCreatorBenchmark({
   List<CandidatePiece>? inventoryCandidates,
   bool weakenReversedPriorities = false,
   bool includeSynergyColumn = true,
+  ExoticIdentityIndex? exoticIdentity,
 }) {
   final scores = <CreatorBenchmarkBuildScore>[];
   var oracleSkipped = 0;
@@ -107,6 +129,7 @@ CreatorBenchmarkReport runCreatorBenchmark({
         ? filterPoolForBoundedOracle(
             pool: inventoryCandidates,
             target: target,
+            exoticIdentity: exoticIdentity,
           )
         : syntheticPoolForCreatorTarget(target);
 
@@ -121,7 +144,10 @@ CreatorBenchmarkReport runCreatorBenchmark({
     final response = optimizeArmorCore(
       ArmorOptimizeRequest(
         candidates: pool,
-        constraints: constraintsForCreatorTarget(target),
+        constraints: constraintsForCreatorTarget(
+          target,
+          exoticIdentity: exoticIdentity,
+        ),
         statPriorities: optPriorities,
         statThresholds: thresholds,
         requireThresholds: target.hasStatConstraints,
@@ -131,7 +157,11 @@ CreatorBenchmarkReport runCreatorBenchmark({
       ),
     );
 
-    final oracle = oracleRankKits(candidates: pool, target: target);
+    final oracle = oracleRankKits(
+      candidates: pool,
+      target: target,
+      exoticIdentity: exoticIdentity,
+    );
     if (oracle == null) oracleSkipped += 1;
 
     scores.add(
@@ -141,6 +171,7 @@ CreatorBenchmarkReport runCreatorBenchmark({
         pool: pool,
         oracleRanked: oracle,
         maxResults: maxResults,
+        exoticIdentity: exoticIdentity,
       ),
     );
   }

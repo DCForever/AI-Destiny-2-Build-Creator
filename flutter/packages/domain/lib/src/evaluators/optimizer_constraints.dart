@@ -66,8 +66,9 @@ bool isKitValid(List<CandidatePiece> pieces, KitConstraints constraints) {
   if (exotics > 1) return false;
   if (constraints.requireExotic == true && exotics < 1) return false;
 
-  final locked = constraints.lockedExoticItemHash;
-  if (locked != null && !pieces.any((p) => p.itemHash == locked)) {
+  final locked = constraints.effectiveLockedExoticHashes;
+  if (locked.isNotEmpty &&
+      !pieces.any((p) => constraints.matchesLockedExotic(p.itemHash))) {
     return false;
   }
 

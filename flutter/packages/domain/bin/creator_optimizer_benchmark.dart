@@ -10,6 +10,7 @@
 ///   CREATOR_BENCHMARK_INVENTORY=/path/to/dim-armor.csv \
 ///     CREATOR_BENCHMARK_OUT=/cursor/stores/bot/destiny-private/benchmark-out \
 ///     MANIFEST_SET_CACHE=/tmp/bungie-manifest/sets.json \
+///     MANIFEST_ITEMS_CACHE=/tmp/bungie-manifest/items.json \
 ///     dart run bin/creator_optimizer_benchmark.dart
 library;
 
@@ -37,13 +38,16 @@ Future<void> main(List<String> args) async {
   final targets = parseCreatorBenchmarkTargets(doc);
 
   List<CandidatePiece>? inventory;
+  ExoticIdentityIndex? exoticIdentity;
   final invPath = Platform.environment['CREATOR_BENCHMARK_INVENTORY'];
   if (invPath != null && invPath.trim().isNotEmpty) {
-    inventory = _loadRealInventory(invPath.trim());
-    if (inventory == null) {
+    final loaded = _loadRealInventory(invPath.trim());
+    if (loaded == null) {
       exitCode = 2;
       return;
     }
+    inventory = loaded.candidates;
+    exoticIdentity = loaded.exoticIdentity;
     // Privacy: never print paths that embed instance ids; aggregates only.
     stdout.writeln(
       'Real inventory mode: ${inventory.length} Warlock candidate pieces',
@@ -62,6 +66,7 @@ Future<void> main(List<String> args) async {
     final analysis = analyzeRealInventory(
       targets: targets,
       inventory: inventory,
+      exoticIdentity: exoticIdentity,
     );
     final jsonPath = '${outDir.path}/creator_benchmark_real_inventory.json';
     final mdPath = '${outDir.path}/creator_benchmark_real_inventory.md';
@@ -97,53 +102,114 @@ Future<void> main(List<String> args) async {
   }
 }
 
-List<CandidatePiece>? _loadRealInventory(String path) {
+class _LoadedInventory {
+  const _LoadedInventory({
+    required this.candidates,
+    required this.exoticIdentity,
+  });
+  final List<CandidatePiece> candidates;
+  final ExoticIdentityIndex exoticIdentity;
+}
+
+_LoadedInventory? _loadRealInventory(String path) {
   final file = File(path);
   if (!file.existsSync()) {
     stderr.writeln('CREATOR_BENCHMARK_INVENTORY not found');
     return null;
   }
-  final setMap = _loadSetBonusKeyByItemHash();
-  // Set family strings come from setBonusKeyByItemHash at candidate map time;
-  // CSV parse only needs stats/class/slot (armorSetHash optional).
+  final manifest = _loadManifestIdentity();
   final parsed = parseDimArmorCsv(file.readAsStringSync());
   if (!parsed.isOk || parsed.items == null) {
     stderr.writeln('DIM armor CSV parse failed: ${parsed.error}');
     return null;
   }
-  return warlockCandidatesFromDimInventory(
+  final candidates = warlockCandidatesFromDimInventory(
     items: parsed.items!,
-    setBonusKeyByItemHash: setMap,
+    setBonusKeyByItemHash: manifest.setBonusKeyByItemHash,
+  );
+  return _LoadedInventory(
+    candidates: candidates,
+    exoticIdentity: manifest.exoticIdentity,
   );
 }
 
-/// Load itemHash → set family display name from a public Manifest sets JSON.
-Map<int, String> _loadSetBonusKeyByItemHash() {
-  final cache = Platform.environment['MANIFEST_SET_CACHE'] ??
+class _ManifestIdentity {
+  const _ManifestIdentity({
+    required this.setBonusKeyByItemHash,
+    required this.exoticIdentity,
+  });
+  final Map<int, String> setBonusKeyByItemHash;
+  final ExoticIdentityIndex exoticIdentity;
+}
+
+/// Public Manifest sets + items → expanded set map + exotic identity index.
+_ManifestIdentity _loadManifestIdentity() {
+  final setsPath = Platform.environment['MANIFEST_SET_CACHE'] ??
       '/tmp/bungie-manifest/sets.json';
-  final file = File(cache);
-  if (!file.existsSync()) {
-    stderr.writeln(
-      'WARN: set cache missing at $cache — legendary set keys unset',
-    );
-    return const {};
-  }
-  final raw = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
-  final out = <int, String>{};
-  for (final e in raw.entries) {
-    final v = e.value;
-    if (v is! Map) continue;
-    final name = (v['displayProperties'] is Map)
-        ? ((v['displayProperties'] as Map)['name'] as String?)?.trim()
-        : null;
-    if (name == null || name.isEmpty) continue;
-    final items = v['setItems'];
-    if (items is! List) continue;
-    for (final h in items) {
-      final hash = (h as num?)?.toInt();
-      if (hash == null) continue;
-      out.putIfAbsent(hash, () => name);
+  final itemsPath = Platform.environment['MANIFEST_ITEMS_CACHE'] ??
+      '/tmp/bungie-manifest/items.json';
+
+  final setItems = <int, String>{};
+  final setsFile = File(setsPath);
+  if (setsFile.existsSync()) {
+    final raw = jsonDecode(setsFile.readAsStringSync()) as Map<String, Object?>;
+    for (final e in raw.entries) {
+      final v = e.value;
+      if (v is! Map) continue;
+      final name = (v['displayProperties'] is Map)
+          ? ((v['displayProperties'] as Map)['name'] as String?)?.trim()
+          : null;
+      if (name == null || name.isEmpty) continue;
+      final items = v['setItems'];
+      if (items is! List) continue;
+      for (final h in items) {
+        final hash = (h as num?)?.toInt();
+        if (hash == null) continue;
+        setItems.putIfAbsent(hash, () => name);
+      }
     }
+  } else {
+    stderr.writeln('WARN: set cache missing at $setsPath');
   }
-  return out;
+
+  final armorEntries = <(int, String, int)>[];
+  final exoticEntries = <(int, String, int)>[];
+  final itemsFile = File(itemsPath);
+  if (itemsFile.existsSync()) {
+    final raw =
+        jsonDecode(itemsFile.readAsStringSync()) as Map<String, Object?>;
+    for (final e in raw.entries) {
+      final v = e.value;
+      if (v is! Map) continue;
+      final hash = int.tryParse(e.key) ?? (v['hash'] as num?)?.toInt();
+      if (hash == null) continue;
+      final itemType = (v['itemType'] as num?)?.toInt();
+      if (itemType != 2) continue; // armor
+      final name = (v['displayProperties'] is Map)
+          ? ((v['displayProperties'] as Map)['name'] as String?)?.trim()
+          : null;
+      if (name == null || name.isEmpty) continue;
+      final classType = (v['classType'] as num?)?.toInt() ?? 3;
+      armorEntries.add((hash, name, classType));
+      final tier = v['inventory'] is Map
+          ? ((v['inventory'] as Map)['tierType'] as num?)?.toInt()
+          : null;
+      final tierName = v['inventory'] is Map
+          ? ((v['inventory'] as Map)['tierTypeName'] as String?)
+          : null;
+      if (tier == 6 || tierName == 'Exotic') {
+        exoticEntries.add((hash, name, classType));
+      }
+    }
+  } else {
+    stderr.writeln('WARN: items cache missing at $itemsPath');
+  }
+
+  return _ManifestIdentity(
+    setBonusKeyByItemHash: expandSetBonusKeyByItemHash(
+      setItemsHashToSetName: setItems,
+      armorItems: armorEntries,
+    ),
+    exoticIdentity: ExoticIdentityIndex.fromEntries(exoticEntries),
+  );
 }

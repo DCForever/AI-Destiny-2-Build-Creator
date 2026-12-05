@@ -10,6 +10,7 @@ import '../evaluators/optimizer_score.dart';
 import '../models/equipment.dart';
 import '../models/optimizer.dart';
 import '../models/soft_stats.dart';
+import 'creator_benchmark_identity.dart';
 import 'creator_benchmark_types.dart';
 
 /// Mean graded-score floor (synthetic baseline mean 1.0; floor 0.95).
@@ -41,20 +42,35 @@ int creatorBenchmarkObjective(
   return sumPrioritizedStats(stats, priorities);
 }
 
-KitConstraints constraintsForCreatorTarget(CreatorBenchmarkTarget target) {
+KitConstraints constraintsForCreatorTarget(
+  CreatorBenchmarkTarget target, {
+  ExoticIdentityIndex? exoticIdentity,
+}) {
+  final primary = target.exoticArmorHash;
+  final equivalents = primary == null
+      ? null
+      : (exoticIdentity?.equivalents(primary) ?? {primary});
   return KitConstraints(
-    lockedExoticItemHash: target.exoticArmorHash,
+    lockedExoticItemHash: primary,
+    lockedExoticEquivalentHashes: equivalents,
     setBonusGoals: target.setGoals,
   );
 }
 
 bool comboMeetsHardConstraints(
   ArmorCombination combo,
-  CreatorBenchmarkTarget target,
-) {
-  if (target.hasExotic &&
-      !combo.pieces.any((p) => p.itemHash == target.exoticArmorHash)) {
-    return false;
+  CreatorBenchmarkTarget target, {
+  ExoticIdentityIndex? exoticIdentity,
+}) {
+  if (target.hasExotic) {
+    final want = target.exoticArmorHash!;
+    final ok = combo.pieces.any((p) {
+      if (exoticIdentity != null) {
+        return exoticIdentity.sameExotic(p.itemHash, want);
+      }
+      return p.itemHash == want;
+    });
+    if (!ok) return false;
   }
   final asCandidates = [
     for (final p in combo.pieces)
@@ -80,6 +96,7 @@ List<ArmorCombination>? oracleRankKits({
   required List<CandidatePiece> candidates,
   required CreatorBenchmarkTarget target,
   int cap = kCreatorBenchmarkOracleCap,
+  ExoticIdentityIndex? exoticIdentity,
 }) {
   final bySlot = groupBySlot(candidates);
   var product = 1;
@@ -92,7 +109,10 @@ List<ArmorCombination>? oracleRankKits({
   final result = enumerateKits(
     bySlot,
     EnumerateOptions(
-      constraints: constraintsForCreatorTarget(target),
+      constraints: constraintsForCreatorTarget(
+        target,
+        exoticIdentity: exoticIdentity,
+      ),
       maxCombinations: cap,
     ),
   );
@@ -122,6 +142,7 @@ CreatorBenchmarkBuildScore scoreCreatorBuildGraded({
   required List<CandidatePiece> pool,
   required List<ArmorCombination>? oracleRanked,
   int maxResults = 25,
+  ExoticIdentityIndex? exoticIdentity,
 }) {
   final notes = <String>[];
   final oracleSatisfiable =
@@ -168,7 +189,13 @@ CreatorBenchmarkBuildScore scoreCreatorBuildGraded({
   final top = response.combinations.first;
   final topKey = creatorBenchmarkComboKey(top);
   final exoticMet = target.hasExotic
-      ? top.pieces.any((p) => p.itemHash == target.exoticArmorHash)
+      ? top.pieces.any((p) {
+          final want = target.exoticArmorHash!;
+          if (exoticIdentity != null) {
+            return exoticIdentity.sameExotic(p.itemHash, want);
+          }
+          return p.itemHash == want;
+        })
       : null;
   final setMet = satisfiesSetBonusGoals(
     [
@@ -187,7 +214,11 @@ CreatorBenchmarkBuildScore scoreCreatorBuildGraded({
   final consMet = target.hasStatConstraints
       ? meetsSoftThresholds(top.estimatedStats, target.statConstraints)
       : null;
-  final hardOk = comboMeetsHardConstraints(top, target);
+  final hardOk = comboMeetsHardConstraints(
+    top,
+    target,
+    exoticIdentity: exoticIdentity,
+  );
   final hardGate = hardOk ? 1.0 : 0.0;
 
   final optObj = creatorBenchmarkObjective(

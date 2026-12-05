@@ -7,6 +7,7 @@ library;
 import '../models/equipment.dart';
 import '../models/optimizer.dart';
 import 'creator_benchmark.dart';
+import 'creator_benchmark_identity.dart';
 import 'creator_benchmark_types.dart';
 
 /// Why a creator target cannot be satisfied from the provided inventory.
@@ -33,11 +34,31 @@ class CreatorRealInventoryBuildResult {
 CreatorUnsatisfiableReason? classifyUnsatisfiable({
   required CreatorBenchmarkTarget target,
   required List<CandidatePiece> fullPool,
+  ExoticIdentityIndex? exoticIdentity,
 }) {
   if (target.hasExotic) {
-    final has = fullPool.any((p) => p.itemHash == target.exoticArmorHash);
+    final want = target.exoticArmorHash!;
+    final has = fullPool.any((p) {
+      if (!p.isExotic) return false;
+      if (exoticIdentity != null) {
+        return exoticIdentity.sameExotic(p.itemHash, want);
+      }
+      return p.itemHash == want;
+    });
     if (!has) return CreatorUnsatisfiableReason.missingExotic;
   }
+  if (unmetSetGoals(target: target, fullPool: fullPool).isNotEmpty) {
+    return CreatorUnsatisfiableReason.notEnoughSetPieces;
+  }
+  return null;
+}
+
+/// Set goals the inventory cannot cover (distinct slots with that family).
+List<SetBonusCoverageGoal> unmetSetGoals({
+  required CreatorBenchmarkTarget target,
+  required List<CandidatePiece> fullPool,
+}) {
+  final unmet = <SetBonusCoverageGoal>[];
   for (final goal in target.setGoals) {
     final want = goal.setBonusKey.trim().toLowerCase();
     final bySlot = <EquipmentSlot>{};
@@ -46,12 +67,9 @@ CreatorUnsatisfiableReason? classifyUnsatisfiable({
       final key = p.setBonusKey?.trim().toLowerCase();
       if (key == want) bySlot.add(p.slot);
     }
-    // Require enough distinct slots with that set family.
-    if (bySlot.length < goal.minPieces) {
-      return CreatorUnsatisfiableReason.notEnoughSetPieces;
-    }
+    if (bySlot.length < goal.minPieces) unmet.add(goal);
   }
-  return null;
+  return unmet;
 }
 
 /// Run graded benchmark + ownership classification (aggregates only).
@@ -59,12 +77,14 @@ Map<String, Object?> analyzeRealInventory({
   required List<CreatorBenchmarkTarget> targets,
   required List<CandidatePiece> inventory,
   int maxResults = 25,
+  ExoticIdentityIndex? exoticIdentity,
 }) {
   final report = runCreatorBenchmark(
     targets: targets,
     inventoryCandidates: inventory,
     includeSynergyColumn: false,
     maxResults: maxResults,
+    exoticIdentity: exoticIdentity,
   );
 
   final missingExotic = <String, int>{}; // exoticArmorName → count
@@ -80,7 +100,11 @@ Map<String, Object?> analyzeRealInventory({
   for (var i = 0; i < targets.length; i++) {
     final t = targets[i];
     final s = report.scores[i];
-    final pre = classifyUnsatisfiable(target: t, fullPool: inventory);
+    final pre = classifyUnsatisfiable(
+      target: t,
+      fullPool: inventory,
+      exoticIdentity: exoticIdentity,
+    );
     if (pre == CreatorUnsatisfiableReason.missingExotic) {
       unsatExotic += 1;
       final label = t.exoticArmorName ?? 'hash:${t.exoticArmorHash}';
@@ -89,7 +113,7 @@ Map<String, Object?> analyzeRealInventory({
     }
     if (pre == CreatorUnsatisfiableReason.notEnoughSetPieces) {
       unsatSet += 1;
-      for (final g in t.setGoals) {
+      for (final g in unmetSetGoals(target: t, fullPool: inventory)) {
         missingSet[g.setBonusKey] = (missingSet[g.setBonusKey] ?? 0) + 1;
       }
       continue;
