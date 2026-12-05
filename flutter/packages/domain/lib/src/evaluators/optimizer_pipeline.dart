@@ -11,6 +11,7 @@ import 'optimizer_constraints.dart';
 import 'optimizer_enumerate.dart';
 import 'optimizer_explain_empty.dart';
 import 'optimizer_prune.dart';
+import 'optimizer_ranking.dart';
 import 'optimizer_score.dart';
 
 /// Map a candidate piece to the API combination piece DTO.
@@ -57,19 +58,21 @@ ArmorOptimizeResponse optimizeArmorCore(ArmorOptimizeRequest request) {
   final candidates = request.candidates;
   final constraints = request.constraints;
 
+  final lockedHashes = constraints.effectiveLockedExoticHashes;
   final pruned = prunePiecesBySlot(
     groupBySlot(candidates),
     PruneOptions(
       priorities: request.statPriorities,
       lockedExoticItemHash: constraints.lockedExoticItemHash,
+      lockedExoticEquivalentHashes: constraints.lockedExoticEquivalentHashes,
       setBonusGoals: constraints.setBonusGoals,
     ),
   );
 
-  // Pin the locked exotic's slot to only that definition's copies. Otherwise
-  // Cartesian search wastes the 250k budget on kits that omit the lock and
-  // returns NO_VALID_KITS for most concrete exotic choices.
-  pinLockedExoticSlot(pruned, constraints.lockedExoticItemHash);
+  // Pin the locked exotic's slot to matching copies (incl. reissue hashes).
+  // Otherwise Cartesian search wastes the 250k budget on kits that omit the
+  // lock and returns NO_VALID_KITS for most concrete exotic choices.
+  pinLockedExoticSlot(pruned, lockedHashes);
 
   final enumeration = enumerateKits(
     pruned,
@@ -93,13 +96,11 @@ ArmorOptimizeResponse optimizeArmorCore(ArmorOptimizeRequest request) {
     combos = combos.where((c) => c.meetsSoftThresholds).toList();
   }
 
-  combos.sort(
-    (a, b) => compareCombinations(
-      a.asRankable,
-      b.asRankable,
-      request.statPriorities,
-      request.preferReuse,
-    ),
+  combos = rankArmorOptimizeCombinations(
+    combinations: combos,
+    rankingMode: request.rankingMode,
+    priorities: request.statPriorities,
+    preferReuse: request.preferReuse,
   );
 
   final truncated =
@@ -125,10 +126,8 @@ ArmorOptimizeResponse optimizeArmorCore(ArmorOptimizeRequest request) {
         hasInventory: request.hasInventory,
         classArmorCount: candidates.length,
         lockedExoticItemHash: constraints.lockedExoticItemHash,
-        lockedExoticAvailable: constraints.lockedExoticItemHash == null ||
-            candidates.any(
-              (c) => c.itemHash == constraints.lockedExoticItemHash,
-            ),
+        lockedExoticAvailable: lockedHashes.isEmpty ||
+            candidates.any((c) => lockedHashes.contains(c.itemHash)),
         setBonusGoals: goals,
         setBonusReachable: goalsReachable(candidates, goals),
         requireThresholds: request.requireThresholds,
