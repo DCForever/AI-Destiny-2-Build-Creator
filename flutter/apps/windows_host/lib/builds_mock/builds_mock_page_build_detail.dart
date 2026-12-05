@@ -231,6 +231,13 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
                         style: neonMono(color: palette.muted, fontSize: 11),
                       ),
                     ],
+                    if (widget.gapReportsByBuildId?[build.id]
+                        case final gapReport?) ...[
+                      if (gapReport.hasGaps) ...[
+                        const SizedBox(height: 12),
+                        BuildsGapReportSection(report: gapReport),
+                      ],
+                    ],
                     if (_optimize.panelOpen &&
                         _optimize.combinations.isNotEmpty) ...[
                       const SizedBox(height: 12),
