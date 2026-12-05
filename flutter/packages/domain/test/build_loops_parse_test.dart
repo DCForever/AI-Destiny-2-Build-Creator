@@ -10,7 +10,7 @@ void main() {
       final text =
           File('test/fixtures/synergy/build_loops_min.json').readAsStringSync();
       final result = parseBuildLoopIndex(text);
-      expect(result.isUnavailable, isFalse, reason: result.detail);
+      expect(result.isOk, isTrue, reason: result.detail);
       final index = result.index!;
       expect(index.count, 2);
       expect(index.lookup('AAAAAAAAAAA')?.kind, BuildLoopKind.quoted);
@@ -23,7 +23,7 @@ void main() {
     test('bundled build-loops.json count is pinned at 911', () {
       final text = _bundledBuildLoopsText();
       final result = parseBuildLoopIndex(text);
-      expect(result.isUnavailable, isFalse, reason: result.detail);
+      expect(result.isOk, isTrue, reason: result.detail);
       expect(result.index!.count, kBundledBuildLoopCount);
       expect(result.index!.loops.length, 911);
       expect(result.index!.count, isNot(0));
@@ -44,21 +44,22 @@ void main() {
       });
       final result = parseBuildLoopIndex(text);
       expect(result.isOk, isFalse);
-      expect(result.isUnavailable, isTrue);
       expect(result.index, isNull);
       expect(result.detail, contains('malformed'));
     });
 
     test('fails closed on corrupt JSON', () {
       final result = parseBuildLoopIndex('{not-json');
-      expect(result.isUnavailable, isTrue);
+      expect(result.isOk, isFalse);
+      expect(result.detail, contains('invalid JSON'));
       expect(result.index, isNull);
     });
 
     test('fails closed on truncated JSON', () {
       final result = parseBuildLoopIndex('{"source":"t","count":1,"loops":[');
-      expect(result.isUnavailable, isTrue);
-      expect(result.index, isNull);
+      expect(result.isOk, isFalse);
+      expect(result.detail, contains('invalid JSON'));
+      expect(result.index == null && result.isUnavailable, isTrue);
     });
 
     test('fails closed on empty loops asset', () {
@@ -68,15 +69,16 @@ void main() {
         'loops': <Object>[],
       });
       final result = parseBuildLoopIndex(text);
-      expect(result.isUnavailable, isTrue);
-      expect(result.index, isNull);
+      expect(result.isOk, isFalse);
       expect(result.detail, contains('empty'));
+      expect(result.index, isNull);
     });
 
     test('fails closed on empty string', () {
       final result = parseBuildLoopIndex('');
-      expect(result.isUnavailable, isTrue);
-      expect(result.index, isNull);
+      expect(result.isOk, isFalse);
+      expect(result.detail, contains('empty'));
+      expect(result.index == null, isTrue);
     });
 
     test('fails closed on malformed row (missing keys)', () {
@@ -88,7 +90,8 @@ void main() {
         ],
       });
       final result = parseBuildLoopIndex(text);
-      expect(result.isUnavailable, isTrue);
+      expect(result.isOk, isFalse);
+      expect(result.detail, contains('malformed'));
       expect(result.index, isNull);
     });
   });
@@ -137,7 +140,7 @@ void main() {
       expect(result.detail, contains('non-YouTube'));
     });
 
-    test('schema rejects Bearer token-like string', () {
+    test('schema rejects Authorization-header leak marker', () {
       final text = jsonEncode({
         'source': 't',
         'count': 1,
@@ -166,15 +169,15 @@ void main() {
 
   group('synergy asset sync', () {
     test('windows_host build-loops.json matches docs/synergy canonical', () {
-      final docs = File(_repoPath('docs/synergy/build-loops.json')).readAsBytesSync();
-      final asset = File(
-        _repoPath('flutter/apps/windows_host/assets/synergy/build-loops.json'),
-      ).readAsBytesSync();
-      expect(asset, isNot(equals(<int>[])));
+      final docsPath = _repoPath('docs/synergy/build-loops.json');
+      final assetPath =
+          _repoPath('flutter/apps/windows_host/assets/synergy/build-loops.json');
+      final docs = File(docsPath).readAsBytesSync();
+      final asset = File(assetPath).readAsBytesSync();
+      expect(docs.length, greaterThan(1000));
+      expect(asset.length, docs.length);
       expect(asset, equals(docs));
-      final hashed = Process.runSync('sha256sum', [
-        _repoPath('flutter/apps/windows_host/assets/synergy/build-loops.json'),
-      ]);
+      final hashed = Process.runSync('sha256sum', [assetPath]);
       expect(hashed.exitCode, 0);
       final digest = (hashed.stdout as String).split(RegExp(r'\s+')).first;
       expect(

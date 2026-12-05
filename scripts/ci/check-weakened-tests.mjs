@@ -11,7 +11,9 @@ import {
 
 const preferred = process.argv[2] || process.env.BASE_REF || "origin/main";
 const base = resolveBase(preferred);
-const sh = (c) => execSync(c, { encoding: "utf8" }).trim();
+// Full-branch diffs that include bundled synergy assets exceed 1 MiB.
+const sh = (c) =>
+  execSync(c, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
 const diff = sh(`git diff --unified=0 ${base}...HEAD`);
 const nameStatus = sh(`git diff --name-status ${base}...HEAD`).split("\n");
 const findings = analyzeWeakenedDiff(diff, nameStatus, {
