@@ -71,6 +71,16 @@ export function addedOrRemovedBodies(patch) {
   return out.join("\n");
 }
 
+/** Keep only added (+) body lines; drop removals, context, and file headers. */
+export function addedBodies(patch) {
+  const out = [];
+  for (const line of patch.split("\n")) {
+    if (line.startsWith("+++")) continue;
+    if (line.startsWith("+")) out.push(line.slice(1));
+  }
+  return out.join("\n");
+}
+
 /**
  * Drop unified-diff hunks for CI gate paths (ci-runner allowlist), including
  * scripts/ci and test/ci detector fixtures.
@@ -131,7 +141,10 @@ export function measureSizeRisk(input) {
   ) {
     flags.add("deletes");
   }
-  if (/(migration|schemaVersion|ALTER TABLE)/i.test(productScan)) {
+  // Migrations: only added lines in non-test prod patch (prodPatch is already
+  // non-test). Ignore context/removed lines that merely mention schemaVersion.
+  const productAdded = addedBodies(productScan);
+  if (/(migration|schemaVersion|ALTER TABLE)/i.test(productAdded)) {
     flags.add("migrations");
   }
   if (

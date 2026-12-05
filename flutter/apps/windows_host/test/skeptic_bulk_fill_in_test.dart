@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
@@ -7,6 +9,7 @@ import 'package:destiny2_windows_host/builds_mock/builds_mock_controller.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_fixture.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_page.dart';
+import 'package:destiny2_windows_host/builds_mock/bulk_fill_in_dialog.dart';
 import 'package:destiny2_windows_host/fill_in/bulk_fill_in_engine.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_cache_loader.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_plan_one.dart';
@@ -153,6 +156,138 @@ List<FillInInventoryItem> _richInventory() {
   ];
 }
 
+/// Throws on the Nth [saveBuildPlan] (1-based). Uses real disk (unit tests).
+class _ThrowOnSaveNStore extends FillInMissingListStore {
+  _ThrowOnSaveNStore({
+    required super.root,
+    required this.throwOnSaveN,
+  });
+
+  final int throwOnSaveN;
+  var saveCount = 0;
+
+  @override
+  Future<void> saveBuildPlan(FillInSavedBuildPlan plan) async {
+    saveCount++;
+    if (saveCount == throwOnSaveN) {
+      throw StateError('injected saveBuildPlan failure on #$throwOnSaveN');
+    }
+    return super.saveBuildPlan(plan);
+  }
+}
+
+/// In-memory Fill In store for widget tests (no dart:io under fake-async).
+class _MemoryFillInStore extends FillInMissingListStore {
+  _MemoryFillInStore({required super.root, this.throwOnSaveN});
+
+  final int? throwOnSaveN;
+  var saveCount = 0;
+  final _plans = <String, FillInSavedBuildPlan>{};
+
+  @override
+  Future<FillInSavedBuildPlan?> loadForBuild(String buildId) async {
+    return _plans[buildId];
+  }
+
+  @override
+  Future<void> clearBuild(String buildId) async {
+    _plans.remove(buildId);
+  }
+
+  @override
+  Future<void> saveBuildPlan(FillInSavedBuildPlan plan) async {
+    saveCount++;
+    if (throwOnSaveN != null && saveCount == throwOnSaveN) {
+      throw StateError('injected saveBuildPlan failure on #$throwOnSaveN');
+    }
+    _plans[plan.buildId] = plan;
+  }
+}
+
+class _ThrowOnCaptureStore extends BulkFillInUndoSnapshotStore {
+  _ThrowOnCaptureStore({required super.root});
+
+  @override
+  Future<bool> hasSnapshot() async => false;
+
+  @override
+  Future<void> capture({
+    required Map<String, Uint8List> buildBlobs,
+    required Map<String, Uint8List?> priorPlanBlobs,
+  }) async {
+    throw StateError('injected capture failure');
+  }
+}
+
+/// In-memory undo snapshot for widget tests (avoids dart:io under fake-async).
+class _MemoryUndoStore extends BulkFillInUndoSnapshotStore {
+  _MemoryUndoStore({required super.root});
+
+  var _has = false;
+  final _buildBlobs = <String, Uint8List>{};
+  final _priorPlans = <String, Uint8List?>{};
+
+  @override
+  Future<bool> hasSnapshot() async => _has;
+
+  @override
+  Future<void> capture({
+    required Map<String, Uint8List> buildBlobs,
+    required Map<String, Uint8List?> priorPlanBlobs,
+  }) async {
+    _buildBlobs
+      ..clear()
+      ..addAll(buildBlobs);
+    _priorPlans
+      ..clear()
+      ..addAll(priorPlanBlobs);
+    _has = true;
+  }
+
+  @override
+  Future<Map<String, Uint8List>> restorePlansAndBuilds({
+    required FillInMissingListStore fillInStore,
+  }) async {
+    for (final entry in _priorPlans.entries) {
+      final bytes = entry.value;
+      if (bytes == null) {
+        await fillInStore.clearBuild(entry.key);
+        continue;
+      }
+      final decoded = jsonDecode(utf8.decode(bytes));
+      if (decoded is! Map<String, dynamic>) {
+        throw StateError('bad plan blob');
+      }
+      await fillInStore.saveBuildPlan(
+        FillInSavedBuildPlan.fromJson(entry.key, decoded),
+      );
+    }
+    return Map<String, Uint8List>.unmodifiable(_buildBlobs);
+  }
+}
+
+Future<void> _openBulkDialogAndWaitForDryRun(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('open_bulk')));
+  // Dry-run is CPU/async without long disk waits when caches are injected.
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 1));
+    if (find.byKey(const Key('bulk_fill_in_confirm')).evaluate().isNotEmpty) {
+      return;
+    }
+  }
+  fail('Bulk Fill In dry-run never showed Confirm');
+}
+
+Future<void> _pumpUntilBulkFillSettled(WidgetTester tester) async {
+  for (var i = 0; i < 40; i++) {
+    await tester.pump(const Duration(milliseconds: 1));
+    if (find.byKey(const Key('bulk_fill_in_cancel_apply')).evaluate().isEmpty) {
+      return;
+    }
+  }
+  fail('Bulk Fill In dialog stayed in applying too long');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -173,7 +308,12 @@ void main() {
 
   test('skeptic_bulk_fill_in_scope_only_given_ids_negative_out_of_scope',
       () async {
-    var networkSent = 0;
+    final probe = BulkFillInNetworkProbe();
+    // Prove the probe increments when a network path is exercised.
+    await expectLater(probe.send(), throwsA(isA<StateError>()));
+    expect(probe.sent, 1);
+    probe.sent = 0;
+
     final fillable = _emptyishBuild(id: 'in_scope', name: 'In Scope');
     final outOfScope = _emptyishBuild(
       id: 'out_of_scope',
@@ -186,22 +326,27 @@ void main() {
         ),
       ],
     );
-    final outBefore = encodeMockBuildSnapshot(outOfScope);
+    // Pre-run independent copy — not the same object as the live library entry.
+    final outBeforeBytes = encodeMockBuildSnapshot(
+      decodeMockBuildSnapshot(encodeMockBuildSnapshot(outOfScope)),
+    );
 
     final engine = BulkFillInEngine(
       loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
       fillInStore: FillInMissingListStore(root: root),
       undoSnapshot: BulkFillInUndoSnapshotStore(root: root),
       random: Random(7),
-      networkSentCounter: () => networkSent++,
+      networkProbe: probe,
     );
+
+    final library = <String, MockBuild>{
+      'in_scope': fillable,
+      'out_of_scope': outOfScope,
+    };
 
     final dry = await engine.dryRun(
       buildIds: const ['in_scope'],
-      buildsById: {
-        'in_scope': fillable,
-        'out_of_scope': outOfScope,
-      },
+      buildsById: Map<String, MockBuild>.from(library),
       filtered: true,
     );
 
@@ -209,6 +354,7 @@ void main() {
     await engine.apply(
       dryRun: dry,
       onBuildUpdated: (b) {
+        library[b.id] = b;
         if (b.id == 'in_scope') updatedInScope = b;
         if (b.id == 'out_of_scope') {
           fail('out_of_scope build must never be updated');
@@ -219,12 +365,12 @@ void main() {
     expect(dry.report.scopeTotal, 1);
     expect(updatedInScope, isNot(equals(null)));
     expect(
-      encodeMockBuildSnapshot(outOfScope),
-      orderedEquals(outBefore),
-      reason: 'unfiltered / out-of-scope build must be byte-unchanged',
+      encodeMockBuildSnapshot(library['out_of_scope']!),
+      orderedEquals(outBeforeBytes),
+      reason: 'unfiltered / out-of-scope build must be byte-unchanged vs pre-run copy',
     );
-    expect(networkSent, 0);
-    expect(engine.networkSentCounter, isNot(equals(null)));
+    expect(probe.sent, 0);
+    expect(identical(library['out_of_scope'], outOfScope), isTrue);
   });
 
   test('skeptic_bulk_fill_in_incomplete_skipped_negative_would_fill', () async {
@@ -255,8 +401,6 @@ void main() {
   });
 
   test('skeptic_bulk_fill_in_pins_kept_negative_pin_not_rerolled', () async {
-    // Inventory includes the pinned helmet instance so stabilize can keep it
-    // while other empty slots still plan substitutes.
     final inventory = [
       ..._richInventory(),
       _armor(
@@ -299,6 +443,21 @@ void main() {
         ),
       ],
     );
+    final plan = await planFillInForBuild(
+      build: pinned,
+      loadCaches: () async => FillInCacheLoadResult.ok(inventory),
+      existingPlan: existing,
+      random: Random(11),
+    );
+    expect(plan, isNot(equals(null)));
+    final helmet = [
+      for (final d in plan!.diffs)
+        if (d.slot == EquipmentSlot.helmet) d,
+    ];
+    expect(helmet, isNot(isEmpty));
+    expect(helmet.single.applyLabel.toLowerCase(), 'pinned helmet name');
+    expect(helmet.single.applyLabel.toLowerCase() == 'techsec helmet', isFalse);
+
     final engine = BulkFillInEngine(
       loadCaches: () async => FillInCacheLoadResult.ok(inventory),
       fillInStore: FillInMissingListStore(root: root),
@@ -311,47 +470,20 @@ void main() {
       filtered: false,
       existingPlans: {'pinned': existing},
     );
-    // Pin path runs through planFillInForBuild regardless of wouldFill/skip.
-    final plannedOrMatch = dry.planned['pinned'];
-    List<FillInSlotDiff> diffs;
-    if (plannedOrMatch != null) {
-      diffs = plannedOrMatch.planResult.diffs;
-    } else {
-      // Re-plan once to inspect stabilize even when complete-fill skipped.
-      final engine2 = BulkFillInEngine(
-        loadCaches: () async => FillInCacheLoadResult.ok(inventory),
-        fillInStore: FillInMissingListStore(root: root),
-        undoSnapshot: BulkFillInUndoSnapshotStore(root: root),
-        random: Random(11),
+    expect(dry.report.rows, isNot(isEmpty));
+    // Negative: bulk must not invent a would-fill that re-rolls the pin label.
+    if (dry.planned['pinned'] != null) {
+      final bulkHelmet = [
+        for (final d in dry.planned['pinned']!.planResult.diffs)
+          if (d.slot == EquipmentSlot.helmet) d,
+      ];
+      expect(bulkHelmet, isNot(isEmpty));
+      expect(bulkHelmet.single.applyLabel.toLowerCase(), 'pinned helmet name');
+      expect(
+        bulkHelmet.single.applyLabel.toLowerCase() == 'techsec helmet',
+        isFalse,
       );
-      final dry2 = await engine2.dryRun(
-        buildIds: const ['pinned'],
-        buildsById: {'pinned': pinned},
-        filtered: false,
-        existingPlans: {'pinned': existing},
-      );
-      expect(dry2.report.rows, isNot(isEmpty));
-      // Fall through using classify inputs from a direct plan.
-      diffs = const [];
     }
-    if (diffs.isEmpty) {
-      // Direct planFillInForBuild assert (same stabilize path as bulk).
-      final plan = await planFillInForBuild(
-        build: pinned,
-        loadCaches: () async => FillInCacheLoadResult.ok(inventory),
-        existingPlan: existing,
-        random: Random(11),
-      );
-      expect(plan, isNot(equals(null)));
-      diffs = plan!.diffs;
-    }
-    final helmet = [
-      for (final d in diffs)
-        if (d.slot == EquipmentSlot.helmet) d,
-    ];
-    expect(helmet, isNot(isEmpty));
-    expect(helmet.single.applyLabel.toLowerCase(), 'pinned helmet name');
-    expect(helmet.single.applyLabel.toLowerCase() == 'techsec helmet', isFalse);
   });
 
   test('skeptic_bulk_fill_in_undo_byte_equal_negative_mutated_not_kept',
@@ -370,21 +502,7 @@ void main() {
       buildsById: {'u1': build},
       filtered: false,
     );
-    if (dry.report.wouldFill == 0) {
-      // Still exercise undo snapshot round-trip on empty would-fill.
-      final snap = BulkFillInUndoSnapshotStore(root: root);
-      await snap.capture(buildBlobs: {'u1': before});
-      File(root.fillInMissingByBuildPath)
-        ..createSync(recursive: true)
-        ..writeAsStringSync('{"mutated":true}');
-      final restored = await snap.restore();
-      expect(restored['u1'], orderedEquals(before));
-      expect(
-        File(root.fillInMissingByBuildPath).existsSync(),
-        isFalse,
-      );
-      return;
-    }
+    expect(dry.report.wouldFill, greaterThan(0));
 
     late MockBuild afterApply;
     await engine.apply(
@@ -415,14 +533,7 @@ void main() {
       buildsById: {'c1': a, 'c2': b},
       filtered: false,
     );
-    if (dry.report.wouldFill < 2) {
-      // Still assert cancel token stops a multi-step loop.
-      final cancel = BulkFillInCancelToken();
-      cancel.cancel();
-      expect(cancel.isCancelled, isTrue);
-      expect(dry.report.wouldFill < 2, isTrue);
-      return;
-    }
+    expect(dry.report.wouldFill, greaterThanOrEqualTo(2));
     final cancel = BulkFillInCancelToken();
     final applied = <String>[];
     final summary = await engine.apply(
@@ -436,6 +547,269 @@ void main() {
     expect(summary.cancelled, isTrue);
     expect(applied, isNot(isEmpty));
     expect(applied.contains('c2') && applied.length == 2, isFalse);
+  });
+
+  test('skeptic_bulk_fill_in_stale_id_name_skips_write', () async {
+    final a = _emptyishBuild(id: 'matrix_0', name: 'Original Name');
+    final engine = BulkFillInEngine(
+      loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
+      fillInStore: FillInMissingListStore(root: root),
+      undoSnapshot: BulkFillInUndoSnapshotStore(root: root),
+      random: Random(13),
+    );
+    final dry = await engine.dryRun(
+      buildIds: const ['matrix_0'],
+      buildsById: {'matrix_0': a},
+      filtered: false,
+    );
+    expect(dry.report.wouldFill, greaterThan(0));
+
+    final summary = await engine.apply(
+      dryRun: dry,
+      onBuildUpdated: (_) => fail('must not write when live name mismatches'),
+      resolveLiveBuild: (_) => _emptyishBuild(
+        id: 'matrix_0',
+        name: 'Moved Matrix Row',
+      ),
+    );
+    expect(summary.filled, 0);
+    expect(summary.skippedStaleBuildIds, ['matrix_0']);
+    expect(await FillInMissingListStore(root: root).loadForBuild('matrix_0'),
+        isNull);
+  });
+
+  test('skeptic_bulk_fill_in_unsafe_ids_skipped_negative_path', () async {
+    final engine = BulkFillInEngine(
+      loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
+      fillInStore: FillInMissingListStore(root: root),
+      undoSnapshot: BulkFillInUndoSnapshotStore(root: root),
+      random: Random(2),
+    );
+    final dry = await engine.dryRun(
+      buildIds: const ['../x', r'a\b', 'safe_id'],
+      buildsById: {
+        '../x': _emptyishBuild(id: '../x', name: 'Bad'),
+        r'a\b': _emptyishBuild(id: r'a\b', name: 'Bad2'),
+        'safe_id': _emptyishBuild(id: 'safe_id', name: 'Ok'),
+      },
+      filtered: false,
+    );
+    expect(
+      dry.report.rows
+          .where((r) => r.buildId == '../x' || r.buildId == r'a\b')
+          .every((r) => r.outcome == BulkFillInOutcome.skipped),
+      isTrue,
+    );
+    expect(dry.planned.containsKey('../x'), isFalse);
+    expect(dry.planned.containsKey(r'a\b'), isFalse);
+  });
+
+  test('skeptic_bulk_fill_in_apply_save_fail_snapshot_undo_byte_equal',
+      () async {
+    final a = _emptyishBuild(id: 'e1', name: 'First');
+    final b = _emptyishBuild(id: 'e2', name: 'Second');
+    final beforeA = encodeMockBuildSnapshot(a);
+    final beforeB = encodeMockBuildSnapshot(b);
+    final throwingStore = _ThrowOnSaveNStore(root: root, throwOnSaveN: 2);
+    final undo = BulkFillInUndoSnapshotStore(root: root);
+    final engine = BulkFillInEngine(
+      loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
+      fillInStore: throwingStore,
+      undoSnapshot: undo,
+      random: Random(17),
+    );
+    final dry = await engine.dryRun(
+      buildIds: const ['e1', 'e2'],
+      buildsById: {'e1': a, 'e2': b},
+      filtered: false,
+    );
+    expect(dry.report.wouldFill, greaterThanOrEqualTo(2));
+    final library = <String, MockBuild>{'e1': a, 'e2': b};
+    await expectLater(
+      engine.apply(
+        dryRun: dry,
+        onBuildUpdated: (build) => library[build.id] = build,
+      ),
+      throwsA(isA<StateError>()),
+    );
+    expect(throwingStore.saveCount, 2);
+    expect(await undo.hasSnapshot(), isTrue);
+    await engine.undo(onBuildRestored: (build) => library[build.id] = build);
+    expect(encodeMockBuildSnapshot(library['e1']!), orderedEquals(beforeA));
+    expect(encodeMockBuildSnapshot(library['e2']!), orderedEquals(beforeB));
+  });
+
+  test('skeptic_bulk_fill_in_apply_capture_fail_zero_plan_writes', () async {
+    final a = _emptyishBuild(id: 'cap1', name: 'Capture');
+    final fillStore = FillInMissingListStore(root: root);
+    final engine = BulkFillInEngine(
+      loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
+      fillInStore: fillStore,
+      undoSnapshot: _ThrowOnCaptureStore(root: root),
+      random: Random(19),
+    );
+    final dry = await engine.dryRun(
+      buildIds: const ['cap1'],
+      buildsById: {'cap1': a},
+      filtered: false,
+    );
+    expect(dry.report.wouldFill, greaterThan(0));
+    await expectLater(
+      engine.apply(
+        dryRun: dry,
+        onBuildUpdated: (_) => fail('must not update after capture failure'),
+      ),
+      throwsA(isA<StateError>()),
+    );
+    expect(await fillStore.loadForBuild('cap1'), isNull);
+    expect(await File(root.fillInMissingByBuildPath).exists(), isFalse);
+  });
+
+  testWidgets(
+      'skeptic_bulk_fill_in_dialog_save_fail_offers_undo_byte_equal',
+      (tester) async {
+    final a = _emptyishBuild(id: 'd1', name: 'First');
+    final b = _emptyishBuild(id: 'd2', name: 'Second');
+    final beforeA = encodeMockBuildSnapshot(a);
+    final beforeB = encodeMockBuildSnapshot(b);
+    final throwingStore = _MemoryFillInStore(root: root, throwOnSaveN: 2);
+    final controller = BuildsMockController(
+      fixture: BuildsMockFixture(
+        sets: const [MockArmorSet(id: 's1', name: 'Set')],
+        builds: [a, b],
+        held: const [],
+        swaps: const [],
+      ),
+      showMockBanner: false,
+    );
+    addTearDown(controller.dispose);
+
+    final engine = BulkFillInEngine(
+      loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
+      fillInStore: throwingStore,
+      undoSnapshot: _MemoryUndoStore(root: root),
+      random: Random(17),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: testMaterialTheme(),
+        home: Builder(
+          builder: (context) {
+            return Scaffold(
+              body: TextButton(
+                key: const Key('open_bulk'),
+                onPressed: () {
+                  showBulkFillInDialog(
+                    context: context,
+                    controller: controller,
+                    engine: engine,
+                    frozenBuildIds: const ['d1', 'd2'],
+                    filtered: false,
+                  );
+                },
+                child: const Text('Open'),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await _openBulkDialogAndWaitForDryRun(tester);
+
+    expect(find.byKey(const Key('bulk_fill_in_dialog')), findsOneWidget);
+    expect(find.textContaining('Confirm Fill In ('), findsOneWidget);
+    final confirmText =
+        (find.textContaining('Confirm Fill In (').evaluate().single.widget
+                as Text)
+            .data!;
+    expect(confirmText.contains('(0)'), isFalse, reason: confirmText);
+    final confirm = find.byKey(const Key('bulk_fill_in_confirm'));
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNot(equals(null)));
+    await tester.tap(confirm);
+    await _pumpUntilBulkFillSettled(tester);
+
+    expect(find.byKey(const Key('bulk_fill_in_error')), findsOneWidget);
+    expect(find.byKey(const Key('bulk_fill_in_close')), findsOneWidget);
+    expect(find.byKey(const Key('bulk_fill_in_undo')), findsOneWidget);
+    expect(throwingStore.saveCount, 2);
+
+    await tester.tap(find.byKey(const Key('bulk_fill_in_undo')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+
+    final restored = {
+      for (final build in controller.fixture.builds) build.id: build,
+    };
+    expect(encodeMockBuildSnapshot(restored['d1']!), orderedEquals(beforeA));
+    expect(encodeMockBuildSnapshot(restored['d2']!), orderedEquals(beforeB));
+
+    await tester.tap(find.byKey(const Key('bulk_fill_in_close')));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.byKey(const Key('bulk_fill_in_dialog')).evaluate().isEmpty) {
+        break;
+      }
+    }
+    expect(find.byKey(const Key('bulk_fill_in_dialog')), findsNothing);
+  });
+
+  testWidgets(
+      'skeptic_bulk_fill_in_dialog_capture_fail_zero_plan_writes',
+      (tester) async {
+    final a = _emptyishBuild(id: 'c_fail', name: 'Capture Fail');
+    final fillStore = _MemoryFillInStore(root: root);
+    final controller = BuildsMockController(
+      fixture: BuildsMockFixture(
+        sets: const [MockArmorSet(id: 's1', name: 'Set')],
+        builds: [a],
+        held: const [],
+        swaps: const [],
+      ),
+      showMockBanner: false,
+    );
+    addTearDown(controller.dispose);
+
+    final engine = BulkFillInEngine(
+      loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
+      fillInStore: fillStore,
+      undoSnapshot: _ThrowOnCaptureStore(root: root),
+      random: Random(19),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: testMaterialTheme(),
+        home: Builder(
+          builder: (context) {
+            return Scaffold(
+              body: TextButton(
+                key: const Key('open_bulk'),
+                onPressed: () {
+                  showBulkFillInDialog(
+                    context: context,
+                    controller: controller,
+                    engine: engine,
+                    frozenBuildIds: const ['c_fail'],
+                    filtered: false,
+                  );
+                },
+                child: const Text('Open'),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await _openBulkDialogAndWaitForDryRun(tester);
+    await tester.tap(find.byKey(const Key('bulk_fill_in_confirm')));
+    await _pumpUntilBulkFillSettled(tester);
+
+    expect(find.byKey(const Key('bulk_fill_in_error')), findsOneWidget);
+    expect(find.byKey(const Key('bulk_fill_in_close')), findsOneWidget);
+    expect(find.byKey(const Key('bulk_fill_in_undo')), findsNothing);
+    expect(fillStore.saveCount, 0);
+    expect(await fillStore.loadForBuild('c_fail'), isNull);
   });
 
   testWidgets('skeptic_bulk_fill_in_toggle_hides_button_negative',
@@ -478,15 +852,56 @@ void main() {
 
     controller.setQuery('no-match-zzzz');
     await tester.pump();
-    // Filtered label when search active (even if zero visible — button disabled).
     expect(find.textContaining('filtered builds'), findsOneWidget);
+  });
+
+  testWidgets(
+      'skeptic_bulk_fill_in_open_rechecks_settings_flag_negative',
+      (tester) async {
+    final controller = BuildsMockController(
+      fixture: BuildsMockFixture(
+        sets: const [MockArmorSet(id: 's1', name: 'Set')],
+        builds: [_emptyishBuild(id: 'b1', name: 'One')],
+        held: const [],
+        swaps: const [],
+      ),
+      showMockBanner: false,
+    );
+    addTearDown(controller.dispose);
+
+    var recheckCalls = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: testMaterialTheme(),
+        home: BuildsMockPage(
+          controller: controller,
+          storageRoot: root,
+          bulkFillInEnabled: true,
+          // AppBar prop says ON; on-open recheck says OFF.
+          bulkFillInEnabledRecheck: () async {
+            recheckCalls++;
+            return false;
+          },
+          fillInCacheLoader: () async =>
+              FillInCacheLoadResult.ok(_richInventory()),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('builds_mock_bulk_fill_in')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('builds_mock_bulk_fill_in')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1));
+
+    expect(recheckCalls, greaterThan(0));
+    expect(find.byKey(const Key('bulk_fill_in_dialog')), findsNothing);
+    expect(find.byKey(const Key('bulk_fill_in_disabled_snack')), findsOneWidget);
   });
 
   test('skeptic_bulk_fill_in_no_bungie_client_use', () {
     final engineFile = File(
       'lib/fill_in/bulk_fill_in_engine.dart',
     );
-    // Resolve from package root when running via melos / flutter test.
     final candidates = [
       engineFile,
       File('apps/windows_host/lib/fill_in/bulk_fill_in_engine.dart'),

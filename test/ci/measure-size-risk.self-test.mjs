@@ -6,6 +6,7 @@
 import {
   DEST_DRIVE_RE,
   DELETE_API_RE,
+  addedBodies,
   addedOrRemovedBodies,
   isCiGatePath,
   isExcludedFromProduction,
@@ -192,6 +193,63 @@ ok("test-weakening flags deleted test files", () => {
     allPaths: ["lib/x.dart", "test/old_test.dart"],
   });
   if (!r.flags.includes("test-weakening")) throw new Error(JSON.stringify(r));
+});
+
+ok("migrations scans only added lines in non-test prod patch", () => {
+  const removedOnly = measureSizeRisk({
+    numstat: "0\t1\tlib/store.dart",
+    nameStatus: "M\tlib/store.dart",
+    prodPatch: [
+      "diff --git a/lib/store.dart b/lib/store.dart",
+      "--- a/lib/store.dart",
+      "+++ b/lib/store.dart",
+      "@@ -1 +1 @@",
+      '-const schemaVersion = 1;',
+      "+const unrelated = 1;",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: ["lib/store.dart"],
+  });
+  if (removedOnly.flags.includes("migrations")) {
+    throw new Error(`removed schemaVersion must not flag: ${JSON.stringify(removedOnly)}`);
+  }
+
+  const addedHit = measureSizeRisk({
+    numstat: "1\t0\tlib/store.dart",
+    nameStatus: "M\tlib/store.dart",
+    prodPatch: [
+      "diff --git a/lib/store.dart b/lib/store.dart",
+      "--- a/lib/store.dart",
+      "+++ b/lib/store.dart",
+      "@@ -1 +1 @@",
+      "-const unrelated = 1;",
+      "+const schemaVersion = 2;",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: ["lib/store.dart"],
+  });
+  if (!addedHit.flags.includes("migrations")) {
+    throw new Error(`added schemaVersion must flag: ${JSON.stringify(addedHit)}`);
+  }
+
+  const testOnly = measureSizeRisk({
+    numstat: "1\t0\tlib/x.dart\n2\t0\ttest/store_test.dart",
+    nameStatus: "M\tlib/x.dart\nM\ttest/store_test.dart",
+    prodPatch: "void f() { const ok = 1; }\n",
+    testPatch: "+expect(schemaVersion, 2);\n+ALTER TABLE foo;\n",
+    allPaths: ["lib/x.dart", "test/store_test.dart"],
+  });
+  if (testOnly.flags.includes("migrations")) {
+    throw new Error(`test-only schemaVersion must not flag: ${JSON.stringify(testOnly)}`);
+  }
+
+  const bodies = addedBodies("+schemaVersion = 1;\n-migration gone;\n context\n");
+  if (!bodies.includes("schemaVersion = 1;")) {
+    throw new Error("addedBodies missed + line");
+  }
+  if (bodies.includes("migration gone")) {
+    throw new Error("addedBodies kept removed line");
+  }
 });
 
 ok("ci-gate hunks stripped from weakening scan", () => {
