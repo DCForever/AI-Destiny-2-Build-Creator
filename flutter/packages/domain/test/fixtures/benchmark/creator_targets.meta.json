@@ -1,0 +1,19 @@
+{
+ "outPath": "flutter/packages/domain/test/fixtures/benchmark/creator_targets.json",
+ "sha256": "d62a2cf6f15e7506bab5000dce18c3bf83b46c6f69e48644e987e8a13c41b179",
+ "counts": {
+  "fetched": 690,
+  "failed": 0,
+  "kept": 613,
+  "dropped": {
+   "fetch_failed": 0,
+   "no_loadout": 0,
+   "no_set_bonus": 69,
+   "no_armor": 8
+  }
+ },
+ "manifestVersion": "245114.26.10.13.2000-1-bnet.66137",
+ "buildCount": 613,
+ "failureCount": 0,
+ "failures": []
+}
