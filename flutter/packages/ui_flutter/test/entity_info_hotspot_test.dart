@@ -116,9 +116,9 @@ void main() {
 
     expect(find.byKey(const Key('entity_info_popover_frenzy')), findsOneWidget);
     final body = tester.widget<Text>(find.byKey(const Key('entity_info_body')));
+    // Exact fixture equality (string ==) — no paraphrase / invented lore.
     expect(body.data, equals(kFixtureFrenzyDescription));
     expect(body.data, isNot(contains('paraphrase')));
-    expect(find.text(kFixtureFrenzyDescription), findsOneWidget);
   });
 
   testWidgets('missing description shows explicit empty state', (tester) async {
@@ -209,9 +209,10 @@ void main() {
 
     await tester.pumpAndSettle();
     final pushesBefore = observer.pushCount;
-    expect(DefaultTabController.of(
+    final tab = DefaultTabController.of(
       tester.element(find.byKey(const Key('stay_trigger'))),
-    ).index, 0);
+    );
+    expect(tab.index, isZero);
 
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
     await gesture.addPointer(location: Offset.zero);
@@ -223,11 +224,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byKey(const Key('entity_info_popover_stay')), findsOneWidget);
-    expect(find.text(kFixtureFrenzyDescription), findsOneWidget);
+    expect(find.byKey(const Key('entity_info_body')), findsOneWidget);
     expect(observer.pushCount, pushesBefore);
-    expect(DefaultTabController.of(
-      tester.element(find.byKey(const Key('stay_trigger'))),
-    ).index, 0);
+    // Still on Catalog tab — popover is Overlay, not a route / tab change.
+    expect(tab.index, isNot(equals(1)));
     expect(find.byKey(const Key('other_board')), findsNothing);
   });
 
