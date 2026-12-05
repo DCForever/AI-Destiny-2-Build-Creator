@@ -147,7 +147,6 @@ void main() {
 
     expect(find.byType(BuildsGapReportSection), findsOneWidget);
     expect(find.byKey(const Key('builds_gap_report_title')), findsOneWidget);
-    expect(find.text('Gap report'), findsOneWidget);
     expect(
       find.textContaining('missing exotic Ophidian Aspect'),
       findsOneWidget,
@@ -173,7 +172,7 @@ void main() {
     );
     await tester.pump();
     expect(find.byKey(const Key('builds_gap_report_section')), findsNothing);
-    expect(find.text('Gap report'), findsNothing);
+    expect(find.byKey(const Key('builds_gap_report_title')), findsNothing);
   });
 
   testWidgets('build detail injects fixture gap report section', (tester) async {
@@ -206,7 +205,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byKey(const Key('builds_mock_build_detail')), findsOneWidget);
-    expect(find.text('Gap report'), findsOneWidget);
+    expect(
+      find.textContaining('Ideal set would need: exotic Ophidian Aspect'),
+      findsOneWidget,
+    );
     expect(
       find.textContaining('may be pullable from Collections'),
       findsOneWidget,
@@ -225,7 +227,10 @@ void main() {
     await tester.tap(find.byKey(const Key('builds_mock_card_gap_build')).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.text('Gap report'), findsNothing);
+    expect(
+      find.textContaining('may be pullable from Collections'),
+      findsNothing,
+    );
   });
 
   testWidgets('golden_gap_report_section_ahem_fixed_dpr', (tester) async {
