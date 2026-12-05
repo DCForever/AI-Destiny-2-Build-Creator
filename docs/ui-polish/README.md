@@ -11,24 +11,21 @@ Recipe steps 0–7 for Destiny 2 Build Creator Flutter Windows host. Fixture dat
 
 ## Rerun commands (read-only / fixtures)
 
-From monorepo root (or `flutter/apps/windows_host`):
-
 ```bash
-# CI-safe smoke + flows (omits pixel goldens when GITHUB_ACTIONS=1)
 cd flutter/apps/windows_host
+
+# Flows + pixel goldens (assert for real; same path as CI flutter · dart test)
 flutter test test/ui_polish_flow_test.dart test/ui_polish_golden_baselines_test.dart
 
-# Local pixel goldens (update then compare — never loosen tolerance)
+# Regenerate goldens on Linux, then compare (never loosen tolerance)
 flutter test test/ui_polish_golden_baselines_test.dart --update-goldens
 flutter test test/ui_polish_golden_baselines_test.dart
 
-# Or via scripts (output under gitignored folder)
+# Or via scripts (logs under gitignored .ui-polish-out/)
 bash docs/ui-polish/scripts/run-ui-polish-tests.sh
 bash docs/ui-polish/scripts/update-goldens.sh
 ```
 
-Script logs land in `.ui-polish-out/` (gitignored). No network; localhost/fixtures only.
+## Golden determinism
 
-## CI note
-
-Pixel goldens are tagged `ui_polish_golden` and **not registered** when `GITHUB_ACTIONS=true` (early `return` after the smoke case — avoids test modifiers that trip the weakened-test heuristic). Flutter Linux rasterization + async icon decode is not pixel-stable across runners (~3% drift measured). A CI-safe smoke test still mounts all shell destinations. Do not edit `.github/` for this pass.
+Pixel goldens run in CI. Harness uses fixed 1280×800 / 720×800 at DPR 1.0, Ahem text (custom font assets omitted), NoSplash, `debugDisableShadows`, and flutter_test’s non-live HTTP for `Image.network`. Do not edit `.github/` for this pass.

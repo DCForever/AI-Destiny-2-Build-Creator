@@ -1,8 +1,11 @@
 /// Shared harness for UI polish golden baselines (fixture data only).
 ///
-/// Uses a Roboto-only theme so pixel diffs stay deterministic under
-/// `flutter_tester` on Linux CI (no google_fonts / platform font variance).
-/// Production theme still uses Inter / Orbitron / JetBrains at runtime.
+/// Determinism for Linux `flutter_tester` / CI:
+/// - fixed surface size + devicePixelRatio 1.0
+/// - no HTTP (Image.network → error fallback)
+/// - google_fonts runtime fetch off; Theme text forced to Ahem (flutter_test
+///   default) so Inter/JetBrains/Orbitron asset races cannot drift pixels
+/// - NoSplash; shadows disabled during compare
 library;
 
 import 'dart:io';
@@ -23,6 +26,7 @@ import 'package:destiny2_windows_host/settings/settings_page.dart';
 import 'package:destiny2_windows_host/settings/warlock_matrix_path_controller.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -36,12 +40,6 @@ const Size kUiPolishNarrow = Size(720, 800);
 
 /// Golden root under the windows_host test tree.
 const String kUiPolishGoldenDir = 'goldens/ui_polish';
-
-/// Tag for local-only / non-CI golden compare when fonts diverge.
-///
-/// Prefer running goldens in CI. If a platform font mismatch appears, re-tag
-/// individual cases with this and document in the PR — do not loosen tolerance.
-const String kUiPolishGoldenTag = 'ui_polish_golden';
 
 class FakeManifestRefresh implements ManifestRefreshApi {
   FakeManifestRefresh([this._status = _ready]);
@@ -100,14 +98,64 @@ const List<CatalogItem> kUiPolishCatalogItems = <CatalogItem>[
   ),
 ];
 
+TextTheme _ahemTextTheme(TextTheme base) {
+  TextStyle ahem(TextStyle? s) => (s ?? const TextStyle()).copyWith(
+        fontFamily: 'Ahem',
+        fontFamilyFallback: const <String>[],
+      );
+  return TextTheme(
+    displayLarge: ahem(base.displayLarge),
+    displayMedium: ahem(base.displayMedium),
+    displaySmall: ahem(base.displaySmall),
+    headlineLarge: ahem(base.headlineLarge),
+    headlineMedium: ahem(base.headlineMedium),
+    headlineSmall: ahem(base.headlineSmall),
+    titleLarge: ahem(base.titleLarge),
+    titleMedium: ahem(base.titleMedium),
+    titleSmall: ahem(base.titleSmall),
+    bodyLarge: ahem(base.bodyLarge),
+    bodyMedium: ahem(base.bodyMedium),
+    bodySmall: ahem(base.bodySmall),
+    labelLarge: ahem(base.labelLarge),
+    labelMedium: ahem(base.labelMedium),
+    labelSmall: ahem(base.labelSmall),
+  );
+}
+
+/// Theme keeps FlapPalette/colors from production; text faces are Ahem.
 ThemeData uiPolishGoldenTheme({Brightness brightness = Brightness.light}) {
   final base = buildFlapTheme(brightness: brightness);
-  // Force Flutter's bundled Roboto for deterministic rasterization.
   return base.copyWith(
-    textTheme: base.textTheme.apply(fontFamily: 'Roboto'),
-    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Roboto'),
+    textTheme: _ahemTextTheme(base.textTheme),
+    primaryTextTheme: _ahemTextTheme(base.primaryTextTheme),
     splashFactory: NoSplash.splashFactory,
   );
+}
+
+/// Hide google_fonts TTFs so neonMono/neonBody fall back to Ahem.
+/// (Image.network is already non-live under TestWidgetsFlutterBinding → 400.)
+class _AhemAssetBundle extends CachingAssetBundle {
+  _AhemAssetBundle(this._parent);
+
+  final AssetBundle _parent;
+
+  static bool _isCustomFontAsset(String key) {
+    final lower = key.toLowerCase();
+    return lower.contains('google_fonts') ||
+        lower.contains('inter-') ||
+        lower.contains('jetbrains') ||
+        lower.contains('orbitron');
+  }
+
+  @override
+  Future<ByteData> load(String key) {
+    if (_isCustomFontAsset(key)) {
+      return Future.error(
+        FlutterError('ui-polish goldens: custom font asset omitted ($key)'),
+      );
+    }
+    return _parent.load(key);
+  }
 }
 
 Future<void> configureUiPolishGoldens() async {
@@ -122,11 +170,39 @@ Future<void> pumpFrames(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 50));
 }
 
-/// Extra frames before golden compare (async icon decode without pumpAndSettle).
+/// Extra frames before golden compare (asset decode; no network).
 Future<void> settleForGolden(WidgetTester tester) async {
   await pumpFrames(tester);
-  await tester.pump(const Duration(milliseconds: 200));
-  await tester.pump(const Duration(milliseconds: 200));
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.pump(const Duration(milliseconds: 100));
+}
+
+Future<void> bindGoldenSurface(WidgetTester tester, Size size) async {
+  final view = tester.view;
+  view.physicalSize = size;
+  view.devicePixelRatio = 1.0;
+  addTearDown(view.resetPhysicalSize);
+  addTearDown(view.resetDevicePixelRatio);
+  await tester.binding.setSurfaceSize(size);
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+}
+
+Widget goldenApp({
+  required Size size,
+  required Widget home,
+}) {
+  return DefaultAssetBundle(
+    bundle: _AhemAssetBundle(rootBundle),
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: uiPolishGoldenTheme(),
+      home: MediaQuery(
+        data: MediaQueryData(size: size, devicePixelRatio: 1.0),
+        child: home,
+      ),
+    ),
+  );
 }
 
 Future<Directory> createTempStorage() async {
@@ -195,10 +271,7 @@ class _MemoryMatrixPathSetting implements WarlockMatrixPathSettingStore {
   }
 }
 
-/// Allow layout overflow during golden capture so "before" baselines can
-/// record the broken narrow state. Overflows are audited in
-/// `docs/ui-polish/audit.md` and fixed in a later commit; after the fix,
-/// goldens must pass with [FlutterError.onError] restored (no overflow).
+/// Collect overflow errors without failing the test (flow audit helper).
 List<FlutterErrorDetails> installOverflowSoftFail() {
   final overflows = <FlutterErrorDetails>[];
   final previous = FlutterError.onError;
@@ -219,6 +292,9 @@ Future<void> expectGolden(
   Finder finder,
   String name,
 ) async {
+  final previousShadows = debugDisableShadows;
+  debugDisableShadows = true;
+  addTearDown(() => debugDisableShadows = previousShadows);
   await expectLater(
     finder,
     matchesGoldenFile('$kUiPolishGoldenDir/$name.png'),
@@ -230,18 +306,14 @@ Future<void> pumpCatalogPage(
   required AppServices services,
   required Size size,
 }) async {
-  await tester.binding.setSurfaceSize(size);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await bindGoldenSurface(tester, size);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: uiPolishGoldenTheme(),
-      home: MediaQuery(
-        data: MediaQueryData(size: size),
-        child: Scaffold(
-          body: CatalogPage(
-            key: const Key('catalog_page'),
-            services: services,
-          ),
+    goldenApp(
+      size: size,
+      home: Scaffold(
+        body: CatalogPage(
+          key: const Key('catalog_page'),
+          services: services,
         ),
       ),
     ),
@@ -254,18 +326,14 @@ Future<void> pumpSetsPage(
   required AppServices services,
   required Size size,
 }) async {
-  await tester.binding.setSurfaceSize(size);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await bindGoldenSurface(tester, size);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: uiPolishGoldenTheme(),
-      home: MediaQuery(
-        data: MediaQueryData(size: size),
-        child: Scaffold(
-          body: SetsLibraryPage(
-            key: const Key('sets_library_page'),
-            services: services,
-          ),
+    goldenApp(
+      size: size,
+      home: Scaffold(
+        body: SetsLibraryPage(
+          key: const Key('sets_library_page'),
+          services: services,
         ),
       ),
     ),
@@ -278,18 +346,14 @@ Future<void> pumpBuildsPage(
   required Size size,
   BuildsMockController? controller,
 }) async {
-  await tester.binding.setSurfaceSize(size);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await bindGoldenSurface(tester, size);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: uiPolishGoldenTheme(),
-      home: MediaQuery(
-        data: MediaQueryData(size: size),
-        child: Scaffold(
-          body: BuildsMockPage(
-            key: const Key('builds_mock_page_host'),
-            controller: controller ?? BuildsMockController(),
-          ),
+    goldenApp(
+      size: size,
+      home: Scaffold(
+        body: BuildsMockPage(
+          key: const Key('builds_mock_page_host'),
+          controller: controller ?? BuildsMockController(),
         ),
       ),
     ),
@@ -302,23 +366,25 @@ Future<void> pumpSettingsPage(
   required AppServices services,
   required Size size,
 }) async {
-  await tester.binding.setSurfaceSize(size);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await bindGoldenSurface(tester, size);
+  final armor = fakeDimArmor();
+  final weapons = fakeDimWeapons();
+  final matrix = fakeMatrixPath(services);
+  addTearDown(armor.dispose);
+  addTearDown(weapons.dispose);
+  addTearDown(matrix.dispose);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: uiPolishGoldenTheme(),
-      home: MediaQuery(
-        data: MediaQueryData(size: size),
-        child: Scaffold(
-          body: SettingsPage(
-            key: const Key('settings_page'),
-            services: services,
-            dimArmorImportController: fakeDimArmor(),
-            dimWeaponsImportController: fakeDimWeapons(),
-            warlockMatrixPathController: fakeMatrixPath(services),
-            themeMode: ThemeMode.light,
-            onThemeModeChanged: (_) {},
-          ),
+    goldenApp(
+      size: size,
+      home: Scaffold(
+        body: SettingsPage(
+          key: const Key('settings_page'),
+          services: services,
+          dimArmorImportController: armor,
+          dimWeaponsImportController: weapons,
+          warlockMatrixPathController: matrix,
+          themeMode: ThemeMode.light,
+          onThemeModeChanged: (_) {},
         ),
       ),
     ),
@@ -332,75 +398,77 @@ Future<void> pumpShellGolden(
   required Size size,
   required int navIndex,
 }) async {
-  await tester.binding.setSurfaceSize(size);
-  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await bindGoldenSurface(tester, size);
+  final armor = fakeDimArmor();
+  final weapons = fakeDimWeapons();
+  final matrix = fakeMatrixPath(services);
+  addTearDown(armor.dispose);
+  addTearDown(weapons.dispose);
+  addTearDown(matrix.dispose);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: uiPolishGoldenTheme(),
-      home: MediaQuery(
-        data: MediaQueryData(size: size),
-        child: Scaffold(
-          body: Row(
-            children: [
-              NavigationRail(
-                key: const Key('host_nav_rail'),
-                selectedIndex: navIndex,
-                onDestinationSelected: (_) {},
-                labelType: NavigationRailLabelType.all,
-                destinations: const [
-                  NavigationRailDestination(
-                    icon: Icon(Icons.inventory_2_outlined),
-                    selectedIcon: Icon(Icons.inventory_2),
-                    label: Text('Catalog'),
+    goldenApp(
+      size: size,
+      home: Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              key: const Key('host_nav_rail'),
+              selectedIndex: navIndex,
+              onDestinationSelected: (_) {},
+              labelType: NavigationRailLabelType.all,
+              destinations: const [
+                NavigationRailDestination(
+                  icon: Icon(Icons.inventory_2_outlined),
+                  selectedIcon: Icon(Icons.inventory_2),
+                  label: Text('Catalog'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.dashboard_customize_outlined),
+                  selectedIcon: Icon(Icons.dashboard_customize),
+                  label: Text('Sets'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.construction_outlined),
+                  selectedIcon: Icon(Icons.construction),
+                  label: Text('Builds'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(Icons.settings),
+                  label: Text('Settings'),
+                ),
+              ],
+            ),
+            const VerticalDivider(thickness: 1, width: 1),
+            Expanded(
+              child: IndexedStack(
+                index: navIndex,
+                children: [
+                  CatalogPage(
+                    key: const Key('catalog_page'),
+                    services: services,
                   ),
-                  NavigationRailDestination(
-                    icon: Icon(Icons.dashboard_customize_outlined),
-                    selectedIcon: Icon(Icons.dashboard_customize),
-                    label: Text('Sets'),
+                  SetsLibraryPage(
+                    key: const Key('sets_library_page'),
+                    services: services,
                   ),
-                  NavigationRailDestination(
-                    icon: Icon(Icons.construction_outlined),
-                    selectedIcon: Icon(Icons.construction),
-                    label: Text('Builds'),
+                  BuildsMockPage(
+                    key: const Key('builds_mock_page_host'),
+                    controller: BuildsMockController(),
                   ),
-                  NavigationRailDestination(
-                    icon: Icon(Icons.settings_outlined),
-                    selectedIcon: Icon(Icons.settings),
-                    label: Text('Settings'),
+                  SettingsPage(
+                    key: const Key('settings_page'),
+                    services: services,
+                    dimArmorImportController: armor,
+                    dimWeaponsImportController: weapons,
+                    warlockMatrixPathController: matrix,
+                    themeMode: ThemeMode.light,
+                    onThemeModeChanged: (_) {},
                   ),
                 ],
               ),
-              const VerticalDivider(thickness: 1, width: 1),
-              Expanded(
-                child: IndexedStack(
-                  index: navIndex,
-                  children: [
-                    CatalogPage(
-                      key: const Key('catalog_page'),
-                      services: services,
-                    ),
-                    SetsLibraryPage(
-                      key: const Key('sets_library_page'),
-                      services: services,
-                    ),
-                    BuildsMockPage(
-                      key: const Key('builds_mock_page_host'),
-                      controller: BuildsMockController(),
-                    ),
-                    SettingsPage(
-                      key: const Key('settings_page'),
-                      services: services,
-                      dimArmorImportController: fakeDimArmor(),
-                      dimWeaponsImportController: fakeDimWeapons(),
-                      warlockMatrixPathController: fakeMatrixPath(services),
-                      themeMode: ThemeMode.light,
-                      onThemeModeChanged: (_) {},
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ),
