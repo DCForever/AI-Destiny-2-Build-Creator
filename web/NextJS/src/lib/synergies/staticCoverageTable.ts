@@ -1,7 +1,8 @@
 /**
  * Static synergy coverage table — read-only multi-column tag scan of
  * entity-store descriptions (verbs, elements, resources, abilities, weapons,
- * weapon_types, stats, origin traits, champions). See staticCoverageTags.ts.
+ * weapon_types, stats, origin traits, champions, conditions).
+ * See staticCoverageTags.ts.
  */
 
 import { impliedElementForVerb, resolveVerbSubType } from "@/data/synergyVerbs";
@@ -77,6 +78,7 @@ export type StaticCoverageRow = {
   stats: string[];
   originTraits: string[];
   champions: string[];
+  conditions: string[];
   grade: StaticCoverageGrade;
   ruleMatched: string;
   /** @deprecated alias of verbs — kept for spot-check helpers */
@@ -415,6 +417,7 @@ export function buildStaticCoverageRow(
     stats: byCol.stats,
     originTraits: byCol.origin_traits,
     champions: byCol.champions,
+    conditions: byCol.conditions,
     grade,
     ruleMatched:
       grade === "none"
@@ -456,6 +459,7 @@ export function summarizeStaticCoverage(
     stats: 0,
     origin_traits: 0,
     champions: 0,
+    conditions: 0,
   };
 
   for (const row of rows) {
@@ -470,6 +474,7 @@ export function summarizeStaticCoverage(
     if (row.stats.length) perTagColumn.stats += 1;
     if (row.originTraits.length) perTagColumn.origin_traits += 1;
     if (row.champions.length) perTagColumn.champions += 1;
+    if (row.conditions.length) perTagColumn.conditions += 1;
     for (const verb of row.verbs) {
       perVerb[verb] = (perVerb[verb] ?? 0) + 1;
     }
@@ -509,6 +514,7 @@ export const STATIC_COVERAGE_CSV_HEADER = [
   "stats",
   "origin_traits",
   "champions",
+  "conditions",
   "grade",
   "rule_matched",
 ] as const;
@@ -535,6 +541,7 @@ export function formatStaticCoverageCsv(rows: StaticCoverageRow[]): string {
         csvEscape(row.stats.join("; ")),
         csvEscape(row.originTraits.join("; ")),
         csvEscape(row.champions.join("; ")),
+        csvEscape(row.conditions.join("; ")),
         csvEscape(row.grade),
         csvEscape(row.ruleMatched),
       ].join(","),
@@ -558,7 +565,7 @@ export function formatStaticCoverageMarkdown(
     "Read-only multi-column tag scan of offline entity-store descriptions.",
   );
   lines.push(
-    "Columns: verbs · elements · resources · abilities · weapons · weapon_types · stats · origin_traits · champions. Group terms expand (elemental debuff, Elemental pickup). Verb inflections matched.",
+    "Columns: verbs · elements · resources · abilities · weapons · weapon_types · stats · origin_traits · champions · conditions. Group terms expand; verb inflections + Round-3 wording variants.",
   );
   lines.push(
     "Grade: `strong` (producer/apply/investment) · `weak` (reactive/benefit/bare) · `none` (no tags).",

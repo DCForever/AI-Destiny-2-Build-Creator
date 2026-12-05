@@ -1,6 +1,6 @@
 # Static synergy coverage table
 
-Daniel review surface (updated 2026-12-05 round 2): every offline entity-store description scanned for **multi-column tags** (not verbs alone), including rows with grade **none**.
+Daniel review surface (updated 2026-12-05 round 3): every offline entity-store description scanned for **multi-column tags** (not verbs alone), including rows with grade **none**.
 
 **Not** optimizer wiring, **not** app UI, **not** a toggle. Read-only toward Bungie / entity stores.
 
@@ -16,34 +16,34 @@ Daniel review surface (updated 2026-12-05 round 2): every offline entity-store d
 
 | Column | What matches |
 | --- | --- |
-| `verbs` | Curated status verbs (`synergyVerbs.ts`) + aliases + **inflections** (suppresses→Suppression, jolted→Jolt, scorched→Scorch, frozen→Freeze, …); **elemental debuff** expands to all debuff verbs |
-| `elements` | Named elements (Arc/Solar/Void/…) + DBR-SYN-013 implied from verbs + `matching-element` ("same damage type" / "same element" / …); group expansions add element sets |
-| `resources` | Orb of Power, Armor Charge, Primary/Special/Heavy ammo, ammo bricks/meter/generation, Heal/Restoration, elemental pickups; **Elemental pickup** expands to all pickups |
-| `abilities` | grenade, melee, super, class ability, **finisher** (finisher / finisher final blows) |
-| `weapons` | Heat / Primary·Special·Heavy ammo weapons, weapon damage, reload/handling/range/flinch/stability/aim-assist, weapon final blows |
-| `weapon_types` | Archetypes from description or item name: Auto Rifle, Bow, Fusion Rifle, Glaive, Grenade Launcher, Hand Cannon, Linear Fusion Rifle, Machine Gun, Pulse Rifle, Rocket Launcher, Scout Rifle, Shotgun, Sidearm, Sniper Rifle, Submachine Gun, Sword, Trace Rifle (singular/plural; longest-first) |
-| `stats` | Health, Melee, Grenade, Super, Class, Weapons (incl. "+10 Super ▲", "weapon and grenade stats") |
-| `origin_traits` | Named origin trait + `#hash` when description cites it (e.g. SUROS Synergy Origin Trait → `Suros Synergy#4008116374`) |
+| `verbs` | Curated status verbs + aliases + **inflections** (suppresses→Suppression, slide→Sliding, invisible→Invisibility, …) + plurals (Stasis crystals, Threadlings) + bare overshield→Void Overshield + **Damage Resistance** (damage resistance/reduction); **elemental debuff** expands |
+| `elements` | Named elements + DBR-SYN-013 implied + `matching-element` |
+| `resources` | Orb of Power, Armor Charge, ammo, Heal/Restoration, elemental pickups, **Ability / Grenade / Melee / Class ability energy** |
+| `abilities` | grenade, melee, super, class ability (**Rift / Dodge / air dodge / Barricade**), finisher |
+| `weapons` | Heat (incl. overheat / vent speed / heatsink — not bare vent), ammo-class weapons, weapon damage, reload/handling (**aim down sights**), flinch/range/…, weapon final blow(s) |
+| `weapon_types` | Archetypes (Auto Rifle … Trace Rifle), longest-first |
+| `stats` | Health, Melee, Grenade, Super, Class, Weapons |
+| `origin_traits` | Named origin trait + `#hash` |
 | `champions` | Barrier, Overload, Unstoppable, stun, anti-champion, champions |
+| `conditions` | Final blow, Precision, Rapid final blows, Sustained damage, Airborne (not airborne effectiveness), Sprinting, Critically wounded, Surrounded, Powerful combatants, Combatant shields, Hip-fire, Stowed, Heavy/Light attack, Charged melee |
 
 ## Grade
 
 1. **none** — no tag hits.
-2. **strong** — any tag hit and a producer/apply cue (`create`, `grant`, `apply`/`applying`, `spawn`, `generate`, `give`, `provide`, `become`, `makes you`, `picking up`, `suppresses`, …) **or** an investment-stat line (`+10 Super ▲`).
-3. **weak** — tags present but only reactive/benefit cues (`while` / `when` / `against` / …) or bare mentions.
+2. **strong** — any tag hit (incl. conditions) and a producer/apply cue **or** investment-stat line.
+3. **weak** — tags present but only reactive/benefit cues or bare mentions.
 4. Strong wins when both cue classes appear.
 
-## Exclusions (dropped, not graded)
+## Exclusions / false friends
 
-- Descriptions containing **“has been deprecated and no longer functions”**.
-- **Anti-Barrier / Overload / Unstoppable** \<weapon\> champion mods (artifact perk names). Other champion *hooks* still appear via the `champions` column.
+Dropped rows: deprecated mods; Anti-Barrier/Overload/Unstoppable \<weapon\> champion mods.
 
-Dropped counts are printed in the Markdown summary and generator output.
+Masked / excluded from tagging: construct-list mentions (`Constructs include …`), `scorched earth`, `woven needles`/`woven blades`, `slide distance`, `airborne effectiveness`, `lightly vented` / `vented barrel`. Restore/restoring ≠ Restoration; Radiance ≠ Radiant; Transcendent ≠ Transcendence.
 
 ## Encoding
 
-- CSV: UTF-8 **with BOM** (bytes `EF BB BF` at offset 0) so Excel on Windows shows ▲ correctly.
-- Item names: em-dash / en-dash normalized to ASCII ` - ` (e.g. `Thriving Survivor 4pc - Room Clearing`).
+- CSV: UTF-8 **with BOM** (`EF BB BF` at byte 0).
+- Item names: em/en-dash → ASCII ` - `.
 - Markdown: UTF-8 without BOM.
 
 ## Categories
@@ -57,9 +57,3 @@ armor-mod, artifact-perk, weapon-perk (includes barrels/mags/sights), weapon-int
 npx tsx scripts/synergy/generate-coverage-table.mts --from-entities
 npx tsx scripts/synergy/generate-coverage-table.mts --check
 ```
-
-## Open questions for Daniel
-
-4. **Artifact dedupe:** unique per `category + hash + name` (default: keep).
-5. **Agnostic verbs:** Armor Charge / Exhaust / Sliding may have empty `elements` (default: keep).
-6. **Novel keywords:** only curated + explicit alias tables for now (default: curated-only).

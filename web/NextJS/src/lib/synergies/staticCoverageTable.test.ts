@@ -315,6 +315,319 @@ describe("Round 2 columns", () => {
   });
 });
 
+describe("Round 3 wording variants", () => {
+  it("Pillar of Ice tags Stasis Crystal from plural crystals", () => {
+    const row = buildStaticCoverageRow({
+      category: "aspect",
+      name: "Pillar of Ice",
+      hash: 51032916,
+      source: "entities/aspects",
+      description: "Defeating a frozen target spawns Stasis crystals.",
+    });
+    expect(row.verbs).toEqual(expect.arrayContaining(["Stasis Crystal", "Freeze"]));
+    expect(row.conditions).toContain("Final blow");
+    expect(row.verbs.includes("Woven Mail")).toBe(false);
+  });
+
+  it("Hail The Storm tags Stasis Crystal without construct-list false hit", () => {
+    const row = buildStaticCoverageRow({
+      category: "aspect",
+      name: "Hail The Storm",
+      hash: 611645150,
+      source: "entities/aspects",
+      description:
+        "Shattering frozen targets and Stasis crystals deals increased damage. Shattering Stasis crystals releases shards of ice that damage and slow targets.",
+    });
+    expect(row.verbs.includes("Stasis Crystal")).toBe(true);
+    expect(row.verbs.includes("Shatter")).toBe(true);
+    expect(row.verbs.includes("Slow")).toBe(true);
+  });
+
+  it("Unwound tags Threadling plural spawn", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Unwound",
+      hash: 3894668351,
+      source: "entities/weapon-perks",
+      description:
+        "Dealing sustained damage with this weapon spawns Threadlings at your target's location.",
+    });
+    expect(row.verbs).toContain("Threadling");
+    expect(row.conditions).toContain("Sustained damage");
+    expect(row.verbs.includes("Transcendence")).toBe(false);
+  });
+
+  it("Needlestorm tags Threadlings and skips woven-needles as Woven Mail", () => {
+    const row = buildStaticCoverageRow({
+      category: "ability",
+      name: "Needlestorm",
+      hash: 1869939001,
+      source: "entities/abilities:super",
+      description:
+        "[Super] : Conjure a hail of deadly woven needles. The needles will re-weave into a host of Threadlings.",
+    });
+    expect(row.verbs.includes("Threadling")).toBe(true);
+    expect(row.verbs.includes("Woven Mail")).toBe(false);
+    expect(row.abilities.includes("finisher")).toBe(false);
+  });
+
+  it("Repulsor Brace tags bare overshield as Void Overshield", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Repulsor Brace",
+      hash: 776531651,
+      source: "entities/weapon-perks",
+      description: "Defeating a Void-debuffed target grants an overshield.",
+    });
+    expect(row.verbs).toContain("Void Overshield");
+    expect(row.elements).toContain("Void");
+    expect(row.grade).toMatch(/^strong$/);
+  });
+
+  it("Umbral Sustenance tags invisible as Invisibility", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Umbral Sustenance",
+      hash: 2395713912,
+      source: "entities/weapon-perks",
+      description:
+        "This weapon's magazine is automatically reloaded when you gain Devour, a Void overshield, or become invisible.",
+    });
+    expect(row.verbs.includes("Invisibility")).toBe(true);
+    expect(row.verbs.includes("Void Overshield")).toBe(true);
+    expect(row.verbs.includes("Devour")).toBe(true);
+  });
+
+  it("Kickstart tags Sliding from slide and Sprinting condition", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Kickstart",
+      hash: 1754714824,
+      source: "entities/weapon-perks",
+      description:
+        "Gain bonus damage and charge rate during a slide after sprinting for a short duration.",
+    });
+    expect(row.verbs).toContain("Sliding");
+    expect(row.conditions).toEqual(
+      expect.arrayContaining(["Sprinting"]),
+    );
+    expect(row.weapons.includes("Heat weapons")).toBe(false);
+  });
+
+  it("Ignition Trigger tags Heat weapons via overheats", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Ignition Trigger",
+      hash: 961505134,
+      source: "entities/weapon-perks",
+      description:
+        "Sustained fire with this weapon overheats it, increasing damage but burning the user.",
+    });
+    expect(row.weapons).toContain("Heat weapons");
+    expect(row.conditions).toContain("Sustained damage");
+    expect(row.weapons.includes("reload")).toBe(false);
+  });
+
+  it("Ionized Heatsink tags Heat weapons via heatsink in the item name", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Ionized Heatsink",
+      hash: 807993149,
+      source: "entities/weapon-perks",
+      description:
+        "A large, heavy battery. Increases the time it takes to vent, in exchange for greatly reduced heat generation.",
+    });
+    expect(row.weapons.includes("Heat weapons")).toBe(true);
+    expect(row.name.toLowerCase().includes("heatsink")).toBe(true);
+    expect(row.weapons.includes("range")).toBe(false);
+  });
+
+  it("Air-Cooled Core tags Heat via vent or reload speed and handling aim down sights", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Air-Cooled Core",
+      hash: 1309453587,
+      source: "entities/weapon-perks",
+      description:
+        "Sprinting increases vent or reload speed for a short time. While at low heat or full magazine, gain increased handling and movement speed when aiming down sights.",
+    });
+    expect(row.weapons.includes("Heat weapons")).toBe(true);
+    expect(row.weapons.includes("handling")).toBe(true);
+    expect(row.conditions.includes("Sprinting")).toBe(true);
+  });
+
+  it("Survival Well aliases Barricade to class ability", () => {
+    const row = buildStaticCoverageRow({
+      category: "armor-mod",
+      name: "Survival Well",
+      hash: 458095280,
+      source: "entities/mods",
+      description:
+        "Generates an additional Orb of Power from Supers. Generating a Barricade grants bonuses.",
+    });
+    expect(row.abilities).toContain("class ability");
+    expect(row.resources).toContain("Orb of Power");
+    expect(row.abilities.includes("finisher")).toBe(false);
+  });
+
+  it("Beyond The Veil tags Damage Resistance and Invisibility", () => {
+    const row = buildStaticCoverageRow({
+      category: "exotic-armor-perk",
+      name: "Beyond The Veil",
+      hash: 4255001288,
+      source: "entities/exotic-armor",
+      description:
+        "You gain a second Smoke Bomb charge and have damage resistance while invisible. When you make an ally invisible, they gain damage resistance while invisible and you gain melee energy.",
+    });
+    expect(row.verbs.includes("Damage Resistance")).toBe(true);
+    expect(row.verbs.includes("Invisibility")).toBe(true);
+    expect(row.resources).toContain("Melee energy");
+  });
+
+  it("conditions column tags Final blow Precision Rapid and Charged melee distinctly", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Condition Sampler",
+      hash: 900010,
+      source: "entities/weapon-perks",
+      description:
+        "Rapid final blows while airborne grant charged melee energy. Precision hits against combatant shields while surrounded also help.",
+    });
+    expect(row.conditions).toEqual(
+      expect.arrayContaining([
+        "Rapid final blows",
+        "Airborne",
+        "Precision",
+        "Combatant shields",
+        "Surrounded",
+        "Charged melee",
+      ]),
+    );
+    expect(row.conditions.includes("Hip-fire")).toBe(false);
+  });
+});
+
+describe("Round 3 false friends", () => {
+  it("does not tag Restoration from restore health wording", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Charged with Blight",
+      hash: 2094939076,
+      source: "entities/weapon-perks",
+      description:
+        "Precision hits drain life force. Alternate Weapon Action to restore health and fire the charged ball.",
+    });
+    expect(row.verbs.includes("Restoration")).toBe(false);
+    expect(row.resources.includes("Restoration")).toBe(false);
+    expect(row.conditions).toContain("Precision");
+  });
+
+  it("does not tag Radiant from Well of Radiance name alone", () => {
+    const hits = matchCoverageTags(
+      "Thrust your Sword into the ground. The Well of Radiance projects a continuous aura.",
+      [],
+      "Well of Radiance",
+    );
+    const verbs = hits.filter((h) => h.column === "verbs").map((h) => h.tag);
+    expect(verbs.includes("Radiant")).toBe(false);
+    expect(verbs.includes("Restoration")).toBe(false);
+    expect(verbs.length).toBe(0);
+  });
+
+  it("does not tag Transcendence from Transcendent Moment wording", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Transcendent Moment",
+      hash: 3731491409,
+      source: "entities/weapon-perks",
+      description:
+        "Final blows grant bonus stats. While Transcendent, this weapon gets both bonuses.",
+    });
+    expect(row.verbs.includes("Transcendence")).toBe(false);
+    expect(row.conditions).toContain("Final blow");
+    expect(row.grade !== "none").toBe(true);
+  });
+
+  it("does not tag Transcendence from Transcendent Zen Refit", () => {
+    const row = buildStaticCoverageRow({
+      category: "exotic-weapon-catalyst",
+      name: "Transcendent Zen Refit",
+      hash: 282266465,
+      source: "entities/exotic-weapons",
+      description:
+        "Final blows grant bonus stats based on damage type. While Transcendent, this weapon gets both bonuses.",
+    });
+    expect(row.verbs.includes("Transcendence")).toBe(false);
+    expect(row.name.includes("Transcendent")).toBe(true);
+    expect(row.verbs).toEqual([]);
+  });
+
+  it("does not tag Woven Mail from woven blades", () => {
+    const row = buildStaticCoverageRow({
+      category: "ability",
+      name: "Bladefury",
+      hash: 2529942642,
+      source: "entities/abilities:super",
+      description:
+        "[Super] : Create two woven blades and roam the battlefield. [Light Attack] : Perform a leaping slash.",
+    });
+    expect(row.verbs.includes("Woven Mail")).toBe(false);
+    expect(row.conditions).toContain("Light attack");
+    expect(row.abilities).toContain("super");
+  });
+
+  it("does not tag Heat weapons from lightly vented barrel", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Arrowhead Brake",
+      hash: 839105230,
+      source: "entities/weapon-perks",
+      description:
+        "Lightly vented barrel. Greatly controls recoil. Increases handling speed.",
+    });
+    expect(row.weapons.includes("Heat weapons")).toBe(false);
+    expect(row.weapons.includes("handling")).toBe(true);
+    expect(row.grade).not.toBe("none");
+  });
+
+  it("does not tag Airborne from airborne effectiveness alone", () => {
+    const row = buildStaticCoverageRow({
+      category: "armor-mod",
+      name: "In-Flight Compensator",
+      hash: 2899505723,
+      source: "entities/mods",
+      description: "Increases the airborne effectiveness of all equipped weapons.",
+    });
+    expect(row.conditions.includes("Airborne")).toBe(false);
+    expect(row.conditions).toEqual([]);
+    expect(row.grade).toBe("none");
+  });
+
+  it("does not tag Stasis Crystal or Barricade from constructs-include list", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Deconstruct",
+      hash: 3993379141,
+      source: "entities/weapon-perks",
+      description:
+        "Dealing sustained damage grants bonus damage against vehicles and constructs and refills ammo from reserves. Constructs include barricades, turrets, Stasis crystals, and other objects.",
+    });
+    expect(row.verbs.includes("Stasis Crystal")).toBe(false);
+    expect(row.abilities.includes("class ability")).toBe(false);
+    expect(row.conditions).toContain("Sustained damage");
+  });
+
+  it("does not tag Sliding from slide distance alone", () => {
+    const hits = matchCoverageTags(
+      "This barrel increases slide distance when crouched.",
+    );
+    const verbs = hits.filter((h) => h.column === "verbs").map((h) => h.tag);
+    expect(verbs.includes("Sliding")).toBe(false);
+    expect(verbs).toEqual([]);
+    expect(hits.some((h) => h.column === "conditions")).toBe(false);
+  });
+});
+
 describe("CSV encoding", () => {
   it("prefixes UTF-8 BOM for Excel", () => {
     const csv = formatStaticCoverageCsv([
