@@ -16,13 +16,9 @@ void main() {
 
   group('creator benchmark snapshot', () {
     test('fixture exists and parses non-empty kept builds', () {
-      expect(
-        fixture.existsSync(),
-        isTrue,
-        reason: 'Run scripts/benchmark/snapshot-creator-targets.mjs once',
-      );
-      final doc =
-          jsonDecode(fixture.readAsStringSync()) as Map<String, Object?>;
+      final raw = fixture.readAsStringSync();
+      expect(raw, isNot(isEmpty));
+      final doc = jsonDecode(raw) as Map<String, Object?>;
       final targets = parseCreatorBenchmarkTargets(doc);
       expect(targets, isNotEmpty);
       expect(targets.every((t) => t.setGoals.isNotEmpty), isTrue);
@@ -104,13 +100,15 @@ void main() {
         ),
       );
       expect(empty.combinations, isEmpty);
-      expect(empty.emptyReason, isNotNull);
+      expect(
+        empty.emptyReason?.code,
+        ArmorOptimizeEmptyReasonCode.noClassArmor,
+      );
     });
   });
 
   group('creator benchmark run', () {
     test('pass rate meets regression floor (standard ranking)', () {
-      expect(fixture.existsSync(), isTrue);
       final doc =
           jsonDecode(fixture.readAsStringSync()) as Map<String, Object?>;
       final targets = parseCreatorBenchmarkTargets(doc);
