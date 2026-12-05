@@ -2360,7 +2360,9 @@ class _CatalogPageState extends State<CatalogPage> {
             );
 
       final family = _selectedFamily;
-      final allowsRollTargets = !item.isExotic;
+      // DBD-40 kill-switch + DBR-IDL-009 exotic exclusion.
+      final allowsRollTargets =
+          kCatalogShowWeaponRollTargets && !item.isExotic;
       final ranked = _rankedInstancesAndScores();
       final active = allowsRollTargets ? _activeRollTarget : null;
       final viewPreferred = !allowsRollTargets
