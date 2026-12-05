@@ -6,7 +6,6 @@
 import {
   DEST_DRIVE_RE,
   DELETE_API_RE,
-  addedBodies,
   addedOrRemovedBodies,
   isCiGatePath,
   isExcludedFromProduction,
@@ -195,7 +194,7 @@ ok("test-weakening flags deleted test files", () => {
   if (!r.flags.includes("test-weakening")) throw new Error(JSON.stringify(r));
 });
 
-ok("migrations scans only added lines in non-test prod patch", () => {
+ok("migrations scans added and removed lines in non-test prod patch", () => {
   const removedOnly = measureSizeRisk({
     numstat: "0\t1\tlib/store.dart",
     nameStatus: "M\tlib/store.dart",
@@ -210,8 +209,8 @@ ok("migrations scans only added lines in non-test prod patch", () => {
     testPatch: "",
     allPaths: ["lib/store.dart"],
   });
-  if (removedOnly.flags.includes("migrations")) {
-    throw new Error(`removed schemaVersion must not flag: ${JSON.stringify(removedOnly)}`);
+  if (!removedOnly.flags.includes("migrations")) {
+    throw new Error(`removed schemaVersion must flag: ${JSON.stringify(removedOnly)}`);
   }
 
   const addedHit = measureSizeRisk({
@@ -232,6 +231,25 @@ ok("migrations scans only added lines in non-test prod patch", () => {
     throw new Error(`added schemaVersion must flag: ${JSON.stringify(addedHit)}`);
   }
 
+  const contextOnly = measureSizeRisk({
+    numstat: "1\t0\tlib/store.dart",
+    nameStatus: "M\tlib/store.dart",
+    prodPatch: [
+      "diff --git a/lib/store.dart b/lib/store.dart",
+      "--- a/lib/store.dart",
+      "+++ b/lib/store.dart",
+      "@@ -1,3 +1,3 @@",
+      " const schemaVersion = 1;",
+      "-const a = 1;",
+      "+const a = 2;",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: ["lib/store.dart"],
+  });
+  if (contextOnly.flags.includes("migrations")) {
+    throw new Error(`context-only schemaVersion must not flag: ${JSON.stringify(contextOnly)}`);
+  }
+
   const testOnly = measureSizeRisk({
     numstat: "1\t0\tlib/x.dart\n2\t0\ttest/store_test.dart",
     nameStatus: "M\tlib/x.dart\nM\ttest/store_test.dart",
@@ -243,12 +261,17 @@ ok("migrations scans only added lines in non-test prod patch", () => {
     throw new Error(`test-only schemaVersion must not flag: ${JSON.stringify(testOnly)}`);
   }
 
-  const bodies = addedBodies("+schemaVersion = 1;\n-migration gone;\n context\n");
+  const bodies = addedOrRemovedBodies(
+    "+schemaVersion = 1;\n-migration gone;\n context schemaVersion\n",
+  );
   if (!bodies.includes("schemaVersion = 1;")) {
-    throw new Error("addedBodies missed + line");
+    throw new Error("addedOrRemovedBodies missed + line");
   }
-  if (bodies.includes("migration gone")) {
-    throw new Error("addedBodies kept removed line");
+  if (!bodies.includes("migration gone")) {
+    throw new Error("addedOrRemovedBodies missed removed line");
+  }
+  if (bodies.includes("context schemaVersion")) {
+    throw new Error("addedOrRemovedBodies kept context line");
   }
 });
 

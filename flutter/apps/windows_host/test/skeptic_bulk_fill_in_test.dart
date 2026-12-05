@@ -204,11 +204,9 @@ class _MemoryFillInStore extends FillInMissingListStore {
   }
 }
 
+/// Throws on capture; does NOT override [hasSnapshot] (N1 coverage).
 class _ThrowOnCaptureStore extends BulkFillInUndoSnapshotStore {
   _ThrowOnCaptureStore({required super.root});
-
-  @override
-  Future<bool> hasSnapshot() async => false;
 
   @override
   Future<void> capture({
@@ -231,24 +229,46 @@ class _MemoryUndoStore extends BulkFillInUndoSnapshotStore {
   Future<bool> hasSnapshot() async => _has;
 
   @override
+  Future<void> invalidate() async {
+    _has = false;
+    _buildBlobs.clear();
+    _priorPlans.clear();
+  }
+
+  @override
   Future<void> capture({
     required Map<String, Uint8List> buildBlobs,
     required Map<String, Uint8List?> priorPlanBlobs,
   }) async {
     _buildBlobs
       ..clear()
-      ..addAll(buildBlobs);
+      ..addAll({for (final e in buildBlobs.entries) e.key.trim(): e.value});
     _priorPlans
       ..clear()
-      ..addAll(priorPlanBlobs);
+      ..addAll({for (final e in priorPlanBlobs.entries) e.key.trim(): e.value});
     _has = true;
+  }
+
+  @override
+  Future<BulkFillInUndoRestorePayload> loadRestorePayload() async {
+    if (!_has) {
+      throw BulkFillInUndoSnapshotException('no bulk undo snapshot present');
+    }
+    return BulkFillInUndoRestorePayload(
+      buildBlobs: Map<String, Uint8List>.unmodifiable(_buildBlobs),
+      priorPlanBlobs: Map<String, Uint8List?>.unmodifiable(_priorPlans),
+    );
   }
 
   @override
   Future<Map<String, Uint8List>> restorePlansAndBuilds({
     required FillInMissingListStore fillInStore,
+    Set<String>? onlyIds,
   }) async {
-    for (final entry in _priorPlans.entries) {
+    final entries = onlyIds == null
+        ? _priorPlans.entries
+        : _priorPlans.entries.where((e) => onlyIds.contains(e.key.trim()));
+    for (final entry in entries) {
       final bytes = entry.value;
       if (bytes == null) {
         await fillInStore.clearBuild(entry.key);
@@ -262,7 +282,63 @@ class _MemoryUndoStore extends BulkFillInUndoSnapshotStore {
         FillInSavedBuildPlan.fromJson(entry.key, decoded),
       );
     }
-    return Map<String, Uint8List>.unmodifiable(_buildBlobs);
+    if (onlyIds == null) {
+      return Map<String, Uint8List>.unmodifiable(_buildBlobs);
+    }
+    return Map<String, Uint8List>.unmodifiable({
+      for (final e in _buildBlobs.entries)
+        if (onlyIds.contains(e.key.trim())) e.key: e.value,
+    });
+  }
+}
+
+/// Memory undo; set [failNextCapture] after seeding a prior snapshot (N1).
+class _ThrowOnCaptureMemoryStore extends _MemoryUndoStore {
+  _ThrowOnCaptureMemoryStore({required super.root});
+
+  var failNextCapture = false;
+
+  @override
+  Future<void> capture({
+    required Map<String, Uint8List> buildBlobs,
+    required Map<String, Uint8List?> priorPlanBlobs,
+  }) async {
+    if (failNextCapture) {
+      throw StateError('injected capture failure');
+    }
+    return super.capture(
+      buildBlobs: buildBlobs,
+      priorPlanBlobs: priorPlanBlobs,
+    );
+  }
+}
+
+/// Delegates capture/invalidate to [inner]; [hasSnapshot] always throws (S2).
+class _HasSnapshotThrowsAfterCapture extends BulkFillInUndoSnapshotStore {
+  _HasSnapshotThrowsAfterCapture({
+    required super.root,
+    required this.inner,
+  });
+
+  final _MemoryUndoStore inner;
+
+  @override
+  Future<bool> hasSnapshot() async {
+    throw StateError('injected hasSnapshot failure');
+  }
+
+  @override
+  Future<void> invalidate() => inner.invalidate();
+
+  @override
+  Future<void> capture({
+    required Map<String, Uint8List> buildBlobs,
+    required Map<String, Uint8List?> priorPlanBlobs,
+  }) {
+    return inner.capture(
+      buildBlobs: buildBlobs,
+      priorPlanBlobs: priorPlanBlobs,
+    );
   }
 }
 
@@ -647,6 +723,15 @@ void main() {
   test('skeptic_bulk_fill_in_apply_capture_fail_zero_plan_writes', () async {
     final a = _emptyishBuild(id: 'cap1', name: 'Capture');
     final fillStore = FillInMissingListStore(root: root);
+    final prior = BulkFillInUndoSnapshotStore(root: root);
+    await prior.capture(
+      buildBlobs: {
+        'old': encodeMockBuildSnapshot(_emptyishBuild(id: 'old', name: 'Old')),
+      },
+      priorPlanBlobs: {'old': null},
+    );
+    expect(await prior.hasSnapshot(), equals(true));
+
     final engine = BulkFillInEngine(
       loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
       fillInStore: fillStore,
@@ -669,6 +754,76 @@ void main() {
     );
     expect(await fillStore.loadForBuild('cap1'), isNull);
     expect(await File(root.fillInMissingByBuildPath).exists(), isFalse);
+    // N1: invalidate cleared the earlier snapshot before capture threw.
+    final afterFail = await BulkFillInUndoSnapshotStore(root: root).hasSnapshot();
+    expect(afterFail, equals(false));
+  });
+
+  test('skeptic_bulk_fill_in_undo_only_applied_skips_stale_name', () async {
+    final a = _emptyishBuild(id: 'ua', name: 'Apply A');
+    final b = _emptyishBuild(id: 'ub', name: 'Apply B');
+    final beforeA = encodeMockBuildSnapshot(a);
+    final beforeB = encodeMockBuildSnapshot(b);
+    final store = FillInMissingListStore(root: root);
+    final engine = BulkFillInEngine(
+      loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
+      fillInStore: store,
+      undoSnapshot: BulkFillInUndoSnapshotStore(root: root),
+      random: Random(21),
+    );
+    final dry = await engine.dryRun(
+      buildIds: const ['ua', 'ub'],
+      buildsById: {'ua': a, 'ub': b},
+      filtered: false,
+    );
+    expect(dry.report.wouldFill, greaterThan(1));
+    final cancel = BulkFillInCancelToken();
+    final library = <String, MockBuild>{'ua': a, 'ub': b};
+    final summary = await engine.apply(
+      dryRun: dry,
+      onBuildUpdated: (build) => library[build.id] = build,
+      cancel: cancel,
+      yieldBetweenBuilds: () async => cancel.cancel(),
+    );
+    expect(summary.appliedBuildIds, isNot(isEmpty));
+    expect(summary.appliedBuildIds.length < 2, equals(true));
+    expect(
+      encodeMockBuildSnapshot(library['ua']!),
+      isNot(orderedEquals(beforeA)),
+    );
+    expect(encodeMockBuildSnapshot(library['ub']!), orderedEquals(beforeB));
+
+    // Live name drift for the applied id — Undo must skip it.
+    final appliedId = summary.appliedBuildIds.single;
+    final restored = <String>[];
+    await engine.undo(
+      onBuildRestored: (build) => restored.add(build.id),
+      resolveLiveBuild: (id) {
+        if (id == appliedId) {
+          return _emptyishBuild(id: appliedId, name: 'Renamed Live');
+        }
+        return library[id];
+      },
+    );
+    expect(restored.contains(appliedId), isFalse);
+  });
+
+  test('skeptic_bulk_fill_in_trim_ids_match_capture', () async {
+    final build = _emptyishBuild(id: 'trim_me', name: 'Trim');
+    final engine = BulkFillInEngine(
+      loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
+      fillInStore: FillInMissingListStore(root: root),
+      undoSnapshot: BulkFillInUndoSnapshotStore(root: root),
+      random: Random(23),
+    );
+    final dry = await engine.dryRun(
+      buildIds: const ['  trim_me  '],
+      buildsById: {'trim_me': build},
+      filtered: false,
+    );
+    expect(dry.report.rows.single.buildId, equals('trim_me'));
+    expect(dry.planned.containsKey('trim_me'), isNot(equals(false)));
+    expect(dry.planned.containsKey('  trim_me  '), isFalse);
   });
 
   testWidgets(
@@ -771,6 +926,19 @@ void main() {
       (tester) async {
     final a = _emptyishBuild(id: 'c_fail', name: 'Capture Fail');
     final fillStore = _MemoryFillInStore(root: root);
+    final undoStore = _ThrowOnCaptureMemoryStore(root: root);
+    // Prior successful run left a snapshot; Confirm must not offer that Undo.
+    await undoStore.capture(
+      buildBlobs: {
+        'old': encodeMockBuildSnapshot(
+          _emptyishBuild(id: 'old', name: 'Prior'),
+        ),
+      },
+      priorPlanBlobs: {'old': null},
+    );
+    expect(await undoStore.hasSnapshot(), equals(true));
+    undoStore.failNextCapture = true;
+
     final controller = BuildsMockController(
       fixture: BuildsMockFixture(
         sets: const [MockArmorSet(id: 's1', name: 'Set')],
@@ -785,7 +953,7 @@ void main() {
     final engine = BulkFillInEngine(
       loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
       fillInStore: fillStore,
-      undoSnapshot: _ThrowOnCaptureStore(root: root),
+      undoSnapshot: undoStore,
       random: Random(19),
     );
 
@@ -821,9 +989,68 @@ void main() {
     final captureFailClose = find.byKey(const Key('bulk_fill_in_close'));
     expect(captureFailError.evaluate().length, equals(1));
     expect(captureFailClose.evaluate().isEmpty, isFalse);
+    // N1: prior snapshot invalidated; do not override hasSnapshot in this path.
     expect(find.byKey(const Key('bulk_fill_in_undo')), findsNothing);
+    expect(await undoStore.hasSnapshot(), equals(false));
     expect(fillStore.saveCount, equals(0));
     expect(await fillStore.loadForBuild('c_fail'), isNull);
+  });
+
+  testWidgets(
+      'skeptic_bulk_fill_in_dialog_hasSnapshot_throw_still_closes',
+      (tester) async {
+    final a = _emptyishBuild(id: 'hs1', name: 'HasSnap');
+    final fillStore = _MemoryFillInStore(root: root, throwOnSaveN: 1);
+    final boomUndo = _MemoryUndoStore(root: root);
+    // After capture succeeds, hasSnapshot throws — dialog must still leave applying.
+    final engine = BulkFillInEngine(
+      loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
+      fillInStore: fillStore,
+      undoSnapshot: _HasSnapshotThrowsAfterCapture(root: root, inner: boomUndo),
+      random: Random(29),
+    );
+    final controller = BuildsMockController(
+      fixture: BuildsMockFixture(
+        sets: const [MockArmorSet(id: 's1', name: 'Set')],
+        builds: [a],
+        held: const [],
+        swaps: const [],
+      ),
+      showMockBanner: false,
+    );
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: testMaterialTheme(),
+        home: Builder(
+          builder: (context) {
+            return Scaffold(
+              body: TextButton(
+                key: const Key('open_bulk'),
+                onPressed: () {
+                  showBulkFillInDialog(
+                    context: context,
+                    controller: controller,
+                    engine: engine,
+                    frozenBuildIds: const ['hs1'],
+                    filtered: false,
+                  );
+                },
+                child: const Text('Open'),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await _openBulkDialogAndWaitForDryRun(tester);
+    await tester.tap(find.byKey(const Key('bulk_fill_in_confirm')));
+    await _pumpUntilBulkFillSettled(tester);
+
+    expect(find.byKey(const Key('bulk_fill_in_error')).evaluate().length, equals(1));
+    expect(find.byKey(const Key('bulk_fill_in_close')).evaluate().length, equals(1));
+    expect(find.byKey(const Key('bulk_fill_in_cancel_apply')), findsNothing);
   });
 
   testWidgets('skeptic_bulk_fill_in_toggle_hides_button_negative',

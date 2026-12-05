@@ -141,10 +141,10 @@ export function measureSizeRisk(input) {
   ) {
     flags.add("deletes");
   }
-  // Migrations: only added lines in non-test prod patch (prodPatch is already
-  // non-test). Ignore context/removed lines that merely mention schemaVersion.
-  const productAdded = addedBodies(productScan);
-  if (/(migration|schemaVersion|ALTER TABLE)/i.test(productAdded)) {
+  // Migrations: added AND removed body lines in non-test prod patch (drop
+  // context only). Removing a schemaVersion/migration line still flags.
+  const productBodies = addedOrRemovedBodies(productScan);
+  if (/(migration|schemaVersion|ALTER TABLE)/i.test(productBodies)) {
     flags.add("migrations");
   }
   if (
