@@ -693,6 +693,78 @@ ok("md→md rename sets no deletes (negative control)", () => {
   }
 });
 
+ok("brace-form numstat rename lib→md (no write tokens) sets deletes + reviewRequired", () => {
+  // Numstat brace path only — isolate parseNumstatRenamePath → gone.
+  // lib/{foo.dart => foo.md} → old lib/foo.dart (non-md), new lib/foo.md.
+  const braceField = "lib/{foo.dart => foo.md}";
+  const parsed = parseNumstatRenamePath(braceField);
+  if (!parsed || parsed[0] !== "lib/foo.dart" || parsed[1] !== "lib/foo.md") {
+    throw new Error(`brace numstat parse failed: ${JSON.stringify(parsed)}`);
+  }
+  if (!isNonMarkdownToMarkdownMove(parsed[0], parsed[1])) {
+    throw new Error("brace rename must be non-md→md");
+  }
+  const r = measureSizeRisk({
+    numstat: `0\t0\t${braceField}`,
+    nameStatus: "",
+    prodPatch: "",
+    testPatch: "",
+    allPaths: parsed,
+  });
+  if (!r.flags.includes("deletes")) {
+    throw new Error(`brace numstat lib→md must set deletes: ${JSON.stringify(r)}`);
+  }
+  if (!r.reviewRequired) {
+    throw new Error(`brace numstat lib→md must set reviewRequired: ${JSON.stringify(r)}`);
+  }
+  if (r.flags.includes("dest-write")) {
+    throw new Error(`tokenless brace rename must not set dest-write: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("R096 name-status rename lib→docs md (no write tokens) sets deletes + reviewRequired", () => {
+  // Score under 100 — name-status R### branch (numstat has no => rename).
+  const oldPath = "lib/foo.dart";
+  const newPath = "docs/foo.md";
+  const r = measureSizeRisk({
+    numstat: `0\t0\t${newPath}`,
+    nameStatus: `R096\t${oldPath}\t${newPath}`,
+    prodPatch: "",
+    testPatch: "",
+    allPaths: [oldPath, newPath],
+  });
+  if (!r.flags.includes("deletes")) {
+    throw new Error(`R096 lib→docs md must set deletes: ${JSON.stringify(r)}`);
+  }
+  if (!r.reviewRequired) {
+    throw new Error(`R096 lib→docs md must set reviewRequired: ${JSON.stringify(r)}`);
+  }
+  if (r.flags.includes("dest-write")) {
+    throw new Error(`tokenless R096 rename must not set dest-write: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("R096 md→md rename sets no deletes (negative control)", () => {
+  const oldPath = "docs/a.md";
+  const newPath = "docs/b.md";
+  if (isNonMarkdownToMarkdownMove(oldPath, newPath)) {
+    throw new Error("R096 md→md must not be treated as non-md→md move");
+  }
+  const r = measureSizeRisk({
+    numstat: `0\t0\t${newPath}`,
+    nameStatus: `R096\t${oldPath}\t${newPath}`,
+    prodPatch: "",
+    testPatch: "",
+    allPaths: [oldPath, newPath],
+  });
+  if (r.flags.includes("deletes")) {
+    throw new Error(`R096 md→md rename must set no deletes: ${JSON.stringify(r)}`);
+  }
+  if (r.reviewRequired) {
+    throw new Error(`R096 md→md rename must not require review: ${JSON.stringify(r)}`);
+  }
+});
+
 ok("missing base fails closed", () => {
   let threw = false;
   try {
