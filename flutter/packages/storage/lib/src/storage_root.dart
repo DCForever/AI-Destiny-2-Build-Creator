@@ -142,15 +142,10 @@ class StorageRoot {
   String get bulkFillInUndoSnapshotDir =>
       p.join(fillInCacheDir, 'bulk_undo_snapshot');
 
-  /// Copied `missing_by_build.json` inside the bulk undo snapshot.
-  ///
-  /// Exact path: `{basePath}/fill_in/bulk_undo_snapshot/missing_by_build.json`
-  String get bulkFillInUndoMissingByBuildSnapshotPath =>
-      p.join(bulkFillInUndoSnapshotDir, 'missing_by_build.json');
-
   /// Per-build opaque blobs inside the bulk undo snapshot.
   ///
   /// Exact path: `{basePath}/fill_in/bulk_undo_snapshot/builds`
+  /// Undo also stores scoped prior plans under `…/plans/` + `manifest.json`.
   String get bulkFillInUndoBuildsDir =>
       p.join(bulkFillInUndoSnapshotDir, 'builds');
 
