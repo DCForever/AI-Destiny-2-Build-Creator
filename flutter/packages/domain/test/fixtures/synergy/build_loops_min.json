@@ -1,0 +1,18 @@
+{
+  "source": "fixture",
+  "count": 2,
+  "loops": [
+    {
+      "videoId": "AAAAAAAAAAA",
+      "loop": "Do the thing then the other thing.",
+      "kind": "quoted",
+      "flags": []
+    },
+    {
+      "videoId": "BBBBBBBBBBB",
+      "loop": "Inferred loop text.",
+      "kind": "inferred",
+      "flags": ["spelling? Foo ~ Bar"]
+    }
+  ]
+}

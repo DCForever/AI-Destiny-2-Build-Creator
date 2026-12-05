@@ -58,5 +58,9 @@ flutter:
     # Offline google_fonts faces for Inter / JetBrains Mono (+ Orbitron OFL
     # mirror). Orbitron TTFs used by the theme are declared in destiny2_ui_flutter.
     - assets/google_fonts/
+    # Synergy optimizer inputs (read-only). Canonical copies live under
+    # docs/synergy/; CI/domain tests assert byte-identical sync.
+    - assets/synergy/coverage-table.csv
+    - assets/synergy/build-loops.json
     # assets/pilot/*.json|csv kept on disk for domain pilot unit tests only;
     # not bundled — Offline pilot UI removed (Builds supersedes Warlocks).

@@ -1,0 +1,3 @@
+category,item_name,item_hash,source,description,verbs,elements,resources,abilities,weapons,weapon_types,stats,origin_traits,champions,conditions,grade,rule_matched
+armor-mod,Test Finder,111,entities/mods,Collects Orbs of Power.,,Solar,Orb of Power,class ability,,,,,,Final blow,weak,fixture
+weapon-perk,Test Perk,222,entities/perks,Scorches targets.,scorch,Solar,,,,,,,,,strong,fixture
