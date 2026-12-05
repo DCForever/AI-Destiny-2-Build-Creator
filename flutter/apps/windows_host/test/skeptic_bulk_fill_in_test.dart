@@ -750,7 +750,8 @@ void main() {
       },
       priorPlanBlobs: {'old': null},
     );
-    expect(await prior.hasSnapshot(), equals(true));
+    final priorSnapBeforeCaptureFail = await prior.hasSnapshot();
+    expect(priorSnapBeforeCaptureFail, isTrue);
 
     final engine = BulkFillInEngine(
       loadCaches: () async => FillInCacheLoadResult.ok(_richInventory()),
@@ -814,7 +815,8 @@ void main() {
       isNot(orderedEquals(beforeA)),
     );
     // Unapplied id stays untouched while applied is eligible for Undo.
-    expect(encodeMockBuildSnapshot(library['ub']!), orderedEquals(beforeB));
+    final unappliedBytesAfterPartial = encodeMockBuildSnapshot(library['ub']!);
+    expect(unappliedBytesAfterPartial, orderedEquals(beforeB));
 
     final restoredEligible = <String>[];
     await engine.undo(
@@ -826,7 +828,8 @@ void main() {
     );
     expect(restoredEligible, equals(['ua']));
     expect(encodeMockBuildSnapshot(library['ua']!), orderedEquals(beforeA));
-    expect(encodeMockBuildSnapshot(library['ub']!), orderedEquals(beforeB));
+    final unappliedBytesAfterUndo = encodeMockBuildSnapshot(library['ub']!);
+    expect(unappliedBytesAfterUndo, orderedEquals(beforeB));
 
     // Re-apply once; live name drift for the applied id — Undo must skip it.
     final cancel2 = BulkFillInCancelToken();
@@ -924,9 +927,11 @@ void main() {
       ),
       throwsA(isA<StateError>()),
     );
-    expect(engine.captureSucceededThisRun, equals(false));
+    final captureFlagAfterInvalidateFail = engine.captureSucceededThisRun;
+    expect(captureFlagAfterInvalidateFail, isFalse);
     // Old snapshot still on disk, but Undo must not be offered / must no-op.
-    expect(await prior.hasSnapshot(), equals(true));
+    final leftoverPriorAfterInvalidateFail = await prior.hasSnapshot();
+    expect(leftoverPriorAfterInvalidateFail, isTrue);
     final restored = <String>[];
     await engine.undo(
       onBuildRestored: (b) => restored.add(b.id),
@@ -1049,7 +1054,8 @@ void main() {
       },
       priorPlanBlobs: {'old': null},
     );
-    expect(await undoStore.hasSnapshot(), equals(true));
+    final seededPriorBeforeCaptureFail = await undoStore.hasSnapshot();
+    expect(seededPriorBeforeCaptureFail, isTrue);
     undoStore.failNextCapture = true;
 
     final controller = BuildsMockController(
@@ -1103,8 +1109,10 @@ void main() {
     expect(captureFailError.evaluate().length, equals(1));
     expect(captureFailClose.evaluate().isEmpty, isFalse);
     // N1: prior snapshot invalidated; do not override hasSnapshot in this path.
-    expect(find.byKey(const Key('bulk_fill_in_undo')), findsNothing);
-    expect(await undoStore.hasSnapshot(), equals(false));
+    final captureFailUndo = find.byKey(const Key('bulk_fill_in_undo'));
+    expect(captureFailUndo, findsNothing);
+    final snapAfterCaptureFail = await undoStore.hasSnapshot();
+    expect(snapAfterCaptureFail, isFalse);
     expect(fillStore.saveCount, equals(0));
     expect(await fillStore.loadForBuild('c_fail'), isNull);
   });
@@ -1168,12 +1176,17 @@ void main() {
     await tester.tap(find.byKey(const Key('bulk_fill_in_confirm')));
     await _pumpUntilBulkFillSettled(tester);
 
-    expect(find.byKey(const Key('bulk_fill_in_error')).evaluate().length, equals(1));
-    expect(find.byKey(const Key('bulk_fill_in_close')).evaluate().length, equals(1));
-    expect(find.byKey(const Key('bulk_fill_in_undo')), findsNothing);
-    expect(engine.captureSucceededThisRun, equals(false));
+    final invalidateFailError = find.byKey(const Key('bulk_fill_in_error'));
+    final invalidateFailClose = find.byKey(const Key('bulk_fill_in_close'));
+    final invalidateFailUndo = find.byKey(const Key('bulk_fill_in_undo'));
+    expect(invalidateFailError.evaluate().length, equals(1));
+    expect(invalidateFailClose.evaluate().length, equals(1));
+    expect(invalidateFailUndo, findsNothing);
+    final captureFlagDialogInvalidateFail = engine.captureSucceededThisRun;
+    expect(captureFlagDialogInvalidateFail, isFalse);
     // Prior snap still present (invalidate never cleared it).
-    expect(await undoStore.hasSnapshot(), equals(true));
+    final leftoverSnapDialogInvalidateFail = await undoStore.hasSnapshot();
+    expect(leftoverSnapDialogInvalidateFail, isTrue);
   });
 
   testWidgets(
@@ -1228,8 +1241,10 @@ void main() {
     await tester.tap(find.byKey(const Key('bulk_fill_in_confirm')));
     await _pumpUntilBulkFillSettled(tester);
 
-    expect(find.byKey(const Key('bulk_fill_in_error')).evaluate().length, equals(1));
-    expect(find.byKey(const Key('bulk_fill_in_close')).evaluate().length, equals(1));
+    final hasSnapThrowError = find.byKey(const Key('bulk_fill_in_error'));
+    final hasSnapThrowClose = find.byKey(const Key('bulk_fill_in_close'));
+    expect(hasSnapThrowError.evaluate().length, equals(1));
+    expect(hasSnapThrowClose.evaluate().length, equals(1));
     expect(find.byKey(const Key('bulk_fill_in_cancel_apply')), findsNothing);
   });
 
