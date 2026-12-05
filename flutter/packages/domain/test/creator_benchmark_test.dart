@@ -175,7 +175,8 @@ void main() {
           'Fake Ex,333,"id-w-ex",Warlock,Helmet,Exotic,11,21,31,41,51,61\n';
       final parsed = parseDimArmorCsv(csv);
       expect(parsed.isOk, isTrue);
-      expect(parsed.items, isNotNull);
+      expect(parsed.items, isA<List<FillInInventoryItem>>());
+      expect(parsed.items, isNotEmpty);
       final candidates = warlockCandidatesFromDimInventory(
         items: parsed.items!,
         setBonusKeyByItemHash: const {111: 'TechSec'},

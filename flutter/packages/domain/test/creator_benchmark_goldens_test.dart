@@ -263,7 +263,7 @@ void main() {
         );
         final pool = syntheticPoolForCreatorTarget(target);
         final oracle = oracleRankKits(candidates: pool, target: target);
-        expect(oracle, isNotNull);
+        expect(oracle, isA<List<ArmorCombination>>());
         expect(oracle, isNotEmpty);
         final best = oracle!.first;
         final ids = [for (final p in best.pieces) p.instanceId]..sort();
