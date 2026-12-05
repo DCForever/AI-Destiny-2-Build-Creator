@@ -20,6 +20,14 @@ class MockBuild {
     required this.setName,
     required this.readiness,
     required this.dimShareId,
+    this.mobility = 40,
+    this.resilience = 70,
+    this.recovery = 100,
+    this.discipline = 80,
+    this.intellect = 40,
+    this.strength = 30,
+    this.setPieces = 2,
+    this.setPiecesMax = 4,
   });
 
   final String id;
@@ -29,6 +37,14 @@ class MockBuild {
   final String setName;
   final String readiness;
   final String dimShareId;
+  final int mobility;
+  final int resilience;
+  final int recovery;
+  final int discipline;
+  final int intellect;
+  final int strength;
+  final int setPieces;
+  final int setPiecesMax;
 }
 
 class MockCatalogItem {
@@ -54,6 +70,10 @@ const kMockBuilds = <MockBuild>[
     setName: 'Well + Radiant',
     readiness: 'Ready',
     dimShareId: 'dim-fixture-solar-01',
+    recovery: 100,
+    discipline: 90,
+    resilience: 60,
+    setPieces: 4,
   ),
   MockBuild(
     id: 'fx-02',
@@ -63,6 +83,10 @@ const kMockBuilds = <MockBuild>[
     setName: 'Nova Lock',
     readiness: 'Needs mods',
     dimShareId: 'dim-fixture-void-02',
+    discipline: 100,
+    intellect: 70,
+    resilience: 80,
+    setPieces: 2,
   ),
   MockBuild(
     id: 'fx-03',
@@ -72,6 +96,10 @@ const kMockBuilds = <MockBuild>[
     setName: 'Bleak Watcher Adj',
     readiness: 'Ready',
     dimShareId: 'dim-fixture-arc-03',
+    discipline: 100,
+    recovery: 80,
+    resilience: 70,
+    setPieces: 3,
   ),
   MockBuild(
     id: 'fx-04',
@@ -81,6 +109,10 @@ const kMockBuilds = <MockBuild>[
     setName: 'Threadling Farm',
     readiness: 'Partial',
     dimShareId: 'dim-fixture-strand-04',
+    mobility: 60,
+    recovery: 90,
+    strength: 70,
+    setPieces: 2,
   ),
   MockBuild(
     id: 'fx-05',
@@ -90,6 +122,10 @@ const kMockBuilds = <MockBuild>[
     setName: 'Bleak Turret',
     readiness: 'Ready',
     dimShareId: 'dim-fixture-stasis-05',
+    discipline: 100,
+    intellect: 60,
+    resilience: 80,
+    setPieces: 4,
   ),
   MockBuild(
     id: 'fx-06',
@@ -99,6 +135,10 @@ const kMockBuilds = <MockBuild>[
     setName: 'Prism Heal',
     readiness: 'Needs armor',
     dimShareId: 'dim-fixture-prism-06',
+    recovery: 100,
+    discipline: 70,
+    resilience: 50,
+    setPieces: 1,
   ),
   MockBuild(
     id: 'fx-07',
@@ -108,6 +148,10 @@ const kMockBuilds = <MockBuild>[
     setName: 'Fusion Grenades',
     readiness: 'Ready',
     dimShareId: 'dim-fixture-solar-07',
+    discipline: 100,
+    recovery: 90,
+    intellect: 50,
+    setPieces: 3,
   ),
   MockBuild(
     id: 'fx-08',
@@ -117,6 +161,10 @@ const kMockBuilds = <MockBuild>[
     setName: 'Melee Dot',
     readiness: 'Partial',
     dimShareId: 'dim-fixture-void-08',
+    strength: 90,
+    recovery: 80,
+    discipline: 60,
+    setPieces: 2,
   ),
 ];
 

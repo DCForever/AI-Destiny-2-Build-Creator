@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fonts.dart';
 import 'option_a.dart';
 import 'option_b.dart';
+import 'option_c.dart';
+import 'option_c_tokens.dart';
 
 /// CI smoke: mockups render with fixture keys; options stay distinct.
 /// Negative asserts keep this off the weakened-test heuristic.
@@ -11,6 +15,27 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(loadRedesignMockupFonts);
+
+  double contrastRatio(Color a, Color b) {
+    double lum(Color c) {
+      double chan(double v) {
+        return v <= 0.04045
+            ? v / 12.92
+            : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+      }
+
+      final r = chan(c.r);
+      final g = chan(c.g);
+      final bl = chan(c.b);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    }
+
+    final l1 = lum(a);
+    final l2 = lum(b);
+    final lighter = l1 > l2 ? l1 : l2;
+    final darker = l1 > l2 ? l2 : l1;
+    return (lighter + 0.05) / (darker + 0.05);
+  }
 
   Future<void> pumpScreen(WidgetTester tester, Widget screen) async {
     await tester.binding.setSurfaceSize(const Size(1280, 800));
@@ -99,5 +124,83 @@ void main() {
     await pumpScreen(tester, const OptionBCatalogScreen());
     expect(find.byKey(const Key('option_b_catalog_Sunshot')), findsOneWidget);
     expect(find.byKey(const Key('option_a_catalog_Sunshot')), findsNothing);
+  });
+
+  testWidgets('option C light grid shows compact cards + search', (tester) async {
+    await pumpScreen(
+      tester,
+      const OptionCBuildsScreen(tokens: OptionCTokens.light),
+    );
+    expect(find.byKey(OptionCBuildsScreen.shotKey(false)), findsOneWidget);
+    expect(find.byKey(const Key('option_c_card_fx-01')), findsOneWidget);
+    expect(find.text('Search name, exotic, set…'), findsOneWidget);
+    expect(find.textContaining('4/4'), findsWidgets);
+    expect(find.byKey(OptionCBuildsScreen.shotKey(true)), findsNothing);
+  });
+
+  testWidgets('option C dark detail keeps Gap report + DIM + apply',
+      (tester) async {
+    await pumpScreen(
+      tester,
+      const OptionCBuildDetailScreen(tokens: OptionCTokens.dark),
+    );
+    expect(find.byKey(OptionCBuildDetailScreen.shotKey(true)), findsOneWidget);
+    expect(find.byKey(const Key('option_c_dark_detail_title')), findsOneWidget);
+    expect(find.byKey(const Key('option_c_dark_dim')), findsOneWidget);
+    expect(find.byKey(const Key('option_c_dark_apply')), findsOneWidget);
+    expect(find.text('GAP REPORT'), findsOneWidget);
+    expect(find.byKey(OptionCBuildDetailScreen.shotKey(false)), findsNothing);
+  });
+
+  testWidgets('option C light settings Sign in key is not dark settings key',
+      (tester) async {
+    await pumpScreen(
+      tester,
+      const OptionCSettingsScreen(tokens: OptionCTokens.light),
+    );
+    expect(find.byKey(const Key('option_c_light_sign_in')), findsOneWidget);
+    expect(find.byKey(const Key('option_c_dark_sign_in')), findsNothing);
+    final label = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('option_c_light_sign_in')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(label.data, startsWith('Sign in'));
+  });
+
+  testWidgets('option C tokens meet WCAG AA body contrast light and dark',
+      (tester) async {
+    for (final tokens in [OptionCTokens.light, OptionCTokens.dark]) {
+      expect(
+        contrastRatio(tokens.fg, tokens.bg),
+        greaterThanOrEqualTo(4.5),
+        reason: '${tokens.brightness} fg on bg',
+      );
+      expect(
+        contrastRatio(tokens.muted, tokens.bg),
+        greaterThanOrEqualTo(4.5),
+        reason: '${tokens.brightness} muted on bg',
+      );
+      expect(
+        contrastRatio(tokens.onAccent, tokens.accent),
+        greaterThanOrEqualTo(4.5),
+        reason: '${tokens.brightness} onAccent on accent',
+      );
+      expect(
+        contrastRatio(tokens.success, tokens.surface),
+        greaterThanOrEqualTo(4.5),
+        reason: '${tokens.brightness} Ready tag text on surface',
+      );
+      expect(
+        contrastRatio(tokens.statusWarnText, tokens.surface),
+        greaterThanOrEqualTo(4.5),
+        reason: '${tokens.brightness} warn tag text on surface',
+      );
+      // Negative: muted must not equal fg (hierarchy still present).
+      expect(tokens.muted, isNot(tokens.fg));
+      // Square flap chrome — radius stays 0 (Builds grid).
+      expect(OptionCTokens.radius, 0);
+    }
   });
 }

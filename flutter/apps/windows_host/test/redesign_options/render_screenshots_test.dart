@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fonts.dart';
 import 'option_a.dart';
 import 'option_b.dart';
+import 'option_c.dart';
+import 'option_c_tokens.dart';
 
 /// Renders 1280×800 mockup PNGs with Roboto (SDK FontLoader).
 ///
@@ -146,6 +148,90 @@ void main() {
         rootKey: OptionBSettingsScreen.shotKey,
         relativeGolden:
             '../../../../../docs/ui-polish/redesign/option-b/settings.png',
+      );
+    });
+  });
+
+  group('option C light', () {
+    testWidgets('builds', (tester) async {
+      await pumpAndGolden(
+        tester,
+        screen: const OptionCBuildsScreen(tokens: OptionCTokens.light),
+        rootKey: OptionCBuildsScreen.shotKey(false),
+        relativeGolden:
+            '../../../../../docs/ui-polish/redesign/option-c/light/builds.png',
+      );
+    });
+
+    testWidgets('build detail', (tester) async {
+      await pumpAndGolden(
+        tester,
+        screen: const OptionCBuildDetailScreen(tokens: OptionCTokens.light),
+        rootKey: OptionCBuildDetailScreen.shotKey(false),
+        relativeGolden:
+            '../../../../../docs/ui-polish/redesign/option-c/light/build-detail.png',
+      );
+    });
+
+    testWidgets('catalog', (tester) async {
+      await pumpAndGolden(
+        tester,
+        screen: const OptionCCatalogScreen(tokens: OptionCTokens.light),
+        rootKey: OptionCCatalogScreen.shotKey(false),
+        relativeGolden:
+            '../../../../../docs/ui-polish/redesign/option-c/light/catalog.png',
+      );
+    });
+
+    testWidgets('settings', (tester) async {
+      await pumpAndGolden(
+        tester,
+        screen: const OptionCSettingsScreen(tokens: OptionCTokens.light),
+        rootKey: OptionCSettingsScreen.shotKey(false),
+        relativeGolden:
+            '../../../../../docs/ui-polish/redesign/option-c/light/settings.png',
+      );
+    });
+  });
+
+  group('option C dark', () {
+    testWidgets('builds', (tester) async {
+      await pumpAndGolden(
+        tester,
+        screen: const OptionCBuildsScreen(tokens: OptionCTokens.dark),
+        rootKey: OptionCBuildsScreen.shotKey(true),
+        relativeGolden:
+            '../../../../../docs/ui-polish/redesign/option-c/dark/builds.png',
+      );
+    });
+
+    testWidgets('build detail', (tester) async {
+      await pumpAndGolden(
+        tester,
+        screen: const OptionCBuildDetailScreen(tokens: OptionCTokens.dark),
+        rootKey: OptionCBuildDetailScreen.shotKey(true),
+        relativeGolden:
+            '../../../../../docs/ui-polish/redesign/option-c/dark/build-detail.png',
+      );
+    });
+
+    testWidgets('catalog', (tester) async {
+      await pumpAndGolden(
+        tester,
+        screen: const OptionCCatalogScreen(tokens: OptionCTokens.dark),
+        rootKey: OptionCCatalogScreen.shotKey(true),
+        relativeGolden:
+            '../../../../../docs/ui-polish/redesign/option-c/dark/catalog.png',
+      );
+    });
+
+    testWidgets('settings', (tester) async {
+      await pumpAndGolden(
+        tester,
+        screen: const OptionCSettingsScreen(tokens: OptionCTokens.dark),
+        rootKey: OptionCSettingsScreen.shotKey(true),
+        relativeGolden:
+            '../../../../../docs/ui-polish/redesign/option-c/dark/settings.png',
       );
     });
   });

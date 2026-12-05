@@ -8,6 +8,11 @@ per project 2026-12-05 11:03–11:04 AM PT (plan GREEN with conditions, Skeptic
 2026-12-05 11:05). Daniel 2026-12-05 ~12:09 PM PT (relayed by CEO): start the
 next lined-up item on its own branch off main.
 
+**Follow-ups (Daniel):**
+- 12:54 PM: “The UI polish should be consistent across the app.”
+- 12:57 PM: “I want both light and dark themes. I like the grids, but want another pass on the dark grid.”
+- 1:00 PM PT: “I do like the current build grid esthetic, but the rest of the app is inconsistent with it.”
+
 **Purpose brief (judge against):** solo Windows daily driver — (1) browse/filter
 ~1,700 Warlock builds, (2) open build + DIM link, (3) optimize armor locally,
 (4) browse catalog, (5) Bungie sign-in / inventory in Settings. Safety-critical
@@ -26,78 +31,78 @@ filter chips on the left, and an always-open detail pane (DIM CTA, armor pool,
 Optimize / Fill In / Apply gate) on the right. Settings puts **Sign in to
 Bungie** first as a filled CTA with a visually distinct Sign out.
 
-**Key tasks served**
+**Key tasks served:** (1)(2) dual-pane + DIM · (3) armor block · (4) catalog list · (5) OAuth first.
 
-| Change | Task |
-| --- | --- |
-| Dual-pane Builds table + sticky detail | 1 browse/filter, 2 open + DIM |
-| Compact filter chips + search | 1 |
-| Armor optimizer block beside list | 3 |
-| Catalog list + detail (no card grid) | 4 |
-| OAuth / Sync first in Settings | 5 |
+**Tradeoffs.** Highest density for 1,700 rows; less “browse by vibe.” Needs
+dual-pane collapse under ~900w (audit R1).
 
-**Tradeoffs.** Highest information density for 1,700 rows; less “browse by vibe.”
-Requires dual-pane responsive collapse under ~900w (audit R1) if shipped. Feels
-closer to today’s shell.
+**Rough build size if picked:** **M**
 
-**Rough build size if picked:** **M** (shell layout + Builds/Catalog dual-pane
-refactor; Settings hierarchy polish is S).
-
-**Screenshots**
-
-- [Builds (list + detail)](option-a/builds.png)
-- [Catalog](option-a/catalog.png)
-- [Settings](option-a/settings.png)
+**Screenshots:** [Builds](option-a/builds.png) · [Catalog](option-a/catalog.png) · [Settings](option-a/settings.png)
 
 ---
 
 ## Option B — Subclass gallery with Destiny element accents
 
 **Pitch.** Dark charcoal gallery: Builds as a **card grid** with left-edge
-subclass color rails and element filter chips (Solar / Void / Arc / Strand /
-Stasis / Prismatic). Build detail opens as a full pane with an element gradient
-header, accent-colored DIM CTA, and armor tiles. Catalog mirrors the gallery.
-Settings still leads with a visible **Sign in to Bungie** (safety unchanged).
+subclass color rails and element filter chips. Build detail opens with an
+element gradient header and accent DIM CTA. Catalog mirrors the gallery.
+Settings still leads with visible **Sign in to Bungie**.
 
-**Key tasks served**
+**Tradeoffs.** Strong Destiny identity; fewer rows per viewport; diverges from
+today’s Flap default (Daniel later preferred the *current* Builds grid look).
 
-| Change | Task |
-| --- | --- |
-| Element-colored gallery + filters | 1 browse by subclass |
-| Hero detail + DIM accent CTA | 2 |
-| Armor tiles with element rail | 3 |
-| Catalog card gallery | 4 |
-| OAuth / Sync first in Settings | 5 |
+**Rough build size if picked:** **L**
 
-**Tradeoffs.** Stronger Destiny identity and scanning by element; fewer rows
-visible per viewport than A’s table. Dark gallery diverges more from today’s
-light Flap default. Card density may need virtualization at 1,700.
+**Screenshots:** [Builds](option-b/builds.png) · [Detail](option-b/build-detail.png) · [Catalog](option-b/catalog.png) · [Settings](option-b/settings.png)
 
-**Rough build size if picked:** **L** (new gallery chrome, dark face for main
-tabs, detail hero, Catalog parity).
+---
+
+## Option C — Extend the *current* Builds grid aesthetic (light + dark)
+
+**Pitch.** Do **not** invent a new visual language. Tokens are extracted from the
+live Builds mock grid (`builds_mock_loadout_card` + Matte Flap Ledger /
+`FlapColorTokens`): square hairline cards, `surfaceRaised` fills, accent
+selection border, Orbitron ALL-CAPS section labels, Inter body, JetBrains mono
+metrics, warning-gold stat bars, pill status tags, set-piece squares. One token
+set → light (Neutral stage) and dark (Neutral charcoal). Compact 4-col grid
+(~156px) adds search + subclass chips, top-3 stats, set pieces, status — still
+recognizably today’s Builds card. Detail / Catalog / Settings reuse the same
+chrome so the app is consistent.
+
+### Today’s inconsistency vs Builds grid
+
+| Screen | What’s inconsistent today | What Option C changes |
+| --- | --- | --- |
+| **Builds grid** | Source aesthetic (keep) | Compact pass: search, subclass chips, denser stats/set/status; light+dark |
+| **Build detail** | Heavier panels / action row density differs from tile chrome | Same square flap panels, display labels, mono IDs, DIM + Apply + Gap report |
+| **Catalog** | Filter strip / detail chrome feels like a different board | Same raised tiles + hairline border + mono metadata as Builds cards |
+| **Settings** | Card chrome / type hierarchy doesn’t match Builds tiles | Flap panels with ALL-CAPS labels; Sign in filled accent CTA (safety) |
+| **Shell / rail** | Icon rail OK; mockup banners differ | Shared flap top bar + square rail selection wash |
+
+**Key tasks:** (1) compact grid+filters · (2) detail+DIM+Gap · (3) optimizer · (4) catalog tiles · (5) Sign in visible.
+
+**Tradeoffs.** Most consistent with shipped Builds look; less “new brand” than B.
+Still gallery-not-table for 1,700 (virtualization if shipped).
+
+**Rough build size if picked:** **L** (token layer + apply across tabs + dual theme).
 
 **Screenshots**
 
-- [Builds gallery](option-b/builds.png)
-- [Build detail](option-b/build-detail.png)
-- [Catalog](option-b/catalog.png)
-- [Settings](option-b/settings.png)
+- Light: [Builds](option-c/light/builds.png) · [Detail](option-c/light/build-detail.png) · [Catalog](option-c/light/catalog.png) · [Settings](option-c/light/settings.png)
+- Dark: [Builds](option-c/dark/builds.png) · [Detail](option-c/dark/build-detail.png) · [Catalog](option-c/dark/catalog.png) · [Settings](option-c/dark/settings.png)
 
 ---
 
 ## Side-by-side
 
-| | Option A | Option B |
-| --- | --- | --- |
-| Primary metaphor | Dense list + persistent detail | Subclass card gallery |
-| Theme | Light Neutral stage | Dark charcoal + element ink |
-| Browse ~1,700 | Table / filters | Cards + element chips |
-| Build + DIM | Detail pane + Open DIM | Hero header + Open DIM loadout |
-| Armor optimize | Inline section in detail | Accent-railed armor tiles |
-| Catalog | List + detail | Card gallery |
-| Settings / Sign in | Filled Sign in first | Same safety, dark chrome |
-| Closer to today | Yes | No |
-| If shipped | **M** | **L** |
+| | Option A | Option B | Option C |
+| --- | --- | --- | --- |
+| Primary metaphor | Dense list + detail | Subclass gallery (new look) | **Current Builds grid, extended** |
+| Theme | Light Flap | Dark + element invent | Flap light + dark from same tokens |
+| Matches today’s Builds cards | Partial | No | **Yes** |
+| Consistency across tabs | Dual-pane only | Gallery only | Detail/Catalog/Settings match grid |
+| If shipped | **M** | **L** | **L** |
 
 ## How screenshots were made
 
