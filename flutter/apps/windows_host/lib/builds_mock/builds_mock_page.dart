@@ -52,6 +52,7 @@ class BuildsMockPage extends StatefulWidget {
     this.fillInCacheLoader,
     this.optimizeController,
     this.bulkFillInEnabled = false,
+    this.bulkFillInEnabledRecheck,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -68,6 +69,11 @@ class BuildsMockPage extends StatefulWidget {
 
   /// Settings gate for Bulk Fill In AppBar action (default OFF).
   final bool bulkFillInEnabled;
+
+  /// Test inject: overrides the on-open Settings re-read for Bulk Fill In.
+  ///
+  /// Production reads `{StorageRoot}/settings/bulk_fill_in_enabled.txt`.
+  final Future<bool> Function()? bulkFillInEnabledRecheck;
 
   /// Path source: Settings saved path → `WARLOCK_MATRIX_PATH`.
   /// Ignored when [controller] is injected.
@@ -526,6 +532,22 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   }) async {
     final root = widget.storageRoot;
     if (root == null) return;
+    // Re-check Settings gate on open — AppBar prop can lag a just-disabled toggle.
+    final recheck = widget.bulkFillInEnabledRecheck;
+    final stillEnabled = recheck != null
+        ? await recheck()
+        : await BulkFillInEnabledSetting(root: root).load();
+    if (!stillEnabled) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          key: Key('bulk_fill_in_disabled_snack'),
+          content: Text('Bulk Fill In is disabled in Settings'),
+        ),
+      );
+      return;
+    }
+    if (!context.mounted) return;
     final loader = widget.fillInCacheLoader ?? defaultFillInCacheLoader(root);
     final engine = BulkFillInEngine(
       loadCaches: loader,

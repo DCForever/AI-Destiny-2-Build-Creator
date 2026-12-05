@@ -75,6 +75,19 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
     _runDryRun();
   }
 
+  MockBuild? _liveBuild(String buildId) {
+    for (final b in widget.controller.fixture.builds) {
+      if (b.id == buildId) return b;
+    }
+    return null;
+  }
+
+  Future<void> _refreshUndoAvailability() async {
+    final has = await widget.engine.undoSnapshot.hasSnapshot();
+    if (!mounted) return;
+    setState(() => _hasUndo = has);
+  }
+
   Future<void> _runDryRun() async {
     setState(() {
       _phase = _BulkPhase.loading;
@@ -114,50 +127,80 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
     if (dry == null || dry.report.wouldFill == 0) return;
     setState(() {
       _phase = _BulkPhase.applying;
+      _error = null;
       _completed = 0;
       _applyTotal = dry.report.wouldFill;
       _progressDetail = null;
       _summary = null;
+      _hasUndo = false;
     });
-    final summary = await widget.engine.apply(
-      dryRun: dry,
-      onBuildUpdated: widget.controller.replaceBuild,
-      cancel: _cancel,
-      onProgress: ({
-        required int completed,
-        required int total,
-        required String buildId,
-        required BulkFillInOutcome outcome,
-        String? detail,
-      }) {
-        if (!mounted) return;
-        setState(() {
-          _completed = completed;
-          _applyTotal = total;
-          _progressDetail = '$buildId · ${detail ?? outcome.name}';
-        });
-      },
-    );
-    widget.onPlansChanged?.call();
-    if (!mounted) return;
-    setState(() {
-      _summary = summary;
-      _hasUndo = true;
-      _phase = _BulkPhase.done;
-    });
+    try {
+      final summary = await widget.engine.apply(
+        dryRun: dry,
+        onBuildUpdated: widget.controller.replaceBuild,
+        resolveLiveBuild: _liveBuild,
+        cancel: _cancel,
+        onProgress: ({
+          required int completed,
+          required int total,
+          required String buildId,
+          required BulkFillInOutcome outcome,
+          String? detail,
+        }) {
+          if (!mounted) return;
+          setState(() {
+            _completed = completed;
+            _applyTotal = total;
+            _progressDetail = '$buildId · ${detail ?? outcome.name}';
+          });
+        },
+      );
+      widget.onPlansChanged?.call();
+      if (!mounted) return;
+      final has = await widget.engine.undoSnapshot.hasSnapshot();
+      if (!mounted) return;
+      setState(() {
+        _summary = summary;
+        _hasUndo = has;
+        _phase = _BulkPhase.done;
+      });
+    } catch (e) {
+      widget.onPlansChanged?.call();
+      if (!mounted) return;
+      final has = await widget.engine.undoSnapshot.hasSnapshot();
+      if (!mounted) return;
+      setState(() {
+        _error = '$e';
+        _hasUndo = has;
+        _phase = _BulkPhase.done;
+        _progressDetail = 'Apply failed — Close available'
+            '${has ? '; Undo bulk Fill In restores the pre-bulk snapshot.' : '.'}';
+      });
+    }
   }
 
   Future<void> _undo() async {
-    await widget.engine.undo(
-      onBuildRestored: widget.controller.replaceBuild,
-    );
-    widget.onPlansChanged?.call();
-    if (!mounted) return;
-    setState(() {
-      _hasUndo = false;
-      _summary = null;
-      _progressDetail = 'Undo bulk Fill In restored the pre-bulk snapshot.';
-    });
+    try {
+      await widget.engine.undo(
+        onBuildRestored: widget.controller.replaceBuild,
+      );
+      widget.onPlansChanged?.call();
+      if (!mounted) return;
+      setState(() {
+        _error = null;
+        _hasUndo = false;
+        _summary = null;
+        _progressDetail = 'Undo bulk Fill In restored the pre-bulk snapshot.';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      await _refreshUndoAvailability();
+      if (!mounted) return;
+      setState(() {
+        _error = '$e';
+        _phase = _BulkPhase.done;
+      });
+    }
   }
 
   @override
@@ -234,7 +277,19 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
       );
     }
     if (_error != null) {
-      return Text(_error!, key: const Key('bulk_fill_in_error'));
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(_error!, key: const Key('bulk_fill_in_error')),
+          if (_progressDetail != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              _progressDetail!,
+              key: const Key('bulk_fill_in_progress_detail'),
+            ),
+          ],
+        ],
+      );
     }
     if (_phase == _BulkPhase.applying || _phase == _BulkPhase.done) {
       return _progressBody(context);

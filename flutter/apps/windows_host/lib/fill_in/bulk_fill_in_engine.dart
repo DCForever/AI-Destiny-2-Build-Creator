@@ -11,7 +11,7 @@ import 'fill_in_apply_build.dart';
 import 'fill_in_cache_loader.dart';
 import 'fill_in_plan_one.dart';
 
-/// Progress callback while applying bulk Fill In (0-based index into would-fill).
+/// Progress callback while applying bulk Fill In.
 typedef BulkFillInProgress = void Function({
   required int completed,
   required int total,
@@ -19,6 +19,22 @@ typedef BulkFillInProgress = void Function({
   required BulkFillInOutcome outcome,
   String? detail,
 });
+
+/// Looks up the live in-memory build by id (matrix rows can reshuffle).
+typedef BulkFillInLiveBuildResolver = MockBuild? Function(String buildId);
+
+/// Injected Bungie probe — any call increments [sent] then throws.
+///
+/// Production never constructs or invokes this. Tests inject one so a real
+/// network path would be observable (`sent > 0`) instead of a hollow counter.
+class BulkFillInNetworkProbe {
+  var sent = 0;
+
+  Future<Never> send() async {
+    sent++;
+    throw StateError('Bulk Fill In must never call Bungie');
+  }
+}
 
 /// Cancellation token checked between builds.
 class BulkFillInCancelToken {
@@ -56,15 +72,13 @@ class BulkFillInDryRun {
 }
 
 /// App-store-only Bulk Fill In engine (no Bungie client).
-///
-/// Dry-run → snapshot → apply would-fill builds → optional cancel / undo.
 class BulkFillInEngine {
   BulkFillInEngine({
     required this.loadCaches,
     required this.fillInStore,
     required this.undoSnapshot,
     this.random,
-    this.networkSentCounter,
+    this.networkProbe,
   });
 
   final FillInCacheLoader loadCaches;
@@ -72,8 +86,10 @@ class BulkFillInEngine {
   final BulkFillInUndoSnapshotStore undoSnapshot;
   final Random? random;
 
-  /// Test hook: incremented only if a Bungie path were used (must stay 0).
-  final void Function()? networkSentCounter;
+  /// Optional probe — never called by this engine. Tests inject to prove
+  /// absence of network (`probe.sent == 0`) while [BulkFillInNetworkProbe.send]
+  /// would increment if a network path existed.
+  final BulkFillInNetworkProbe? networkProbe;
 
   /// Plan every frozen [buildIds] id. Does not write.
   Future<BulkFillInDryRun> dryRun({
@@ -84,12 +100,20 @@ class BulkFillInEngine {
     Map<String, CachedDimLoadout?>? dimByBuild,
     GuardianClass guardianClass = GuardianClass.warlock,
   }) async {
-    // Guard: Bulk Fill In never talks to Bungie.
-    // networkSentCounter is only for tests asserting it was never called.
     final rowsById = <String, BulkFillInRow>{};
     final planned = <String, BulkFillInPlannedApply>{};
 
     for (final id in buildIds) {
+      if (!isBulkFillInSafeBuildId(id)) {
+        rowsById[id] = BulkFillInRow(
+          buildId: id,
+          name: id,
+          outcome: BulkFillInOutcome.skipped,
+          slotsFilled: const [],
+          reason: 'Unsafe build id — refused for snapshot path',
+        );
+        continue;
+      }
       final build = buildsById[id];
       if (build == null) {
         rowsById[id] = BulkFillInRow(
@@ -146,18 +170,20 @@ class BulkFillInEngine {
 
   /// Snapshot then apply every would-fill build in [dryRun] order.
   ///
-  /// Yields between builds; checks [cancel] between builds. Already-written
-  /// builds stay until [undo]. Only [dryRun] scope ids are touched.
+  /// Before each write, [resolveLiveBuild] must still match the dry-run id and
+  /// name; mismatches are skipped with a reason (positional matrix_N safety).
   Future<BulkFillInApplySummary> apply({
     required BulkFillInDryRun dryRun,
     required void Function(MockBuild updated) onBuildUpdated,
+    BulkFillInLiveBuildResolver? resolveLiveBuild,
     BulkFillInCancelToken? cancel,
     BulkFillInProgress? onProgress,
     Future<void> Function()? yieldBetweenBuilds,
   }) async {
-    // Never call Bungie — app store only.
+    // App store only — never invoke [networkProbe].
     final scopeIds = [
-      for (final row in dryRun.report.rows) row.buildId,
+      for (final row in dryRun.report.rows)
+        if (isBulkFillInSafeBuildId(row.buildId)) row.buildId,
     ];
     final blobs = <String, Uint8List>{
       for (final id in scopeIds)
@@ -166,7 +192,16 @@ class BulkFillInEngine {
             snapshotMockBuild(dryRun.buildsById[id]!),
           ),
     };
-    await undoSnapshot.capture(buildBlobs: blobs);
+    final priorPlans = <String, Uint8List?>{};
+    for (final id in scopeIds) {
+      final plan = await fillInStore.loadForBuild(id);
+      priorPlans[id] =
+          plan == null ? null : encodeFillInPlanSnapshot(plan);
+    }
+    await undoSnapshot.capture(
+      buildBlobs: blobs,
+      priorPlanBlobs: priorPlans,
+    );
 
     final wouldFillIds = [
       for (final row in dryRun.report.rows)
@@ -176,6 +211,7 @@ class BulkFillInEngine {
     var filled = 0;
     var cancelled = false;
     final appliedIds = <String>[];
+    final skippedStale = <String>[];
 
     for (final id in wouldFillIds) {
       if (cancel?.isCancelled == true) {
@@ -184,6 +220,29 @@ class BulkFillInEngine {
       }
       final planned = dryRun.planned[id];
       if (planned == null) continue;
+
+      final expected = dryRun.buildsById[id];
+      if (expected == null) continue;
+      final live = resolveLiveBuild?.call(id);
+      if (live != null &&
+          (live.id != expected.id || live.name != expected.name)) {
+        skippedStale.add(id);
+        completed++;
+        onProgress?.call(
+          completed: completed,
+          total: wouldFillIds.length,
+          buildId: id,
+          outcome: BulkFillInOutcome.skipped,
+          detail:
+              'skipped — live id/name mismatch vs dry-run (matrix row moved)',
+        );
+        if (yieldBetweenBuilds != null) {
+          await yieldBetweenBuilds();
+        } else {
+          await Future<void>.delayed(Duration.zero);
+        }
+        continue;
+      }
 
       final applied = applyFillInDiffsToBuild(
         build: planned.planResult.build,
@@ -214,14 +273,17 @@ class BulkFillInEngine {
       cancelled: cancelled,
       appliedBuildIds: List<String>.unmodifiable(appliedIds),
       scopeBuildIds: List<String>.unmodifiable(scopeIds),
+      skippedStaleBuildIds: List<String>.unmodifiable(skippedStale),
     );
   }
 
-  /// Restore pre-bulk snapshot (builds + missing_by_build.json).
+  /// Restore pre-bulk builds + scoped Fill In plan entries for frozen ids only.
   Future<void> undo({
     required void Function(MockBuild restored) onBuildRestored,
   }) async {
-    final blobs = await undoSnapshot.restore();
+    final blobs = await undoSnapshot.restorePlansAndBuilds(
+      fillInStore: fillInStore,
+    );
     for (final entry in blobs.entries) {
       onBuildRestored(decodeMockBuildSnapshot(entry.value));
     }
@@ -235,14 +297,14 @@ class BulkFillInApplySummary {
     required this.cancelled,
     required this.appliedBuildIds,
     required this.scopeBuildIds,
+    this.skippedStaleBuildIds = const [],
   });
 
   final int filled;
   final bool cancelled;
   final List<String> appliedBuildIds;
-
-  /// Frozen scope (for negative asserts that out-of-scope ids are untouched).
   final List<String> scopeBuildIds;
+  final List<String> skippedStaleBuildIds;
 }
 
 /// Encode a [MockBuild] to stable UTF-8 JSON bytes for bulk undo snapshots.
