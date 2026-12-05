@@ -11,6 +11,7 @@ Walked Windows host primary screens with fixture data only (widget tests + golde
 | F1 | Narrow Builds (~720w): `BuildsMockWeaponTable` / armor rows `RenderFlex` overflow (fixed-width slot + note + status) | 1, 2 | Flex + ellipsis rows in `builds_mock_gear_tables.dart` |
 | F2 | Narrow Catalog: `_FacetGroupInline` `Row` wider than pane → filter strip overflow | 4 | `Wrap` instead of `Row` in `catalog_filter_bar.dart` |
 | F3 | User-facing copy still said “Daniel's call” on Re-optimize hint | 1, 2, 3 | Replaced with “Re-optimize is not available yet.” |
+| F4 | Re-optimize tab/hint visible while feature does not work | 1, 2, 3 | Hidden via `kBuildsShowReoptimizeTab` (Daniel 2026-12-05 12:11 PM PT) |
 
 ## Deferred (not low-risk / out of recipe)
 
@@ -33,7 +34,7 @@ Walked Windows host primary screens with fixture data only (widget tests + golde
 | R2 | Soften MOCK-UP banner once production matrix is default | 1 |
 | R3 | Filter chip density / icon-only vs label at narrow | 4 |
 | R4 | Settings card visual hierarchy (OAuth first without Card chrome rethink) | 5 |
-| R5 | Re-optimize: hide vs grey — product decision still open | 3 |
+| R5 | (resolved) Re-optimize: hide until it works — `kBuildsShowReoptimizeTab = false` | 3 |
 
 ## Safety check (unchanged)
 
@@ -46,8 +47,8 @@ Walked Windows host primary screens with fixture data only (widget tests + golde
 
 | | |
 | --- | --- |
-| Fixed | 3 |
-| Deferred | 8 |
-| Restyle ideas | 5 |
+| Fixed | 4 |
+| Deferred | 7 |
+| Restyle ideas | 4 (R5 resolved) |
 | Golden PNGs | 10 |
 | Screens inventoried | 24 primary + 5 other/legacy |

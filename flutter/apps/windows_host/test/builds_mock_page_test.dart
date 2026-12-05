@@ -61,8 +61,8 @@ void main() {
     expect(find.byKey(const Key('builds_mock_card_list')), findsNothing);
     expect(find.byKey(const Key('builds_mock_optimize_tabs')), findsOneWidget);
     expect(find.text('Armor pool'), findsWidgets);
-    expect(find.text('Re-optimize'), findsWidgets);
-    expect(find.textContaining('Re-optimize is not available yet'), findsOneWidget);
+    expect(find.text('Re-optimize'), findsNothing);
+    expect(find.textContaining('Re-optimize is not available yet'), findsNothing);
     expect(find.text('New build'), findsNothing);
     expect(
       find.byKey(const Key('builds_mock_count')),
@@ -104,10 +104,10 @@ void main() {
     expect(find.byKey(const Key('builds_mock_detail_back')), findsOneWidget);
     expect(find.byKey(const Key('dim_loadout_details_panel')), findsNothing);
     expect(find.text('Armor pool'), findsWidgets);
-    expect(find.text('Re-optimize'), findsWidgets);
+    expect(find.text('Re-optimize'), findsNothing);
     expect(
       find.textContaining('Re-optimize is not available yet'),
-      findsWidgets,
+      findsNothing,
     );
     expect(find.text('Proposed swaps (dry-run — local UI only)'), findsNothing);
     expect(find.text('Fill In'), findsOneWidget);

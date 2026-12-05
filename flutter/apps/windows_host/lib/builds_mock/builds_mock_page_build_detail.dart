@@ -89,31 +89,33 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: SegmentedButton<String>(
             key: const Key('builds_mock_optimize_tabs'),
-            segments: const [
-              ButtonSegment(value: 'detail', label: Text('Detail')),
-              ButtonSegment(
+            segments: [
+              const ButtonSegment(value: 'detail', label: Text('Detail')),
+              const ButtonSegment(
                 value: 'pool',
                 label: Text('Armor pool'),
               ),
-              ButtonSegment(
-                value: 'reopt',
-                label: Text('Re-optimize'),
-                enabled: false,
-              ),
+              if (kBuildsShowReoptimizeTab)
+                const ButtonSegment(
+                  value: 'reopt',
+                  label: Text('Re-optimize'),
+                  enabled: false,
+                ),
             ],
             selected: {_detailTab == 'reopt' ? 'detail' : _detailTab},
             onSelectionChanged: (s) => _selectDetailTab(s.first),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
-          child: Text(
-            _detailTab == 'pool'
-                ? 'Armor pool is read-only set coverage from the DIM Armor CSV.'
-                : 'Re-optimize is not available yet.',
-            style: neonMono(color: palette.muted, fontSize: 10),
+        if (_detailTab == 'pool' || kBuildsShowReoptimizeTab)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+            child: Text(
+              _detailTab == 'pool'
+                  ? 'Armor pool is read-only set coverage from the DIM Armor CSV.'
+                  : 'Re-optimize is not available yet.',
+              style: neonMono(color: palette.muted, fontSize: 10),
+            ),
           ),
-        ),
         Expanded(
           child: _detailTab == 'pool'
               ? BuildsArmorPoolPanel(

@@ -37,8 +37,10 @@ extension _BuildsMockDetail on _BuildsMockPageState {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
           child: Text(
-            'Open a build for Armor pool (set coverage) and Optimize. '
-            'Re-optimize is not available yet.',
+            kBuildsShowReoptimizeTab
+                ? 'Open a build for Armor pool (set coverage) and Optimize. '
+                    'Re-optimize is not available yet.'
+                : 'Open a build for Armor pool (set coverage) and Optimize.',
             key: const Key('builds_mock_optimize_tabs_hint'),
             style: neonMono(color: palette.muted, fontSize: 10),
           ),
@@ -52,18 +54,19 @@ extension _BuildsMockDetail on _BuildsMockPageState {
     return IgnorePointer(
       child: SegmentedButton<String>(
         key: const Key('builds_mock_optimize_tabs'),
-        segments: const [
-          ButtonSegment(value: 'detail', label: Text('Detail')),
-          ButtonSegment(
+        segments: [
+          const ButtonSegment(value: 'detail', label: Text('Detail')),
+          const ButtonSegment(
             value: 'pool',
             label: Text('Armor pool'),
             enabled: false,
           ),
-          ButtonSegment(
-            value: 'reopt',
-            label: Text('Re-optimize'),
-            enabled: false,
-          ),
+          if (kBuildsShowReoptimizeTab)
+            const ButtonSegment(
+              value: 'reopt',
+              label: Text('Re-optimize'),
+              enabled: false,
+            ),
         ],
         selected: const {'detail'},
         onSelectionChanged: (_) {},
