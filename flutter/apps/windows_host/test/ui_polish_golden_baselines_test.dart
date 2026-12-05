@@ -42,10 +42,6 @@ void main() {
   setUp(() async {
     tempDir = await createTempStorage();
     services = await openOfflineServices(tempDir);
-    // Narrow layouts currently overflow (catalog filters + builds gear
-    // tables). Soft-fail so before-baselines still rasterize; fix commit
-    // removes the soft-fail and updates goldens.
-    installOverflowSoftFail();
   });
 
   tearDown(() async {

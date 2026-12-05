@@ -38,7 +38,7 @@ extension _BuildsMockDetail on _BuildsMockPageState {
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
           child: Text(
             'Open a build for Armor pool (set coverage) and Optimize. '
-            'Re-optimize stays greyed — hide-vs-grey is still Daniel\'s call.',
+            'Re-optimize is not available yet.',
             key: const Key('builds_mock_optimize_tabs_hint'),
             style: neonMono(color: palette.muted, fontSize: 10),
           ),

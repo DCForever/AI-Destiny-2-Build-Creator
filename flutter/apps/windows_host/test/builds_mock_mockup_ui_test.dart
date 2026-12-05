@@ -166,7 +166,10 @@ void main() {
     );
     await pumpPage(tester, controller: controller);
     expect(find.byKey(const Key('builds_mock_optimize_tabs')), findsOneWidget);
-    expect(find.textContaining("Daniel's call"), findsOneWidget);
+    expect(
+      find.textContaining('Re-optimize is not available yet'),
+      findsOneWidget,
+    );
 
     final tabs = tester.widget<SegmentedButton<String>>(
       find.byKey(const Key('builds_mock_optimize_tabs')),

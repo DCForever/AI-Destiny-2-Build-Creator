@@ -110,7 +110,7 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
           child: Text(
             _detailTab == 'pool'
                 ? 'Armor pool is read-only set coverage from the DIM Armor CSV.'
-                : 'Re-optimize stays disabled — hide-vs-grey is still Daniel\'s call.',
+                : 'Re-optimize is not available yet.',
             style: neonMono(color: palette.muted, fontSize: 10),
           ),
         ),
