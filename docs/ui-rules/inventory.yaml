@@ -78,6 +78,17 @@ pages:
                     notes: |
                       AppBar-only entry gated by Settings Bulk Fill In (default OFF). Dry-run → Confirm → progress/Cancel → Undo. Reuses Fill In engine; complete-fill only; app store only; never Bungie. Daniel approved 2026-12-04 3:52 PM PT.
                     rules: []
+                  - id: shell.nav.builds.gap-report
+                    kind: surface
+                    title: Per-build armor gap report
+                    notes: |
+                      Build detail section when owned armor cannot fully satisfy exotic / set-bonus / hard stat targets. Ideal requirements, named gaps, best owned loadout. Collections note only — no Collections API. Daniel 2026-12-05 12:29 PM PT.
+                    rules:
+                      - DBR-GAP-001
+                      - DBR-GAP-002
+                      - DBR-GAP-003
+                      - DAC-GAP-001
+                      - BR-GAP-001
               - id: shell.nav.catalog
                 kind: field
                 title: Nav → Catalog
@@ -740,6 +751,8 @@ pages:
           - id: build.finish.gaps
             kind: surface
             title: Gap list / missing reasons
+            notes: |
+              Finish walkthrough completeness gaps (armor/weapon/mod categories). Distinct from shell.nav.builds.gap-report (owned-inventory shortfall).
             rules:
               - DBR-CMPL-001
               - DBR-CMPL-002
