@@ -194,6 +194,87 @@ ok("test-weakening flags deleted test files", () => {
   if (!r.flags.includes("test-weakening")) throw new Error(JSON.stringify(r));
 });
 
+ok("migrations scans added and removed lines in non-test prod patch", () => {
+  const removedOnly = measureSizeRisk({
+    numstat: "0\t1\tlib/store.dart",
+    nameStatus: "M\tlib/store.dart",
+    prodPatch: [
+      "diff --git a/lib/store.dart b/lib/store.dart",
+      "--- a/lib/store.dart",
+      "+++ b/lib/store.dart",
+      "@@ -1 +1 @@",
+      '-const schemaVersion = 1;',
+      "+const unrelated = 1;",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: ["lib/store.dart"],
+  });
+  if (!removedOnly.flags.includes("migrations")) {
+    throw new Error(`removed schemaVersion must flag: ${JSON.stringify(removedOnly)}`);
+  }
+
+  const addedHit = measureSizeRisk({
+    numstat: "1\t0\tlib/store.dart",
+    nameStatus: "M\tlib/store.dart",
+    prodPatch: [
+      "diff --git a/lib/store.dart b/lib/store.dart",
+      "--- a/lib/store.dart",
+      "+++ b/lib/store.dart",
+      "@@ -1 +1 @@",
+      "-const unrelated = 1;",
+      "+const schemaVersion = 2;",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: ["lib/store.dart"],
+  });
+  if (!addedHit.flags.includes("migrations")) {
+    throw new Error(`added schemaVersion must flag: ${JSON.stringify(addedHit)}`);
+  }
+
+  const contextOnly = measureSizeRisk({
+    numstat: "1\t0\tlib/store.dart",
+    nameStatus: "M\tlib/store.dart",
+    prodPatch: [
+      "diff --git a/lib/store.dart b/lib/store.dart",
+      "--- a/lib/store.dart",
+      "+++ b/lib/store.dart",
+      "@@ -1,3 +1,3 @@",
+      " const schemaVersion = 1;",
+      "-const a = 1;",
+      "+const a = 2;",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: ["lib/store.dart"],
+  });
+  if (contextOnly.flags.includes("migrations")) {
+    throw new Error(`context-only schemaVersion must not flag: ${JSON.stringify(contextOnly)}`);
+  }
+
+  const testOnly = measureSizeRisk({
+    numstat: "1\t0\tlib/x.dart\n2\t0\ttest/store_test.dart",
+    nameStatus: "M\tlib/x.dart\nM\ttest/store_test.dart",
+    prodPatch: "void f() { const ok = 1; }\n",
+    testPatch: "+expect(schemaVersion, 2);\n+ALTER TABLE foo;\n",
+    allPaths: ["lib/x.dart", "test/store_test.dart"],
+  });
+  if (testOnly.flags.includes("migrations")) {
+    throw new Error(`test-only schemaVersion must not flag: ${JSON.stringify(testOnly)}`);
+  }
+
+  const bodies = addedOrRemovedBodies(
+    "+schemaVersion = 1;\n-migration gone;\n context schemaVersion\n",
+  );
+  if (!bodies.includes("schemaVersion = 1;")) {
+    throw new Error("addedOrRemovedBodies missed + line");
+  }
+  if (!bodies.includes("migration gone")) {
+    throw new Error("addedOrRemovedBodies missed removed line");
+  }
+  if (bodies.includes("context schemaVersion")) {
+    throw new Error("addedOrRemovedBodies kept context line");
+  }
+});
+
 ok("ci-gate hunks stripped from weakening scan", () => {
   const patch = [
     "diff --git a/scripts/ci/measure-size-risk-lib.mjs b/scripts/ci/measure-size-risk-lib.mjs",

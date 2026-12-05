@@ -8,6 +8,7 @@ import 'builds_mock/builds_mock_page.dart';
 import 'catalog/catalog_page.dart';
 import 'host_bootstrap.dart';
 import 'sets/sets_library_page.dart';
+import 'settings/bulk_fill_in_enabled_controller.dart';
 import 'settings/settings_page.dart';
 import 'theme/flap_theme.dart';
 
@@ -63,15 +64,33 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
   /// False until the async preference read finishes (or test inject skips it).
   bool _savedMatrixPathResolved = false;
 
+  /// Bulk Fill In Settings gate (default OFF).
+  late final BulkFillInEnabledController _bulkFillInEnabled;
+
   @override
   void initState() {
     super.initState();
+    _bulkFillInEnabled = BulkFillInEnabledController(
+      storageRoot: widget.services.storageRoot,
+    );
+    _bulkFillInEnabled.addListener(_onBulkFillInEnabled);
     if (widget.warlockMatrixPath != null) {
       // Test inject: skip saved-file wait; Builds loads the override immediately.
       _savedMatrixPathResolved = true;
     } else {
       _loadSavedMatrixPath();
     }
+  }
+
+  void _onBulkFillInEnabled() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _bulkFillInEnabled.removeListener(_onBulkFillInEnabled);
+    _bulkFillInEnabled.dispose();
+    super.dispose();
   }
 
   Future<void> _loadSavedMatrixPath() async {
@@ -187,6 +206,7 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
                         warlockMatrixPath: _matrixPath,
                         matrixPathSettingResolved: _savedMatrixPathResolved,
                         services: widget.services,
+                        bulkFillInEnabled: _bulkFillInEnabled.enabled,
                       ),
                     ),
                     SettingsPage(
@@ -195,6 +215,10 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
                       themeMode: _themeMode,
                       onThemeModeChanged: (m) => setState(() => _themeMode = m),
                       onWarlockMatrixPathSaved: _onMatrixPathSaved,
+                      bulkFillInEnabledController: _bulkFillInEnabled,
+                      onBulkFillInEnabledChanged: (_) {
+                        if (mounted) setState(() {});
+                      },
                     ),
                   ],
                 ),

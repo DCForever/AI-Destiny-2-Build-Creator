@@ -4103,6 +4103,11 @@
           "kind": "step"
         },
         {
+          "screenId": "settings-bulk-fill-in",
+          "label": "Bulk Fill In gate",
+          "kind": "step"
+        },
+        {
           "screenId": "settings-manifest",
           "label": "Manifest card",
           "kind": "step"
@@ -4131,6 +4136,13 @@
           "screenId": "settings-inventory-sync"
         },
         {
+          "id": "bulk-fill-in-gate",
+          "title": "Bulk Fill In gate",
+          "kind": "step",
+          "surfaceId": "settings.bulk-fill-in",
+          "screenId": "settings-bulk-fill-in"
+        },
+        {
           "id": "manifest",
           "title": "Manifest card",
           "kind": "step",
@@ -4143,6 +4155,55 @@
         "BR-AUTH-001",
         "DBR-EQP-005"
       ]
+    },
+    {
+      "id": "flow-builds-bulk-fill-in",
+      "title": "Bulk Fill In",
+      "priority": "P2",
+      "type": "path",
+      "description": "",
+      "steps": [
+        {
+          "screenId": "shell-nav-builds-bulk-fill-in",
+          "label": "Builds AppBar entry",
+          "kind": "step"
+        },
+        {
+          "screenId": "shell-nav-builds-bulk-fill-in",
+          "label": "Dry-run report",
+          "kind": "step"
+        },
+        {
+          "screenId": "shell-nav-builds-bulk-fill-in",
+          "label": "Progress / Cancel",
+          "kind": "step"
+        }
+      ],
+      "phases": [
+        {
+          "id": "entry",
+          "title": "Builds AppBar entry",
+          "kind": "step",
+          "surfaceId": "shell.nav.builds.bulk-fill-in",
+          "screenId": "shell-nav-builds-bulk-fill-in"
+        },
+        {
+          "id": "dry-run",
+          "title": "Dry-run report",
+          "kind": "step",
+          "surfaceId": "shell.nav.builds.bulk-fill-in",
+          "screenId": "shell-nav-builds-bulk-fill-in"
+        },
+        {
+          "id": "apply",
+          "title": "Progress / Cancel",
+          "kind": "step",
+          "surfaceId": "shell.nav.builds.bulk-fill-in",
+          "screenId": "shell-nav-builds-bulk-fill-in"
+        }
+      ],
+      "surfaceFlowId": "flow.builds.bulk-fill-in",
+      "rules": []
     },
     {
       "id": "flow-analyze",

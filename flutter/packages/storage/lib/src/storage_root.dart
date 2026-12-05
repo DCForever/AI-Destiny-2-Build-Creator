@@ -23,8 +23,9 @@ import 'version_dir.dart';
 /// fill_in/dim_weapons_inventory.csv
 /// fill_in/missing_by_build.json
 /// fill_in/optimize_by_build.json
-/// dim_loadouts/dim-loadouts.json
+/// fill_in/bulk_undo_snapshot/
 /// settings/warlock_matrix_path.txt
+/// settings/bulk_fill_in_enabled.txt
 /// ```
 class StorageRoot {
   /// Absolute or root-relative base directory for all app storage.
@@ -127,6 +128,31 @@ class StorageRoot {
   /// Written via `.tmp` + rename; does not store builds or credentials.
   String get warlockMatrixPathSettingPath =>
       p.join(settingsDir, 'warlock_matrix_path.txt');
+
+  /// Bulk Fill In feature gate (`1` / `0`, default OFF when missing).
+  ///
+  /// Exact path: `{basePath}/settings/bulk_fill_in_enabled.txt`
+  /// Written via `.tmp` + rename; does not store builds or credentials.
+  String get bulkFillInEnabledSettingPath =>
+      p.join(settingsDir, 'bulk_fill_in_enabled.txt');
+
+  /// Pre-bulk Fill In undo snapshot directory.
+  ///
+  /// Exact path: `{basePath}/fill_in/bulk_undo_snapshot`
+  String get bulkFillInUndoSnapshotDir =>
+      p.join(fillInCacheDir, 'bulk_undo_snapshot');
+
+  /// Per-build opaque blobs inside the bulk undo snapshot.
+  ///
+  /// Exact path: `{basePath}/fill_in/bulk_undo_snapshot/builds`
+  /// Undo also stores scoped prior plans under `…/plans/` + `manifest.json`.
+  String get bulkFillInUndoBuildsDir =>
+      p.join(bulkFillInUndoSnapshotDir, 'builds');
+
+  /// One build blob: `{basePath}/fill_in/bulk_undo_snapshot/builds/<id>.json`
+  String bulkFillInUndoBuildSnapshotPath(String buildId) {
+    return p.join(bulkFillInUndoBuildsDir, '$buildId.json');
+  }
 
   /// Raw table JSON path: `manifest/<versionDir>/<table>.json`.
   String rawTablePath(String version, String table) {

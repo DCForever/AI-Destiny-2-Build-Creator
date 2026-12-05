@@ -688,9 +688,30 @@ flows:
       - id: sync
         title: Inventory sync
         surface: settings.inventory-sync
+      - id: bulk-fill-in-gate
+        title: Bulk Fill In gate
+        surface: settings.bulk-fill-in
       - id: manifest
         title: Manifest card
         surface: settings.manifest
+
+  - id: flow.builds.bulk-fill-in
+    title: Bulk Fill In
+    type: path
+    priority: P2
+    notes: >
+      Settings gate → Builds AppBar → dry-run → Confirm → progress/Cancel → Undo.
+      App store only; complete-fill; filtered frozen scope.
+    phases:
+      - id: entry
+        title: Builds AppBar entry
+        surface: shell.nav.builds.bulk-fill-in
+      - id: dry-run
+        title: Dry-run report
+        surface: shell.nav.builds.bulk-fill-in
+      - id: apply
+        title: Progress / Cancel
+        surface: shell.nav.builds.bulk-fill-in
 
   - id: flow.analyze
     title: Analyzer
