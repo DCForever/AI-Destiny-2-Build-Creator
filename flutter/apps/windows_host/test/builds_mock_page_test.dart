@@ -104,7 +104,10 @@ void main() {
     expect(find.byKey(const Key('builds_mock_detail_back')), findsOneWidget);
     expect(find.byKey(const Key('dim_loadout_details_panel')), findsNothing);
     expect(find.text('Armor pool'), findsWidgets);
-    expect(find.text('Re-optimize'), findsNothing);
+    final detailTabs = tester.widget<SegmentedButton<String>>(
+      find.byKey(const Key('builds_mock_optimize_tabs')),
+    );
+    expect(detailTabs.segments.any((s) => s.value == 'reopt'), isFalse);
     expect(
       find.textContaining('Re-optimize is not available yet'),
       findsNothing,
