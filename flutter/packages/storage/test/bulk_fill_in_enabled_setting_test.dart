@@ -31,19 +31,27 @@ void main() {
     });
 
     test('defaults OFF when file missing', () async {
-      expect(await setting.load(), isFalse);
+      final missing = await setting.load();
+      expect(missing, isFalse);
       expect(File(setting.settingPath).existsSync(), isFalse);
     });
 
     test('save round-trip 1/0 via atomic tmp+rename', () async {
       await setting.save(true);
-      expect(await setting.load(), isTrue);
+      final on = await setting.load();
+      expect(on, isTrue);
       expect(File(setting.settingPath).readAsStringSync(), '1');
       expect(File('${setting.settingPath}.tmp').existsSync(), isFalse);
 
       await setting.save(false);
-      expect(await setting.load(), isFalse);
+      final off = await setting.load();
+      expect(off, isFalse);
       expect(File(setting.settingPath).readAsStringSync(), '0');
+      expect(
+        File('${setting.settingPath}.tmp').existsSync(),
+        isFalse,
+        reason: 'tmp must be gone after successful off rename',
+      );
     });
 
     test('failed rename leaves prior value intact', () async {
@@ -55,8 +63,13 @@ void main() {
         },
       );
       await expectLater(failing.save(false), throwsA(isA<StateError>()));
-      expect(await setting.load(), isTrue);
-      expect(File('${setting.settingPath}.tmp').existsSync(), isFalse);
+      final stillOn = await setting.load();
+      expect(stillOn, isTrue);
+      expect(
+        File('${setting.settingPath}.tmp').existsSync(),
+        isFalse,
+        reason: 'failed rename must delete tmp without flipping value',
+      );
     });
   });
 }

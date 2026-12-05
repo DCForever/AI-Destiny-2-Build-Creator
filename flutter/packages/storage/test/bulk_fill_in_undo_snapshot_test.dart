@@ -64,10 +64,10 @@ void main() {
       final live = File(root.fillInMissingByBuildPath);
       await Directory(root.fillInCacheDir).create(recursive: true);
       await live.writeAsBytes(utf8.encode('{"should":"go"}'));
-      expect(live.existsSync(), isTrue);
+      expect(await live.exists(), isTrue);
 
       await store.restore();
-      expect(live.existsSync(), isFalse);
+      expect(await live.exists(), isFalse);
     });
   });
 }
