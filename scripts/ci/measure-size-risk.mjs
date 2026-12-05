@@ -4,6 +4,7 @@ import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import {
   isExcludedFromProduction,
+  isMarkdownProsePath,
   isTestPath,
   measureSizeRisk,
   resolveBase,
@@ -24,9 +25,13 @@ for (const line of nameStatus.split("\n")) {
 }
 const uniquePaths = [...new Set(allPaths)];
 const prodPaths = uniquePaths.filter((p) => !isExcludedFromProduction(p));
+// Markdown is excluded from ADDED but still content-scanned for auth-secrets /
+// network-bind (deletes/dest-write ignore md inside measureSizeRisk).
+const markdownPaths = uniquePaths.filter((p) => isMarkdownProsePath(p));
+const contentPaths = [...new Set([...prodPaths, ...markdownPaths])];
 const testPaths = uniquePaths.filter((p) => isTestPath(p));
-const prodPatch = prodPaths.length
-  ? sh(`git diff ${base}...HEAD -- ${prodPaths.map((p) => JSON.stringify(p)).join(" ")}`)
+const prodPatch = contentPaths.length
+  ? sh(`git diff ${base}...HEAD -- ${contentPaths.map((p) => JSON.stringify(p)).join(" ")}`)
   : "";
 const testPatch = testPaths.length
   ? sh(`git diff ${base}...HEAD -- ${testPaths.map((p) => JSON.stringify(p)).join(" ")}`)

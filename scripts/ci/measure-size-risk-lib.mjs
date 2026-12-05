@@ -37,7 +37,30 @@ export function isDetectorSelfTestPath(path) {
   return isCiGatePath(path) && path.startsWith("test/ci/");
 }
 
-/** Top-level docs/test + named tests only — nested docs/fixtures/*.md do not hide prod. */
+/** Repo-root `.cursor/skills` only — nested `lib/.cursor/skills/...` is not. */
+export function isRootCursorSkillsPath(path) {
+  if (!path) return false;
+  return /^\.cursor\/skills(\/|$)/.test(path);
+}
+
+/**
+ * Markdown prose (any path ending in .md, including under .cursor/skills/).
+ * Skill scripts (.sh / .mjs / .py / .dart) are not prose.
+ */
+export function isMarkdownProsePath(path) {
+  if (!path) return false;
+  return /\.md$/i.test(path);
+}
+
+/** @deprecated alias — prose exemption is markdown-only. */
+export function isSkillOrMarkdownProsePath(path) {
+  return isMarkdownProsePath(path);
+}
+
+/**
+ * Top-level docs/test + named tests + markdown prose.
+ * Skill scripts under `.cursor/skills/**` are production (counted + scanned).
+ */
 export function isExcludedFromProduction(path) {
   if (!path) return true;
   if (/^docs(\/|$)/.test(path)) return true;
@@ -45,6 +68,7 @@ export function isExcludedFromProduction(path) {
   if (/^test(\/|$)/.test(path)) return true;
   if (/^tests(\/|$)/.test(path)) return true;
   if (/(^|\/)__tests__\//.test(path)) return true;
+  if (isMarkdownProsePath(path)) return true;
   const name = basename(path);
   if (/_test\.(dart|ts|tsx|js|mjs|py|go)$/i.test(name)) return true;
   if (/\.test\.(ts|tsx|js|mjs)$/i.test(name)) return true;
@@ -82,17 +106,20 @@ export function addedBodies(patch) {
 }
 
 /**
- * Drop unified-diff hunks for CI gate paths (ci-runner allowlist), including
- * scripts/ci and test/ci detector fixtures.
+ * Drop unified-diff hunks matching [shouldSkip].
+ * When requireBoth is true (markdown prose), skip only if a-path AND b-path
+ * match — a rename from lib → skills must still be scanned.
  */
-export function stripCiGateHunks(patch) {
+export function stripDiffHunksWhere(patch, shouldSkip, { requireBoth = false } = {}) {
   const lines = patch.split("\n");
   const keep = [];
   let skip = false;
   for (const line of lines) {
     const m = line.match(/^diff --git a\/(.+) b\/(.+)$/);
     if (m) {
-      skip = isCiGatePath(m[1]) || isCiGatePath(m[2]);
+      const aSkip = shouldSkip(m[1]);
+      const bSkip = shouldSkip(m[2]);
+      skip = requireBoth ? aSkip && bSkip : aSkip || bSkip;
       if (!skip) keep.push(line);
       continue;
     }
@@ -101,11 +128,63 @@ export function stripCiGateHunks(patch) {
   return keep.join("\n");
 }
 
+/**
+ * Drop unified-diff hunks for CI gate paths (ci-runner allowlist), including
+ * scripts/ci and test/ci detector fixtures.
+ */
+export function stripCiGateHunks(patch) {
+  return stripDiffHunksWhere(patch, (p) => isCiGatePath(p));
+}
+
+/**
+ * Drop markdown prose hunks from deletes/dest-write scans only when both
+ * a-path and b-path are markdown (rename hole closed).
+ */
+export function stripMarkdownProseHunks(patch) {
+  return stripDiffHunksWhere(patch, isMarkdownProsePath, { requireBoth: true });
+}
+
+/** @deprecated use stripMarkdownProseHunks */
+export function stripSkillOrMarkdownHunks(patch) {
+  return stripMarkdownProseHunks(patch);
+}
+
 /** Windows drive letters for dest-write (quoted, raw, forward/back slash). */
 export const DEST_DRIVE_RE = /(?<![A-Za-z])[DdEeZz]:[\\/]/
 
 /** File delete / rename APIs used in this repo. */
 export const DELETE_API_RE = /\.(delete|deleteSync|rename|renameSync)\s*\(/;
+
+/**
+ * Auth/secret content patterns.
+ * `token[_-]?store` requires a non-letter boundary so CamelCase type names
+ * like MemoryTokenStore do not false-flag skill/README prose.
+ */
+export const AUTH_SECRETS_RE =
+  /CLIENT_SECRET|SESSION_SECRET|Bearer\s|refresh[_-]?token|access[_-]?token|(?<![A-Za-z])token[_-]?store\b|api[_-]?key/i;
+
+/**
+ * Parse a git numstat rename path into [oldPath, newPath].
+ * Supports `old => new` and brace form `prefix{old => new}suffix`.
+ * @returns {[string, string]|null}
+ */
+export function parseNumstatRenamePath(pathField) {
+  if (!pathField) return null;
+  const brace = pathField.match(/^(.*)\{(.+?)\s*=>\s*(.+?)\}(.*)$/);
+  if (brace) {
+    const [, pre, from, to, post] = brace;
+    return [`${pre}${from.trim()}${post}`, `${pre}${to.trim()}${post}`];
+  }
+  const plain = pathField.match(/^(.+?)\s*=>\s*(.+)$/);
+  if (plain) return [plain[1].trim(), plain[2].trim()];
+  return null;
+}
+
+/** Non-md → .md rename/move hides code in prose — treat as a delete. */
+export function isNonMarkdownToMarkdownMove(oldPath, newPath) {
+  if (!oldPath || !newPath) return false;
+  return !isMarkdownProsePath(oldPath) && isMarkdownProsePath(newPath);
+}
 
 export function measureSizeRisk(input) {
   let added = 0;
@@ -115,16 +194,40 @@ export function measureSizeRisk(input) {
   for (const line of input.numstat.split("\n")) {
     if (!line.trim()) continue;
     const [a, d, path] = line.split("\t");
+    const rename = parseNumstatRenamePath(path);
+    if (rename && isNonMarkdownToMarkdownMove(rename[0], rename[1])) {
+      // Moving code into a .md path must still set deletes via gone.
+      gone.push(rename[0]);
+    }
     if (isExcludedFromProduction(path)) continue;
+    // For plain `old => new.md`, path ends in .md so ADDED stays 0; still
+    // record the move for review via gone above.
+    if (rename) {
+      const [, newPath] = rename;
+      if (isExcludedFromProduction(newPath)) continue;
+    }
     prod.push(path);
     if (a !== "-") added += Number.parseInt(a, 10) || 0;
     if (d !== "-") deleted += Number.parseInt(d, 10) || 0;
   }
+  // Non-markdown deletes always set deletes — do not filter through
+  // isExcludedFromProduction (skill scripts / docs non-md must still flag).
+  // Renames into .md (R###\told\tnew.md) also land in gone.
   for (const line of input.nameStatus.split("\n")) {
     if (!line.trim()) continue;
     const [status, ...rest] = line.split("\t");
-    const path = rest[rest.length - 1];
-    if (!isExcludedFromProduction(path) && status.startsWith("D")) gone.push(path);
+    if (status.startsWith("D")) {
+      const path = rest[rest.length - 1];
+      if (!isMarkdownProsePath(path)) gone.push(path);
+      continue;
+    }
+    if (/^R\d*/.test(status) && rest.length >= 2) {
+      const oldPath = rest[0];
+      const newPath = rest[rest.length - 1];
+      if (isNonMarkdownToMarkdownMove(oldPath, newPath)) {
+        gone.push(oldPath);
+      }
+    }
   }
 
   const flags = new Set();
@@ -132,39 +235,42 @@ export function measureSizeRisk(input) {
   if (allPaths.some((p) => isCiGatePath(p))) {
     flags.add("ci-runner");
   }
-  // Content flags ignore gate detector source (still counted for size + ci-runner).
-  const productScan = stripCiGateHunks(input.prodPatch || "");
+
+  // CI gate sources are allowlisted for content flags (still size + ci-runner).
+  const afterCiGate = stripCiGateHunks(input.prodPatch || "");
+  // deletes / dest-write ignore markdown prose (both paths must be .md to skip).
+  const writeDeleteScan = stripMarkdownProseHunks(afterCiGate);
+  // auth-secrets / network-bind / migrations still scan markdown.
+  const broadScan = afterCiGate;
+
   if (
     gone.length ||
-    /\b(dismantle|DeleteItem)\b/.test(productScan) ||
-    DELETE_API_RE.test(productScan)
+    /\b(dismantle|DeleteItem)\b/.test(writeDeleteScan) ||
+    DELETE_API_RE.test(writeDeleteScan)
   ) {
     flags.add("deletes");
   }
   // Migrations: added AND removed body lines in non-test prod patch (drop
   // context only). Removing a schemaVersion/migration line still flags.
-  const productBodies = addedOrRemovedBodies(productScan);
+  const productBodies = addedOrRemovedBodies(broadScan);
   if (/(migration|schemaVersion|ALTER TABLE)/i.test(productBodies)) {
     flags.add("migrations");
   }
   if (
-    /\b(EquipItems?|TransferItem|InsertSocketPlugFree)\b/.test(productScan) ||
-    DEST_DRIVE_RE.test(productScan) ||
-    /\/Volumes\//.test(productScan)
+    /\b(EquipItems?|TransferItem|InsertSocketPlugFree)\b/.test(writeDeleteScan) ||
+    DEST_DRIVE_RE.test(writeDeleteScan) ||
+    /\/Volumes\//.test(writeDeleteScan)
   ) {
     flags.add("dest-write");
   }
-  if (
-    /(CLIENT_SECRET|SESSION_SECRET|Bearer\s|refresh[_-]?token|access[_-]?token|token[_-]?store|api[_-]?key)/i.test(
-      productScan,
-    )
-  ) {
+  if (AUTH_SECRETS_RE.test(broadScan)) {
     flags.add("auth-secrets");
   }
-  if (/(0\.0\.0\.0|HttpServer\.bind|listen\(|HOST\s*=)/i.test(productScan)) {
+  if (/(0\.0\.0\.0|HttpServer\.bind|listen\(|HOST\s*=)/i.test(broadScan)) {
     flags.add("network-bind");
   }
 
+  // test-weakening still scans markdown (CI gates only stripped).
   const testScan = addedOrRemovedBodies(stripCiGateHunks(input.testPatch || ""));
   const SKIP_WEAK_RE =
     /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*")|@Skip\b|\b(?:it|test|describe)\.skip\s*\(/;

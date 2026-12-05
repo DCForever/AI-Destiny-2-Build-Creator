@@ -4,14 +4,22 @@
  * Under top-level test/ci/ (gate path → ci-runner; excluded from production size).
  */
 import {
+  AUTH_SECRETS_RE,
   DEST_DRIVE_RE,
   DELETE_API_RE,
   addedOrRemovedBodies,
   isCiGatePath,
   isExcludedFromProduction,
+  isMarkdownProsePath,
+  isNonMarkdownToMarkdownMove,
+  isRootCursorSkillsPath,
+  isSkillOrMarkdownProsePath,
   measureSizeRisk,
+  parseNumstatRenamePath,
   resolveBase,
   stripCiGateHunks,
+  stripMarkdownProseHunks,
+  stripSkillOrMarkdownHunks,
 } from "../../scripts/ci/measure-size-risk-lib.mjs";
 
 function ok(name, fn) {
@@ -291,8 +299,9 @@ ok("ci-gate hunks stripped from weakening scan", () => {
 });
 
 ok("nested paths must not hide production", () => {
-  if (isExcludedFromProduction("flutter/packages/app/README.md")) {
-    throw new Error("nested README should count as production for size");
+  // Markdown prose is excluded (skill/docs prose is not production code).
+  if (!isExcludedFromProduction("flutter/packages/app/README.md")) {
+    throw new Error("nested README.md should be excluded as markdown prose");
   }
   if (!isExcludedFromProduction("docs/README.md")) {
     throw new Error("docs/README.md should be excluded");
@@ -300,14 +309,387 @@ ok("nested paths must not hide production", () => {
   if (isExcludedFromProduction("packages/foo/fixtures/loader.dart")) {
     throw new Error("nested fixtures must not hide production");
   }
-  if (isExcludedFromProduction("flutter/packages/app/docs/note.md")) {
-    throw new Error("nested docs/ must not hide production");
+  // Nested docs/ directories must not hide non-markdown production sources.
+  if (isExcludedFromProduction("flutter/packages/app/docs/loader.dart")) {
+    throw new Error("nested docs/*.dart must not hide production");
+  }
+  if (!isExcludedFromProduction("flutter/packages/app/docs/note.md")) {
+    throw new Error("nested docs/*.md should be excluded as markdown prose");
   }
   if (isExcludedFromProduction("flutter/packages/app/test/helpers/util.dart")) {
     throw new Error("nested test/ helper without _test suffix must not hide production");
   }
   if (!isExcludedFromProduction("flutter/packages/app/test/foo_test.dart")) {
     throw new Error("named *_test.dart should still be excluded");
+  }
+});
+
+ok("skill-doc prose with InsertSocketPlugFree / dismantle sets NO write flags", () => {
+  const skillPath =
+    ".cursor/skills/verify-destiny-flutter/SKILL.md";
+  if (!isRootCursorSkillsPath(skillPath)) {
+    throw new Error("skill md must be under repo-root .cursor/skills");
+  }
+  if (!isMarkdownProsePath(skillPath) || !isSkillOrMarkdownProsePath(skillPath)) {
+    throw new Error("skill md must be markdown prose");
+  }
+  if (!isExcludedFromProduction(skillPath)) {
+    throw new Error("skill md must be excluded from production ADDED");
+  }
+  const skillPatch = [
+    `diff --git a/${skillPath} b/${skillPath}`,
+    `--- a/${skillPath}`,
+    `+++ b/${skillPath}`,
+    "@@ -1,0 +1,3 @@",
+    "+Use InsertSocketPlugFree only.",
+    "+Assert no dismantle/delete kinds.",
+    "+DeleteItem is banned.",
+  ].join("\n");
+  const stripped = stripMarkdownProseHunks(skillPatch);
+  if (stripped.includes("InsertSocketPlugFree")) {
+    throw new Error("skill md hunk must be stripped from write/delete scan");
+  }
+  if (stripSkillOrMarkdownHunks(skillPatch).includes("InsertSocketPlugFree")) {
+    throw new Error("alias stripSkillOrMarkdownHunks must strip skill md");
+  }
+  const r = measureSizeRisk({
+    numstat: `12\t0\t${skillPath}`,
+    nameStatus: `M\t${skillPath}`,
+    prodPatch: skillPatch,
+    testPatch: "",
+    allPaths: [skillPath],
+  });
+  if (r.added !== 0) {
+    throw new Error(`skill docs must not count as ADDED: ${JSON.stringify(r)}`);
+  }
+  if (r.flags.includes("dest-write") || r.flags.includes("deletes")) {
+    throw new Error(
+      `skill-doc InsertSocketPlugFree/dismantle must set NO write flags: ${JSON.stringify(r)}`,
+    );
+  }
+});
+
+ok("lib Dart with same InsertSocketPlugFree / dismantle tokens still flags", () => {
+  const libPath = "flutter/packages/app/lib/src/equip/apply_to_character.dart";
+  if (isMarkdownProsePath(libPath) || isSkillOrMarkdownProsePath(libPath)) {
+    throw new Error("lib Dart must not be markdown prose");
+  }
+  if (isExcludedFromProduction(libPath)) {
+    throw new Error("lib Dart must count as production");
+  }
+  const r = measureSizeRisk({
+    numstat: `3\t0\t${libPath}`,
+    nameStatus: `M\t${libPath}`,
+    prodPatch: [
+      `diff --git a/${libPath} b/${libPath}`,
+      `--- a/${libPath}`,
+      `+++ b/${libPath}`,
+      "@@ -1,0 +1,3 @@",
+      "+Use InsertSocketPlugFree only.",
+      "+Assert no dismantle/delete kinds.",
+      "+DeleteItem is banned.",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: [libPath],
+  });
+  if (r.added !== 3) {
+    throw new Error(`lib Dart must count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("dest-write")) {
+    throw new Error(`lib InsertSocketPlugFree must set dest-write: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("deletes")) {
+    throw new Error(`lib dismantle/DeleteItem must set deletes: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("nested lib/.cursor/skills Dart still flags write/delete and counts ADDED", () => {
+  // Root-anchor: only ^\.cursor/skills(/|$) — nested paths are production.
+  const nested = "lib/.cursor/skills/x.dart";
+  if (isRootCursorSkillsPath(nested)) {
+    throw new Error("nested lib/.cursor/skills must NOT match root skills path");
+  }
+  if (isMarkdownProsePath(nested) || isExcludedFromProduction(nested)) {
+    throw new Error("nested skills Dart must count as production");
+  }
+  const r = measureSizeRisk({
+    numstat: `2\t0\t${nested}`,
+    nameStatus: `M\t${nested}`,
+    prodPatch: [
+      `diff --git a/${nested} b/${nested}`,
+      `--- a/${nested}`,
+      `+++ b/${nested}`,
+      "@@ -1,0 +1,2 @@",
+      "+InsertSocketPlugFree();",
+      "+dismantle();",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: [nested],
+  });
+  if (r.added !== 2) {
+    throw new Error(`nested skills Dart must count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("dest-write")) {
+    throw new Error(`nested skills Dart must set dest-write: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("deletes")) {
+    throw new Error(`nested skills Dart must set deletes: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("skill scripts (.sh) still set dest-write and count ADDED", () => {
+  const scriptPath = ".cursor/skills/x/scripts/cleanup.sh";
+  if (!isRootCursorSkillsPath(scriptPath)) {
+    throw new Error("skill script must be under repo-root .cursor/skills");
+  }
+  if (isMarkdownProsePath(scriptPath)) {
+    throw new Error("skill .sh must not be markdown prose");
+  }
+  if (isExcludedFromProduction(scriptPath)) {
+    throw new Error("skill .sh must count as production ADDED");
+  }
+  const r = measureSizeRisk({
+    numstat: `2\t0\t${scriptPath}`,
+    nameStatus: `M\t${scriptPath}`,
+    prodPatch: [
+      `diff --git a/${scriptPath} b/${scriptPath}`,
+      `--- a/${scriptPath}`,
+      `+++ b/${scriptPath}`,
+      "@@ -1,0 +1,2 @@",
+      "+TransferItem vault_pull",
+      '+ROOT="D:/verify"',
+    ].join("\n"),
+    testPatch: "",
+    allPaths: [scriptPath],
+  });
+  if (r.added !== 2) {
+    throw new Error(`skill script must count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("dest-write")) {
+    throw new Error(`skill script TransferItem/D:/ must set dest-write: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("deleted non-md skill script sets deletes", () => {
+  const scriptPath = ".cursor/skills/foo/scripts/cleanup.sh";
+  if (isMarkdownProsePath(scriptPath)) {
+    throw new Error("cleanup.sh must not be treated as markdown");
+  }
+  const r = measureSizeRisk({
+    numstat: `0\t5\t${scriptPath}`,
+    nameStatus: `D\t${scriptPath}`,
+    prodPatch: "",
+    testPatch: "",
+    allPaths: [scriptPath],
+  });
+  if (!r.flags.includes("deletes")) {
+    throw new Error(
+      `D\\t skill script must set deletes (gone must not use isExcludedFromProduction): ${JSON.stringify(r)}`,
+    );
+  }
+});
+
+ok("rename lib→skills non-md hunk still sets dest-write", () => {
+  // Skip prose hunks only when BOTH a-path and b-path are markdown.
+  const patch = [
+    "diff --git a/lib/foo.dart b/.cursor/skills/foo.dart",
+    "--- a/lib/foo.dart",
+    "+++ b/.cursor/skills/foo.dart",
+    "@@ -1,0 +1,1 @@",
+    "+TransferItem(",
+  ].join("\n");
+  const stripped = stripMarkdownProseHunks(patch);
+  if (!stripped.includes("TransferItem")) {
+    throw new Error("rename to non-md skills path must not strip hunk");
+  }
+  const r = measureSizeRisk({
+    numstat: "1\t0\t.cursor/skills/foo.dart",
+    nameStatus: "R100\tlib/foo.dart\t.cursor/skills/foo.dart",
+    prodPatch: patch,
+    testPatch: "",
+    allPaths: ["lib/foo.dart", ".cursor/skills/foo.dart"],
+  });
+  if (!r.flags.includes("dest-write")) {
+    throw new Error(`rename lib→skills TransferItem must set dest-write: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("mixed lib Dart + skill md patch still flags lib dest-write", () => {
+  const libPath = "lib/apply.dart";
+  const skillMd = ".cursor/skills/verify/SKILL.md";
+  const patch = [
+    `diff --git a/${libPath} b/${libPath}`,
+    `--- a/${libPath}`,
+    `+++ b/${libPath}`,
+    "@@ -1,0 +1,1 @@",
+    "+TransferItem(",
+    `diff --git a/${skillMd} b/${skillMd}`,
+    `--- a/${skillMd}`,
+    `+++ b/${skillMd}`,
+    "@@ -1,0 +1,2 @@",
+    "+InsertSocketPlugFree only.",
+    "+no dismantle/delete.",
+  ].join("\n");
+  const r = measureSizeRisk({
+    numstat: `1\t0\t${libPath}\n2\t0\t${skillMd}`,
+    nameStatus: `M\t${libPath}\nM\t${skillMd}`,
+    prodPatch: patch,
+    testPatch: "",
+    allPaths: [libPath, skillMd],
+  });
+  if (r.added !== 1) {
+    throw new Error(`only lib lines count as ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("dest-write")) {
+    throw new Error(`mixed patch must keep lib TransferItem dest-write: ${JSON.stringify(r)}`);
+  }
+  // Negative: skill md dismantle must be stripped from write/delete scan.
+  if (r.flags.includes("deletes")) {
+    throw new Error(`skill md dismantle must not set deletes: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("README Bearer abc sets auth-secrets (md still scanned)", () => {
+  const readme = "README.md";
+  if (!isMarkdownProsePath(readme)) throw new Error("README must be markdown");
+  if (!isExcludedFromProduction(readme)) {
+    throw new Error("README must be excluded from ADDED");
+  }
+  const r = measureSizeRisk({
+    numstat: `1\t0\t${readme}`,
+    nameStatus: `M\t${readme}`,
+    prodPatch: [
+      `diff --git a/${readme} b/${readme}`,
+      `--- a/${readme}`,
+      `+++ b/${readme}`,
+      "@@ -1,0 +1,1 @@",
+      "+Authorization: Bearer abc",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: [readme],
+  });
+  if (r.added !== 0) {
+    throw new Error(`README must not count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("auth-secrets")) {
+    throw new Error(`README Bearer abc must set auth-secrets: ${JSON.stringify(r)}`);
+  }
+  // Negative: markdown must not spuriously set dest-write from Bearer alone.
+  if (r.flags.includes("dest-write") || r.flags.includes("deletes")) {
+    throw new Error(`README Bearer must not set write/delete flags: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("skill md MemoryTokenStore sets nothing", () => {
+  const skillPath = ".cursor/skills/verify-destiny-flutter/SKILL.md";
+  if (AUTH_SECRETS_RE.test("MemoryTokenStore + MemoryClientCredentialStore")) {
+    throw new Error("MemoryTokenStore must not match AUTH_SECRETS_RE");
+  }
+  if (!AUTH_SECRETS_RE.test("token_store path") || !AUTH_SECRETS_RE.test("Bearer abc")) {
+    throw new Error("AUTH_SECRETS_RE must still match token_store / Bearer");
+  }
+  const r = measureSizeRisk({
+    numstat: `2\t0\t${skillPath}`,
+    nameStatus: `M\t${skillPath}`,
+    prodPatch: [
+      `diff --git a/${skillPath} b/${skillPath}`,
+      `--- a/${skillPath}`,
+      `+++ b/${skillPath}`,
+      "@@ -1,0 +1,2 @@",
+      "+Auth uses in-memory MemoryTokenStore.",
+      "+Also MemoryClientCredentialStore with synthetic tokens.",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: [skillPath],
+  });
+  if (r.added !== 0) {
+    throw new Error(`skill md must not count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (r.flags.length !== 0) {
+    throw new Error(
+      `skill md MemoryTokenStore must set nothing: ${JSON.stringify(r)}`,
+    );
+  }
+});
+
+ok("rename lib→skill md (no write tokens) sets deletes + reviewRequired", () => {
+  // (a) R100\tlib/foo.dart\t.cursor/skills/foo.md — hide-in-prose move.
+  const oldPath = "lib/foo.dart";
+  const newPath = ".cursor/skills/foo.md";
+  if (!isNonMarkdownToMarkdownMove(oldPath, newPath)) {
+    throw new Error("non-md→skill-md must be detected as hide-in-prose move");
+  }
+  const parsed = parseNumstatRenamePath(`${oldPath} => ${newPath}`);
+  if (!parsed || parsed[0] !== oldPath || parsed[1] !== newPath) {
+    throw new Error(`parseNumstatRenamePath failed: ${JSON.stringify(parsed)}`);
+  }
+  const brace = parseNumstatRenamePath("lib/{foo.dart => bar.md}");
+  if (!brace || brace[0] !== "lib/foo.dart" || brace[1] !== "lib/bar.md") {
+    throw new Error(`brace rename parse failed: ${JSON.stringify(brace)}`);
+  }
+  const r = measureSizeRisk({
+    numstat: `0\t0\t${oldPath} => ${newPath}`,
+    nameStatus: `R100\t${oldPath}\t${newPath}`,
+    prodPatch: "", // no write tokens
+    testPatch: "",
+    allPaths: [oldPath, newPath],
+  });
+  if (r.added !== 0) {
+    throw new Error(`hide-in-prose rename must not count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("deletes")) {
+    throw new Error(`R100 lib→skill md must set deletes: ${JSON.stringify(r)}`);
+  }
+  if (!r.reviewRequired) {
+    throw new Error(`R100 lib→skill md must set reviewRequired: ${JSON.stringify(r)}`);
+  }
+  // Negative: no dest-write without write tokens.
+  if (r.flags.includes("dest-write")) {
+    throw new Error(`tokenless rename must not set dest-write: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("rename lib→docs md (no write tokens) sets deletes + reviewRequired", () => {
+  // (b) R100\tlib/foo.dart\tdocs/foo.md
+  const oldPath = "lib/foo.dart";
+  const newPath = "docs/foo.md";
+  const r = measureSizeRisk({
+    numstat: `0\t0\t${oldPath} => ${newPath}`,
+    nameStatus: `R100\t${oldPath}\t${newPath}`,
+    prodPatch: "",
+    testPatch: "",
+    allPaths: [oldPath, newPath],
+  });
+  if (r.added !== 0) {
+    throw new Error(`lib→docs md must not count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("deletes")) {
+    throw new Error(`R100 lib→docs md must set deletes: ${JSON.stringify(r)}`);
+  }
+  if (!r.reviewRequired) {
+    throw new Error(`R100 lib→docs md must set reviewRequired: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("md→md rename sets no deletes (negative control)", () => {
+  // R100\tdocs/a.md\tdocs/b.md — prose-to-prose is not a hidden code delete.
+  const oldPath = "docs/a.md";
+  const newPath = "docs/b.md";
+  if (isNonMarkdownToMarkdownMove(oldPath, newPath)) {
+    throw new Error("md→md must not be treated as non-md→md move");
+  }
+  const r = measureSizeRisk({
+    numstat: `0\t0\t${oldPath} => ${newPath}`,
+    nameStatus: `R100\t${oldPath}\t${newPath}`,
+    prodPatch: "",
+    testPatch: "",
+    allPaths: [oldPath, newPath],
+  });
+  if (r.flags.includes("deletes")) {
+    throw new Error(`md→md rename must set no deletes: ${JSON.stringify(r)}`);
+  }
+  if (r.reviewRequired) {
+    throw new Error(`md→md rename must not require review: ${JSON.stringify(r)}`);
   }
 });
 
