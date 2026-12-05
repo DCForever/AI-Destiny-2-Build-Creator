@@ -58,9 +58,10 @@ class BulkFillInUndoRestorePayload {
 /// - `plans/<id>.json` — prior Fill In plan JSON for ids that had an entry
 ///
 /// Capture writes into `bulk_undo_snapshot.new/` first, then swaps the folder
-/// in so a failed capture never clears the previous snapshot.
+/// in. Call [invalidate] before a new Confirm so a failed capture cannot leave
+/// an earlier run's snapshot offered as Undo.
 ///
-/// Restore updates only the frozen ids via [FillInMissingListStore.saveBuildPlan]
+/// Restore updates only the requested ids via [FillInMissingListStore.saveBuildPlan]
 /// / [clearBuild] — never deletes the live `missing_by_build.json` file and
 /// never rewrites unrelated build ids.
 class BulkFillInUndoSnapshotStore {
@@ -70,6 +71,7 @@ class BulkFillInUndoSnapshotStore {
     this.planMaxBytes = kBulkFillInPlanSnapshotMaxBytes,
     this.manifestMaxBytes = kBulkFillInManifestMaxBytes,
     this.beforeRename,
+    this.beforeStagingSwap,
   }) : _root = root;
 
   final StorageRoot _root;
@@ -80,6 +82,9 @@ class BulkFillInUndoSnapshotStore {
 
   /// Test hook after a unique `.tmp` is flushed, before rename.
   final Future<void> Function()? beforeRename;
+
+  /// Test hook after live→`.old` rename, before staging→live swap.
+  final Future<void> Function()? beforeStagingSwap;
 
   String get snapshotDir => _root.bulkFillInUndoSnapshotDir;
 
@@ -104,10 +109,21 @@ class BulkFillInUndoSnapshotStore {
     return manifest.exists();
   }
 
+  /// Delete any live / staging / `.old` snapshot folders (new Confirm prep).
+  Future<void> invalidate() async {
+    for (final path in [snapshotDir, stagingDir, _oldDir]) {
+      final dir = Directory(path);
+      if (await dir.exists()) {
+        await dir.delete(recursive: true);
+      }
+    }
+  }
+
   /// Capture [buildBlobs] + per-id prior plans into a staging folder, then swap.
   ///
   /// [priorPlanBlobs] values are `null` when that frozen id had no prior plan
-  /// entry (restore will [clearBuild] only that id).
+  /// entry (restore will [clearBuild] only that id). Keys are trimmed the same
+  /// way as [isBulkFillInSafeBuildId].
   Future<void> capture({
     required Map<String, Uint8List> buildBlobs,
     required Map<String, Uint8List?> priorPlanBlobs,
@@ -115,7 +131,13 @@ class BulkFillInUndoSnapshotStore {
     if (buildBlobs.isEmpty) {
       throw BulkFillInUndoSnapshotException('buildBlobs must be non-empty');
     }
-    for (final id in {...buildBlobs.keys, ...priorPlanBlobs.keys}) {
+    final trimmedBuilds = <String, Uint8List>{
+      for (final e in buildBlobs.entries) e.key.trim(): e.value,
+    };
+    final trimmedPlans = <String, Uint8List?>{
+      for (final e in priorPlanBlobs.entries) e.key.trim(): e.value,
+    };
+    for (final id in {...trimmedBuilds.keys, ...trimmedPlans.keys}) {
       _requireSafeBuildId(id);
     }
 
@@ -129,8 +151,8 @@ class BulkFillInUndoSnapshotStore {
     await stagingPlans.create(recursive: true);
 
     final hadPrior = <String, bool>{};
-    for (final entry in priorPlanBlobs.entries) {
-      final id = entry.key.trim();
+    for (final entry in trimmedPlans.entries) {
+      final id = entry.key;
       final bytes = entry.value;
       if (bytes == null) {
         hadPrior[id] = false;
@@ -146,8 +168,8 @@ class BulkFillInUndoSnapshotStore {
       await _atomicWrite(p.join(stagingPlans.path, '$id.json'), bytes);
     }
 
-    for (final entry in buildBlobs.entries) {
-      final id = entry.key.trim();
+    for (final entry in trimmedBuilds.entries) {
+      final id = entry.key;
       if (entry.value.lengthInBytes > buildMaxBytes) {
         throw BulkFillInUndoSnapshotException(
           'build snapshot exceeds size limit '
@@ -160,7 +182,7 @@ class BulkFillInUndoSnapshotStore {
 
     final manifest = <String, dynamic>{
       'version': 1,
-      'buildIds': [for (final id in buildBlobs.keys) id.trim()],
+      'buildIds': [for (final id in trimmedBuilds.keys) id],
       'hadPriorPlan': hadPrior,
     };
     final manifestBytes = Uint8List.fromList(
@@ -180,10 +202,24 @@ class BulkFillInUndoSnapshotStore {
     if (await old.exists()) {
       await old.delete(recursive: true);
     }
+    var movedLiveAside = false;
     if (await live.exists()) {
       await live.rename(_oldDir);
+      movedLiveAside = true;
     }
-    await staging.rename(snapshotDir);
+    try {
+      final swapHook = beforeStagingSwap;
+      if (swapHook != null) await swapHook();
+      await staging.rename(snapshotDir);
+    } catch (e) {
+      // SF1: if .new → live fails, put .old back so Undo still has a snapshot.
+      if (movedLiveAside &&
+          await old.exists() &&
+          !await Directory(snapshotDir).exists()) {
+        await old.rename(snapshotDir);
+      }
+      rethrow;
+    }
     if (await old.exists()) {
       await old.delete(recursive: true);
     }
@@ -233,14 +269,21 @@ class BulkFillInUndoSnapshotStore {
 
   /// Apply scoped plan restore via [fillInStore], then return build blobs.
   ///
-  /// Never deletes the live `missing_by_build.json` file. Only touches frozen
-  /// ids: [saveBuildPlan] when a prior entry existed, [clearBuild] otherwise.
+  /// Never deletes the live `missing_by_build.json` file. Only touches
+  /// [onlyIds] when provided (else all frozen ids in the manifest):
+  /// [saveBuildPlan] when a prior entry existed, [clearBuild] otherwise.
   Future<Map<String, Uint8List>> restorePlansAndBuilds({
     required FillInMissingListStore fillInStore,
+    Set<String>? onlyIds,
   }) async {
     final payload = await loadRestorePayload();
-    for (final entry in payload.priorPlanBlobs.entries) {
-      final id = entry.key;
+    final planEntries = onlyIds == null
+        ? payload.priorPlanBlobs.entries
+        : payload.priorPlanBlobs.entries.where(
+            (e) => onlyIds.contains(e.key.trim()),
+          );
+    for (final entry in planEntries) {
+      final id = entry.key.trim();
       final bytes = entry.value;
       if (bytes == null) {
         await fillInStore.clearBuild(id);
@@ -254,7 +297,13 @@ class BulkFillInUndoSnapshotStore {
         FillInSavedBuildPlan.fromJson(id, decoded),
       );
     }
-    return payload.buildBlobs;
+    if (onlyIds == null) {
+      return payload.buildBlobs;
+    }
+    return Map<String, Uint8List>.unmodifiable({
+      for (final e in payload.buildBlobs.entries)
+        if (onlyIds.contains(e.key.trim())) e.key.trim(): e.value,
+    });
   }
 
   void _requireSafeBuildId(String buildId) {

@@ -81,7 +81,7 @@ void main() {
         ),
         throwsA(isA<StateError>()),
       );
-      // Prior live snapshot must survive; staging .new may remain incomplete.
+      // Mid-staging failure (before live swap) keeps prior live snapshot.
       final survivedFail = await store.hasSnapshot();
       expect(survivedFail, isNot(equals(false)));
       expect(
@@ -92,6 +92,52 @@ void main() {
         await File(store.buildSnapshotPath('a')).readAsBytes(),
         orderedEquals(buildA),
       );
+    });
+
+    test('staging swap failure restores .old back to live', () async {
+      final buildA = Uint8List.fromList(utf8.encode('{"id":"a","v":1}'));
+      await store.capture(
+        buildBlobs: {'a': buildA},
+        priorPlanBlobs: {'a': null},
+      );
+      final firstManifest = await File(store.manifestPath).readAsBytes();
+
+      final swapFail = BulkFillInUndoSnapshotStore(
+        root: root,
+        beforeStagingSwap: () async {
+          throw StateError('inject staging→live rename failure');
+        },
+      );
+      await expectLater(
+        swapFail.capture(
+          buildBlobs: {
+            'a': Uint8List.fromList(utf8.encode('{"id":"a","v":2}')),
+          },
+          priorPlanBlobs: {'a': null},
+        ),
+        throwsA(isA<StateError>()),
+      );
+      final restoredLive = await store.hasSnapshot();
+      expect(restoredLive, equals(true));
+      expect(
+        await File(store.manifestPath).readAsBytes(),
+        orderedEquals(firstManifest),
+      );
+      expect(await Directory(store.snapshotDir).exists(), equals(true));
+      expect(await Directory('${store.snapshotDir}.old').exists(), isFalse);
+    });
+
+    test('invalidate clears live snapshot so hasSnapshot is false', () async {
+      await store.capture(
+        buildBlobs: {
+          'a': Uint8List.fromList(utf8.encode('{"id":"a"}')),
+        },
+        priorPlanBlobs: {'a': null},
+      );
+      expect(await store.hasSnapshot(), equals(true));
+      await store.invalidate();
+      final afterInvalidate = await store.hasSnapshot();
+      expect(afterInvalidate, equals(false));
     });
 
     test('atomic write uses unique tmp stamp (not bare .tmp)', () async {

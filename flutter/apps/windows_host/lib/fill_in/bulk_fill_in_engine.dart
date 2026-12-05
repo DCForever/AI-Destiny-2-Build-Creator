@@ -91,6 +91,12 @@ class BulkFillInEngine {
   /// would increment if a network path existed.
   final BulkFillInNetworkProbe? networkProbe;
 
+  /// Ids actually written by the last successful [apply] (for scoped Undo).
+  final List<String> _undoableBuildIds = [];
+
+  /// Dry-run names for [\_undoableBuildIds] — Undo skips live id/name drift.
+  final Map<String, String> _undoExpectedNames = {};
+
   /// Plan every frozen [buildIds] id. Does not write.
   Future<BulkFillInDryRun> dryRun({
     required List<String> buildIds,
@@ -102,8 +108,11 @@ class BulkFillInEngine {
   }) async {
     final rowsById = <String, BulkFillInRow>{};
     final planned = <String, BulkFillInPlannedApply>{};
+    final trimmedOrder = <String>[];
 
-    for (final id in buildIds) {
+    for (final rawId in buildIds) {
+      final id = rawId.trim();
+      trimmedOrder.add(id);
       if (!isBulkFillInSafeBuildId(id)) {
         rowsById[id] = BulkFillInRow(
           buildId: id,
@@ -114,7 +123,7 @@ class BulkFillInEngine {
         );
         continue;
       }
-      final build = buildsById[id];
+      final build = buildsById[id] ?? buildsById[rawId];
       if (build == null) {
         rowsById[id] = BulkFillInRow(
           buildId: id,
@@ -128,8 +137,8 @@ class BulkFillInEngine {
       final plan = await planFillInForBuild(
         build: build,
         loadCaches: loadCaches,
-        existingPlan: existingPlans?[id],
-        dimLoadout: dimByBuild?[id],
+        existingPlan: existingPlans?[id] ?? existingPlans?[rawId],
+        dimLoadout: dimByBuild?[id] ?? dimByBuild?[rawId],
         guardianClass: guardianClass,
         random: random,
       );
@@ -156,22 +165,26 @@ class BulkFillInEngine {
     }
 
     final report = assembleBulkFillInReport(
-      buildIds: buildIds,
+      buildIds: trimmedOrder,
       rowsById: rowsById,
       filtered: filtered,
     );
+    final buildsTrimmed = <String, MockBuild>{
+      for (final e in buildsById.entries) e.key.trim(): e.value,
+    };
     return BulkFillInDryRun(
       report: report,
       planned: Map<String, BulkFillInPlannedApply>.unmodifiable(planned),
-      buildsById: Map<String, MockBuild>.unmodifiable(buildsById),
+      buildsById: Map<String, MockBuild>.unmodifiable(buildsTrimmed),
       filtered: filtered,
     );
   }
 
   /// Snapshot then apply every would-fill build in [dryRun] order.
   ///
-  /// Before each write, [resolveLiveBuild] must still match the dry-run id and
-  /// name; mismatches are skipped with a reason (positional matrix_N safety).
+  /// Invalidates any prior undo snapshot before capture so a failed Confirm
+  /// cannot offer Undo of an earlier run. Before each write, [resolveLiveBuild]
+  /// must still match the dry-run id and name.
   Future<BulkFillInApplySummary> apply({
     required BulkFillInDryRun dryRun,
     required void Function(MockBuild updated) onBuildUpdated,
@@ -181,9 +194,15 @@ class BulkFillInEngine {
     Future<void> Function()? yieldBetweenBuilds,
   }) async {
     // App store only — never invoke [networkProbe].
-    final scopeIds = [
+    _undoableBuildIds.clear();
+    _undoExpectedNames.clear();
+
+    // N1: drop any earlier run's snapshot before this Confirm's capture.
+    await undoSnapshot.invalidate();
+
+    final scopeIds = <String>[
       for (final row in dryRun.report.rows)
-        if (isBulkFillInSafeBuildId(row.buildId)) row.buildId,
+        if (isBulkFillInSafeBuildId(row.buildId.trim())) row.buildId.trim(),
     ];
     final blobs = <String, Uint8List>{
       for (final id in scopeIds)
@@ -205,7 +224,7 @@ class BulkFillInEngine {
 
     final wouldFillIds = [
       for (final row in dryRun.report.rows)
-        if (row.outcome == BulkFillInOutcome.wouldFill) row.buildId,
+        if (row.outcome == BulkFillInOutcome.wouldFill) row.buildId.trim(),
     ];
     var completed = 0;
     var filled = 0;
@@ -225,7 +244,8 @@ class BulkFillInEngine {
       if (expected == null) continue;
       final live = resolveLiveBuild?.call(id);
       if (live != null &&
-          (live.id != expected.id || live.name != expected.name)) {
+          (live.id.trim() != expected.id.trim() ||
+              live.name != expected.name)) {
         skippedStale.add(id);
         completed++;
         onProgress?.call(
@@ -252,6 +272,8 @@ class BulkFillInEngine {
       await fillInStore.saveBuildPlan(applied.plan);
       onBuildUpdated(applied.build);
       appliedIds.add(id);
+      _undoableBuildIds.add(id);
+      _undoExpectedNames[id] = expected.name;
       filled++;
       completed++;
       onProgress?.call(
@@ -277,16 +299,41 @@ class BulkFillInEngine {
     );
   }
 
-  /// Restore pre-bulk builds + scoped Fill In plan entries for frozen ids only.
+  /// Restore only builds actually applied by the last [apply].
+  ///
+  /// Skips an id whose live id/name no longer matches the dry-run expectation.
   Future<void> undo({
     required void Function(MockBuild restored) onBuildRestored,
+    BulkFillInLiveBuildResolver? resolveLiveBuild,
   }) async {
+    final onlyIds = Set<String>.from(_undoableBuildIds);
+    if (onlyIds.isEmpty) {
+      // Fall back to full snapshot scope when undoable set was lost (tests).
+      final payload = await undoSnapshot.loadRestorePayload();
+      onlyIds.addAll(payload.buildBlobs.keys.map((k) => k.trim()));
+    }
+
+    final restoreIds = <String>{};
+    for (final id in onlyIds) {
+      final expectedName = _undoExpectedNames[id];
+      final live = resolveLiveBuild?.call(id);
+      if (expectedName != null &&
+          live != null &&
+          (live.id.trim() != id || live.name != expectedName)) {
+        continue;
+      }
+      restoreIds.add(id);
+    }
+
     final blobs = await undoSnapshot.restorePlansAndBuilds(
       fillInStore: fillInStore,
+      onlyIds: restoreIds,
     );
     for (final entry in blobs.entries) {
       onBuildRestored(decodeMockBuildSnapshot(entry.value));
     }
+    _undoableBuildIds.clear();
+    _undoExpectedNames.clear();
   }
 }
 

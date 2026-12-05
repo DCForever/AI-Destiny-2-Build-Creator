@@ -82,8 +82,16 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
     return null;
   }
 
+  Future<bool> _safeHasSnapshot() async {
+    try {
+      return await widget.engine.undoSnapshot.hasSnapshot();
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _refreshUndoAvailability() async {
-    final has = await widget.engine.undoSnapshot.hasSnapshot();
+    final has = await _safeHasSnapshot();
     if (!mounted) return;
     setState(() => _hasUndo = has);
   }
@@ -157,7 +165,7 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
       );
       widget.onPlansChanged?.call();
       if (!mounted) return;
-      final has = await widget.engine.undoSnapshot.hasSnapshot();
+      final has = await _safeHasSnapshot();
       if (!mounted) return;
       setState(() {
         _summary = summary;
@@ -167,7 +175,8 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
     } catch (e) {
       widget.onPlansChanged?.call();
       if (!mounted) return;
-      final has = await widget.engine.undoSnapshot.hasSnapshot();
+      // S2: never stick in applying if hasSnapshot itself throws.
+      final has = await _safeHasSnapshot();
       if (!mounted) return;
       setState(() {
         _error = '$e';
@@ -183,6 +192,7 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
     try {
       await widget.engine.undo(
         onBuildRestored: widget.controller.replaceBuild,
+        resolveLiveBuild: _liveBuild,
       );
       widget.onPlansChanged?.call();
       if (!mounted) return;
