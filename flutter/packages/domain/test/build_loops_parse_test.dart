@@ -94,6 +94,70 @@ void main() {
       expect(missingKeys.detail, contains('malformed'));
       expect(missingKeys.index?.source, isNull);
     });
+
+    test('fails closed on invalid videoId shape', () {
+      final text = jsonEncode({
+        'source': 't',
+        'count': 1,
+        'loops': [
+          {
+            'videoId': 'too-short',
+            'loop': 'Scorch targets for ignition.',
+            'kind': 'quoted',
+            'flags': <String>[],
+          },
+        ],
+      });
+      final badVideoId = parseBuildLoopIndex(text);
+      expect(badVideoId.isUnavailable, isTrue);
+      expect(badVideoId.index, isNull);
+      expect(badVideoId.detail, contains('malformed'));
+    });
+
+    test('fails closed on duplicate videoIds', () {
+      final text = jsonEncode({
+        'source': 't',
+        'count': 2,
+        'loops': [
+          {
+            'videoId': 'AAAAAAAAAAA',
+            'loop': 'First loop.',
+            'kind': 'quoted',
+            'flags': <String>[],
+          },
+          {
+            'videoId': 'AAAAAAAAAAA',
+            'loop': 'Second loop.',
+            'kind': 'inferred',
+            'flags': <String>[],
+          },
+        ],
+      });
+      final dupVideoId = parseBuildLoopIndex(text);
+      expect(dupVideoId.isUnavailable, isTrue);
+      expect(dupVideoId.isOk, isFalse);
+      expect(dupVideoId.detail, contains('duplicate'));
+    });
+
+    test('fails closed on row with a fifth key', () {
+      final text = jsonEncode({
+        'source': 't',
+        'count': 1,
+        'loops': [
+          {
+            'videoId': 'AAAAAAAAAAA',
+            'loop': 'Drop a rift.',
+            'kind': 'quoted',
+            'flags': <String>[],
+            'extra': 'not-allowed',
+          },
+        ],
+      });
+      final fifthKey = parseBuildLoopIndex(text);
+      expect(fifthKey.isUnavailable, isTrue);
+      expect(fifthKey.index?.loops, isNull);
+      expect(fifthKey.detail, contains('malformed'));
+    });
   });
 
   group('validateBundledBuildLoopsSchema', () {

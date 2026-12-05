@@ -32,7 +32,10 @@ class BuildLoopsLoadResult {
 /// empty / schema-invalid input — returns [BuildLoopsLoadResult.unavailable]
 /// and never throws to callers.
 ///
-/// Unknown [BuildLoopKind] wires are rejected (not coerced to inferred).
+/// Unknown [BuildLoopKind] wires, invalid `videoId` shapes, duplicate
+/// `videoId`s, and rows with missing or extra keys (anything other than the
+/// 4 schema keys) reject the whole index as [BuildLoopsLoadResult.unavailable]
+/// (fail closed; no row dropping or coercion).
 BuildLoopsLoadResult parseBuildLoopIndex(
   String text, {
   int maxBytes = kBuildLoopsJsonMaxBytes,
