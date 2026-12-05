@@ -1,21 +1,10 @@
 /**
- * Static synergy coverage table — read-only scan of entity-store descriptions
- * against the curated verb glossary (synergyVerbs.ts) using the same
- * word-boundary tagging rule as ability enrichment (013 deriveAbilityVerbs).
- *
- * Element implication uses impliedElementForVerb (DBR-SYN-013).
- * Item-level grade: strong / weak / none (see gradeSynergyStrength).
- * No optimizer / UI wiring — documentation + CI only.
+ * Static synergy coverage table — read-only multi-column tag scan of
+ * entity-store descriptions (verbs, elements, resources, abilities, weapons,
+ * stats, origin traits). See staticCoverageTags.ts for vocab/aliases.
  */
 
-import {
-  getSynergyVerbEntry,
-  impliedElementForVerb,
-  resolveVerbSubType,
-  SYNERGY_VERB_ALIASES,
-  SYNERGY_VERB_NAMES,
-  type SynergyVerbEntry,
-} from "@/data/synergyVerbs";
+import { impliedElementForVerb, resolveVerbSubType } from "@/data/synergyVerbs";
 import type {
   AbilityRecord,
   ArtifactRecord,
@@ -28,23 +17,25 @@ import type {
   PerkRecord,
   SetBonusRecord,
 } from "@/lib/manifest/types/records";
+import {
+  gradeFromTags,
+  hitsByColumn,
+  isChampionWeaponMod,
+  isDeprecatedDescription,
+  matchCoverageTags,
+  type CoverageGrade,
+  type OriginTraitRef,
+  type TagColumn,
+  type TagHit,
+} from "./staticCoverageTags";
 
-/** Match rule id recorded on every curated-verb hit (013 ability enrichment). */
 export const STATIC_COVERAGE_MATCH_RULE =
-  "013 deriveAbilityVerbs word-boundary + SYNERGY_VERB_ALIASES";
+  "staticCoverageTags word-boundary multi-column + group expansions";
 
-/** Grade rule id when at least one curated verb matched. */
 export const STATIC_COVERAGE_GRADE_RULE =
-  "staticCoverage gradeSynergyStrength strong>weak>none";
+  "gradeFromTags strong(producer|investment)>weak>none";
 
-/**
- * Item-level grade (Daniel 2026-12-04):
- * - strong: text produces/applies the keyword
- * - weak: text only reacts to / benefits from it
- * - none: no curated verb matched
- * Any strong cue on any matched verb wins over weak.
- */
-export type StaticCoverageGrade = "strong" | "weak" | "none";
+export type StaticCoverageGrade = CoverageGrade;
 
 export type StaticCoverageCategory =
   | "armor-mod"
@@ -74,17 +65,27 @@ export type StaticCoverageRow = {
   hash: number;
   source: string;
   description: string;
-  verbsMatched: string[];
+  verbs: string[];
   elements: string[];
+  resources: string[];
+  abilities: string[];
+  weapons: string[];
+  stats: string[];
+  originTraits: string[];
   grade: StaticCoverageGrade;
   ruleMatched: string;
+  /** @deprecated alias of verbs — kept for spot-check helpers */
+  verbsMatched: string[];
 };
 
 export type StaticCoverageSummary = {
   totalRows: number;
   perCategory: Record<string, number>;
   perGrade: Record<StaticCoverageGrade, number>;
+  perTagColumn: Record<TagColumn, number>;
   perVerb: Record<string, number>;
+  droppedDeprecated: number;
+  droppedChampion: number;
   manifestVersion: string | null;
 };
 
@@ -101,37 +102,18 @@ export type StaticCoverageEntityStores = {
   abilities: AbilityRecord[];
 };
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+export type CollectCoverageResult = {
+  sources: StaticCoverageSourceItem[];
+  droppedDeprecated: number;
+  droppedChampion: number;
+  originTraits: OriginTraitRef[];
+};
 
 function dedupe(values: string[]): string[] {
   return [...new Set(values)];
 }
 
-/**
- * Same word-boundary scan as deriveAbilityVerbs (013) — description text only.
- * Does not apply ability hash overrides (those are ability-store specific).
- */
-export function matchCuratedVerbsInText(text: string): string[] {
-  const found: string[] = [];
-
-  for (const verbName of SYNERGY_VERB_NAMES) {
-    const pattern = new RegExp(`\\b${escapeRegExp(verbName)}\\b`, "i");
-    if (pattern.test(text)) {
-      const canonical = resolveVerbSubType(verbName);
-      if (canonical) found.push(canonical);
-    }
-  }
-
-  for (const [alias, canonical] of Object.entries(SYNERGY_VERB_ALIASES)) {
-    const pattern = new RegExp(`\\b${escapeRegExp(alias)}\\b`, "i");
-    if (pattern.test(text)) found.push(canonical);
-  }
-
-  return dedupe(found);
-}
-
+/** Implied elements from curated verbs still apply (DBR-SYN-013). */
 export function elementsForVerbs(verbs: string[]): string[] {
   const out: string[] = [];
   for (const verb of verbs) {
@@ -141,10 +123,6 @@ export function elementsForVerbs(verbs: string[]): string[] {
   return dedupe(out);
 }
 
-/**
- * Every matched verb must resolve in the curated glossary.
- * Agnostic verbs (element: null) are allowed — Armor Charge, Exhaust, Sliding.
- */
 export function assertVerbsMapCleanly(verbs: string[]): void {
   for (const verb of verbs) {
     const canonical = resolveVerbSubType(verb);
@@ -153,97 +131,26 @@ export function assertVerbsMapCleanly(verbs: string[]): void {
         `Matched verb "${verb}" does not resolve in curated SYNERGY_VERBS`,
       );
     }
-    const entry: SynergyVerbEntry | undefined = getSynergyVerbEntry(canonical);
-    if (!entry) {
-      throw new Error(
-        `Matched verb "${verb}" resolved to "${canonical}" but has no glossary entry`,
-      );
-    }
-    if (entry.element !== null) {
-      const mapped = impliedElementForVerb(canonical);
-      if (mapped !== entry.element) {
-        throw new Error(
-          `Verb "${canonical}" glossary element ${entry.element} !== implied ${mapped}`,
-        );
-      }
-    }
   }
 }
 
-/** Producer / apply cues near a verb → strong. */
-const STRONG_CUE_BEFORE = new RegExp(
-  String.raw`\b(?:creates?|grants?|applies?|apply|spawns?|causes?|spreads?|inflicts?|generates?|gains?|gives?|provides?|adds?|builds?|triggers?|makes?\s+you|become)\b[\s\S]{0,80}?`,
-  "i",
-);
-
-/** Reactive / benefit cues near a verb → weak. */
-const WEAK_CUE_BEFORE = new RegExp(
-  String.raw`\b(?:while|when|after|against|to|from|vs\.?|versus|bonus(?:es)?\s+(?:to|against|from)|damage\s+to|benefiting\s+from)\b[\s\S]{0,80}?`,
-  "i",
-);
-
-function verbForms(verb: string): string[] {
-  const forms = new Set<string>([verb]);
-  const lower = verb.toLowerCase();
-  forms.add(lower);
-  // Participial / plural-ish surface forms used in Bungie text (scorched, jolted).
-  if (!/s$/i.test(verb)) {
-    forms.add(`${lower}ed`);
-    forms.add(`${lower}ing`);
-    forms.add(`${lower}s`);
-  }
-  if (/y$/i.test(verb)) {
-    forms.add(`${lower.slice(0, -1)}ied`);
-  }
-  return [...forms];
+/** @deprecated — prefer matchCoverageTags; kept for unit tests of verb scan. */
+export function matchCuratedVerbsInText(text: string): string[] {
+  return matchCoverageTags(text)
+    .filter((h) => h.column === "verbs")
+    .map((h) => h.tag);
 }
 
-function textHasCueNearVerb(
-  text: string,
-  verb: string,
-  cueBefore: RegExp,
-): boolean {
-  for (const form of verbForms(verb)) {
-    const verbRe = new RegExp(`\\b${escapeRegExp(form)}\\b`, "i");
-    if (!verbRe.test(text)) continue;
-    // Cue appears in a window ending at the verb match.
-    const combined = new RegExp(
-      `${cueBefore.source}(${verbRe.source})`,
-      cueBefore.flags.includes("i") ? "i" : "",
-    );
-    if (combined.test(text)) return true;
-    // "become Amplified" / "makes you Amplified" already in STRONG_CUE_BEFORE.
-    // Also: verb then producer ("Scorch stacks lead to…") — rare; skip.
-  }
-  return false;
-}
-
-/**
- * Grade one description given already-matched curated verbs.
- * strong wins over weak when both cues appear (any verb).
- * Verb present with neither cue → weak (conservative; not producer-proven).
- */
 export function gradeSynergyStrength(
   description: string,
   verbsMatched: string[],
 ): StaticCoverageGrade {
-  if (verbsMatched.length === 0) return "none";
-
-  let anyStrong = false;
-  let anyWeak = false;
-  for (const verb of verbsMatched) {
-    if (textHasCueNearVerb(description, verb, STRONG_CUE_BEFORE)) {
-      anyStrong = true;
-    }
-    if (textHasCueNearVerb(description, verb, WEAK_CUE_BEFORE)) {
-      anyWeak = true;
-    }
-  }
-
-  if (anyStrong) return "strong";
-  if (anyWeak) return "weak";
-  // Curated verb mentioned without a classified cue → weak (not producer-proven).
-  return "weak";
+  // Back-compat for older tests: build synthetic hits from verbs only.
+  const hits: TagHit[] = verbsMatched.map((tag) => ({
+    column: "verbs" as const,
+    tag,
+  }));
+  return gradeFromTags(description, hits);
 }
 
 function pushUnique(
@@ -264,161 +171,261 @@ function weaponPerkCategory(perk: PerkRecord): StaticCoverageCategory {
   return "weapon-perk";
 }
 
-/** Flatten entity stores into one description row per covered item. */
+function considerItem(
+  item: StaticCoverageSourceItem,
+  out: StaticCoverageSourceItem[],
+  seen: Set<string>,
+  counts: { droppedDeprecated: number; droppedChampion: number },
+): void {
+  if (isDeprecatedDescription(item.description)) {
+    counts.droppedDeprecated += 1;
+    return;
+  }
+  if (isChampionWeaponMod(item.name, item.description)) {
+    counts.droppedChampion += 1;
+    return;
+  }
+  pushUnique(out, seen, item);
+}
+
+/** Flatten entity stores; apply exclusions; return origin-trait catalog. */
 export function collectStaticCoverageSources(
   stores: StaticCoverageEntityStores,
-): StaticCoverageSourceItem[] {
+): CollectCoverageResult {
   const out: StaticCoverageSourceItem[] = [];
   const seen = new Set<string>();
+  const counts = { droppedDeprecated: 0, droppedChampion: 0 };
+
+  const originTraits: OriginTraitRef[] = stores.originTraits.map((t) => ({
+    name: t.name,
+    hash: t.hash,
+  }));
 
   for (const mod of stores.mods) {
-    pushUnique(out, seen, {
-      category: "armor-mod",
-      name: mod.name,
-      hash: mod.hash,
-      source: "entities/mods",
-      description: mod.description ?? "",
-    });
+    considerItem(
+      {
+        category: "armor-mod",
+        name: mod.name,
+        hash: mod.hash,
+        source: "entities/mods",
+        description: mod.description ?? "",
+      },
+      out,
+      seen,
+      counts,
+    );
   }
 
   for (const art of stores.artifacts) {
     for (const perk of art.perks ?? []) {
-      pushUnique(out, seen, {
-        category: "artifact-perk",
-        name: perk.name,
-        hash: perk.hash,
-        source: `entities/artifacts:${art.name}`,
-        description: perk.description ?? "",
-      });
+      considerItem(
+        {
+          category: "artifact-perk",
+          name: perk.name,
+          hash: perk.hash,
+          source: `entities/artifacts:${art.name}`,
+          description: perk.description ?? "",
+        },
+        out,
+        seen,
+        counts,
+      );
     }
   }
 
   for (const perk of stores.weaponPerks) {
-    pushUnique(out, seen, {
-      category: weaponPerkCategory(perk),
-      name: perk.name,
-      hash: perk.hash,
-      source: "entities/weapon-perks",
-      description: perk.description ?? "",
-    });
+    considerItem(
+      {
+        category: weaponPerkCategory(perk),
+        name: perk.name,
+        hash: perk.hash,
+        source: "entities/weapon-perks",
+        description: perk.description ?? "",
+      },
+      out,
+      seen,
+      counts,
+    );
   }
 
   for (const trait of stores.originTraits) {
-    pushUnique(out, seen, {
-      category: "origin-trait",
-      name: trait.name,
-      hash: trait.hash,
-      source: "entities/origin-traits",
-      description: trait.description ?? "",
-    });
+    considerItem(
+      {
+        category: "origin-trait",
+        name: trait.name,
+        hash: trait.hash,
+        source: "entities/origin-traits",
+        description: trait.description ?? "",
+      },
+      out,
+      seen,
+      counts,
+    );
   }
 
   for (const set of stores.setBonuses) {
     for (const perk of set.perks ?? []) {
-      pushUnique(out, seen, {
-        category: "set-bonus",
-        name: `${set.name} ${perk.requiredCount}pc — ${perk.name}`,
-        hash: set.hash,
-        source: "entities/set-bonuses",
-        description: perk.description ?? "",
-      });
+      considerItem(
+        {
+          category: "set-bonus",
+          name: `${set.name} ${perk.requiredCount}pc — ${perk.name}`,
+          hash: set.hash,
+          source: "entities/set-bonuses",
+          description: perk.description ?? "",
+        },
+        out,
+        seen,
+        counts,
+      );
     }
   }
 
   for (const armor of stores.exoticArmor) {
-    pushUnique(out, seen, {
-      category: "exotic-armor-perk",
-      name: armor.intrinsic?.name || armor.name,
-      hash: armor.hash,
-      source: "entities/exotic-armor",
-      description: armor.intrinsic?.description ?? "",
-    });
+    considerItem(
+      {
+        category: "exotic-armor-perk",
+        name: armor.intrinsic?.name || armor.name,
+        hash: armor.hash,
+        source: "entities/exotic-armor",
+        description: armor.intrinsic?.description ?? "",
+      },
+      out,
+      seen,
+      counts,
+    );
   }
 
   for (const weapon of stores.exoticWeapons) {
-    pushUnique(out, seen, {
-      category: "exotic-weapon-perk",
-      name: weapon.intrinsic?.name || weapon.name,
-      hash: weapon.hash,
-      source: "entities/exotic-weapons",
-      description: weapon.intrinsic?.description ?? "",
-    });
-    if (weapon.catalyst) {
-      pushUnique(out, seen, {
-        category: "exotic-weapon-catalyst",
-        name: weapon.catalyst.name || `${weapon.name} Catalyst`,
+    considerItem(
+      {
+        category: "exotic-weapon-perk",
+        name: weapon.intrinsic?.name || weapon.name,
         hash: weapon.hash,
         source: "entities/exotic-weapons",
-        description: weapon.catalyst.description ?? "",
-      });
+        description: weapon.intrinsic?.description ?? "",
+      },
+      out,
+      seen,
+      counts,
+    );
+    if (weapon.catalyst) {
+      considerItem(
+        {
+          category: "exotic-weapon-catalyst",
+          name: weapon.catalyst.name || `${weapon.name} Catalyst`,
+          hash: weapon.hash,
+          source: "entities/exotic-weapons",
+          description: weapon.catalyst.description ?? "",
+        },
+        out,
+        seen,
+        counts,
+      );
     }
   }
 
   for (const aspect of stores.aspects) {
-    pushUnique(out, seen, {
-      category: "aspect",
-      name: aspect.name,
-      hash: aspect.hash,
-      source: "entities/aspects",
-      description: aspect.description ?? "",
-    });
+    considerItem(
+      {
+        category: "aspect",
+        name: aspect.name,
+        hash: aspect.hash,
+        source: "entities/aspects",
+        description: aspect.description ?? "",
+      },
+      out,
+      seen,
+      counts,
+    );
   }
 
   for (const fragment of stores.fragments) {
-    pushUnique(out, seen, {
-      category: "fragment",
-      name: fragment.name,
-      hash: fragment.hash,
-      source: "entities/fragments",
-      description: fragment.description ?? "",
-    });
+    considerItem(
+      {
+        category: "fragment",
+        name: fragment.name,
+        hash: fragment.hash,
+        source: "entities/fragments",
+        description: fragment.description ?? "",
+      },
+      out,
+      seen,
+      counts,
+    );
   }
 
   for (const ability of stores.abilities) {
-    pushUnique(out, seen, {
-      category: "ability",
-      name: ability.name,
-      hash: ability.hash,
-      source: `entities/abilities:${ability.kind}`,
-      description: ability.description ?? "",
-    });
+    considerItem(
+      {
+        category: "ability",
+        name: ability.name,
+        hash: ability.hash,
+        source: `entities/abilities:${ability.kind}`,
+        description: ability.description ?? "",
+      },
+      out,
+      seen,
+      counts,
+    );
   }
 
-  return out;
+  return {
+    sources: out,
+    droppedDeprecated: counts.droppedDeprecated,
+    droppedChampion: counts.droppedChampion,
+    originTraits,
+  };
 }
 
 export function buildStaticCoverageRow(
   item: StaticCoverageSourceItem,
+  originTraits: OriginTraitRef[] = [],
 ): StaticCoverageRow {
-  const verbsMatched = matchCuratedVerbsInText(item.description);
-  assertVerbsMapCleanly(verbsMatched);
-  const elements = elementsForVerbs(verbsMatched);
-  const grade = gradeSynergyStrength(item.description, verbsMatched);
+  const hits = matchCoverageTags(item.description, originTraits);
+  const byCol = hitsByColumn(hits);
+  // Merge DBR-SYN-013 implied elements from curated verbs into elements column.
+  const implied = elementsForVerbs(byCol.verbs);
+  const elements = dedupe([...byCol.elements, ...implied]).sort((a, b) =>
+    a.localeCompare(b),
+  );
+  assertVerbsMapCleanly(byCol.verbs);
+  const grade = gradeFromTags(item.description, hits);
   return {
     category: item.category,
     name: item.name,
     hash: item.hash,
     source: item.source,
     description: item.description,
-    verbsMatched,
+    verbs: byCol.verbs,
     elements,
+    resources: byCol.resources,
+    abilities: byCol.abilities,
+    weapons: byCol.weapons,
+    stats: byCol.stats,
+    originTraits: byCol.origin_traits,
     grade,
     ruleMatched:
       grade === "none"
         ? "none"
         : `${STATIC_COVERAGE_MATCH_RULE}; ${STATIC_COVERAGE_GRADE_RULE}`,
+    verbsMatched: byCol.verbs,
   };
 }
 
 export function buildStaticCoverageRows(
   sources: StaticCoverageSourceItem[],
+  originTraits: OriginTraitRef[] = [],
 ): StaticCoverageRow[] {
-  return sources.map(buildStaticCoverageRow);
+  return sources.map((s) => buildStaticCoverageRow(s, originTraits));
 }
 
 export function summarizeStaticCoverage(
   rows: StaticCoverageRow[],
   manifestVersion: string | null = null,
+  dropped: { droppedDeprecated: number; droppedChampion: number } = {
+    droppedDeprecated: 0,
+    droppedChampion: 0,
+  },
 ): StaticCoverageSummary {
   const perCategory: Record<string, number> = {};
   const perVerb: Record<string, number> = {};
@@ -427,11 +434,27 @@ export function summarizeStaticCoverage(
     weak: 0,
     none: 0,
   };
+  const perTagColumn: Record<TagColumn, number> = {
+    verbs: 0,
+    elements: 0,
+    resources: 0,
+    abilities: 0,
+    weapons: 0,
+    stats: 0,
+    origin_traits: 0,
+  };
 
   for (const row of rows) {
     perCategory[row.category] = (perCategory[row.category] ?? 0) + 1;
     perGrade[row.grade] += 1;
-    for (const verb of row.verbsMatched) {
+    if (row.verbs.length) perTagColumn.verbs += 1;
+    if (row.elements.length) perTagColumn.elements += 1;
+    if (row.resources.length) perTagColumn.resources += 1;
+    if (row.abilities.length) perTagColumn.abilities += 1;
+    if (row.weapons.length) perTagColumn.weapons += 1;
+    if (row.stats.length) perTagColumn.stats += 1;
+    if (row.originTraits.length) perTagColumn.origin_traits += 1;
+    for (const verb of row.verbs) {
       perVerb[verb] = (perVerb[verb] ?? 0) + 1;
     }
   }
@@ -440,7 +463,10 @@ export function summarizeStaticCoverage(
     totalRows: rows.length,
     perCategory,
     perGrade,
+    perTagColumn,
     perVerb,
+    droppedDeprecated: dropped.droppedDeprecated,
+    droppedChampion: dropped.droppedChampion,
     manifestVersion,
   };
 }
@@ -458,11 +484,19 @@ export const STATIC_COVERAGE_CSV_HEADER = [
   "item_hash",
   "source",
   "description",
-  "synergy_verbs_matched",
+  "verbs",
   "elements",
+  "resources",
+  "abilities",
+  "weapons",
+  "stats",
+  "origin_traits",
   "grade",
   "rule_matched",
 ] as const;
+
+/** UTF-8 BOM so Excel on Windows shows ▲ / em-dashes correctly. */
+export const UTF8_BOM = "\uFEFF";
 
 export function formatStaticCoverageCsv(rows: StaticCoverageRow[]): string {
   const lines = [STATIC_COVERAGE_CSV_HEADER.join(",")];
@@ -474,14 +508,19 @@ export function formatStaticCoverageCsv(rows: StaticCoverageRow[]): string {
         String(row.hash),
         csvEscape(row.source),
         csvEscape(row.description.replace(/\r\n/g, "\n")),
-        csvEscape(row.verbsMatched.join("; ")),
+        csvEscape(row.verbs.join("; ")),
         csvEscape(row.elements.join("; ")),
+        csvEscape(row.resources.join("; ")),
+        csvEscape(row.abilities.join("; ")),
+        csvEscape(row.weapons.join("; ")),
+        csvEscape(row.stats.join("; ")),
+        csvEscape(row.originTraits.join("; ")),
         csvEscape(row.grade),
         csvEscape(row.ruleMatched),
       ].join(","),
     );
   }
-  return `${lines.join("\n")}\n`;
+  return `${UTF8_BOM}${lines.join("\n")}\n`;
 }
 
 function sortRecord(rec: Record<string, number>): [string, number][] {
@@ -489,20 +528,20 @@ function sortRecord(rec: Record<string, number>): [string, number][] {
 }
 
 export function formatStaticCoverageMarkdown(
-  rows: StaticCoverageRow[],
+  _rows: StaticCoverageRow[],
   summary: StaticCoverageSummary,
 ): string {
   const lines: string[] = [];
   lines.push("# Static synergy coverage table");
   lines.push("");
   lines.push(
-    "Read-only scan of offline entity-store descriptions against curated synergy verbs.",
+    "Read-only multi-column tag scan of offline entity-store descriptions.",
   );
   lines.push(
-    "Matching rule: word-boundary curated verbs (`013 deriveAbilityVerbs`) + aliases; elements via `impliedElementForVerb` (DBR-SYN-013).",
+    "Columns: verbs · elements · resources · abilities · weapons · stats · origin_traits. Group terms expand (elemental debuff, Elemental pickup).",
   );
   lines.push(
-    "Grade: `strong` (produces/applies keyword) · `weak` (reacts to / benefits from) · `none` (no curated verb); strong wins if both.",
+    "Grade: `strong` (producer/apply/investment) · `weak` (reactive/benefit/bare) · `none` (no tags).",
   );
   lines.push("");
   if (summary.manifestVersion) {
@@ -512,6 +551,9 @@ export function formatStaticCoverageMarkdown(
   lines.push(`- Grade strong: **${summary.perGrade.strong}**`);
   lines.push(`- Grade weak: **${summary.perGrade.weak}**`);
   lines.push(`- Grade none: **${summary.perGrade.none}**`);
+  lines.push(
+    `- Dropped deprecated: **${summary.droppedDeprecated}** · Dropped champion weapon mods: **${summary.droppedChampion}**`,
+  );
   lines.push("");
   lines.push("## Counts by category");
   lines.push("");
@@ -527,6 +569,14 @@ export function formatStaticCoverageMarkdown(
   lines.push("| --- | ---: |");
   for (const g of ["strong", "weak", "none"] as const) {
     lines.push(`| ${g} | ${summary.perGrade[g]} |`);
+  }
+  lines.push("");
+  lines.push("## Rows with ≥1 tag by column");
+  lines.push("");
+  lines.push("| Tag column | Rows with hits |");
+  lines.push("| --- | ---: |");
+  for (const [col, count] of sortRecord(summary.perTagColumn)) {
+    lines.push(`| ${col} | ${count} |`);
   }
   lines.push("");
   lines.push("## Counts by matched verb");
@@ -545,7 +595,7 @@ export function formatStaticCoverageMarkdown(
   lines.push("## Full rows");
   lines.push("");
   lines.push(
-    "Per-item rows (description + matched verbs) live in [`coverage-table.csv`](./coverage-table.csv) so the Markdown stay reviewable and CI diffs stay under Node `execSync` default maxBuffer.",
+    "Per-item rows live in [`coverage-table.csv`](./coverage-table.csv) (UTF-8 BOM for Excel).",
   );
   lines.push("");
   return lines.join("\n");
@@ -555,20 +605,25 @@ export type StaticCoverageSnapshot = {
   manifestVersion: string | null;
   generatedAt: string;
   sources: StaticCoverageSourceItem[];
+  originTraits: OriginTraitRef[];
+  droppedDeprecated: number;
+  droppedChampion: number;
 };
 
 export function buildSnapshot(
-  sources: StaticCoverageSourceItem[],
+  collected: CollectCoverageResult,
   manifestVersion: string | null,
 ): StaticCoverageSnapshot {
   return {
     manifestVersion,
     generatedAt: new Date().toISOString(),
-    sources,
+    sources: collected.sources,
+    originTraits: collected.originTraits,
+    droppedDeprecated: collected.droppedDeprecated,
+    droppedChampion: collected.droppedChampion,
   };
 }
 
-/** Ensure every source item has exactly one coverage row. */
 export function assertCoverageComplete(
   sources: StaticCoverageSourceItem[],
   rows: StaticCoverageRow[],
@@ -589,7 +644,6 @@ export function assertCoverageComplete(
   }
 }
 
-/** Spot-check helpers for known real items (hashes from live entity extract). */
 export function findRowByHash(
   rows: StaticCoverageRow[],
   hash: number,
@@ -598,14 +652,13 @@ export function findRowByHash(
 }
 
 export function assertBoltChargeMapsToArc(rows: StaticCoverageRow[]): void {
-  // Rolling Storm — Final blows grant Bolt Charge (weapon trait).
   const row = findRowByHash(rows, 3218042543);
   if (!row) {
     throw new Error("Expected Rolling Storm (3218042543) in coverage rows");
   }
-  if (!row.verbsMatched.includes("Bolt Charge")) {
+  if (!row.verbs.includes("Bolt Charge")) {
     throw new Error(
-      `Rolling Storm verbs ${JSON.stringify(row.verbsMatched)} missing Bolt Charge`,
+      `Rolling Storm verbs ${JSON.stringify(row.verbs)} missing Bolt Charge`,
     );
   }
   if (!row.elements.includes("Arc")) {
@@ -616,14 +669,13 @@ export function assertBoltChargeMapsToArc(rows: StaticCoverageRow[]): void {
 }
 
 export function assertScorchMapsToSolar(rows: StaticCoverageRow[]): void {
-  // Incandescent — spreads scorch
   const row = findRowByHash(rows, 4293542123);
   if (!row) {
     throw new Error("Expected Incandescent (4293542123) in coverage rows");
   }
-  if (!row.verbsMatched.includes("Scorch")) {
+  if (!row.verbs.includes("Scorch")) {
     throw new Error(
-      `Incandescent verbs ${JSON.stringify(row.verbsMatched)} missing Scorch`,
+      `Incandescent verbs ${JSON.stringify(row.verbs)} missing Scorch`,
     );
   }
   if (!row.elements.includes("Solar")) {

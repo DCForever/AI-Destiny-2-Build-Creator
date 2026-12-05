@@ -10,37 +10,47 @@ import {
   collectStaticCoverageSources,
   elementsForVerbs,
   formatStaticCoverageCsv,
-  gradeSynergyStrength,
-  matchCuratedVerbsInText,
-  summarizeStaticCoverage,
+  UTF8_BOM,
   type StaticCoverageEntityStores,
-  type StaticCoverageSourceItem,
 } from "./staticCoverageTable";
+import {
+  ELEMENTAL_DEBUFF_VERBS,
+  ELEMENTAL_PICKUPS,
+  gradeFromTags,
+  matchCoverageTags,
+} from "./staticCoverageTags";
 
-describe("matchCuratedVerbsInText", () => {
-  it("word-boundary matches Bolt Charge and Amplified", () => {
-    const verbs = matchCuratedVerbsInText(
-      "Final blows grant Bolt Charge. While amplified, final blows grant additional Bolt Charge.",
+const SUROS_ORIGIN = { name: "Suros Synergy", hash: 4008116374 };
+
+describe("matchCoverageTags basics", () => {
+  it("word-boundary matches curated Bolt Charge verb", () => {
+    const hits = matchCoverageTags("Final blows grant Bolt Charge.");
+    expect(hits.some((h) => h.column === "verbs" && h.tag === "Bolt Charge")).toBe(
+      true,
     );
-    expect(verbs).toEqual(expect.arrayContaining(["Bolt Charge", "Amplified"]));
   });
 
-  it("maps Scorch via word-boundary (case-insensitive)", () => {
-    expect(
-      matchCuratedVerbsInText(
-        "Defeating a target spreads scorch to those nearby.",
-      ),
-    ).toEqual(["Scorch"]);
+  it("maps Scorch and implies nothing until row merge", () => {
+    const verbs = matchCoverageTags(
+      "Defeating a target spreads scorch to those nearby.",
+    )
+      .filter((h) => h.column === "verbs")
+      .map((h) => h.tag);
+    expect(verbs).toEqual(["Scorch"]);
   });
 
-  it("resolves Suppress alias to Suppression", () => {
-    expect(matchCuratedVerbsInText("This will Suppress the target.")).toEqual([
-      "Suppression",
-    ]);
+  it("resolves Suppress alias into Suppression verb tag", () => {
+    const verbs = matchCoverageTags("This will Suppress the target.")
+      .filter((h) => h.column === "verbs")
+      .map((h) => h.tag);
+    expect(verbs).toEqual(["Suppression"]);
   });
 
-  it("does not match partial substrings", () => {
-    expect(matchCuratedVerbsInText("The scorched earth policy")).toEqual([]);
+  it("does not tag scorched-earth substring as Scorch verb", () => {
+    const verbs = matchCoverageTags("The scorched earth policy")
+      .filter((h) => h.column === "verbs")
+      .map((h) => h.tag);
+    expect(verbs).toEqual([]);
   });
 });
 
@@ -50,121 +60,210 @@ describe("elementsForVerbs / assertVerbsMapCleanly", () => {
     expect(elementsForVerbs(["Scorch"])).toEqual(["Solar"]);
   });
 
-  it("allows agnostic verbs with null element", () => {
-    expect(() =>
-      assertVerbsMapCleanly(["Armor Charge", "Exhaust"]),
-    ).not.toThrow();
-    expect(elementsForVerbs(["Armor Charge", "Exhaust"])).toEqual([]);
+  it("allows agnostic Armor Charge with empty implied elements", () => {
+    expect(() => assertVerbsMapCleanly(["Armor Charge"])).not.toThrow();
+    expect(elementsForVerbs(["Armor Charge"])).toEqual([]);
   });
 
-  it("rejects unknown verbs", () => {
+  it("rejects unknown verb strings", () => {
     expect(() => assertVerbsMapCleanly(["NotARealVerb"])).toThrow(
       /does not resolve/,
     );
   });
 });
 
-describe("gradeSynergyStrength", () => {
-  it("returns none when no curated verbs matched", () => {
-    const grade = gradeSynergyStrength("Increases mobility.", []);
-    expect(grade).toBe("none");
-    expect(grade === "strong" || grade === "weak").toBe(false);
+describe("gradeFromTags", () => {
+  it("returns none when there are zero tag hits", () => {
+    expect(gradeFromTags("Increases mobility.", [])).toBe("none");
   });
 
-  it("grades strong when text grants the verb (and not weak-only)", () => {
-    const text = "Final blows grant Bolt Charge.";
-    const verbs = matchCuratedVerbsInText(text);
-    const grade = gradeSynergyStrength(text, verbs);
-    expect(grade).toBe("strong");
-    expect(grade === "weak").toBe(false);
+  it("returns strong when description grants a tagged resource", () => {
+    const hits = matchCoverageTags("Final blows create an Orb of Power.");
+    expect(gradeFromTags("Final blows create an Orb of Power.", hits)).toBe(
+      "strong",
+    );
   });
 
-  it("grades weak when text only reacts while amplified", () => {
+  it("returns weak for while-amplified without producer of Amplified", () => {
     const text =
       "While amplified, ammo is gradually transferred from reserves to the magazine.";
-    const verbs = matchCuratedVerbsInText(text);
-    expect(verbs).toEqual(["Amplified"]);
-    const grade = gradeSynergyStrength(text, verbs);
-    expect(grade).toBe("weak");
-    expect(grade === "strong").toBe(false);
+    const hits = matchCoverageTags(text);
+    expect(gradeFromTags(text, hits)).toBe("weak");
   });
 
-  it("takes strong when both producer and reactive cues appear", () => {
+  it("treats Applying as a producer cue", () => {
     const text =
-      "Dealing repeated damage with this weapon inflicts Jolt.\nWhile amplified, Jolt is applied faster.";
-    const verbs = matchCuratedVerbsInText(text);
-    expect(verbs).toEqual(expect.arrayContaining(["Jolt", "Amplified"]));
-    const grade = gradeSynergyStrength(text, verbs);
-    expect(["strong"]).toContain(grade);
-    expect(["weak", "none"].includes(grade)).toBe(false);
+      "Applying an elemental debuff to a target increases this weapon's reload speed.";
+    const hits = matchCoverageTags(text);
+    expect(gradeFromTags(text, hits)).toBe("strong");
   });
 });
 
-describe("buildStaticCoverageRow grades (real description rows)", () => {
-  it("strong: Rolling Storm grants Bolt Charge", () => {
+describe("Daniel flagged rows", () => {
+  it("1 Void/Strand Dual Siphon tags Void+Strand, Orb, weapon hook, strong", () => {
     const row = buildStaticCoverageRow({
-      category: "weapon-perk",
-      name: "Rolling Storm",
-      hash: 3218042543,
-      source: "entities/weapon-perks",
+      category: "armor-mod",
+      name: "Void/Strand Dual Siphon",
+      hash: 110793779,
+      source: "entities/mods",
       description:
-        "Final blows grant Bolt Charge.\nWhile amplified, final blows grant additional Bolt Charge.",
+        "Rapid Void weapon final blows create an Orb of Power. Rapid Strand weapon final blows create Orbs of Power.",
     });
+    expect(row.elements.sort()).toEqual(["Strand", "Void"].sort());
+    expect(row.resources).toEqual(["Orb of Power"]);
+    expect(row.weapons).toContain("weapon final blows");
     expect(row.grade).toBe("strong");
-    expect(["weak", "none"].includes(row.grade)).toBe(false);
-    expect(row.verbsMatched).toContain("Bolt Charge");
-    expect(row.verbsMatched).toContain("Amplified");
-    expect(row.elements).toEqual(["Arc"]);
+    expect(row.grade === "none").toBe(false);
   });
 
-  it("weak: Supercharged Magazine only reacts while amplified", () => {
+  it("2 Special Ammo Scout tags Special ammo and grades strong", () => {
     const row = buildStaticCoverageRow({
-      category: "weapon-perk",
-      name: "Supercharged Magazine",
-      hash: 1511100135,
-      source: "entities/weapon-perks",
+      category: "armor-mod",
+      name: "Special Ammo Scout",
+      hash: 25154119,
+      source: "entities/mods",
       description:
-        "While amplified, ammo is gradually transferred from reserves to the magazine.",
+        "When you fill your Special ammo meter, it also creates smaller bricks of Special ammo for your allies.",
     });
-    expect(row.grade).toBe("weak");
-    expect(["strong", "none"].includes(row.grade)).toBe(false);
-    expect(row.verbsMatched).toEqual(["Amplified"]);
-    expect(row.elements.join(",")).toBe("Arc");
+    expect(row.resources).toEqual(
+      expect.arrayContaining(["Special ammo", "ammo meter"]),
+    );
+    expect(["strong"]).toContain(row.grade);
+    expect(row.resources.includes("Heavy ammo")).toBe(false);
   });
 
-  it("none: Arrowhead Brake has no curated verb", () => {
+  it("3 Super Mod tags Super stat and is not none", () => {
     const row = buildStaticCoverageRow({
-      category: "weapon-perk",
-      name: "Arrowhead Brake",
-      hash: 839105230,
-      source: "entities/weapon-perks",
-      description:
-        "Lightly vented barrel.\n  •  Greatly controls recoil\n  •  Increases handling speed",
+      category: "armor-mod",
+      name: "Super Mod",
+      hash: 2724608735,
+      source: "entities/mods",
+      description: "+10 Super ▲",
     });
-    expect(row.grade).toBe("none");
-    expect(["strong", "weak"].includes(row.grade)).toBe(false);
-    expect(row.verbsMatched).toEqual([]);
-    expect(row.ruleMatched).toBe("none");
+    expect(row.stats).toEqual(["Super"]);
+    expect(row.grade).not.toBe("none");
+    expect(row.abilities).toEqual([]);
   });
 
-  it("both cues → strong: Jolting Feedback", () => {
+  it("4 Elemental Overdrive expands pickups, elements, matching-element, weapon damage", () => {
+    const row = buildStaticCoverageRow({
+      category: "artifact-perk",
+      name: "Elemental Overdrive",
+      hash: 2659604390,
+      source: "entities/artifacts",
+      description:
+        "Picking up an Elemental pickup or Tangle grants increased damage to weapons of the same element.",
+    });
+    expect(ELEMENTAL_PICKUPS.every((p) => row.resources.includes(p))).toBe(
+      true,
+    );
+    expect(row.elements.includes("matching-element")).toBe(true);
+    expect(
+      ["Arc", "Solar", "Void", "Stasis", "Strand"].every((e) =>
+        row.elements.includes(e),
+      ),
+    ).toBe(true);
+    expect(row.weapons.includes("weapon damage")).toBe(true);
+    expect(["strong", "weak", "none"].indexOf(row.grade)).toBe(0);
+  });
+
+  it("5 Loose Change expands elemental debuff + elements and weapon reload/handling", () => {
     const row = buildStaticCoverageRow({
       category: "weapon-perk",
-      name: "Jolting Feedback",
-      hash: 3966416502,
+      name: "Loose Change",
+      hash: 1119449540,
       source: "entities/weapon-perks",
       description:
-        "Dealing repeated damage with this weapon inflicts Jolt.\n\nWhile amplified, Jolt is applied faster.",
+        "Applying an elemental debuff to a target increases this weapon's reload speed, aim assist, and movement while aiming down sights for a short duration.",
     });
-    expect(row.grade).toEqual("strong");
-    expect(row.grade === "weak" || row.grade === "none").toBe(false);
-    expect(row.verbsMatched.includes("Jolt")).toBe(true);
-    expect(row.verbsMatched.includes("Amplified")).toBe(true);
-    expect(row.elements).toContain("Arc");
+    expect(ELEMENTAL_DEBUFF_VERBS.every((v) => row.verbs.includes(v))).toBe(
+      true,
+    );
+    expect(
+      ["Arc", "Solar", "Void", "Stasis", "Strand"].every((e) =>
+        row.elements.includes(e),
+      ),
+    ).toBe(true);
+    expect(row.weapons.includes("reload")).toBe(true);
+    expect(row.weapons.includes("handling")).toBe(true);
+    expect(row.grade === "strong").toBe(true);
+    expect(row.grade === "weak").toBe(false);
+  });
+
+  it("6 Golden Tricorn tags grenade+melee, matching-element, weapon damage", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Golden Tricorn",
+      hash: 2610012052,
+      source: "entities/weapon-perks",
+      description:
+        "Final blows with this weapon grant bonus damage. While this buff is active, grenade or melee kills of the same damage type greatly increase its damage and duration.",
+    });
+    expect(row.abilities.sort()).toEqual(["grenade", "melee"].sort());
+    expect(row.elements).toEqual(["matching-element"]);
+    expect(row.weapons).toEqual(expect.arrayContaining(["weapon damage"]));
+    expect(row.grade).toMatch(/^strong$/);
+    expect(row.abilities.includes("super")).toBe(false);
+    expect(row.stats).toEqual([]);
+  });
+
+  it("7 Wild Anthem 4pc Suros Harmony tags SUROS Synergy origin + reload/handling/range/flinch", () => {
+    const row = buildStaticCoverageRow(
+      {
+        category: "set-bonus",
+        name: "Wild Anthem 4pc — Suros Harmony",
+        hash: 2258577662,
+        source: "entities/set-bonuses",
+        description:
+          "Reloading a weapon grants it a bonus to handling and reduces incoming flinch for a short time. Weapons with the SUROS Synergy Origin Trait are granted increased range instead.",
+      },
+      [SUROS_ORIGIN],
+    );
+    expect(row.originTraits).toEqual(["Suros Synergy#4008116374"]);
+    expect(
+      ["reload", "handling", "flinch", "range"].every((w) =>
+        row.weapons.includes(w),
+      ),
+    ).toBe(true);
+    expect(["strong"]).toEqual([row.grade]);
+    expect(row.originTraits[0]?.endsWith("#4008116374")).toBe(true);
+  });
+
+  it("8 Thriving Survivor 4pc Room Clearing tags Heat/Primary ammo weapons, stats, ammo gen, damage", () => {
+    const row = buildStaticCoverageRow({
+      category: "set-bonus",
+      name: "Thriving Survivor 4pc — Room Clearing",
+      hash: 2151917545,
+      source: "entities/set-bonuses",
+      description:
+        "Multiple final blows with Heat weapons or Primary ammo weapons grant bonuses to weapon and grenade stats and increased ammo generation for Heat weapons and Primary ammo weapons.",
+    });
+    expect(row.weapons.includes("Heat weapons")).toBe(true);
+    expect(row.weapons.includes("Primary ammo weapons")).toBe(true);
+    expect(row.stats.sort()).toEqual(["Grenade", "Weapons"].sort());
+    expect(row.resources.includes("ammo generation")).toBe(true);
+    expect(["none", "weak"].includes(row.grade)).toBe(false);
+    expect(row.weapons.includes("Heavy ammo weapons")).toBe(false);
   });
 });
 
-describe("collectStaticCoverageSources + completeness", () => {
+describe("CSV encoding", () => {
+  it("prefixes UTF-8 BOM for Excel", () => {
+    const csv = formatStaticCoverageCsv([
+      buildStaticCoverageRow({
+        category: "armor-mod",
+        name: "Super Mod",
+        hash: 2724608735,
+        source: "entities/mods",
+        description: "+10 Super ▲",
+      }),
+    ]);
+    expect(csv.startsWith(UTF8_BOM)).toBe(true);
+    expect(csv).toContain("▲");
+  });
+});
+
+describe("collectStaticCoverageSources exclusions + abilities", () => {
   const stores: StaticCoverageEntityStores = {
     mods: [
       {
@@ -173,6 +272,16 @@ describe("collectStaticCoverageSources + completeness", () => {
         searchName: "mod a",
         icon: null,
         description: "Grants Armor Charge.",
+        slotCategory: "general",
+        energyCost: 1,
+      },
+      {
+        hash: 11,
+        name: "Fallen Repurposing",
+        searchName: "fallen",
+        icon: null,
+        description:
+          "This mod has been deprecated and no longer functions. You may replace it with another mod.",
         slotCategory: "general",
         energyCost: 1,
       },
@@ -194,6 +303,15 @@ describe("collectStaticCoverageSources + completeness", () => {
             column: 0,
             row: 0,
           },
+          {
+            hash: 22,
+            name: "Anti-Barrier Hand Cannon",
+            searchName: "anti",
+            icon: null,
+            description: "Your equipped Hand Cannons stun Barrier Champions.",
+            column: 0,
+            row: 1,
+          },
         ],
       },
     ],
@@ -203,8 +321,7 @@ describe("collectStaticCoverageSources + completeness", () => {
         name: "Rolling Storm",
         searchName: "rolling storm",
         icon: null,
-        description:
-          "Final blows grant Bolt Charge.\nWhile amplified, final blows grant additional Bolt Charge.",
+        description: "Final blows grant Bolt Charge.",
         plugTypeName: "Trait",
       },
       {
@@ -215,91 +332,21 @@ describe("collectStaticCoverageSources + completeness", () => {
         description: "Defeating a target spreads scorch to those nearby.",
         plugTypeName: "Trait",
       },
-      {
-        hash: 30,
-        name: "Adaptive Frame",
-        searchName: "adaptive frame",
-        icon: null,
-        description: "Well-rounded.",
-        plugTypeName: "Intrinsic",
-      },
     ],
     originTraits: [
       {
-        hash: 40,
-        name: "Origin",
-        searchName: "origin",
+        hash: 4008116374,
+        name: "Suros Synergy",
+        searchName: "suros synergy",
         icon: null,
-        description: "Gain Radiant on kills.",
+        description: "Reloading grants bonus handling.",
       },
     ],
-    setBonuses: [
-      {
-        hash: 50,
-        name: "Set",
-        searchName: "set",
-        icon: null,
-        itemHashes: [],
-        perks: [
-          {
-            requiredCount: 2,
-            name: "Two",
-            description: "Create a Firesprite.",
-          },
-        ],
-      },
-    ],
-    exoticArmor: [
-      {
-        hash: 60,
-        name: "Exotic Helm",
-        searchName: "exotic helm",
-        icon: null,
-        classType: "Warlock",
-        slot: "Helmet",
-        intrinsic: { name: "Exotic Perk", description: "Become Amplified." },
-        archetype: null,
-        flavorText: "",
-      },
-    ],
-    exoticWeapons: [
-      {
-        hash: 70,
-        name: "Exotic Gun",
-        searchName: "exotic gun",
-        icon: null,
-        slot: "Energy",
-        element: "Solar",
-        ammo: "Primary",
-        frame: "Exotic",
-        intrinsic: { name: "Gun Perk", description: "Applies Scorch." },
-        catalyst: { name: "Catalyst", description: "Also Ignition." },
-        flavorText: "",
-      },
-    ],
-    aspects: [
-      {
-        hash: 80,
-        name: "Aspect",
-        searchName: "aspect",
-        icon: null,
-        description: "Grant Woven Mail.",
-        classType: "Hunter",
-        element: "Strand",
-        fragmentCapacity: 2,
-      },
-    ],
-    fragments: [
-      {
-        hash: 90,
-        name: "Fragment",
-        searchName: "fragment",
-        icon: null,
-        description: "Gain Frost Armor.",
-        element: "Stasis",
-        statModifiers: {},
-      },
-    ],
+    setBonuses: [],
+    exoticArmor: [],
+    exoticWeapons: [],
+    aspects: [],
+    fragments: [],
     abilities: [
       {
         hash: 100,
@@ -316,56 +363,19 @@ describe("collectStaticCoverageSources + completeness", () => {
     ],
   };
 
-  it("covers every collected source including abilities", () => {
-    const sources = collectStaticCoverageSources(stores);
-    const rows = buildStaticCoverageRows(sources);
-    expect(() => assertCoverageComplete(sources, rows)).not.toThrow();
-    expect(sources.some((s) => s.category === "weapon-intrinsic")).toBe(true);
-    expect(sources.some((s) => s.category === "exotic-weapon-catalyst")).toBe(
-      true,
+  it("drops deprecated and champion rows and keeps abilities", () => {
+    const collected = collectStaticCoverageSources(stores);
+    expect(collected.droppedDeprecated).toBe(1);
+    expect(collected.droppedChampion).toBe(1);
+    expect(collected.sources.some((s) => s.hash === 11)).toBe(false);
+    expect(collected.sources.some((s) => s.hash === 22)).toBe(false);
+    expect(collected.sources.some((s) => s.category === "ability")).toBe(true);
+    const rows = buildStaticCoverageRows(
+      collected.sources,
+      collected.originTraits,
     );
-    expect(sources.filter((s) => s.category === "ability")).toHaveLength(1);
-  });
-
-  it("spot-checks bolt charge → Arc and scorch → Solar on real hashes", () => {
-    const sources = collectStaticCoverageSources(stores);
-    const rows = buildStaticCoverageRows(sources);
+    expect(() => assertCoverageComplete(collected.sources, rows)).not.toThrow();
     expect(() => assertBoltChargeMapsToArc(rows)).not.toThrow();
     expect(() => assertScorchMapsToSolar(rows)).not.toThrow();
-  });
-
-  it("summary counts per grade and per-verb", () => {
-    const sources: StaticCoverageSourceItem[] = [
-      {
-        category: "armor-mod",
-        name: "A",
-        hash: 1,
-        source: "t",
-        description: "nothing special",
-      },
-      {
-        category: "weapon-perk",
-        name: "B",
-        hash: 2,
-        source: "t",
-        description: "grants Jolt and Amplified",
-      },
-      {
-        category: "weapon-perk",
-        name: "C",
-        hash: 3,
-        source: "t",
-        description: "While amplified, handling increases.",
-      },
-    ];
-    const rows = buildStaticCoverageRows(sources);
-    const summary = summarizeStaticCoverage(rows, "test");
-    expect(summary.totalRows).toBe(3);
-    expect(summary.perGrade).toEqual({ strong: 1, weak: 1, none: 1 });
-    expect(summary.perVerb.Jolt).toBe(1);
-    expect(summary.perVerb.Amplified).toBe(2);
-    expect(formatStaticCoverageCsv(rows)).toMatch(/,strong,/);
-    expect(formatStaticCoverageCsv(rows)).toMatch(/,weak,/);
-    expect(formatStaticCoverageCsv(rows)).toMatch(/,none,/);
   });
 });

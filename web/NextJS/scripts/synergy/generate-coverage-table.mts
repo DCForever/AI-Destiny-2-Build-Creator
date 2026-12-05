@@ -4,9 +4,6 @@
  * Default: read committed source-snapshot.json.gz (CI-friendly, no Bungie download).
  * With --from-entities: load web/NextJS/.cache/entities/<version>/* and refresh snapshot.
  *
- * Snapshot is gzipped so PR diffs stay under Node execSync default maxBuffer (1 MiB),
- * which the weakened-test / size scripts use when reading `git diff`.
- *
  * Usage (cwd = web/NextJS):
  *   npx tsx scripts/synergy/generate-coverage-table.mts
  *   npx tsx scripts/synergy/generate-coverage-table.mts --from-entities
@@ -115,7 +112,10 @@ function snapshotEqual(
 ): boolean {
   return (
     a.manifestVersion === b.manifestVersion &&
-    JSON.stringify(a.sources) === JSON.stringify(b.sources)
+    a.droppedDeprecated === b.droppedDeprecated &&
+    a.droppedChampion === b.droppedChampion &&
+    JSON.stringify(a.sources) === JSON.stringify(b.sources) &&
+    JSON.stringify(a.originTraits) === JSON.stringify(b.originTraits)
   );
 }
 
@@ -124,31 +124,42 @@ function normalizeNewlines(text: string): string {
 }
 
 async function main(): Promise<void> {
-  let sources;
+  let collected;
   let manifestVersion: string | null = null;
 
   if (fromEntities) {
     const loaded = await loadStoresFromEntities();
     manifestVersion = loaded.manifestVersion;
-    sources = collectStaticCoverageSources(loaded.stores);
+    collected = collectStaticCoverageSources(loaded.stores);
   } else {
     const snapshot = await loadSnapshot();
     manifestVersion = snapshot.manifestVersion;
-    sources = snapshot.sources;
+    collected = {
+      sources: snapshot.sources,
+      originTraits: snapshot.originTraits ?? [],
+      droppedDeprecated: snapshot.droppedDeprecated ?? 0,
+      droppedChampion: snapshot.droppedChampion ?? 0,
+    };
   }
 
-  const rows = buildStaticCoverageRows(sources);
-  assertCoverageComplete(sources, rows);
+  const rows = buildStaticCoverageRows(
+    collected.sources,
+    collected.originTraits,
+  );
+  assertCoverageComplete(collected.sources, rows);
   for (const row of rows) {
-    assertVerbsMapCleanly(row.verbsMatched);
+    assertVerbsMapCleanly(row.verbs);
   }
   assertBoltChargeMapsToArc(rows);
   assertScorchMapsToSolar(rows);
 
-  const summary = summarizeStaticCoverage(rows, manifestVersion);
+  const summary = summarizeStaticCoverage(rows, manifestVersion, {
+    droppedDeprecated: collected.droppedDeprecated,
+    droppedChampion: collected.droppedChampion,
+  });
   const csv = formatStaticCoverageCsv(rows);
   const md = formatStaticCoverageMarkdown(rows, summary);
-  const snapshot = buildSnapshot(sources, manifestVersion);
+  const snapshot = buildSnapshot(collected, manifestVersion);
   const snapGz = gzipSync(Buffer.from(`${JSON.stringify(snapshot)}\n`, "utf8"), {
     level: 9,
   });
@@ -177,7 +188,7 @@ async function main(): Promise<void> {
       process.exit(1);
     }
     console.log(
-      `OK: synergy coverage up to date (${summary.totalRows} rows; strong ${summary.perGrade.strong}, weak ${summary.perGrade.weak}, none ${summary.perGrade.none})`,
+      `OK: synergy coverage up to date (${summary.totalRows} rows; strong ${summary.perGrade.strong}, weak ${summary.perGrade.weak}, none ${summary.perGrade.none}; dropped deprecated ${summary.droppedDeprecated}, champion ${summary.droppedChampion})`,
     );
     return;
   }
@@ -196,8 +207,12 @@ async function main(): Promise<void> {
   console.log(
     `Summary: ${summary.totalRows} rows; strong ${summary.perGrade.strong}, weak ${summary.perGrade.weak}, none ${summary.perGrade.none}`,
   );
+  console.log(
+    `Dropped: deprecated ${summary.droppedDeprecated}, champion ${summary.droppedChampion}`,
+  );
   console.log("Per category:", summary.perCategory);
   console.log("Per grade:", summary.perGrade);
+  console.log("Per tag column:", summary.perTagColumn);
 }
 
 main().catch((err) => {
