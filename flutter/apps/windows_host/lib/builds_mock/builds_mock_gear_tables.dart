@@ -151,8 +151,8 @@ class BuildsMockArmorTable extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
-          SizedBox(
-            width: 72,
+          Expanded(
+            flex: 2,
             child: Text(
               row.slotLabel,
               maxLines: 1,
@@ -161,7 +161,7 @@ class BuildsMockArmorTable extends StatelessWidget {
             ),
           ),
           Expanded(
-            flex: 3,
+            flex: 4,
             child: Text(
               row.itemName,
               maxLines: 1,
@@ -174,7 +174,7 @@ class BuildsMockArmorTable extends StatelessWidget {
             ),
           ),
           Expanded(
-            flex: 2,
+            flex: 3,
             child: Text(
               row.setName,
               maxLines: 1,
@@ -191,8 +191,8 @@ class BuildsMockArmorTable extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11),
             ),
           ),
-          SizedBox(
-            width: 54,
+          Expanded(
+            flex: 2,
             child: _status(palette, row.status),
           ),
         ],
@@ -220,8 +220,8 @@ class BuildsMockWeaponTable extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Row(
               children: [
-                SizedBox(
-                  width: 72,
+                Expanded(
+                  flex: 2,
                   child: Text(
                     row.slotLabel,
                     maxLines: 1,
@@ -230,6 +230,7 @@ class BuildsMockWeaponTable extends StatelessWidget {
                   ),
                 ),
                 Expanded(
+                  flex: 4,
                   child: Text(
                     row.itemName,
                     maxLines: 1,
@@ -247,12 +248,18 @@ class BuildsMockWeaponTable extends StatelessWidget {
                   ),
                 ),
                 if (row.note.isNotEmpty)
-                  Text(
-                    row.note,
-                    style: neonMono(color: palette.muted, fontSize: 11),
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      row.note,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: neonMono(color: palette.muted, fontSize: 11),
+                    ),
                   ),
-                SizedBox(
-                  width: 54,
+                Expanded(
+                  flex: 2,
                   child: _status(palette, row.status),
                 ),
               ],
