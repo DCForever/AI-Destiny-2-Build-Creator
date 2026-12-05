@@ -120,7 +120,6 @@ void main() {
         ),
       );
 
-      expect(report.hasGaps, isTrue);
       expect(report.gaps, hasLength(1));
       final gap = report.gaps.single;
       expect(gap.kind, BuildGapKind.missingExotic);
@@ -129,11 +128,11 @@ void main() {
       expect(gap.summary, contains('missing exotic Ophidian Aspect'));
       expect(gap.summary, contains('may be pullable from Collections'));
       expect(gap.summary, isNot(contains('instance')));
-      expect(report.bestOwned, isNotNull);
-      expect(report.bestOwned!.combination, isNotNull);
+      final best = report.bestOwned;
+      expect(best?.combination?.pieces, hasLength(5));
       // Softened search drops the exotic lock and still finds a kit.
       expect(
-        report.bestOwned!.combination!.pieces.any((p) => p.isExotic),
+        best!.combination!.pieces.any((p) => p.isExotic),
         isFalse,
       );
     });
@@ -183,7 +182,7 @@ void main() {
         ),
       );
 
-      expect(report.hasGaps, isTrue);
+      expect(report.gaps.map((g) => g.kind), [BuildGapKind.missingSetPieces]);
       final setGaps =
           report.gaps.where((g) => g.kind == BuildGapKind.missingSetPieces);
       expect(setGaps, hasLength(1));
@@ -238,7 +237,7 @@ void main() {
         ),
       );
 
-      expect(report.hasGaps, isTrue);
+      expect(report.gaps.length, 1);
       final statGaps =
           report.gaps.where((g) => g.kind == BuildGapKind.statShortfall);
       expect(statGaps, hasLength(1));
@@ -272,18 +271,18 @@ void main() {
           lockedExoticName: 'Fake Exotic',
         ),
       );
-      expect(report.hasGaps, isTrue);
+      expect(report.gaps.single.kind, BuildGapKind.missingExotic);
       final json = report.toJson();
       final encoded = json.toString();
       expect(encoded.contains('instanceId'), isFalse);
       expect(encoded.contains('leg-helmet'), isFalse);
       final best = json['bestOwned'] as Map<String, Object?>;
       final pieces = best['pieces'] as List<Object?>;
-      expect(pieces, isNotEmpty);
+      expect(pieces.length, 5);
       final first = pieces.first! as Map<String, Object?>;
       expect(first.containsKey('instanceId'), isFalse);
-      expect(first.containsKey('slot'), isTrue);
-      expect(first.containsKey('itemHash'), isTrue);
+      expect(first['slot'], 'helmet');
+      expect(first['itemHash'], isA<int>());
     });
   });
 }
