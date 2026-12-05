@@ -9,8 +9,11 @@ Daniel review surface (updated 2026-12-05 round 3): every offline entity-store d
 | Table (CSV, UTF-8 BOM at byte 0) | [`coverage-table.csv`](./coverage-table.csv) — full per-item rows |
 | Summary (Markdown, UTF-8) | [`coverage-table.md`](./coverage-table.md) — counts only |
 | Source snapshot (CI input) | [`source-snapshot.json.gz`](./source-snapshot.json.gz) |
+| Build loops (911 per-video) | [`build-loops.json`](./build-loops.json) — projected from local JSONL |
+| Flutter bundle (byte-identical) | `flutter/apps/windows_host/assets/synergy/` |
 | Tag vocabulary | `web/NextJS/src/lib/synergies/staticCoverageTags.ts` |
-| Generator | `web/NextJS/scripts/synergy/generate-coverage-table.mts` |
+| Coverage generator | `web/NextJS/scripts/synergy/generate-coverage-table.mts` |
+| Build-loops projector | `scripts/synergy/project-build-loops.mjs` |
 
 ## Tag columns (deterministic, word-boundary, case-insensitive aliases)
 
@@ -56,4 +59,23 @@ armor-mod, artifact-perk, weapon-perk (includes barrels/mags/sights), weapon-int
 # cwd = web/NextJS, after entity cache exists
 npx tsx scripts/synergy/generate-coverage-table.mts --from-entities
 npx tsx scripts/synergy/generate-coverage-table.mts --check
+```
+
+## Build loops
+
+Canonical JSON is produced from out-of-repo JSONL (`loops-v2.3.jsonl` +
+`loops-recovered.jsonl`) by `scripts/synergy/project-build-loops.mjs`.
+Quoted kind is higher trust than inferred. After regenerating, copy into the
+Flutter asset folder so domain sync tests stay green:
+
+```bash
+node scripts/synergy/project-build-loops.mjs \
+  --source "loopjob v2.3 + recovered (local gemma-4-12b-qat), generated 2026-11-14..18" \
+  --out docs/synergy/build-loops.json \
+  /path/to/loops-v2.3.jsonl \
+  /path/to/loops-recovered.jsonl
+cp docs/synergy/build-loops.json \
+  flutter/apps/windows_host/assets/synergy/build-loops.json
+cp docs/synergy/coverage-table.csv \
+  flutter/apps/windows_host/assets/synergy/coverage-table.csv
 ```
