@@ -46,6 +46,17 @@ Evidence produced in `$EVIDENCE`:
 - `verify_audit.jsonl` — every intercepted `BungieHttpTransport` call with `network_sent: false` (reads: `GetMembershipsForCurrentUser`, `GetProfile`; intercepted dry-run writes: `TransferItem` for vault items `9000000000000001` and `9000000000000007`, plus `EquipItems` for all 8 planned item instance IDs).
 - `apply-dry-run_report.json` — UI text before/after, intercepted write list, `network_sent_count == 0`, `blocked_bungie_http_count == 0`, and `mutated_data_files == []`.
 
+## Apply planner/executor replay (standing check)
+
+For the Nov 23 Warlock failure classes (PRs 69–74), run the mocked standing replay (no Bungie network) as the standard Apply check:
+
+```bash
+cd flutter/packages/app
+dart test test/apply_nov23_warlock_replay_test.dart
+```
+
+See the **Apply planner/executor replay** section in [`../SKILL.md`](../SKILL.md) for the 8 scenario assertions and write-surface negative check. This does **not** replace the UI dry-run journey above; it proves planner/executor outcomes against mocked inventory + manifest.
+
 ## Gotchas
 
 - **No built-in UI dry-run mode in production:** `applyToCharacter` (`flutter/packages/app/lib/src/equip/apply_to_character.dart`) has no dry-run flag or preview dialog — clicking **Apply to character** in production immediately sends live `TransferItem` and `EquipItems` POSTs. Dry-run safety here is enforced at the existing production network boundary (`BungieHttpTransport` injected into `HostBootstrap.open` in `lib/main_verify.dart`) plus a fail-closed `HttpOverrides.global` that rejects any non-loopback socket. Never run this journey against `lib/main.dart` or `lib/main_mcp.dart` with real OAuth credentials.

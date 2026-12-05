@@ -149,6 +149,29 @@ sudo apt-get update && sudo apt-get install -y \
 
 *(Note: package installation was verified on this cloud VM; exact distro package names are unverified on other Linux targets until run there.)*
 
+## Apply planner/executor replay (standing check)
+
+Standing verification for Daniel’s Nov 23, 2026 Warlock Apply failure classes (fixes in PRs 69–74). This is a **mocked** Dart unit replay — no Bungie network, OAuth, or live writes. Use it as the standard Apply planner/executor check before asking anyone to re-test Apply by hand.
+
+```bash
+cd flutter/packages/app
+dart test test/apply_nov23_warlock_replay_test.dart
+```
+
+What it covers (each scenario asserts pass/fail against the mocked inventory + manifest):
+
+1. Vault / full character bucket — make-room eviction of an unlocked unequipped item then equip; locked-full bucket reports `Character slot full; no unlocked item to move` (not “tried to free a slot”).
+2. Subclass plugs (Nova Warp, Empowering Rift, Chaos Accelerant, Feed the Void) accepted via plug-set allow lists — not `Does not fit`.
+3. Fragments (Echo of Harvest, Echo of Undermining) find sockets from target aspect `fragmentCapacity`.
+4. Armor energy — Empty Mod Socket outgoing cost is 0 (no `Armor energy cost unknown`); genuine over-budget mods report `Not enough armor energy`.
+5. Stat/tuning mods (`+Class / -Melee`) resolve to the tuning socket.
+6. Cosmetics — Cruelty Song planned once; locked Electro-Brass → `Not unlocked`; unlocked ornament inserts.
+7. Already-desired plugs → `Already set` with zero `InsertSocketPlugFree` calls.
+8. Exotic labels format once (`Exotic weapon`, `Stay Frosty (Exotic weapon)`) — never stacked suffixes.
+9. Negative write-surface assert — planned/executed kinds are only transfer / equip / equipItems / insertSocketPlugFree (no dismantle/delete).
+
+Pair with the UI dry-run journey (`drive.sh --journey apply-dry-run`) when you need end-to-end evidence that the host boundary also sends zero live Bungie writes. The replay above is the standing **planner/executor** proof for the Nov 23 failure classes.
+
 ## Feature Map
 
 See [`features/README.md`](features/README.md) for per-feature user flows, widget keys, and known gotchas.
