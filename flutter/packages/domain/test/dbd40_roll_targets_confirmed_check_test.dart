@@ -158,24 +158,35 @@ void main() {
       File('lib/src/evaluators/roll_target_score.dart'),
       File('lib/src/models/roll_target.dart'),
     ];
-    for (final f in roots) {
-      expect(f.existsSync(), isTrue, reason: 'missing ${f.path}');
-    }
+    expect(roots, hasLength(2));
+
+    final scoreSrc = roots[0].readAsStringSync();
+    final modelSrc = roots[1].readAsStringSync();
+    // Prove we scanned the real roll-target sources (not empty / wrong paths).
+    expect(scoreSrc.contains('rankOwnedAgainstTarget'), isTrue);
+    expect(scoreSrc.contains('scoreInstanceAgainstTarget'), isTrue);
+    expect(modelSrc.contains('class WeaponRollTarget'), isTrue);
+    expect(modelSrc.contains('preferredPlugHashes'), isTrue);
+    expect(scoreSrc.length, greaterThan(500));
+    expect(modelSrc.length, greaterThan(200));
+
     final violations = <String>[];
-    for (final f in roots) {
-      final text = f.readAsStringSync();
+    for (final entry in [
+      MapEntry(roots[0].path, scoreSrc),
+      MapEntry(roots[1].path, modelSrc),
+    ]) {
       for (final pattern in banned) {
-        if (text.contains(pattern)) {
-          violations.add('${f.path}: contains "$pattern"');
+        // Negative: each banned write/equip/network symbol must be absent.
+        expect(
+          entry.value.contains(pattern),
+          isFalse,
+          reason: '${entry.key} must not contain "$pattern"',
+        );
+        if (entry.value.contains(pattern)) {
+          violations.add('${entry.key}: contains "$pattern"');
         }
       }
     }
-    expect(
-      violations,
-      isEmpty,
-      reason:
-          'Roll-target domain must never equip/move/call Bungie:\n'
-          '${violations.join('\n')}',
-    );
+    expect(violations, isEmpty);
   });
 }

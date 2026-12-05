@@ -129,24 +129,35 @@ void main() {
       File('lib/src/roll_target_use_cases.dart'),
       File('../db/lib/src/repos/roll_target_repository.dart'),
     ];
-    for (final f in roots) {
-      expect(f.existsSync(), isTrue, reason: 'missing ${f.path}');
-    }
+    expect(roots, hasLength(2));
+
+    final useCasesSrc = roots[0].readAsStringSync();
+    final repoSrc = roots[1].readAsStringSync();
+    // Prove we scanned the real roll-target use-case + Drift repo sources.
+    expect(useCasesSrc.contains('rankOwnedForRollTarget'), isTrue);
+    expect(useCasesSrc.contains('createWeaponRollTarget'), isTrue);
+    expect(repoSrc.contains('createRollTarget'), isTrue);
+    expect(repoSrc.contains('WeaponRollTargetsCompanion'), isTrue);
+    expect(useCasesSrc.length, greaterThan(400));
+    expect(repoSrc.length, greaterThan(400));
+
     final violations = <String>[];
-    for (final f in roots) {
-      final text = f.readAsStringSync();
+    for (final entry in [
+      MapEntry(roots[0].path, useCasesSrc),
+      MapEntry(roots[1].path, repoSrc),
+    ]) {
       for (final pattern in banned) {
-        if (text.contains(pattern)) {
-          violations.add('${f.path}: contains "$pattern"');
+        // Negative: each banned write/equip/network symbol must be absent.
+        expect(
+          entry.value.contains(pattern),
+          isFalse,
+          reason: '${entry.key} must not contain "$pattern"',
+        );
+        if (entry.value.contains(pattern)) {
+          violations.add('${entry.key}: contains "$pattern"');
         }
       }
     }
-    expect(
-      violations,
-      isEmpty,
-      reason:
-          'Roll-target app/db must never equip/move/call Bungie:\n'
-          '${violations.join('\n')}',
-    );
+    expect(violations, isEmpty);
   });
 }
