@@ -11,9 +11,11 @@ import {
   isCiGatePath,
   isExcludedFromProduction,
   isMarkdownProsePath,
+  isNonMarkdownToMarkdownMove,
   isRootCursorSkillsPath,
   isSkillOrMarkdownProsePath,
   measureSizeRisk,
+  parseNumstatRenamePath,
   resolveBase,
   stripCiGateHunks,
   stripMarkdownProseHunks,
@@ -607,6 +609,87 @@ ok("skill md MemoryTokenStore sets nothing", () => {
     throw new Error(
       `skill md MemoryTokenStore must set nothing: ${JSON.stringify(r)}`,
     );
+  }
+});
+
+ok("rename lib→skill md (no write tokens) sets deletes + reviewRequired", () => {
+  // (a) R100\tlib/foo.dart\t.cursor/skills/foo.md — hide-in-prose move.
+  const oldPath = "lib/foo.dart";
+  const newPath = ".cursor/skills/foo.md";
+  if (!isNonMarkdownToMarkdownMove(oldPath, newPath)) {
+    throw new Error("non-md→skill-md must be detected as hide-in-prose move");
+  }
+  const parsed = parseNumstatRenamePath(`${oldPath} => ${newPath}`);
+  if (!parsed || parsed[0] !== oldPath || parsed[1] !== newPath) {
+    throw new Error(`parseNumstatRenamePath failed: ${JSON.stringify(parsed)}`);
+  }
+  const brace = parseNumstatRenamePath("lib/{foo.dart => bar.md}");
+  if (!brace || brace[0] !== "lib/foo.dart" || brace[1] !== "lib/bar.md") {
+    throw new Error(`brace rename parse failed: ${JSON.stringify(brace)}`);
+  }
+  const r = measureSizeRisk({
+    numstat: `0\t0\t${oldPath} => ${newPath}`,
+    nameStatus: `R100\t${oldPath}\t${newPath}`,
+    prodPatch: "", // no write tokens
+    testPatch: "",
+    allPaths: [oldPath, newPath],
+  });
+  if (r.added !== 0) {
+    throw new Error(`hide-in-prose rename must not count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("deletes")) {
+    throw new Error(`R100 lib→skill md must set deletes: ${JSON.stringify(r)}`);
+  }
+  if (!r.reviewRequired) {
+    throw new Error(`R100 lib→skill md must set reviewRequired: ${JSON.stringify(r)}`);
+  }
+  // Negative: no dest-write without write tokens.
+  if (r.flags.includes("dest-write")) {
+    throw new Error(`tokenless rename must not set dest-write: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("rename lib→docs md (no write tokens) sets deletes + reviewRequired", () => {
+  // (b) R100\tlib/foo.dart\tdocs/foo.md
+  const oldPath = "lib/foo.dart";
+  const newPath = "docs/foo.md";
+  const r = measureSizeRisk({
+    numstat: `0\t0\t${oldPath} => ${newPath}`,
+    nameStatus: `R100\t${oldPath}\t${newPath}`,
+    prodPatch: "",
+    testPatch: "",
+    allPaths: [oldPath, newPath],
+  });
+  if (r.added !== 0) {
+    throw new Error(`lib→docs md must not count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("deletes")) {
+    throw new Error(`R100 lib→docs md must set deletes: ${JSON.stringify(r)}`);
+  }
+  if (!r.reviewRequired) {
+    throw new Error(`R100 lib→docs md must set reviewRequired: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("md→md rename sets no deletes (negative control)", () => {
+  // R100\tdocs/a.md\tdocs/b.md — prose-to-prose is not a hidden code delete.
+  const oldPath = "docs/a.md";
+  const newPath = "docs/b.md";
+  if (isNonMarkdownToMarkdownMove(oldPath, newPath)) {
+    throw new Error("md→md must not be treated as non-md→md move");
+  }
+  const r = measureSizeRisk({
+    numstat: `0\t0\t${oldPath} => ${newPath}`,
+    nameStatus: `R100\t${oldPath}\t${newPath}`,
+    prodPatch: "",
+    testPatch: "",
+    allPaths: [oldPath, newPath],
+  });
+  if (r.flags.includes("deletes")) {
+    throw new Error(`md→md rename must set no deletes: ${JSON.stringify(r)}`);
+  }
+  if (r.reviewRequired) {
+    throw new Error(`md→md rename must not require review: ${JSON.stringify(r)}`);
   }
 });
 

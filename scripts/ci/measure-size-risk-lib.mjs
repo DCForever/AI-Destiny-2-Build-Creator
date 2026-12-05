@@ -163,6 +163,29 @@ export const DELETE_API_RE = /\.(delete|deleteSync|rename|renameSync)\s*\(/;
 export const AUTH_SECRETS_RE =
   /CLIENT_SECRET|SESSION_SECRET|Bearer\s|refresh[_-]?token|access[_-]?token|(?<![A-Za-z])token[_-]?store\b|api[_-]?key/i;
 
+/**
+ * Parse a git numstat rename path into [oldPath, newPath].
+ * Supports `old => new` and brace form `prefix{old => new}suffix`.
+ * @returns {[string, string]|null}
+ */
+export function parseNumstatRenamePath(pathField) {
+  if (!pathField) return null;
+  const brace = pathField.match(/^(.*)\{(.+?)\s*=>\s*(.+?)\}(.*)$/);
+  if (brace) {
+    const [, pre, from, to, post] = brace;
+    return [`${pre}${from.trim()}${post}`, `${pre}${to.trim()}${post}`];
+  }
+  const plain = pathField.match(/^(.+?)\s*=>\s*(.+)$/);
+  if (plain) return [plain[1].trim(), plain[2].trim()];
+  return null;
+}
+
+/** Non-md → .md rename/move hides code in prose — treat as a delete. */
+export function isNonMarkdownToMarkdownMove(oldPath, newPath) {
+  if (!oldPath || !newPath) return false;
+  return !isMarkdownProsePath(oldPath) && isMarkdownProsePath(newPath);
+}
+
 export function measureSizeRisk(input) {
   let added = 0;
   let deleted = 0;
@@ -171,19 +194,39 @@ export function measureSizeRisk(input) {
   for (const line of input.numstat.split("\n")) {
     if (!line.trim()) continue;
     const [a, d, path] = line.split("\t");
+    const rename = parseNumstatRenamePath(path);
+    if (rename && isNonMarkdownToMarkdownMove(rename[0], rename[1])) {
+      // Moving code into a .md path must still set deletes via gone.
+      gone.push(rename[0]);
+    }
     if (isExcludedFromProduction(path)) continue;
+    // For plain `old => new.md`, path ends in .md so ADDED stays 0; still
+    // record the move for review via gone above.
+    if (rename) {
+      const [, newPath] = rename;
+      if (isExcludedFromProduction(newPath)) continue;
+    }
     prod.push(path);
     if (a !== "-") added += Number.parseInt(a, 10) || 0;
     if (d !== "-") deleted += Number.parseInt(d, 10) || 0;
   }
   // Non-markdown deletes always set deletes — do not filter through
   // isExcludedFromProduction (skill scripts / docs non-md must still flag).
+  // Renames into .md (R###\told\tnew.md) also land in gone.
   for (const line of input.nameStatus.split("\n")) {
     if (!line.trim()) continue;
     const [status, ...rest] = line.split("\t");
-    const path = rest[rest.length - 1];
-    if (status.startsWith("D") && !isMarkdownProsePath(path)) {
-      gone.push(path);
+    if (status.startsWith("D")) {
+      const path = rest[rest.length - 1];
+      if (!isMarkdownProsePath(path)) gone.push(path);
+      continue;
+    }
+    if (/^R\d*/.test(status) && rest.length >= 2) {
+      const oldPath = rest[0];
+      const newPath = rest[rest.length - 1];
+      if (isNonMarkdownToMarkdownMove(oldPath, newPath)) {
+        gone.push(oldPath);
+      }
     }
   }
 
