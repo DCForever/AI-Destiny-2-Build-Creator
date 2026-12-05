@@ -88,6 +88,7 @@ export 'src/evaluators/optimizer_pipeline.dart';
 // Creator-loadout optimizer benchmark (pure score + synthetic pool; DBD-35)
 export 'src/benchmark/creator_benchmark.dart';
 export 'src/benchmark/creator_benchmark_pool.dart';
+export 'src/benchmark/creator_benchmark_real_inventory.dart';
 export 'src/benchmark/creator_benchmark_types.dart';
 
 

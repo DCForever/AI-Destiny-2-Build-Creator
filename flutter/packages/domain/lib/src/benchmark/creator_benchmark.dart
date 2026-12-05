@@ -1,143 +1,128 @@
 /// Pure creator-loadout optimizer benchmark runner (DBD-35).
 library;
 
-import '../evaluators/optimizer_constraints.dart';
 import '../evaluators/optimizer_pipeline.dart';
-import '../evaluators/optimizer_score.dart';
+import '../fill_in/candidates_from_dim_armor.dart';
+import '../fill_in/fill_in_inventory.dart';
 import '../models/equipment.dart';
 import '../models/optimizer.dart';
 import '../models/soft_stats.dart';
+import 'creator_benchmark_oracle.dart';
 import 'creator_benchmark_pool.dart';
 import 'creator_benchmark_types.dart';
 
+export 'creator_benchmark_oracle.dart';
 export 'creator_benchmark_parse.dart';
 export 'creator_benchmark_report.dart';
 
-/// Measured baseline floor for the synthetic-pool standard ranking mode.
-///
-/// Measured baseline on the checked-in S27/S28 snapshot: **100%** (613/613)
-/// under `ArmorOptimizeRankingMode.standard`. Floor is slightly below that so
-/// a single intentional scoring tweak does not brick CI; regressions still fail.
-const double kCreatorBenchmarkPassRateFloor = 0.98;
-
-bool _comboMeetsSetGoals(
-  ArmorCombination combo,
-  List<SetBonusCoverageGoal> goals,
-) {
-  final pieces = [
-    for (final p in combo.pieces)
-      CandidatePiece(
-        slot: p.slot,
-        itemHash: p.itemHash,
-        instanceId: p.instanceId,
-        isExotic: p.isExotic,
-        setBonusKey: p.setBonusKey,
-        statValues: p.statValues,
-      ),
-  ];
-  return satisfiesSetBonusGoals(pieces, goals);
-}
-
-bool _comboMeetsConstraints(
-  ArmorCombination combo,
-  Map<ArmorStatName, int> mins,
-) {
-  if (mins.isEmpty) return true;
-  return meetsSoftThresholds(combo.estimatedStats, mins);
-}
-
-/// Score one optimizer response against a creator target.
-CreatorBenchmarkBuildScore scoreCreatorBuild({
-  required CreatorBenchmarkTarget target,
-  required ArmorOptimizeResponse response,
+/// Shrink real inventory for an exact bounded oracle (oversize → skipped).
+List<CandidatePiece> filterPoolForBoundedOracle({
   required List<CandidatePiece> pool,
+  required CreatorBenchmarkTarget target,
 }) {
-  final notes = <String>[];
-  if (response.combinations.isEmpty) {
-    final code = response.emptyReason?.code.wireName;
-    notes.add('empty combinations${code != null ? " ($code)" : ""}');
-    return CreatorBenchmarkBuildScore(
-      dimId: target.dimId,
-      name: target.name,
-      season: target.season,
-      exoticMet: target.hasExotic ? false : null,
-      setBonusMet: false,
-      statConstraintsMet: target.hasStatConstraints ? false : null,
-      topPriorityMet: target.statPriorities.isEmpty ? null : false,
-      passed: false,
-      emptyReasonCode: code,
-      notes: notes,
-    );
+  final neededSets = {
+    for (final g in target.setGoals) g.setBonusKey.trim().toLowerCase(),
+  };
+  final primary =
+      target.statPriorities.isEmpty ? null : target.statPriorities.first;
+
+  final kept = <CandidatePiece>[];
+  final fillersBySlot = <EquipmentSlot, List<CandidatePiece>>{
+    for (final s in EquipmentSlot.armorSlots) s: <CandidatePiece>[],
+  };
+
+  for (final p in pool) {
+    if (target.exoticArmorHash != null &&
+        p.isExotic &&
+        p.itemHash != target.exoticArmorHash) {
+      continue;
+    }
+    if (target.exoticArmorHash != null &&
+        target.exoticSlot != null &&
+        p.slot == target.exoticSlot &&
+        p.isExotic &&
+        p.itemHash != target.exoticArmorHash) {
+      continue;
+    }
+
+    final key = p.setBonusKey?.trim().toLowerCase();
+    final contributes =
+        !p.isExotic && key != null && neededSets.contains(key);
+    final isLockedExotic = target.exoticArmorHash != null &&
+        p.itemHash == target.exoticArmorHash;
+
+    if (isLockedExotic || contributes) {
+      kept.add(p);
+      continue;
+    }
+    if (p.isExotic) continue;
+    fillersBySlot[p.slot]?.add(p);
   }
 
-  final top = response.combinations.first;
-  final exoticMet = target.hasExotic
-      ? top.pieces.any((p) => p.itemHash == target.exoticArmorHash)
-      : null;
-  final setMet = _comboMeetsSetGoals(top, target.setGoals);
-  final consMet = target.hasStatConstraints
-      ? _comboMeetsConstraints(top, target.statConstraints)
-      : null;
-
-  bool? topPriorityMet;
-  if (target.statPriorities.isNotEmpty) {
-    final pri = target.statPriorities.first;
-    final topVal = top.estimatedStats[pri] ?? 0;
-    var best = topVal;
-    for (final c in response.combinations) {
-      final v = c.estimatedStats[pri] ?? 0;
-      if (v > best) best = v;
+  const fillerCap = 4;
+  for (final slot in EquipmentSlot.armorSlots) {
+    final fillers = fillersBySlot[slot]!;
+    if (primary != null) {
+      fillers.sort(
+        (a, b) => (b.statValues[primary] ?? 0)
+            .compareTo(a.statValues[primary] ?? 0),
+      );
     }
-    topPriorityMet = topVal >= best;
-    if (topPriorityMet != true) {
-      notes.add('top priority $pri: got $topVal bestReturned $best');
-    }
+    kept.addAll(fillers.take(fillerCap));
   }
-
-  if (exoticMet == false) notes.add('exotic hash not in top kit');
-  if (!setMet) notes.add('set goals unmet in top kit');
-  if (consMet == false) notes.add('statConstraints unmet in top kit');
-
-  final passed = (exoticMet ?? true) &&
-      setMet &&
-      (consMet ?? true) &&
-      (topPriorityMet ?? true);
-
-  return CreatorBenchmarkBuildScore(
-    dimId: target.dimId,
-    name: target.name,
-    season: target.season,
-    exoticMet: exoticMet,
-    setBonusMet: setMet,
-    statConstraintsMet: consMet,
-    topPriorityMet: topPriorityMet,
-    passed: passed,
-    emptyReasonCode: response.emptyReason?.code.wireName,
-    notes: notes,
-    satisfyingKitPresent: pool.isNotEmpty,
-  );
+  return kept;
 }
 
-/// Run the offline benchmark for [targets] under [rankingMode].
+List<ArmorStatName> _prioritiesForMode(
+  CreatorBenchmarkTarget target, {
+  required bool weakenReversed,
+}) {
+  if (!weakenReversed || target.statPriorities.isEmpty) {
+    return target.statPriorities;
+  }
+  return target.statPriorities.reversed.toList();
+}
+
+/// Run the offline graded benchmark.
+///
+/// [inventoryCandidates] when non-null uses that shared Warlock pool (real DIM
+/// CSV path). Otherwise each target gets a synthetic near-miss pool.
+/// [weakenReversedPriorities] is test-only: ranks with reversed priorities.
 CreatorBenchmarkReport runCreatorBenchmark({
   required List<CreatorBenchmarkTarget> targets,
   ArmorOptimizeRankingMode rankingMode = ArmorOptimizeRankingMode.standard,
-  double baselineFloor = kCreatorBenchmarkPassRateFloor,
+  double baselineFloor = kCreatorBenchmarkMeanScoreFloor,
   int maxResults = 25,
+  List<CandidatePiece>? inventoryCandidates,
+  bool weakenReversedPriorities = false,
+  bool includeSynergyColumn = true,
 }) {
   final scores = <CreatorBenchmarkBuildScore>[];
+  var oracleSkipped = 0;
+
   for (final target in targets) {
-    final pool = syntheticPoolForCreatorTarget(target);
+    // Synthetic: near-miss pool. Real inventory: same hard-constraint slice
+    // for optimize + oracle so top-1 comparisons stay exact under the cap.
+    final pool = inventoryCandidates != null
+        ? filterPoolForBoundedOracle(
+            pool: inventoryCandidates,
+            target: target,
+          )
+        : syntheticPoolForCreatorTarget(target);
+
+    // Weakened mode only corrupts optimizer ranking; oracle keeps true intent.
+    final optPriorities = _prioritiesForMode(
+      target,
+      weakenReversed: weakenReversedPriorities,
+    );
     final thresholds =
         target.hasStatConstraints ? target.statConstraints : null;
+
     final response = optimizeArmorCore(
       ArmorOptimizeRequest(
         candidates: pool,
-        constraints: KitConstraints(
-          lockedExoticItemHash: target.exoticArmorHash,
-          setBonusGoals: target.setGoals,
-        ),
-        statPriorities: target.statPriorities,
+        constraints: constraintsForCreatorTarget(target),
+        statPriorities: optPriorities,
         statThresholds: thresholds,
         requireThresholds: target.hasStatConstraints,
         rankingMode: rankingMode,
@@ -145,39 +130,104 @@ CreatorBenchmarkReport runCreatorBenchmark({
         classType: GuardianClass.warlock.wireName,
       ),
     );
+
+    final oracle = oracleRankKits(candidates: pool, target: target);
+    if (oracle == null) oracleSkipped += 1;
+
     scores.add(
-      scoreCreatorBuild(target: target, response: response, pool: pool),
+      scoreCreatorBuildGraded(
+        target: target,
+        response: response,
+        pool: pool,
+        oracleRanked: oracle,
+        maxResults: maxResults,
+      ),
     );
   }
 
-  final total = scores.length;
-  final passed = scores.where((s) => s.passed).length;
-  final exoticApplicable = scores.where((s) => s.exoticMet != null).toList();
-  final exoticOk = exoticApplicable.where((s) => s.exoticMet == true).length;
-  final setOk = scores.where((s) => s.setBonusMet).length;
-  final consApplicable =
-      scores.where((s) => s.statConstraintsMet != null).toList();
-  final consOk =
-      consApplicable.where((s) => s.statConstraintsMet == true).length;
-  final priApplicable = scores.where((s) => s.topPriorityMet != null).toList();
-  final priOk = priApplicable.where((s) => s.topPriorityMet == true).length;
+  double? synergyMean;
+  if (includeSynergyColumn &&
+      rankingMode == ArmorOptimizeRankingMode.standard &&
+      !weakenReversedPriorities &&
+      inventoryCandidates == null) {
+    // Until PR C, synergy ranking == standard; report same mean for the column.
+    synergyMean = _mean(scores.map((s) => s.gradedScore));
+  }
 
-  double rate(int ok, int n) => n == 0 ? 1.0 : ok / n;
+  return _aggregate(
+    rankingMode: rankingMode,
+    baselineFloor: baselineFloor,
+    scores: scores,
+    synergyMeanScore: synergyMean,
+    oracleSkipped: oracleSkipped,
+  );
+}
+
+double _mean(Iterable<double> xs) {
+  final list = xs.toList();
+  if (list.isEmpty) return 0;
+  return list.reduce((a, b) => a + b) / list.length;
+}
+
+double _percentile(List<double> sortedAsc, double p) {
+  if (sortedAsc.isEmpty) return 0;
+  final idx = ((sortedAsc.length - 1) * p).floor();
+  return sortedAsc[idx.clamp(0, sortedAsc.length - 1)];
+}
+
+CreatorBenchmarkReport _aggregate({
+  required ArmorOptimizeRankingMode rankingMode,
+  required double baselineFloor,
+  required List<CreatorBenchmarkBuildScore> scores,
+  double? synergyMeanScore,
+  int oracleSkipped = 0,
+}) {
+  final graded = [for (final s in scores) s.gradedScore]..sort();
+  final mean = _mean(graded);
+  final median = _percentile(graded, 0.5);
+  final p10 = _percentile(graded, 0.1);
+  final scored = [
+    for (final s in scores)
+      if (!s.notes.contains('oracle_skipped')) s,
+  ];
+  final top1 = scored.where((s) => s.top1EqualsOracle).length;
+  final ranks = [
+    for (final s in scored)
+      if (s.oracleRank != null) s.oracleRank!.toDouble(),
+  ];
+  final worst = List<CreatorBenchmarkBuildScore>.from(scored)
+    ..sort((a, b) => a.gradedScore.compareTo(b.gradedScore));
+  final worst20 = worst.take(20).toList();
+  final bugs = scores.where((s) => s.isLikelyBug).toList();
+  final alwaysSat =
+      scored.isNotEmpty && scored.every((s) => s.oracleSatisfiable);
 
   return CreatorBenchmarkReport(
     rankingMode: rankingMode,
     baselineFloor: baselineFloor,
-    total: total,
-    passed: passed,
-    exoticRate: rate(exoticOk, exoticApplicable.length),
-    setBonusRate: rate(setOk, total),
-    statConstraintsRate:
-        consApplicable.isEmpty ? null : rate(consOk, consApplicable.length),
-    topPriorityRate:
-        priApplicable.isEmpty ? null : rate(priOk, priApplicable.length),
-    passRate: rate(passed, total),
+    total: scores.length,
+    meanScore: mean,
+    medianScore: median,
+    p10Score: p10,
+    top1MatchRate: scored.isEmpty ? 0.0 : top1 / scored.length,
+    meanOracleRank: ranks.isEmpty ? null : _mean(ranks),
+    oracleAlwaysSatisfiable: alwaysSat && oracleSkipped == 0,
+    oracleSkipped: oracleSkipped,
     scores: scores,
-    failures: scores.where((s) => !s.passed).toList(),
-    bugs: scores.where((s) => s.isLikelyBug).toList(),
+    worst: worst20,
+    bugs: bugs,
+    synergyMeanScore: synergyMeanScore,
+  );
+}
+
+/// Map Fill-In DIM armor rows → optimizer candidates with set keys.
+List<CandidatePiece> warlockCandidatesFromDimInventory({
+  required List<FillInInventoryItem> items,
+  required Map<int, String> setBonusKeyByItemHash,
+}) {
+  return candidatesFromDimArmorItems(
+    items: items,
+    guardianClass: GuardianClass.warlock,
+    setBonusKeyByItemHash: setBonusKeyByItemHash,
   );
 }

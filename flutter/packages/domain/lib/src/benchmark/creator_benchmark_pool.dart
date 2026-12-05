@@ -1,8 +1,5 @@
-/// Deterministic synthetic Warlock armor pool for the creator benchmark.
-///
-/// No checked-in realistic inventory fixture covers the full S27/S28 exotic +
-/// set surface area, so each target gets a seeded pool that always includes a
-/// satisfying kit (locked exotic when present + set-goal pieces) plus decoys.
+/// Deterministic synthetic Warlock near-miss pool (DBD-35).
+/// Satisfying kit + decoys; ~3–4 pieces/slot for CI-friendly oracles.
 library;
 
 import '../models/equipment.dart';
@@ -10,7 +7,6 @@ import '../models/optimizer.dart';
 import '../models/soft_stats.dart';
 import 'creator_benchmark_types.dart';
 
-/// Tiny deterministic LCG (no dart:math dependency beyond ints).
 class _SeededRng {
   _SeededRng(int seed) : _state = seed & 0x7fffffff;
   int _state;
@@ -27,31 +23,95 @@ EquipmentSlot? _slotFromWire(String? wire) {
       (wire == 'class' ? EquipmentSlot.classItem : null);
 }
 
-Map<ArmorStatName, int> _baseStats(_SeededRng rng, {int boost = 0}) {
-  final out = <ArmorStatName, int>{};
-  for (final name in ArmorStatName.all) {
-    out[name] = 10 + rng.nextInt(8) + boost;
+Map<ArmorStatName, int> _filled(
+  Map<ArmorStatName, int> partial, {
+  int fill = 8,
+}) {
+  return {
+    for (final name in ArmorStatName.all) name: partial[name] ?? fill,
+  };
+}
+
+/// Strong on the *first* creator priority; quieter elsewhere (+ constraints).
+Map<ArmorStatName, int> _bestStats(
+  CreatorBenchmarkTarget target,
+  _SeededRng rng,
+) {
+  final out = <ArmorStatName, int>{
+    for (final name in ArmorStatName.all) name: 10 + rng.nextInt(3),
+  };
+  final pris = target.statPriorities;
+  for (var i = 0; i < pris.length; i++) {
+    // Peaked primary so reversed-priority bait can win under wrong ranking.
+    out[pris[i]] = i == 0 ? 52 : 14 - i;
+  }
+  if (target.statConstraints.isNotEmpty) {
+    for (final e in target.statConstraints.entries) {
+      final perPiece = (e.value / 5).ceil() + 4;
+      if ((out[e.key] ?? 0) < perPiece) out[e.key] = perPiece;
+    }
   }
   return out;
 }
 
-Map<ArmorStatName, int> _priorityStats(
-  List<ArmorStatName> priorities,
-  _SeededRng rng, {
-  required int topBoost,
-  Map<ArmorStatName, int> constraintMins = const {},
-}) {
-  final out = _baseStats(rng, boost: 2);
-  for (var i = 0; i < priorities.length; i++) {
-    final boost = topBoost - (i * 4);
-    if (boost <= 0) break;
-    out[priorities[i]] = (out[priorities[i]] ?? 10) + boost;
+/// Same set / exotic identity but weaker on priorities (near-miss).
+Map<ArmorStatName, int> _weakPriorityStats(
+  CreatorBenchmarkTarget target,
+  _SeededRng rng,
+) {
+  final out = <ArmorStatName, int>{
+    for (final name in ArmorStatName.all) name: 18 + rng.nextInt(6),
+  };
+  for (final p in target.statPriorities) {
+    out[p] = 10 + rng.nextInt(4);
   }
-  // Guarantee a five-piece kit can clear creator statConstraints (split mins).
-  if (constraintMins.isNotEmpty) {
-    for (final e in constraintMins.entries) {
-      final perPiece = (e.value / 5).ceil() + 2;
+  return out;
+}
+
+/// High on the *last* priority, low on the first — traps reversed ranking.
+Map<ArmorStatName, int> _invertedPriorityStats(
+  CreatorBenchmarkTarget target,
+  _SeededRng rng,
+) {
+  final out = <ArmorStatName, int>{
+    for (final name in ArmorStatName.all) name: 10 + rng.nextInt(3),
+  };
+  final pris = target.statPriorities;
+  if (pris.isEmpty) return out;
+  for (var i = 0; i < pris.length; i++) {
+    final isLast = i == pris.length - 1;
+    out[pris[i]] = isLast ? 52 : 11;
+  }
+  if (target.statConstraints.isNotEmpty) {
+    for (final e in target.statConstraints.entries) {
+      final perPiece = (e.value / 5).ceil() + 4;
       if ((out[e.key] ?? 0) < perPiece) out[e.key] = perPiece;
+    }
+  }
+  return out;
+}
+
+/// High raw totals on non-priority / wrong-set bait.
+Map<ArmorStatName, int> _highTotalWrongStats(_SeededRng rng) {
+  return {
+    for (final name in ArmorStatName.all) name: 40 + rng.nextInt(8),
+  };
+}
+
+/// Meets constraint columns but poor priorities (suboptimal combo bait).
+Map<ArmorStatName, int> _constraintBaitStats(
+  CreatorBenchmarkTarget target,
+  _SeededRng rng,
+) {
+  final out = <ArmorStatName, int>{
+    for (final name in ArmorStatName.all) name: 8 + rng.nextInt(4),
+  };
+  for (final e in target.statConstraints.entries) {
+    out[e.key] = (e.value / 5).ceil() + 6;
+  }
+  for (final p in target.statPriorities) {
+    if (!target.statConstraints.containsKey(p)) {
+      out[p] = 6 + rng.nextInt(3);
     }
   }
   return out;
@@ -71,39 +131,33 @@ CandidatePiece _piece({
     instanceId: instanceId,
     isExotic: isExotic,
     setBonusKey: isExotic ? null : setBonusKey,
-    statValues: Map<ArmorStatName, int>.from(stats),
+    statValues: _filled(stats),
   );
 }
 
-/// Build a per-target synthetic inventory that always contains a valid kit.
+/// Build a per-target synthetic inventory with near-miss decoys.
 List<CandidatePiece> syntheticPoolForCreatorTarget(
   CreatorBenchmarkTarget target, {
   int seed = 35,
 }) {
   final rng = _SeededRng(seed ^ target.dimId.hashCode ^ target.name.hashCode);
   final pieces = <CandidatePiece>[];
-  final usedSlots = <EquipmentSlot>{};
+  final bestSlots = <EquipmentSlot>{};
 
-  // 1) Locked exotic (when present) — strong on priorities.
+  // --- Satisfying kit (oracle should prefer these) ---
   if (target.exoticArmorHash != null && target.exoticSlot != null) {
     pieces.add(
       _piece(
         slot: target.exoticSlot!,
         itemHash: target.exoticArmorHash!,
-        instanceId: 'ex-${target.exoticArmorHash}',
+        instanceId: 'ex-best-${target.exoticArmorHash}',
         isExotic: true,
-        stats: _priorityStats(
-          target.statPriorities,
-          rng,
-          topBoost: 40,
-          constraintMins: target.statConstraints,
-        ),
+        stats: _bestStats(target, rng),
       ),
     );
-    usedSlots.add(target.exoticSlot!);
+    bestSlots.add(target.exoticSlot!);
   }
 
-  // 2) Satisfying set pieces from the creator loadout (skip exotic slot).
   final byGoal = <String, List<CreatorLegendaryPiece>>{};
   for (final g in target.setGoals) {
     byGoal[g.setBonusKey] = [
@@ -116,105 +170,127 @@ List<CandidatePiece> syntheticPoolForCreatorTarget(
     final candidates = byGoal[goal.setBonusKey] ?? const [];
     var placed = 0;
     for (final p in candidates) {
-      if (usedSlots.contains(p.slot)) continue;
+      if (bestSlots.contains(p.slot)) continue;
       if (placed >= goal.minPieces) break;
       pieces.add(
         _piece(
           slot: p.slot,
           itemHash: p.hash,
-          instanceId: 'set-${goal.setBonusKey}-${p.slot.wireName}-${p.hash}',
+          instanceId: 'set-best-${goal.setBonusKey}-${p.slot.wireName}',
           isExotic: false,
           setBonusKey: goal.setBonusKey,
-          stats: _priorityStats(
-            target.statPriorities,
-            rng,
-            topBoost: 36,
-            constraintMins: target.statConstraints,
-          ),
+          stats: _bestStats(target, rng),
         ),
       );
-      usedSlots.add(p.slot);
+      bestSlots.add(p.slot);
       placed += 1;
     }
-    // Pad with synthetic hashes if creator pieces collided with exotic slot.
     var pad = 0;
     for (final slot in EquipmentSlot.armorSlots) {
       if (placed >= goal.minPieces) break;
-      if (usedSlots.contains(slot)) continue;
-      final hash = 900000000 + goal.setBonusKey.hashCode.abs() % 100000 + pad;
+      if (bestSlots.contains(slot)) continue;
       pieces.add(
         _piece(
           slot: slot,
-          itemHash: hash,
-          instanceId: 'setpad-${goal.setBonusKey}-${slot.wireName}',
+          itemHash: 900000000 + goal.setBonusKey.hashCode.abs() % 100000 + pad,
+          instanceId: 'setpad-best-${goal.setBonusKey}-${slot.wireName}',
           isExotic: false,
           setBonusKey: goal.setBonusKey,
-          stats: _priorityStats(
-            target.statPriorities,
-            rng,
-            topBoost: 34,
-            constraintMins: target.statConstraints,
-          ),
+          stats: _bestStats(target, rng),
         ),
       );
-      usedSlots.add(slot);
+      bestSlots.add(slot);
       placed += 1;
       pad += 1;
     }
   }
 
-  // 3) Fill remaining slots so a complete kit always exists.
   for (final slot in EquipmentSlot.armorSlots) {
-    if (usedSlots.contains(slot)) continue;
+    if (bestSlots.contains(slot)) continue;
     pieces.add(
       _piece(
         slot: slot,
         itemHash: 800000000 + slot.index,
-        instanceId: 'fill-${slot.wireName}',
+        instanceId: 'fill-best-${slot.wireName}',
         isExotic: false,
         setBonusKey: 'FillerSet',
-        stats: _priorityStats(
-          target.statPriorities,
-          rng,
-          topBoost: 30,
-          constraintMins: target.statConstraints,
-        ),
+        stats: _bestStats(target, rng),
       ),
     );
-    usedSlots.add(slot);
+    bestSlots.add(slot);
   }
 
-  // 4) Decys: weak alternate pieces in every slot (forces ranking choices).
-  for (final slot in EquipmentSlot.armorSlots) {
-    for (var i = 0; i < 2; i++) {
+  // --- Near-miss decoys (one of each kind per relevant slot) ---
+  for (final goal in target.setGoals) {
+    for (final slot in EquipmentSlot.armorSlots) {
+      // Same set, weaker priorities.
       pieces.add(
         _piece(
           slot: slot,
-          itemHash: 700000000 + slot.index * 10 + i,
-          instanceId: 'decoy-${slot.wireName}-$i',
+          itemHash: 910000000 + goal.setBonusKey.hashCode.abs() % 50000 + slot.index,
+          instanceId: 'near-sameset-weak-${goal.setBonusKey}-${slot.wireName}',
           isExotic: false,
-          setBonusKey: i == 0 ? 'DecoyA' : 'DecoyB',
-          stats: _baseStats(rng, boost: 0),
+          setBonusKey: goal.setBonusKey,
+          stats: _weakPriorityStats(target, rng),
         ),
       );
+      // Same set, inverted priority bait (wins only under reversed ranking).
+      if (target.statPriorities.length >= 2) {
+        pieces.add(
+          _piece(
+            slot: slot,
+            itemHash:
+                920000000 + goal.setBonusKey.hashCode.abs() % 50000 + slot.index,
+            instanceId:
+                'near-sameset-invert-${goal.setBonusKey}-${slot.wireName}',
+            isExotic: false,
+            setBonusKey: goal.setBonusKey,
+            stats: _invertedPriorityStats(target, rng),
+          ),
+        );
+      }
     }
   }
 
-  // 5) Alternate exotic decoy in a different slot (must not win when locked).
-  if (target.exoticArmorHash != null) {
-    final altSlot = EquipmentSlot.armorSlots.firstWhere(
-      (s) => s != target.exoticSlot,
-      orElse: () => EquipmentSlot.helmet,
-    );
+  for (final slot in EquipmentSlot.armorSlots) {
     pieces.add(
       _piece(
-        slot: altSlot,
-        itemHash: target.exoticArmorHash! ^ 0x55aa,
-        instanceId: 'ex-decoy-${target.exoticArmorHash}',
-        isExotic: true,
-        stats: _baseStats(rng, boost: 50),
+        slot: slot,
+        itemHash: 720000000 + slot.index,
+        instanceId: 'near-offset-high-${slot.wireName}',
+        isExotic: false,
+        setBonusKey: 'DecoyHighTotal',
+        stats: _highTotalWrongStats(rng),
       ),
     );
+  }
+
+  if (target.exoticArmorHash != null && target.exoticSlot != null) {
+    pieces.add(
+      _piece(
+        slot: target.exoticSlot!,
+        itemHash: target.exoticArmorHash!,
+        instanceId: 'near-ex-weak-${target.exoticArmorHash}',
+        isExotic: true,
+        stats: _weakPriorityStats(target, rng),
+      ),
+    );
+  }
+
+  if (target.hasStatConstraints) {
+    for (final slot in EquipmentSlot.armorSlots) {
+      if (slot == target.exoticSlot) continue;
+      pieces.add(
+        _piece(
+          slot: slot,
+          itemHash: 730000000 + slot.index,
+          instanceId: 'near-constraint-bait-${slot.wireName}',
+          isExotic: false,
+          setBonusKey: 'ConstraintBait',
+          stats: _constraintBaitStats(target, rng),
+        ),
+      );
+    }
   }
 
   return pieces;

@@ -56,7 +56,7 @@ class CreatorBenchmarkTarget {
   bool get hasStatConstraints => statConstraints.isNotEmpty;
 }
 
-/// Per-build score against optimizer output.
+/// Per-build graded score against optimizer output + exhaustive oracle.
 class CreatorBenchmarkBuildScore {
   const CreatorBenchmarkBuildScore({
     required this.dimId,
@@ -65,11 +65,20 @@ class CreatorBenchmarkBuildScore {
     required this.exoticMet,
     required this.setBonusMet,
     required this.statConstraintsMet,
-    required this.topPriorityMet,
-    required this.passed,
+    required this.hardGate,
+    required this.closeness,
+    required this.rankComponent,
+    required this.gradedScore,
+    required this.top1EqualsOracle,
+    required this.oracleRank,
+    required this.oracleBestKey,
+    required this.optimizerTopKey,
+    required this.oracleObjective,
+    required this.optimizerObjective,
+    required this.oracleSatisfiable,
+    required this.poolSize,
     this.emptyReasonCode,
     this.notes = const [],
-    this.satisfyingKitPresent = true,
   });
 
   final String dimId;
@@ -78,21 +87,30 @@ class CreatorBenchmarkBuildScore {
   final bool? exoticMet;
   final bool setBonusMet;
   final bool? statConstraintsMet;
-  final bool? topPriorityMet;
-  final bool passed;
+
+  /// 1 when hard constraints hold on optimizer top-1; else 0.
+  final double hardGate;
+  final double closeness;
+  final double rankComponent;
+
+  /// [0,1] graded score (see creator_benchmark.dart formula).
+  final double gradedScore;
+  final bool top1EqualsOracle;
+
+  /// 1-indexed rank of oracle-best in optimizer top-N; null if absent.
+  final int? oracleRank;
+  final String oracleBestKey;
+  final String? optimizerTopKey;
+  final int oracleObjective;
+  final int? optimizerObjective;
+  final bool oracleSatisfiable;
+  final int poolSize;
   final String? emptyReasonCode;
   final List<String> notes;
 
-  /// Inventory was constructed to include a kit that meets exotic + set goals.
-  final bool satisfyingKitPresent;
-
-  /// True when the optimizer failed despite a satisfiable inventory.
+  /// Optimizer top-1 misses oracle best despite satisfiable hard constraints.
   bool get isLikelyBug =>
-      satisfyingKitPresent &&
-      (!setBonusMet ||
-          exoticMet == false ||
-          statConstraintsMet == false ||
-          (emptyReasonCode != null && !passed));
+      oracleSatisfiable && !top1EqualsOracle && hardGate == 1.0;
 }
 
 /// Aggregate benchmark report (serializable to JSON/markdown by the runner).
@@ -101,55 +119,63 @@ class CreatorBenchmarkReport {
     required this.rankingMode,
     required this.baselineFloor,
     required this.total,
-    required this.passed,
-    required this.exoticRate,
-    required this.setBonusRate,
-    required this.statConstraintsRate,
-    required this.topPriorityRate,
-    required this.passRate,
+    required this.meanScore,
+    required this.medianScore,
+    required this.p10Score,
+    required this.top1MatchRate,
+    required this.meanOracleRank,
+    required this.oracleAlwaysSatisfiable,
+    required this.oracleSkipped,
     required this.scores,
-    required this.failures,
+    required this.worst,
     required this.bugs,
+    this.synergyMeanScore,
   });
 
   final ArmorOptimizeRankingMode rankingMode;
   final double baselineFloor;
   final int total;
-  final int passed;
-  final double exoticRate;
-  final double setBonusRate;
-  final double? statConstraintsRate;
-  final double? topPriorityRate;
-  final double passRate;
+  final double meanScore;
+  final double medianScore;
+  final double p10Score;
+  final double top1MatchRate;
+  final double? meanOracleRank;
+  final bool oracleAlwaysSatisfiable;
+  final int oracleSkipped;
   final List<CreatorBenchmarkBuildScore> scores;
-  final List<CreatorBenchmarkBuildScore> failures;
+  final List<CreatorBenchmarkBuildScore> worst;
   final List<CreatorBenchmarkBuildScore> bugs;
+
+  /// Synergy mode mean (currently equals standard until PR C).
+  final double? synergyMeanScore;
 
   Map<String, Object?> toJson() => {
         'rankingMode': rankingMode.name,
         'baselineFloor': baselineFloor,
         'total': total,
-        'passed': passed,
-        'passRate': passRate,
-        'exoticRate': exoticRate,
-        'setBonusRate': setBonusRate,
-        'statConstraintsRate': statConstraintsRate,
-        'topPriorityRate': topPriorityRate,
-        'failureCount': failures.length,
+        'meanScore': meanScore,
+        'medianScore': medianScore,
+        'p10Score': p10Score,
+        'top1MatchRate': top1MatchRate,
+        'meanOracleRank': meanOracleRank,
+        'oracleAlwaysSatisfiable': oracleAlwaysSatisfiable,
+        'oracleSkipped': oracleSkipped,
+        'synergyMeanScore': synergyMeanScore,
         'bugCount': bugs.length,
-        'failures': [
-          for (final f in failures)
+        'worst': [
+          for (final w in worst)
             {
-              'dimId': f.dimId,
-              'name': f.name,
-              'season': f.season,
-              'exoticMet': f.exoticMet,
-              'setBonusMet': f.setBonusMet,
-              'statConstraintsMet': f.statConstraintsMet,
-              'topPriorityMet': f.topPriorityMet,
-              'emptyReasonCode': f.emptyReasonCode,
-              'notes': f.notes,
-              'isLikelyBug': f.isLikelyBug,
+              'dimId': w.dimId,
+              'name': w.name,
+              'gradedScore': w.gradedScore,
+              'hardGate': w.hardGate,
+              'closeness': w.closeness,
+              'rankComponent': w.rankComponent,
+              'top1EqualsOracle': w.top1EqualsOracle,
+              'oracleRank': w.oracleRank,
+              'oracleBestKey': w.oracleBestKey,
+              'optimizerTopKey': w.optimizerTopKey,
+              'notes': w.notes,
             },
         ],
         'bugs': [
@@ -157,10 +183,18 @@ class CreatorBenchmarkReport {
             {
               'dimId': b.dimId,
               'name': b.name,
-              'season': b.season,
+              'gradedScore': b.gradedScore,
+              'oracleBestKey': b.oracleBestKey,
+              'optimizerTopKey': b.optimizerTopKey,
+              'oracleObjective': b.oracleObjective,
+              'optimizerObjective': b.optimizerObjective,
               'notes': b.notes,
-              'emptyReasonCode': b.emptyReasonCode,
             },
         ],
+        'formula':
+            'graded = hardGate * (0.65 * closeness + 0.35 * rankComponent); '
+            'hardGate=1 iff exotic+set+statConstraints; '
+            'closeness=obj(opt)/obj(oracle); '
+            'rankComponent=(N-r+1)/N if oracle in top-N else 0',
       };
 }

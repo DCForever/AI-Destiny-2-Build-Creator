@@ -96,3 +96,11 @@ graphify-out/
 # Do not commit the full file. Tests use a trimmed fixture instead.
 warlock-matrix.json
 **/warlock-matrix.json
+
+# Private Destiny inventory (Daniel DIM armor exports). NEVER commit.
+# Benchmark reads via CREATOR_BENCHMARK_INVENTORY only; reports stay outside repo.
+/cursor/stores/bot/destiny-private/
+**/destiny-private/
+dim-armor*.csv
+**/dim-armor*.csv
+**/benchmark-out/
