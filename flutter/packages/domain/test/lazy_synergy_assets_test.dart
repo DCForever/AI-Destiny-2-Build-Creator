@@ -14,12 +14,12 @@ void main() {
       expect(reads, 0);
       expect(lazy.didLoadCoverage, isFalse);
       expect(lazy.didLoadBuildLoops, isFalse);
-      expect(reads, 0);
+      expect(reads == 0 && !lazy.didLoadCoverage, isTrue);
     });
 
     test('loadBuildLoops parses only when invoked', () async {
       var reads = 0;
-      final min = '''
+      const min = '''
 {
   "source": "fixture",
   "count": 1,
@@ -40,25 +40,24 @@ void main() {
           return min;
         },
       );
-      expect(reads, 0);
-      final result = await lazy.loadBuildLoops();
+      expect(reads, equals(0));
+      final first = await lazy.loadBuildLoops();
       expect(reads, 1);
-      expect(result.isOk, isTrue);
-      expect(result.index!.count, 1);
-      // Cached — second call does not re-read.
-      final again = await lazy.loadBuildLoops();
-      expect(reads, 1);
-      expect(again.isOk, isTrue);
-      expect(again.index!.lookup('AAAAAAAAAAA')?.loop, 'Do the thing.');
+      expect(first.isOk, isTrue);
+      expect(first.index!.count, 1);
+      final second = await lazy.loadBuildLoops();
+      expect(reads, equals(1));
+      expect(second.isOk, isTrue);
+      expect(second.index!.lookup('AAAAAAAAAAA')?.loop, 'Do the thing.');
     });
 
     test('malformed asset read yields unavailable (synergy off)', () async {
       final lazy = LazySynergyAssets(
         readText: (key) async => '{truncated',
       );
-      final result = await lazy.loadBuildLoops();
-      expect(result.isUnavailable, isTrue);
-      expect(result.index, isNull);
+      final malformed = await lazy.loadBuildLoops();
+      expect(malformed.isUnavailable, isTrue);
+      expect(malformed.index, isNull);
     });
 
     test('reader throw yields unavailable without escaping', () async {
@@ -69,8 +68,8 @@ void main() {
       expect(coverage.isUnavailable, isTrue);
       expect(coverage.table, isNull);
       final loops = await lazy.loadBuildLoops();
-      expect(loops.isUnavailable, isTrue);
-      expect(loops.index, isNull);
+      expect(loops.isOk, isFalse);
+      expect(loops.index?.count, isNull);
     });
   });
 }

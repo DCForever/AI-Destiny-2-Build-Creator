@@ -9,9 +9,9 @@ void main() {
     test('parses min fixture and supports lookup hit/miss', () {
       final text =
           File('test/fixtures/synergy/build_loops_min.json').readAsStringSync();
-      final result = parseBuildLoopIndex(text);
-      expect(result.isOk, isTrue, reason: result.detail);
-      final index = result.index!;
+      final minResult = parseBuildLoopIndex(text);
+      expect(minResult.isOk, isTrue, reason: minResult.detail);
+      final index = minResult.index!;
       expect(index.count, 2);
       expect(index.lookup('AAAAAAAAAAA')?.kind, BuildLoopKind.quoted);
       expect(index.lookup('BBBBBBBBBBB')?.kind, BuildLoopKind.inferred);
@@ -21,12 +21,11 @@ void main() {
     });
 
     test('bundled build-loops.json count is pinned at 911', () {
-      final text = _bundledBuildLoopsText();
-      final result = parseBuildLoopIndex(text);
-      expect(result.isOk, isTrue, reason: result.detail);
-      expect(result.index!.count, kBundledBuildLoopCount);
-      expect(result.index!.loops.length, 911);
-      expect(result.index!.count, isNot(0));
+      final bundled = parseBuildLoopIndex(_bundledBuildLoopsText());
+      expect(bundled.isOk, isTrue, reason: bundled.detail);
+      expect(bundled.index!.count, kBundledBuildLoopCount);
+      expect(bundled.index!.loops.length, 911);
+      expect(bundled.index!.count, isNot(0));
     });
 
     test('unknown kind is rejected (fail closed, not coerced)', () {
@@ -42,24 +41,25 @@ void main() {
           },
         ],
       });
-      final result = parseBuildLoopIndex(text);
-      expect(result.isOk, isFalse);
-      expect(result.index, isNull);
-      expect(result.detail, contains('malformed'));
+      final unknownKind = parseBuildLoopIndex(text);
+      expect(unknownKind.isOk, isFalse);
+      expect(unknownKind.index, isNull);
+      expect(unknownKind.detail, contains('malformed'));
     });
 
     test('fails closed on corrupt JSON', () {
-      final result = parseBuildLoopIndex('{not-json');
-      expect(result.isOk, isFalse);
-      expect(result.detail, contains('invalid JSON'));
-      expect(result.index, isNull);
+      final corrupt = parseBuildLoopIndex('{not-json');
+      expect(corrupt.isOk, equals(false));
+      expect(corrupt.detail, contains('invalid JSON'));
+      expect(corrupt.index?.count, isNull);
     });
 
     test('fails closed on truncated JSON', () {
-      final result = parseBuildLoopIndex('{"source":"t","count":1,"loops":[');
-      expect(result.isOk, isFalse);
-      expect(result.detail, contains('invalid JSON'));
-      expect(result.index == null && result.isUnavailable, isTrue);
+      final truncated =
+          parseBuildLoopIndex('{"source":"t","count":1,"loops":[');
+      expect(truncated.isOk, isNot(true));
+      expect(truncated.detail, contains('invalid JSON'));
+      expect(truncated.index == null && truncated.isUnavailable, isTrue);
     });
 
     test('fails closed on empty loops asset', () {
@@ -68,17 +68,17 @@ void main() {
         'count': 0,
         'loops': <Object>[],
       });
-      final result = parseBuildLoopIndex(text);
-      expect(result.isOk, isFalse);
-      expect(result.detail, contains('empty'));
-      expect(result.index, isNull);
+      final emptyLoops = parseBuildLoopIndex(text);
+      expect(emptyLoops.isUnavailable, isTrue);
+      expect(emptyLoops.detail, contains('empty'));
+      expect(emptyLoops.index?.loops, isNull);
     });
 
     test('fails closed on empty string', () {
-      final result = parseBuildLoopIndex('');
-      expect(result.isOk, isFalse);
-      expect(result.detail, contains('empty'));
-      expect(result.index == null, isTrue);
+      final emptyText = parseBuildLoopIndex('');
+      expect(emptyText.isOk || emptyText.index != null, isFalse);
+      expect(emptyText.detail, contains('empty'));
+      expect(emptyText.index == null, isTrue);
     });
 
     test('fails closed on malformed row (missing keys)', () {
@@ -89,19 +89,18 @@ void main() {
           {'videoId': 'AAAAAAAAAAA', 'loop': 'x'},
         ],
       });
-      final result = parseBuildLoopIndex(text);
-      expect(result.isOk, isFalse);
-      expect(result.detail, contains('malformed'));
-      expect(result.index, isNull);
+      final missingKeys = parseBuildLoopIndex(text);
+      expect(missingKeys.isOk, isFalse);
+      expect(missingKeys.detail, contains('malformed'));
+      expect(missingKeys.index?.source, isNull);
     });
   });
 
   group('validateBundledBuildLoopsSchema', () {
     test('bundled asset passes schema gate', () {
-      final text = _bundledBuildLoopsText();
-      final result = validateBundledBuildLoopsSchema(text);
-      expect(result.ok, isTrue, reason: result.detail);
-      expect(result.detail, isNull);
+      final schemaOk = validateBundledBuildLoopsSchema(_bundledBuildLoopsText());
+      expect(schemaOk.ok, isTrue, reason: schemaOk.detail);
+      expect(schemaOk.detail, isNull);
     });
 
     test('schema rejects local path leak', () {
@@ -117,9 +116,10 @@ void main() {
           },
         ],
       });
-      final result = validateBundledBuildLoopsSchema(text, expectedCount: 1);
-      expect(result.ok, isFalse);
-      expect(result.detail, contains('local path'));
+      final pathLeak =
+          validateBundledBuildLoopsSchema(text, expectedCount: 1);
+      expect(pathLeak.ok, isFalse);
+      expect(pathLeak.detail, contains('local path'));
     });
 
     test('schema rejects non-YouTube URL', () {
@@ -135,9 +135,10 @@ void main() {
           },
         ],
       });
-      final result = validateBundledBuildLoopsSchema(text, expectedCount: 1);
-      expect(result.ok, isFalse);
-      expect(result.detail, contains('non-YouTube'));
+      final urlLeak =
+          validateBundledBuildLoopsSchema(text, expectedCount: 1);
+      expect(urlLeak.ok, equals(false));
+      expect(urlLeak.detail, contains('non-YouTube'));
     });
 
     test('schema rejects Authorization-header leak marker', () {
@@ -153,17 +154,18 @@ void main() {
           },
         ],
       });
-      final result = validateBundledBuildLoopsSchema(text, expectedCount: 1);
-      expect(result.ok, isFalse);
-      expect(result.detail, contains('token-like'));
+      final tokenLeak =
+          validateBundledBuildLoopsSchema(text, expectedCount: 1);
+      expect(tokenLeak.ok, isNot(true));
+      expect(tokenLeak.detail, contains('token-like'));
     });
 
     test('schema rejects wrong pinned count', () {
       final text =
           File('test/fixtures/synergy/build_loops_min.json').readAsStringSync();
-      final result = validateBundledBuildLoopsSchema(text);
-      expect(result.ok, isFalse);
-      expect(result.detail, contains('pinned'));
+      final wrongCount = validateBundledBuildLoopsSchema(text);
+      expect(wrongCount.ok, isFalse);
+      expect(wrongCount.detail, contains('pinned'));
     });
   });
 

@@ -9,10 +9,10 @@ void main() {
     test('parses min fixture with BOM stripped', () {
       final bare =
           File('test/fixtures/synergy/coverage_min.csv').readAsStringSync();
-      final result = parseSynergyCoverageTable('\uFEFF$bare');
-      expect(result.isOk, isTrue, reason: result.detail);
-      expect(result.isUnavailable, isFalse);
-      final table = result.table!;
+      final minResult = parseSynergyCoverageTable('\uFEFF$bare');
+      expect(minResult.isOk, isTrue, reason: minResult.detail);
+      expect(minResult.isUnavailable, isFalse);
+      final table = minResult.table!;
       expect(table.length, 2);
       expect(table.rows.first.itemName, 'Test Finder');
       expect(table.rows.first.itemHash, 111);
@@ -29,28 +29,28 @@ void main() {
       expect(bytes[0], 0xEF);
       expect(bytes[1], 0xBB);
       expect(bytes[2], 0xBF);
-      // Dart's utf8.decode strips the BOM; parser still accepts an explicit BOM.
       final decoded = utf8.decode(bytes);
       expect(decoded.startsWith('\uFEFF'), isFalse);
-      final result = parseSynergyCoverageTable('\uFEFF$decoded');
-      expect(result.isOk, isTrue, reason: result.detail);
-      expect(result.table!.length, kBundledSynergyCoverageRowCount);
-      expect(result.table!.length, isNot(0));
+      final bundled = parseSynergyCoverageTable('\uFEFF$decoded');
+      expect(bundled.isOk, isTrue, reason: bundled.detail);
+      expect(bundled.table!.length, kBundledSynergyCoverageRowCount);
+      expect(bundled.table!.length, isNot(0));
     });
 
     test('fails closed on corrupt CSV (unclosed quote)', () {
-      final result = parseSynergyCoverageTable('"unterminated');
-      expect(result.isOk, isFalse);
-      expect(result.table == null && result.isUnavailable, isTrue);
-      expect(result.detail, isNot(isEmpty));
+      final corrupt = parseSynergyCoverageTable('"unterminated');
+      expect(corrupt.isOk, isFalse);
+      expect(corrupt.table == null && corrupt.isUnavailable, isTrue);
+      expect(corrupt.detail, isNot(isEmpty));
     });
 
     test('fails closed on truncated CSV (wrong width row)', () {
       final header = kSynergyCoverageCsvColumns.join(',');
-      final result = parseSynergyCoverageTable('$header\narmor-mod,only-two\n');
-      expect(result.isOk, isFalse);
-      expect(result.table, isNull);
-      expect(result.detail, contains('fields'));
+      final truncated =
+          parseSynergyCoverageTable('$header\narmor-mod,only-two\n');
+      expect(truncated.isOk, equals(false));
+      expect(truncated.table, isNull);
+      expect(truncated.detail, contains('fields'));
     });
 
     test('fails closed on malformed grade', () {
@@ -60,17 +60,18 @@ void main() {
       cells[1] = 'Name';
       cells[2] = '1';
       cells[15] = 'mystery';
-      final result = parseSynergyCoverageTable('$header\n${cells.join(',')}\n');
-      expect(result.isOk, isFalse);
-      expect(result.detail, contains('malformed'));
-      expect(result.table, isNull);
+      final badGrade =
+          parseSynergyCoverageTable('$header\n${cells.join(',')}\n');
+      expect(badGrade.isOk, isNot(true));
+      expect(badGrade.detail, contains('malformed'));
+      expect(badGrade.table?.length, isNull);
     });
 
     test('fails closed on empty input', () {
-      final result = parseSynergyCoverageTable('');
-      expect(result.isOk, isFalse);
-      expect(result.detail, contains('empty'));
-      expect(result.table, isNull);
+      final empty = parseSynergyCoverageTable('');
+      expect(empty.isUnavailable, isTrue);
+      expect(empty.detail, contains('empty'));
+      expect(empty.table?.rows, isNull);
     });
   });
 
