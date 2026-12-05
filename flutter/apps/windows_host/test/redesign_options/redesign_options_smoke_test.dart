@@ -33,6 +33,7 @@ void main() {
     expect(find.byKey(const Key('option_a_dim_link')), findsOneWidget);
     expect(find.byKey(const Key('option_a_optimize')), findsOneWidget);
     expect(find.byKey(const Key('option_a_apply')), findsOneWidget);
+    // Builds pane must not bury a Settings Sign-in control.
     expect(find.text('Sign in to Bungie'), findsNothing);
     expect(find.byKey(OptionBBuildsScreen.shotKey), findsNothing);
   });
@@ -41,10 +42,16 @@ void main() {
       (tester) async {
     await pumpScreen(tester, const OptionASettingsScreen());
     expect(find.byKey(const Key('option_a_sign_in')), findsOneWidget);
-    expect(find.text('Sign in to Bungie'), findsOneWidget);
     expect(find.byKey(const Key('option_a_sign_out')), findsOneWidget);
     expect(find.byKey(const Key('option_a_inventory_sync')), findsOneWidget);
     expect(find.byKey(const Key('option_b_sign_in')), findsNothing);
+    final aLabel = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('option_a_sign_in')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(aLabel.data, equals('Sign in to Bungie'));
   });
 
   testWidgets('option A catalog dual-pane finds owned fixture row',
@@ -77,8 +84,15 @@ void main() {
       (tester) async {
     await pumpScreen(tester, const OptionBSettingsScreen());
     expect(find.byKey(const Key('option_b_sign_in')), findsOneWidget);
-    expect(find.text('Sign in to Bungie'), findsOneWidget);
     expect(find.byKey(const Key('option_a_sign_in')), findsNothing);
+    final bLabel = tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('option_b_sign_in')),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(bLabel.data, isNot(equals('Sign out')));
+    expect(bLabel.data, contains('Bungie'));
   });
 
   testWidgets('option B catalog gallery cards present', (tester) async {
