@@ -315,6 +315,17 @@ class ArmorOptimizeSeed {
   final bool? preferReuse;
 }
 
+/// Post-optimize combination ranking mode.
+///
+/// [standard] is today's product order (stat priorities + preferReuse) —
+/// the synergy-ranking toggle OFF path. [synergy] is reserved for PR C
+/// (toggle ON); until that lands, callers that pass [synergy] still get
+/// [standard] ordering so benchmarks can wire the seam without score drift.
+enum ArmorOptimizeRankingMode {
+  standard,
+  synergy,
+}
+
 /// Input for pure [optimizeArmorCore] (candidates injected; no inventory IO).
 class ArmorOptimizeRequest {
   const ArmorOptimizeRequest({
@@ -324,6 +335,7 @@ class ArmorOptimizeRequest {
     this.statThresholds,
     this.requireThresholds = false,
     this.preferReuse = false,
+    this.rankingMode = ArmorOptimizeRankingMode.standard,
     this.maxResults = 25,
     this.maxCombinations,
     this.classType,
@@ -336,6 +348,10 @@ class ArmorOptimizeRequest {
   final Map<ArmorStatName, int>? statThresholds;
   final bool requireThresholds;
   final bool preferReuse;
+
+  /// Ranking seam for the future synergy toggle (PR C). Only [standard]
+  /// behavior is implemented today.
+  final ArmorOptimizeRankingMode rankingMode;
 
   /// Cap on returned combinations (product clamps 1..50).
   final int maxResults;

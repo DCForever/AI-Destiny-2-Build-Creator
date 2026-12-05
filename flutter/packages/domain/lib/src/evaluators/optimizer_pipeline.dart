@@ -11,6 +11,7 @@ import 'optimizer_constraints.dart';
 import 'optimizer_enumerate.dart';
 import 'optimizer_explain_empty.dart';
 import 'optimizer_prune.dart';
+import 'optimizer_ranking.dart';
 import 'optimizer_score.dart';
 
 /// Map a candidate piece to the API combination piece DTO.
@@ -93,13 +94,11 @@ ArmorOptimizeResponse optimizeArmorCore(ArmorOptimizeRequest request) {
     combos = combos.where((c) => c.meetsSoftThresholds).toList();
   }
 
-  combos.sort(
-    (a, b) => compareCombinations(
-      a.asRankable,
-      b.asRankable,
-      request.statPriorities,
-      request.preferReuse,
-    ),
+  combos = rankArmorOptimizeCombinations(
+    combinations: combos,
+    rankingMode: request.rankingMode,
+    priorities: request.statPriorities,
+    preferReuse: request.preferReuse,
   );
 
   final truncated =

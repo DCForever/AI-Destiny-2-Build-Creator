@@ -78,11 +78,18 @@ export 'src/evaluators/finish_next_slot.dart';
 export 'src/evaluators/optimizer_constraints.dart';
 export 'src/evaluators/optimizer_enumerate.dart';
 export 'src/evaluators/optimizer_prune.dart';
+export 'src/evaluators/optimizer_ranking.dart';
 export 'src/evaluators/optimizer_score.dart';
 
 // Optimizer pure pipeline + empty reasons (DART-035)
 export 'src/evaluators/optimizer_explain_empty.dart';
 export 'src/evaluators/optimizer_pipeline.dart';
+
+// Creator-loadout optimizer benchmark (pure score + synthetic pool; DBD-35)
+export 'src/benchmark/creator_benchmark.dart';
+export 'src/benchmark/creator_benchmark_pool.dart';
+export 'src/benchmark/creator_benchmark_types.dart';
+
 
 // Pure DIM loadout JSON builders + equipReady-gated jsonOnly (DART-010)
 export 'src/evaluators/dim_builders.dart';
