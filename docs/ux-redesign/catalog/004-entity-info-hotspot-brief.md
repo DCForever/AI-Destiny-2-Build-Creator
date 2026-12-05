@@ -18,7 +18,7 @@
 | --- | --- |
 | First wire | Catalog weapons perk grid (`CatalogPerkCell` / `catalog_perk_grid.dart`) inside `CatalogWeaponDetail` (~400) |
 | Info content | From pure `EntityPresentation` (name, kind?, iconPath?, description, metaLines, nameUnknown, hashFooter) — host maps / `resolveEntityPresentation*` only |
-| Never invent | Empty / missing description → fixed UI string **`No catalog description`**; never synthesize lore |
+| Never invent | Empty / missing description → fixed UI string **`No description in game data`** (DBD-39); never synthesize lore |
 | Labels | `displayName` / presentation.name primary; hash never primary label (DBR-UI-006); optional hash footer for unknowns only |
 | Desktop interaction | **Hover/focus → full info Flap** (~280px, portaled above detail clip); **click = primary** (select perk / roll-target cycle in edit) — does **not** open or pin info |
 | Mobile interaction | **Tap = primary** select; **long-press ≥450ms** or **Alt+tap** → modal bottom sheet (same content model as desktop info) |
@@ -58,7 +58,7 @@ desc-present · desc-empty · desc-null · unknown-perk · enhanced-① · enhan
 - Hover/focus path shows info with supplied description (desktop semantics / tester hover where possible)
 - Click/tap does not open info; invokes primary (select) callback
 - Mobile: long-press / explicit secondary opens sheet; short tap primary only
-- Empty description → exact “No catalog description”; no invented body
+- Empty description → exact “No description in game data”; no invented body
 - Null description honest empty path
 - Unknown: primary label not bare hash; optional footer only
 - Single-open: second open closes first
@@ -113,7 +113,7 @@ args: {
   "out_of_scope": "Full Catalog redesign; Armor/mods first wire; invent Destiny description copy; sticky multi-perk inspect sheet; L3 wiki/LLM; domain/map algorithm changes; nested group-by; mobile Catalog push exit gate.",
   "locked_decisions": [
     "First wire: Catalog weapons perk grid inside CatalogWeaponDetail (~400)",
-    "Info from EntityPresentation only — never invent body; honest empty = No catalog description",
+    "Info from EntityPresentation only — never invent body; honest empty = No description in game data",
     "Desktop: hover/focus = full info Flap; click = primary select (never opens info)",
     "Mobile: tap = primary; long-press ≥450ms or Alt+tap = info sheet",
     "Single-open stack; Esc/leave/scrim dismiss; portal above detail clip ~280px",
@@ -124,7 +124,7 @@ args: {
   "acceptance": [
     "Hover/focus shows presentation description when present",
     "Click/tap never opens info; primary select still works",
-    "Empty/null description shows fixed No catalog description",
+    "Empty/null description shows fixed No description in game data",
     "Single-open + dismiss paths; no 400 widen / perk H-scroll regression",
     "Widget tests + Widgetbook knobs cover state matrix",
     "No invented Destiny text; DART-071 fields only"

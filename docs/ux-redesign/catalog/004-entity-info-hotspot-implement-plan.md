@@ -23,7 +23,7 @@
 
 - Desktop: **hover/focus → full entity info** Flap (~280px, portaled); **click = primary** select (never opens info).
 - Mobile: **tap = primary** select; **long-press ≥450ms** or **Alt+tap** → modal info sheet.
-- Body only from host-resolved presentation; empty → fixed **`No catalog description`**; never invent text.
+- Body only from host-resolved presentation; empty → fixed **`No description in game data`** (DBD-39); never invent text.
 - Single-open; Esc / leave / scrim dismiss; residual perk chrome unchanged (①/②/③ · E · no H-scroll @400).
 - Host wires description maps via `resolveEntityPresentation` / entity stores; fixtures only in Widgetbook/tests.
 - Widget + host smoke + Widgetbook knobs; shot_matrix must rows via host-fixture / widget-test where noted.
@@ -83,7 +83,7 @@
 | id | must | drive | proves |
 | --- | --- | --- | --- |
 | `desktop-info-desc-present` | true | host-fixture | Hover/open info shows fixture body; name header |
-| `desktop-info-honest-empty` | true | host-fixture | Empty/null → “No catalog description” |
+| `desktop-info-honest-empty` | true | host-fixture | Empty/null → “No description in game data” |
 | `desktop-click-selects-not-info` | true | host-fixture / widget-test | Click selects; info not pinned open by click |
 | `mobile-longpress-info-sheet` | true | host-fixture | Long-press opens sheet with body |
 | `desktop-unknown-no-hash-primary` | true | host-fixture | Unknown label; no bare hash title |

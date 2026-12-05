@@ -10,7 +10,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-const kEmpty = 'No catalog description';
+const kEmpty = 'No description in game data';
 const kFrenzy =
     'Being in combat for an extended time increases damage, handling, and reload for you and nearby allies until you are out of combat.';
 const kFrenzyBase =
