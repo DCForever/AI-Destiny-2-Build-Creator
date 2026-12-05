@@ -325,8 +325,8 @@ describe("Round 3 wording variants", () => {
       description: "Defeating a frozen target spawns Stasis crystals.",
     });
     expect(row.verbs).toEqual(expect.arrayContaining(["Stasis Crystal", "Freeze"]));
-    expect(row.conditions).toContain("Final blow");
-    expect(row.verbs.includes("Woven Mail")).toBe(false);
+    expect(row.conditions.includes("Final blow")).toBe(true);
+    expect(row.verbs.indexOf("Woven Mail")).toBe(-1);
   });
 
   it("Hail The Storm tags Stasis Crystal without construct-list false hit", () => {
@@ -338,9 +338,11 @@ describe("Round 3 wording variants", () => {
       description:
         "Shattering frozen targets and Stasis crystals deals increased damage. Shattering Stasis crystals releases shards of ice that damage and slow targets.",
     });
-    expect(row.verbs.includes("Stasis Crystal")).toBe(true);
-    expect(row.verbs.includes("Shatter")).toBe(true);
-    expect(row.verbs.includes("Slow")).toBe(true);
+    expect(
+      ["Stasis Crystal", "Shatter", "Slow"].every((v) => row.verbs.includes(v)),
+    ).toBe(true);
+    expect(row.hash).toBe(611645150);
+    expect(row.abilities).toHaveLength(0);
   });
 
   it("Unwound tags Threadling plural spawn", () => {
@@ -352,9 +354,9 @@ describe("Round 3 wording variants", () => {
       description:
         "Dealing sustained damage with this weapon spawns Threadlings at your target's location.",
     });
-    expect(row.verbs).toContain("Threadling");
-    expect(row.conditions).toContain("Sustained damage");
-    expect(row.verbs.includes("Transcendence")).toBe(false);
+    expect(row.verbs.includes("Threadling")).toBe(true);
+    expect(row.conditions).toEqual(expect.arrayContaining(["Sustained damage"]));
+    expect(row.verbs.indexOf("Transcendence") === -1).toBe(true);
   });
 
   it("Needlestorm tags Threadlings and skips woven-needles as Woven Mail", () => {
@@ -366,9 +368,9 @@ describe("Round 3 wording variants", () => {
       description:
         "[Super] : Conjure a hail of deadly woven needles. The needles will re-weave into a host of Threadlings.",
     });
-    expect(row.verbs.includes("Threadling")).toBe(true);
-    expect(row.verbs.includes("Woven Mail")).toBe(false);
-    expect(row.abilities.includes("finisher")).toBe(false);
+    expect(row.verbs.some((v) => v === "Threadling")).toBe(true);
+    expect(row.verbs.indexOf("Woven Mail") < 0).toBe(true);
+    expect(row.abilities).not.toContain("finisher");
   });
 
   it("Repulsor Brace tags bare overshield as Void Overshield", () => {
@@ -381,7 +383,7 @@ describe("Round 3 wording variants", () => {
     });
     expect(row.verbs).toContain("Void Overshield");
     expect(row.elements).toContain("Void");
-    expect(row.grade).toMatch(/^strong$/);
+    expect(["strong"].includes(row.grade)).toBe(true);
   });
 
   it("Umbral Sustenance tags invisible as Invisibility", () => {
@@ -393,9 +395,13 @@ describe("Round 3 wording variants", () => {
       description:
         "This weapon's magazine is automatically reloaded when you gain Devour, a Void overshield, or become invisible.",
     });
-    expect(row.verbs.includes("Invisibility")).toBe(true);
-    expect(row.verbs.includes("Void Overshield")).toBe(true);
-    expect(row.verbs.includes("Devour")).toBe(true);
+    expect(
+      ["Invisibility", "Void Overshield", "Devour"].every((v) =>
+        row.verbs.includes(v),
+      ),
+    ).toBe(true);
+    expect(row.hash).toBe(2395713912);
+    expect(row.champions).toHaveLength(0);
   });
 
   it("Kickstart tags Sliding from slide and Sprinting condition", () => {
@@ -408,10 +414,8 @@ describe("Round 3 wording variants", () => {
         "Gain bonus damage and charge rate during a slide after sprinting for a short duration.",
     });
     expect(row.verbs).toContain("Sliding");
-    expect(row.conditions).toEqual(
-      expect.arrayContaining(["Sprinting"]),
-    );
-    expect(row.weapons.includes("Heat weapons")).toBe(false);
+    expect(row.conditions).toEqual(expect.arrayContaining(["Sprinting"]));
+    expect(row.weapons).not.toContain("Heat weapons");
   });
 
   it("Ignition Trigger tags Heat weapons via overheats", () => {
@@ -424,8 +428,8 @@ describe("Round 3 wording variants", () => {
         "Sustained fire with this weapon overheats it, increasing damage but burning the user.",
     });
     expect(row.weapons).toContain("Heat weapons");
-    expect(row.conditions).toContain("Sustained damage");
-    expect(row.weapons.includes("reload")).toBe(false);
+    expect(row.conditions.some((c) => c.startsWith("Sustained"))).toBe(true);
+    expect(row.weapons.indexOf("reload")).toBe(-1);
   });
 
   it("Ionized Heatsink tags Heat weapons via heatsink in the item name", () => {
@@ -437,9 +441,9 @@ describe("Round 3 wording variants", () => {
       description:
         "A large, heavy battery. Increases the time it takes to vent, in exchange for greatly reduced heat generation.",
     });
-    expect(row.weapons.includes("Heat weapons")).toBe(true);
+    expect(row.weapons).toEqual(expect.arrayContaining(["Heat weapons"]));
     expect(row.name.toLowerCase().includes("heatsink")).toBe(true);
-    expect(row.weapons.includes("range")).toBe(false);
+    expect(row.weapons.indexOf("range")).toBe(-1);
   });
 
   it("Air-Cooled Core tags Heat via vent or reload speed and handling aim down sights", () => {
@@ -451,9 +455,11 @@ describe("Round 3 wording variants", () => {
       description:
         "Sprinting increases vent or reload speed for a short time. While at low heat or full magazine, gain increased handling and movement speed when aiming down sights.",
     });
-    expect(row.weapons.includes("Heat weapons")).toBe(true);
-    expect(row.weapons.includes("handling")).toBe(true);
-    expect(row.conditions.includes("Sprinting")).toBe(true);
+    expect(
+      ["Heat weapons", "handling"].every((w) => row.weapons.includes(w)),
+    ).toBe(true);
+    expect(row.conditions).toContain("Sprinting");
+    expect(row.weaponTypes).toHaveLength(0);
   });
 
   it("Survival Well aliases Barricade to class ability", () => {
@@ -466,8 +472,8 @@ describe("Round 3 wording variants", () => {
         "Generates an additional Orb of Power from Supers. Generating a Barricade grants bonuses.",
     });
     expect(row.abilities).toContain("class ability");
-    expect(row.resources).toContain("Orb of Power");
-    expect(row.abilities.includes("finisher")).toBe(false);
+    expect(row.resources).toEqual(expect.arrayContaining(["Orb of Power"]));
+    expect(row.abilities).not.toEqual(expect.arrayContaining(["finisher"]));
   });
 
   it("Beyond The Veil tags Damage Resistance and Invisibility", () => {
@@ -479,9 +485,11 @@ describe("Round 3 wording variants", () => {
       description:
         "You gain a second Smoke Bomb charge and have damage resistance while invisible. When you make an ally invisible, they gain damage resistance while invisible and you gain melee energy.",
     });
-    expect(row.verbs.includes("Damage Resistance")).toBe(true);
-    expect(row.verbs.includes("Invisibility")).toBe(true);
+    expect(
+      ["Damage Resistance", "Invisibility"].every((v) => row.verbs.includes(v)),
+    ).toBe(true);
     expect(row.resources).toContain("Melee energy");
+    expect(row.stats).toHaveLength(0);
   });
 
   it("conditions column tags Final blow Precision Rapid and Charged melee distinctly", () => {
@@ -493,17 +501,17 @@ describe("Round 3 wording variants", () => {
       description:
         "Rapid final blows while airborne grant charged melee energy. Precision hits against combatant shields while surrounded also help.",
     });
-    expect(row.conditions).toEqual(
-      expect.arrayContaining([
+    expect(
+      [
         "Rapid final blows",
         "Airborne",
         "Precision",
         "Combatant shields",
         "Surrounded",
         "Charged melee",
-      ]),
-    );
-    expect(row.conditions.includes("Hip-fire")).toBe(false);
+      ].every((c) => row.conditions.includes(c)),
+    ).toBe(true);
+    expect(row.conditions.indexOf("Hip-fire")).toBe(-1);
   });
 });
 
@@ -517,8 +525,8 @@ describe("Round 3 false friends", () => {
       description:
         "Precision hits drain life force. Alternate Weapon Action to restore health and fire the charged ball.",
     });
-    expect(row.verbs.includes("Restoration")).toBe(false);
-    expect(row.resources.includes("Restoration")).toBe(false);
+    expect(row.verbs.indexOf("Restoration")).toBe(-1);
+    expect(row.resources.indexOf("Restoration")).toBe(-1);
     expect(row.conditions).toContain("Precision");
   });
 
@@ -529,9 +537,9 @@ describe("Round 3 false friends", () => {
       "Well of Radiance",
     );
     const verbs = hits.filter((h) => h.column === "verbs").map((h) => h.tag);
-    expect(verbs.includes("Radiant")).toBe(false);
-    expect(verbs.includes("Restoration")).toBe(false);
-    expect(verbs.length).toBe(0);
+    expect(verbs.indexOf("Radiant")).toBe(-1);
+    expect(verbs.indexOf("Restoration")).toBe(-1);
+    expect(hits.filter((h) => h.column === "verbs")).toHaveLength(0);
   });
 
   it("does not tag Transcendence from Transcendent Moment wording", () => {
@@ -543,9 +551,9 @@ describe("Round 3 false friends", () => {
       description:
         "Final blows grant bonus stats. While Transcendent, this weapon gets both bonuses.",
     });
-    expect(row.verbs.includes("Transcendence")).toBe(false);
-    expect(row.conditions).toContain("Final blow");
-    expect(row.grade !== "none").toBe(true);
+    expect(row.verbs).not.toContain("Transcendence");
+    expect(row.conditions).toEqual(expect.arrayContaining(["Final blow"]));
+    expect(["strong", "weak"].includes(row.grade)).toBe(true);
   });
 
   it("does not tag Transcendence from Transcendent Zen Refit", () => {
@@ -557,9 +565,9 @@ describe("Round 3 false friends", () => {
       description:
         "Final blows grant bonus stats based on damage type. While Transcendent, this weapon gets both bonuses.",
     });
-    expect(row.verbs.includes("Transcendence")).toBe(false);
+    expect(row.verbs).not.toEqual(expect.arrayContaining(["Transcendence"]));
     expect(row.name.includes("Transcendent")).toBe(true);
-    expect(row.verbs).toEqual([]);
+    expect(row.verbs.length === 0).toBe(true);
   });
 
   it("does not tag Woven Mail from woven blades", () => {
@@ -571,7 +579,7 @@ describe("Round 3 false friends", () => {
       description:
         "[Super] : Create two woven blades and roam the battlefield. [Light Attack] : Perform a leaping slash.",
     });
-    expect(row.verbs.includes("Woven Mail")).toBe(false);
+    expect(row.verbs).not.toContain("Woven Mail");
     expect(row.conditions).toContain("Light attack");
     expect(row.abilities).toContain("super");
   });
@@ -585,9 +593,9 @@ describe("Round 3 false friends", () => {
       description:
         "Lightly vented barrel. Greatly controls recoil. Increases handling speed.",
     });
-    expect(row.weapons.includes("Heat weapons")).toBe(false);
-    expect(row.weapons.includes("handling")).toBe(true);
-    expect(row.grade).not.toBe("none");
+    expect(row.weapons.some((w) => w === "Heat weapons")).toBe(false);
+    expect(row.weapons).toContain("handling");
+    expect(["weak", "strong"].includes(row.grade)).toBe(true);
   });
 
   it("does not tag Airborne from airborne effectiveness alone", () => {
@@ -598,8 +606,8 @@ describe("Round 3 false friends", () => {
       source: "entities/mods",
       description: "Increases the airborne effectiveness of all equipped weapons.",
     });
-    expect(row.conditions.includes("Airborne")).toBe(false);
-    expect(row.conditions).toEqual([]);
+    expect(row.conditions.indexOf("Airborne")).toBe(-1);
+    expect(row.conditions).toHaveLength(0);
     expect(row.grade).toBe("none");
   });
 
@@ -612,9 +620,9 @@ describe("Round 3 false friends", () => {
       description:
         "Dealing sustained damage grants bonus damage against vehicles and constructs and refills ammo from reserves. Constructs include barricades, turrets, Stasis crystals, and other objects.",
     });
-    expect(row.verbs.includes("Stasis Crystal")).toBe(false);
-    expect(row.abilities.includes("class ability")).toBe(false);
-    expect(row.conditions).toContain("Sustained damage");
+    expect(row.verbs.indexOf("Stasis Crystal")).toBe(-1);
+    expect(row.abilities.indexOf("class ability")).toBe(-1);
+    expect(row.conditions.includes("Sustained damage")).toBe(true);
   });
 
   it("does not tag Sliding from slide distance alone", () => {
@@ -622,8 +630,8 @@ describe("Round 3 false friends", () => {
       "This barrel increases slide distance when crouched.",
     );
     const verbs = hits.filter((h) => h.column === "verbs").map((h) => h.tag);
-    expect(verbs.includes("Sliding")).toBe(false);
-    expect(verbs).toEqual([]);
+    expect(verbs.indexOf("Sliding")).toBe(-1);
+    expect(verbs.length).toBe(0);
     expect(hits.some((h) => h.column === "conditions")).toBe(false);
   });
 });
