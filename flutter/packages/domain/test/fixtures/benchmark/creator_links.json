@@ -1,0 +1,4145 @@
+{
+ "source": "Mario warlock-matrix.json, S27+S28 rows with a DIM link, snapshot 2026-12-05",
+ "builds": [
+  {
+   "name": "Solipsism Arc",
+   "season": "S28",
+   "dim": "https://dim.gg/igrjjoq/Solipsism-Arc",
+   "path": "exotics/Solipsism/combos/combos/Inmost Light + Harmony/builds"
+  },
+  {
+   "name": "PvE",
+   "season": "S28",
+   "dim": "https://dim.gg/jbuiana",
+   "path": "weapons/cells/Praxic Blade/solar"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/7ky44fy",
+   "path": "weapons/cells/Praxic Blade/solar"
+  },
+  {
+   "name": "PvE",
+   "season": "S28",
+   "dim": "https://dim.gg/s2l74yy",
+   "path": "weapons/cells/Praxic Blade/solar"
+  },
+  {
+   "name": "GeoMeta",
+   "season": "S28",
+   "dim": "https://dim.gg/oyattry",
+   "path": "weapons/cells/Praxic Blade/arc"
+  },
+  {
+   "name": "Getaway Artist ARC BUILD",
+   "season": "S28",
+   "dim": "https://dim.gg/hqstoba",
+   "path": "weapons/cells/Praxic Blade/arc"
+  },
+  {
+   "name": "Strike",
+   "season": "S28",
+   "dim": "https://dim.gg/frv3lyi",
+   "path": "weapons/cells/Praxic Blade/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/s47cfty",
+   "path": "weapons/cells/Praxic Blade/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/5jtjlci",
+   "path": "weapons/cells/Praxic Blade/void"
+  },
+  {
+   "name": "SoloGMAlert24-Voidwalker",
+   "season": "S28",
+   "dim": "https://dim.gg/tjajvbi",
+   "path": "weapons/cells/Praxic Blade/void"
+  },
+  {
+   "name": "BallidorseMOT",
+   "season": "S28",
+   "dim": "https://dim.gg/wczegqa",
+   "path": "weapons/cells/Praxic Blade/stasis"
+  },
+  {
+   "name": "\u0414\u041e\u041a\u0422\u041e\u0420 \u0424\u0420\u0418\u0417",
+   "season": "S28",
+   "dim": "https://dim.gg/dnfc7hq",
+   "path": "weapons/cells/Praxic Blade/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/lbq4n3q",
+   "path": "weapons/cells/Praxic Blade/stasis"
+  },
+  {
+   "name": "Strand Lock Lightsaber Tablet Neutral",
+   "season": "S28",
+   "dim": "https://dim.gg/qyrdihy",
+   "path": "weapons/cells/Praxic Blade/strand"
+  },
+  {
+   "name": "Stasis",
+   "season": "S28",
+   "dim": "https://dim.gg/ywaaa6a",
+   "path": "weapons/cells/Praxic Blade/strand"
+  },
+  {
+   "name": "Strand Champs",
+   "season": "S28",
+   "dim": "https://dim.gg/3ziijta",
+   "path": "weapons/cells/Praxic Blade/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/sn5wjbq",
+   "path": "weapons/cells/Praxic Blade/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/gwjk7dy",
+   "path": "weapons/cells/Praxic Blade/prismatic"
+  },
+  {
+   "name": "Crucible",
+   "season": "S28",
+   "dim": "https://dim.gg/j4zifdy",
+   "path": "weapons/cells/Praxic Blade/prismatic"
+  },
+  {
+   "name": "Monument-SoloRivenFinal",
+   "season": "S28",
+   "dim": "https://dim.gg/zbe4b4i",
+   "path": "weapons/cells/Truth/solar"
+  },
+  {
+   "name": "Arc",
+   "season": "S28",
+   "dim": "https://dim.gg/vtth5pa",
+   "path": "weapons/cells/Truth/solar"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/soy4ely",
+   "path": "weapons/cells/Truth/solar"
+  },
+  {
+   "name": "Void GOD",
+   "season": "S28",
+   "dim": "https://dim.gg/gj6se4a",
+   "path": "weapons/cells/Truth/void"
+  },
+  {
+   "name": "V\u00e1cuo",
+   "season": "S28",
+   "dim": "https://dim.gg/sohycva",
+   "path": "weapons/cells/Truth/void"
+  },
+  {
+   "name": "Arcaniste Abyssal Emprise parall\u00e8le",
+   "season": "S28",
+   "dim": "https://dim.gg/jlq2cuy",
+   "path": "weapons/cells/Truth/void"
+  },
+  {
+   "name": "STASIS WARLOCK PVP BUILD",
+   "season": "S28",
+   "dim": "https://dim.gg/aog63mi",
+   "path": "weapons/cells/Truth/stasis"
+  },
+  {
+   "name": "Comp Strand Build",
+   "season": "S28",
+   "dim": "https://dim.gg/3cqvhyi",
+   "path": "weapons/cells/Truth/strand"
+  },
+  {
+   "name": "Equipped 8/12/2026, 7:21:53 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/w5sktfa",
+   "path": "weapons/cells/Truth/strand"
+  },
+  {
+   "name": "Equipped 7/6/2026, 8:06:11 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/qyt5ica",
+   "path": "weapons/cells/Truth/strand"
+  },
+  {
+   "name": "Monument-SFGraspWarlock",
+   "season": "S28",
+   "dim": "https://dim.gg/pvzu2xi",
+   "path": "weapons/cells/Truth/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/qa5n2ly",
+   "path": "weapons/cells/Truth/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/h5nu3da",
+   "path": "weapons/cells/Truth/prismatic"
+  },
+  {
+   "name": "Monument-SoloRivenDPS",
+   "season": "S28",
+   "dim": "https://dim.gg/zblmjra",
+   "path": "weapons/cells/Tractor Cannon/solar"
+  },
+  {
+   "name": "Void",
+   "season": "S28",
+   "dim": "https://dim.gg/hrhn7oy",
+   "path": "weapons/cells/Tractor Cannon/solar"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/xsael7y",
+   "path": "weapons/cells/Tractor Cannon/solar"
+  },
+  {
+   "name": "Nothing Manacles (ST)",
+   "season": "S28",
+   "dim": "https://dim.gg/fmhi7mi",
+   "path": "weapons/cells/Tractor Cannon/void"
+  },
+  {
+   "name": "Asistencia",
+   "season": "S28",
+   "dim": "https://dim.gg/d6xs55i",
+   "path": "weapons/cells/Tractor Cannon/void"
+  },
+  {
+   "name": "Stasis Warlok Ultimate Conquests S27",
+   "season": "S27",
+   "dim": "https://dim.gg/c46tiny",
+   "path": "weapons/cells/Tractor Cannon/void"
+  },
+  {
+   "name": "Stasis Warlock Ultimate Conquests S27",
+   "season": "S27",
+   "dim": "https://dim.gg/njqdgky",
+   "path": "weapons/cells/Tractor Cannon/stasis"
+  },
+  {
+   "name": "Hilarachas Infinitas - Ca\u00f1\u00f3n Tractor (DPS)",
+   "season": "S27",
+   "dim": "https://dim.gg/xjzipna",
+   "path": "weapons/cells/Tractor Cannon/strand"
+  },
+  {
+   "name": "[Vog] Atheon 1P 4",
+   "season": "S27",
+   "dim": "https://dim.gg/cdq3v3q",
+   "path": "weapons/cells/Tractor Cannon/strand"
+  },
+  {
+   "name": "Gamma",
+   "season": "S28",
+   "dim": "https://dim.gg/7nmjxoq",
+   "path": "weapons/cells/Tractor Cannon/prismatic"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/yh5n37a",
+   "path": "weapons/cells/Tractor Cannon/prismatic"
+  },
+  {
+   "name": "Gambit",
+   "season": "S28",
+   "dim": "https://dim.gg/uh6nori",
+   "path": "weapons/cells/Tractor Cannon/prismatic"
+  },
+  {
+   "name": "Harrow 3rd",
+   "season": "S28",
+   "dim": "https://dim.gg/cgotqma",
+   "path": "weapons/cells/Anarchy/solar"
+  },
+  {
+   "name": "Harrow 2",
+   "season": "S28",
+   "dim": "https://dim.gg/3yczrca",
+   "path": "weapons/cells/Anarchy/solar"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/tcpvicq",
+   "path": "weapons/cells/Anarchy/solar"
+  },
+  {
+   "name": "Conducting Chaos",
+   "season": "S28",
+   "dim": "https://dim.gg/5mnjdry",
+   "path": "weapons/cells/Anarchy/arc"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/idkb5jy",
+   "path": "weapons/cells/Anarchy/arc"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/oflgfwi",
+   "path": "weapons/cells/Anarchy/arc"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/w6llmny",
+   "path": "weapons/cells/Anarchy/void"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/csthxmi",
+   "path": "weapons/cells/Anarchy/void"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/kwsxpva",
+   "path": "weapons/cells/Anarchy/void"
+  },
+  {
+   "name": "Rime-Coat (Cross Edited)",
+   "season": "S28",
+   "dim": "https://dim.gg/q3wot5y",
+   "path": "weapons/cells/Anarchy/stasis"
+  },
+  {
+   "name": "Rime-Coat (Stazzzyy_)",
+   "season": "S28",
+   "dim": "https://dim.gg/oudbjiy",
+   "path": "weapons/cells/Anarchy/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/ymzmmla",
+   "path": "weapons/cells/Anarchy/stasis"
+  },
+  {
+   "name": "Bondagelock",
+   "season": "S28",
+   "dim": "https://dim.gg/v73e3xi",
+   "path": "weapons/cells/Anarchy/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/7dtfnyy",
+   "path": "weapons/cells/Anarchy/strand"
+  },
+  {
+   "name": "Getaway Anarchy",
+   "season": "S28",
+   "dim": "https://dim.gg/bu7a6yi",
+   "path": "weapons/cells/Anarchy/prismatic"
+  },
+  {
+   "name": "Limit Breaker Getaway Warlock Build",
+   "season": "S28",
+   "dim": "https://dim.gg/x6sbaui",
+   "path": "weapons/cells/Anarchy/prismatic"
+  },
+  {
+   "name": "Crucible",
+   "season": "S28",
+   "dim": "https://dim.gg/xuxkmfy",
+   "path": "weapons/cells/Anarchy/prismatic"
+  },
+  {
+   "name": "#WarlockWitness DPS Still Hunt Swap P1/P2",
+   "season": "S28",
+   "dim": "https://dim.gg/phsilgy",
+   "path": "weapons/cells/Still Hunt/prismatic"
+  },
+  {
+   "name": "Witness dps",
+   "season": "S28",
+   "dim": "https://dim.gg/fprkvvy",
+   "path": "weapons/cells/One Thousand Voices/solar"
+  },
+  {
+   "name": "Witness ammo gen",
+   "season": "S28",
+   "dim": "https://dim.gg/3lzhzzi",
+   "path": "weapons/cells/One Thousand Voices/solar"
+  },
+  {
+   "name": "Vanguard",
+   "season": "S28",
+   "dim": "https://dim.gg/ppgygjq",
+   "path": "weapons/cells/One Thousand Voices/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/ivcizia",
+   "path": "weapons/cells/One Thousand Voices/prismatic"
+  },
+  {
+   "name": "Sunless Cell - 1000 Voices",
+   "season": "S28",
+   "dim": "https://dim.gg/tjwjzbi",
+   "path": "weapons/cells/One Thousand Voices/prismatic"
+  },
+  {
+   "name": "Equipado",
+   "season": "S28",
+   "dim": "https://dim.gg/6hmxw3q",
+   "path": "weapons/cells/One Thousand Voices/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/p3ixl3q",
+   "path": "weapons/cells/Vexcalibur/solar"
+  },
+  {
+   "name": "hvcf",
+   "season": "S28",
+   "dim": "https://dim.gg/inoecga",
+   "path": "weapons/cells/Vexcalibur/solar"
+  },
+  {
+   "name": "Monument-SoloVoGEntranceWarlock",
+   "season": "S28",
+   "dim": "https://dim.gg/v6b2vea",
+   "path": "weapons/cells/Vexcalibur/solar"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/5rkrjka",
+   "path": "weapons/cells/Vexcalibur/void"
+  },
+  {
+   "name": "Exodus Crash - Manacles Grenade Spam",
+   "season": "S28",
+   "dim": "https://dim.gg/pmzx7za",
+   "path": "weapons/cells/Vexcalibur/void"
+  },
+  {
+   "name": "Sunless Cell GM - Void Warlock with Glaive",
+   "season": "S28",
+   "dim": "https://dim.gg/4vo3wsi",
+   "path": "weapons/cells/Vexcalibur/void"
+  },
+  {
+   "name": "Kimbo's Winter's Guile",
+   "season": "S28",
+   "dim": "https://dim.gg/pzsdoly",
+   "path": "weapons/cells/Vexcalibur/stasis"
+  },
+  {
+   "name": "Shatter Shockwave Warlock Build",
+   "season": "S27",
+   "dim": "https://dim.gg/b6l6c7y",
+   "path": "weapons/cells/Vexcalibur/stasis"
+  },
+  {
+   "name": "Stick",
+   "season": "S28",
+   "dim": "https://dim.gg/cjn4oqi",
+   "path": "weapons/cells/Vexcalibur/strand"
+  },
+  {
+   "name": "Bait Build",
+   "season": "S27",
+   "dim": "https://dim.gg/kpm3moi",
+   "path": "weapons/cells/Vexcalibur/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/xfq3aai",
+   "path": "weapons/cells/Vexcalibur/prismatic"
+  },
+  {
+   "name": "Sunless Cell - Vexcalibur and Winter's Guile",
+   "season": "S28",
+   "dim": "https://dim.gg/d5m5tya",
+   "path": "weapons/cells/Vexcalibur/prismatic"
+  },
+  {
+   "name": "SoloGMAlert24-Vesper",
+   "season": "S28",
+   "dim": "https://dim.gg/jjeie7y",
+   "path": "weapons/cells/Vexcalibur/prismatic"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/la56xhi",
+   "path": "weapons/cells/Choir of One/solar"
+  },
+  {
+   "name": "Arc",
+   "season": "S28",
+   "dim": "https://dim.gg/ku6oegi",
+   "path": "weapons/cells/Choir of One/solar"
+  },
+  {
+   "name": "Gambit",
+   "season": "S28",
+   "dim": "https://dim.gg/nio5mzi",
+   "path": "weapons/cells/Choir of One/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/nmw6csi",
+   "path": "weapons/cells/Choir of One/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/xy4qm4i",
+   "path": "weapons/cells/Choir of One/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/at23paa",
+   "path": "weapons/cells/Choir of One/void"
+  },
+  {
+   "name": "Ultimate Voidlock",
+   "season": "S28",
+   "dim": "https://dim.gg/da4ebjq",
+   "path": "weapons/cells/Choir of One/void"
+  },
+  {
+   "name": "Strand Lock choir NPA neutral",
+   "season": "S28",
+   "dim": "https://dim.gg/o2gakaa",
+   "path": "weapons/cells/Choir of One/strand"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S27",
+   "dim": "https://dim.gg/33ab7oq",
+   "path": "weapons/cells/Choir of One/strand"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/qdtp34q",
+   "path": "weapons/cells/Choir of One/prismatic"
+  },
+  {
+   "name": "GoA - 2nd Encounter",
+   "season": "S28",
+   "dim": "https://dim.gg/o2da6uq",
+   "path": "weapons/cells/Choir of One/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/phaeyxa",
+   "path": "weapons/cells/Choir of One/prismatic"
+  },
+  {
+   "name": "Void",
+   "season": "S28",
+   "dim": "https://dim.gg/wljfgqi",
+   "path": "weapons/cells/Finality's Auger/solar"
+  },
+  {
+   "name": "Void",
+   "season": "S28",
+   "dim": "https://dim.gg/si5q6ni",
+   "path": "weapons/cells/Finality's Auger/solar"
+  },
+  {
+   "name": "Arc",
+   "season": "S28",
+   "dim": "https://dim.gg/6v35r4i",
+   "path": "weapons/cells/Finality's Auger/solar"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/buykrtq",
+   "path": "weapons/cells/Finality's Auger/void"
+  },
+  {
+   "name": "Solo Caretaker Final Stand Contraverse",
+   "season": "S28",
+   "dim": "https://dim.gg/n4t4pdy",
+   "path": "weapons/cells/Finality's Auger/void"
+  },
+  {
+   "name": "Solo Caretaker Final Stand Apotheosis",
+   "season": "S28",
+   "dim": "https://dim.gg/eovyu7q",
+   "path": "weapons/cells/Finality's Auger/void"
+  },
+  {
+   "name": "22-SoloUltimateTheCoilStrand",
+   "season": "S27",
+   "dim": "https://dim.gg/reo76di",
+   "path": "weapons/cells/Finality's Auger/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/sem6hyy",
+   "path": "weapons/cells/Finality's Auger/strand"
+  },
+  {
+   "name": "Threadling Army",
+   "season": "S27",
+   "dim": "https://dim.gg/lqq4clq",
+   "path": "weapons/cells/Finality's Auger/strand"
+  },
+  {
+   "name": "Finisher Build",
+   "season": "S28",
+   "dim": "https://dim.gg/mdobq3q",
+   "path": "weapons/cells/Finality's Auger/prismatic"
+  },
+  {
+   "name": "New S Tier Warlock Build for -50 Conquests",
+   "season": "S28",
+   "dim": "https://dim.gg/ohp4yda",
+   "path": "weapons/cells/Finality's Auger/prismatic"
+  },
+  {
+   "name": "Sauron SOLAR-ARCO (HECHICERO)",
+   "season": "S28",
+   "dim": "https://dim.gg/7yuk5xy",
+   "path": "weapons/cells/Finality's Auger/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/6dhiozi",
+   "path": "weapons/cells/Dragon's Breath/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/d2yulea",
+   "path": "weapons/cells/Dragon's Breath/solar"
+  },
+  {
+   "name": "Gamma",
+   "season": "S28",
+   "dim": "https://dim.gg/stktkhq",
+   "path": "weapons/cells/Dragon's Breath/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/6lz7hmq",
+   "path": "weapons/cells/Dragon's Breath/void"
+  },
+  {
+   "name": "Raid",
+   "season": "S27",
+   "dim": "https://dim.gg/qwmijci",
+   "path": "weapons/cells/Dragon's Breath/stasis"
+  },
+  {
+   "name": "Threadling Army Strand Warlock Build",
+   "season": "S28",
+   "dim": "https://dim.gg/h6bur4a",
+   "path": "weapons/cells/Dragon's Breath/strand"
+  },
+  {
+   "name": "Delta",
+   "season": "S28",
+   "dim": "https://dim.gg/klvqeva",
+   "path": "weapons/cells/Dragon's Breath/prismatic"
+  },
+  {
+   "name": "Stasis",
+   "season": "S28",
+   "dim": "https://dim.gg/vmfvegq",
+   "path": "weapons/cells/Dragon's Breath/prismatic"
+  },
+  {
+   "name": "Strand",
+   "season": "S27",
+   "dim": "https://dim.gg/xzvk3li",
+   "path": "weapons/cells/Dragon's Breath/prismatic"
+  },
+  {
+   "name": "Solar Meta 2.0",
+   "season": "S27",
+   "dim": "https://dim.gg/bkplxpq",
+   "path": "weapons/cells/Microcosm/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/4frjfbi",
+   "path": "weapons/cells/Microcosm/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/necmndy",
+   "path": "weapons/cells/Microcosm/arc"
+  },
+  {
+   "name": "Perfect Arc Warlock Build for -50",
+   "season": "S28",
+   "dim": "https://dim.gg/44yl2ay",
+   "path": "weapons/cells/Microcosm/arc"
+  },
+  {
+   "name": "Best Arc Warlock Build in MoT",
+   "season": "S28",
+   "dim": "https://dim.gg/4djfgsy",
+   "path": "weapons/cells/Microcosm/arc"
+  },
+  {
+   "name": "Void",
+   "season": "S28",
+   "dim": "https://dim.gg/vbbaypy",
+   "path": "weapons/cells/Microcosm/void"
+  },
+  {
+   "name": "VOIDLOCK OBLITERATE",
+   "season": "S28",
+   "dim": "https://dim.gg/4kc7pgq",
+   "path": "weapons/cells/Microcosm/void"
+  },
+  {
+   "name": "Super en 6 KILLS / INFINITA",
+   "season": "S28",
+   "dim": "https://dim.gg/bl563wa",
+   "path": "weapons/cells/Microcosm/prismatic"
+  },
+  {
+   "name": "Solar",
+   "season": "S28",
+   "dim": "https://dim.gg/mmdqmza",
+   "path": "weapons/cells/Microcosm/prismatic"
+  },
+  {
+   "name": "Solar",
+   "season": "S28",
+   "dim": "https://dim.gg/imjybzy",
+   "path": "weapons/cells/Microcosm/prismatic"
+  },
+  {
+   "name": "Omega brain DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/qwh6cga",
+   "path": "weapons/cells/Witherhoard/solar"
+  },
+  {
+   "name": "Starfire Forever",
+   "season": "S28",
+   "dim": "https://dim.gg/gtcsvha",
+   "path": "weapons/cells/Witherhoard/solar"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S27",
+   "dim": "https://dim.gg/mhe6jli",
+   "path": "weapons/cells/Witherhoard/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/6tfutjy",
+   "path": "weapons/cells/Witherhoard/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/jy63s4y",
+   "path": "weapons/cells/Witherhoard/arc"
+  },
+  {
+   "name": "Solo Kalli",
+   "season": "S28",
+   "dim": "https://dim.gg/hp5l3ba",
+   "path": "weapons/cells/Witherhoard/void"
+  },
+  {
+   "name": "I ALONE AM THE HONORED ONE - PVE",
+   "season": "S28",
+   "dim": "https://dim.gg/pvyvjka",
+   "path": "weapons/cells/Witherhoard/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/fx24ana",
+   "path": "weapons/cells/Witherhoard/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/mzdik2i",
+   "path": "weapons/cells/Witherhoard/prismatic"
+  },
+  {
+   "name": "Gambit",
+   "season": "S28",
+   "dim": "https://dim.gg/a2y52ky",
+   "path": "weapons/cells/Bastion/prismatic"
+  },
+  {
+   "name": "Beta",
+   "season": "S28",
+   "dim": "https://dim.gg/wx3cnvi",
+   "path": "weapons/cells/Bastion/prismatic"
+  },
+  {
+   "name": "Sliding Surge",
+   "season": "S28",
+   "dim": "https://dim.gg/bnj52ia",
+   "path": "weapons/cells/Bastion/prismatic"
+  },
+  {
+   "name": "\u00c9quip\u00e9 25/09/2026 21:00:10",
+   "season": "S28",
+   "dim": "https://dim.gg/dgcle4a",
+   "path": "weapons/cells/Khvostov 7G-0X/solar"
+  },
+  {
+   "name": "I'm Blind",
+   "season": "S28",
+   "dim": "https://dim.gg/ir5lsxy",
+   "path": "weapons/cells/Khvostov 7G-0X/arc"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/dingyba",
+   "path": "weapons/cells/Khvostov 7G-0X/arc"
+  },
+  {
+   "name": "terror pvp build ARC",
+   "season": "S28",
+   "dim": "https://dim.gg/a47lgzi",
+   "path": "weapons/cells/Khvostov 7G-0X/arc"
+  },
+  {
+   "name": "ricochet techsec",
+   "season": "S27",
+   "dim": "https://dim.gg/gpp4lfa",
+   "path": "weapons/cells/Khvostov 7G-0X/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/ysqjcci",
+   "path": "weapons/cells/Khvostov 7G-0X/stasis"
+  },
+  {
+   "name": "Toxico en PVP CON HECHICERO",
+   "season": "S28",
+   "dim": "https://dim.gg/6purj3i",
+   "path": "weapons/cells/Khvostov 7G-0X/strand"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/3nvp74i",
+   "path": "weapons/cells/Khvostov 7G-0X/prismatic"
+  },
+  {
+   "name": "solo-golgo-farm-warlock-courageous",
+   "season": "S28",
+   "dim": "https://dim.gg/3ywcshy",
+   "path": "weapons/cells/Khvostov 7G-0X/prismatic"
+  },
+  {
+   "name": "Orb Printer",
+   "season": "S28",
+   "dim": "https://dim.gg/fnqn3sy",
+   "path": "weapons/cells/Khvostov 7G-0X/prismatic"
+  },
+  {
+   "name": "The War Priest",
+   "season": "S28",
+   "dim": "https://dim.gg/itedhzy",
+   "path": "weapons/cells/Wolfsbane/solar"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/dc4hxky",
+   "path": "weapons/cells/Wolfsbane/solar"
+  },
+  {
+   "name": "Wolfsbane Build",
+   "season": "S28",
+   "dim": "https://dim.gg/4adbshi",
+   "path": "weapons/cells/Wolfsbane/solar"
+  },
+  {
+   "name": "Delta",
+   "season": "S27",
+   "dim": "https://dim.gg/xkahfwa",
+   "path": "weapons/cells/Wolfsbane/void"
+  },
+  {
+   "name": "Cauterized suspend BUSTED!",
+   "season": "S28",
+   "dim": "https://dim.gg/xoudcfa",
+   "path": "weapons/cells/Wolfsbane/strand"
+  },
+  {
+   "name": "[S28] Sanguine/SoF/ Wolfsbane",
+   "season": "S28",
+   "dim": "https://dim.gg/apfhwyq",
+   "path": "weapons/cells/Wolfsbane/prismatic"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S28",
+   "dim": "https://dim.gg/6jjbvvi",
+   "path": "weapons/cells/Wolfsbane/prismatic"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/wlg2gfq",
+   "path": "weapons/cells/Wolfsbane/prismatic"
+  },
+  {
+   "name": "Ultimate Stasis Turrets",
+   "season": "S28",
+   "dim": "https://dim.gg/3ej7ufa",
+   "path": "weapons/cells/Dead Messenger/stasis"
+  },
+  {
+   "name": "Equipped 9/30/2026, 9:05:19 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/pandu7a",
+   "path": "weapons/cells/Ice Breaker/stasis"
+  },
+  {
+   "name": "\u00c9quip\u00e9 14/07/2026 12:26:27",
+   "season": "S28",
+   "dim": "https://dim.gg/ti35q6q",
+   "path": "weapons/cells/Ice Breaker/stasis"
+  },
+  {
+   "name": "Stasis",
+   "season": "S28",
+   "dim": "https://dim.gg/gygvdxi",
+   "path": "weapons/cells/Ice Breaker/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/sf6fc3y",
+   "path": "weapons/cells/Ice Breaker/strand"
+  },
+  {
+   "name": "PLASTRON DE GIVRE",
+   "season": "S28",
+   "dim": "https://dim.gg/lu4rv7y",
+   "path": "weapons/cells/Ice Breaker/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/hb2xooi",
+   "path": "weapons/cells/Ice Breaker/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/6h2kc2y",
+   "path": "weapons/cells/Ice Breaker/prismatic"
+  },
+  {
+   "name": "My favourite Warlock  Ignition Build by debs",
+   "season": "S28",
+   "dim": "https://dim.gg/thxdq4y",
+   "path": "weapons/cells/Ergo Sum/solar"
+  },
+  {
+   "name": "Warlock Melee spam Ignition build by debs",
+   "season": "S28",
+   "dim": "https://dim.gg/gvzmooi",
+   "path": "weapons/cells/Ergo Sum/solar"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/ig6heca",
+   "path": "weapons/cells/Ergo Sum/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/r6fy57a",
+   "path": "weapons/cells/Ergo Sum/prismatic"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/4jg4ozi",
+   "path": "weapons/cells/Ergo Sum/prismatic"
+  },
+  {
+   "name": "Highest Damage Ergo Sum Warlock Build",
+   "season": "S28",
+   "dim": "https://dim.gg/mqtcyjy",
+   "path": "weapons/cells/Ergo Sum/prismatic"
+  },
+  {
+   "name": "BOOTS ASSEMBLER",
+   "season": "S27",
+   "dim": "https://dim.gg/ftrbela",
+   "path": "weapons/cells/Thunderlord/solar"
+  },
+  {
+   "name": "L'ira della tempesta",
+   "season": "S28",
+   "dim": "https://dim.gg/jzys44y",
+   "path": "weapons/cells/Thunderlord/arc"
+  },
+  {
+   "name": "Monument-SoloGMAlertBestArcBuild",
+   "season": "S28",
+   "dim": "https://dim.gg/lnqql2a",
+   "path": "weapons/cells/Thunderlord/arc"
+  },
+  {
+   "name": "Arc two tap",
+   "season": "S28",
+   "dim": "https://dim.gg/khz3bqq",
+   "path": "weapons/cells/Thunderlord/arc"
+  },
+  {
+   "name": "\u00c9quip\u00e9",
+   "season": "S28",
+   "dim": "https://dim.gg/nh5wnbq",
+   "path": "weapons/cells/Thunderlord/prismatic"
+  },
+  {
+   "name": "Iron Banner",
+   "season": "S28",
+   "dim": "https://dim.gg/lhi6nta",
+   "path": "weapons/cells/Thunderlord/prismatic"
+  },
+  {
+   "name": "Beta",
+   "season": "S28",
+   "dim": "https://dim.gg/yzcdw4q",
+   "path": "weapons/cells/Thunderlord/prismatic"
+  },
+  {
+   "name": "Meta Manacles",
+   "season": "S28",
+   "dim": "https://dim.gg/3ulaaga",
+   "path": "weapons/cells/Service of Luzaku/void"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/cjewxli",
+   "path": "weapons/cells/Service of Luzaku/strand"
+  },
+  {
+   "name": "Hebraneitor 9000 (hechicero)",
+   "season": "S28",
+   "dim": "https://dim.gg/tkanvfy",
+   "path": "weapons/cells/Service of Luzaku/strand"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/k2gntoq",
+   "path": "weapons/cells/Service of Luzaku/strand"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/cv7r2aq",
+   "path": "weapons/cells/Service of Luzaku/prismatic"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/btlmv5i",
+   "path": "weapons/cells/Service of Luzaku/prismatic"
+  },
+  {
+   "name": "Swarm Them",
+   "season": "S28",
+   "dim": "https://dim.gg/g6rtutq",
+   "path": "weapons/cells/Service of Luzaku/prismatic"
+  },
+  {
+   "name": "Strike",
+   "season": "S27",
+   "dim": "https://dim.gg/pedkuli",
+   "path": "weapons/cells/Parasite/solar"
+  },
+  {
+   "name": "Verity go brrrr",
+   "season": "S27",
+   "dim": "https://dim.gg/ecjpbyq",
+   "path": "weapons/cells/Parasite/solar"
+  },
+  {
+   "name": "Sunbracers",
+   "season": "S27",
+   "dim": "https://dim.gg/ubtt7hy",
+   "path": "weapons/cells/Parasite/solar"
+  },
+  {
+   "name": "Arcaniste Cryo Geomag",
+   "season": "S28",
+   "dim": "https://dim.gg/kzn53uq",
+   "path": "weapons/cells/Parasite/arc"
+  },
+  {
+   "name": "VoG -Solo Confluxes",
+   "season": "S28",
+   "dim": "https://dim.gg/taecrvy",
+   "path": "weapons/cells/Parasite/void"
+  },
+  {
+   "name": "Crucible",
+   "season": "S28",
+   "dim": "https://dim.gg/wf6oeca",
+   "path": "weapons/cells/Parasite/void"
+  },
+  {
+   "name": "Alpha",
+   "season": "S28",
+   "dim": "https://dim.gg/ea6qxny",
+   "path": "weapons/cells/Parasite/void"
+  },
+  {
+   "name": "Best Mataiodox\u00eda Warlock Build for Renegades",
+   "season": "S27",
+   "dim": "https://dim.gg/bqwy3yq",
+   "path": "weapons/cells/Parasite/strand"
+  },
+  {
+   "name": "Raid",
+   "season": "S27",
+   "dim": "https://dim.gg/i3zw2la",
+   "path": "weapons/cells/Parasite/strand"
+  },
+  {
+   "name": "SOLO-TEMPLAR",
+   "season": "S28",
+   "dim": "https://dim.gg/kicgs6i",
+   "path": "weapons/cells/Parasite/prismatic"
+  },
+  {
+   "name": "VH Servitor DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/dt4n3gi",
+   "path": "weapons/cells/Parasite/prismatic"
+  },
+  {
+   "name": "VH Servitor Pre-DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/b4mlwsq",
+   "path": "weapons/cells/Parasite/prismatic"
+  },
+  {
+   "name": "Strike",
+   "season": "S28",
+   "dim": "https://dim.gg/upbaxui",
+   "path": "weapons/cells/Wavesplitter/void"
+  },
+  {
+   "name": "Void",
+   "season": "S28",
+   "dim": "https://dim.gg/bctbcxi",
+   "path": "weapons/cells/Wavesplitter/void"
+  },
+  {
+   "name": "Solar",
+   "season": "S28",
+   "dim": "https://dim.gg/lovov6a",
+   "path": "weapons/cells/Wavesplitter/void"
+  },
+  {
+   "name": "Prismatic Wave-splitter Dominator",
+   "season": "S28",
+   "dim": "https://dim.gg/gvj4ddq",
+   "path": "weapons/cells/Wavesplitter/prismatic"
+  },
+  {
+   "name": "Beta",
+   "season": "S28",
+   "dim": "https://dim.gg/y6kxjni",
+   "path": "weapons/cells/Wavesplitter/prismatic"
+  },
+  {
+   "name": "\u00c9quip\u00e9 13/10/2026 07:27:00",
+   "season": "S28",
+   "dim": "https://dim.gg/abygzhq",
+   "path": "weapons/cells/Wavesplitter/prismatic"
+  },
+  {
+   "name": "Void",
+   "season": "S28",
+   "dim": "https://dim.gg/hn6rkhq",
+   "path": "weapons/cells/Turncoat/void"
+  },
+  {
+   "name": "Childish Retort",
+   "season": "S28",
+   "dim": "https://dim.gg/eqnp67q",
+   "path": "weapons/cells/Turncoat/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/oqlkzni",
+   "path": "weapons/cells/Turncoat/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/fqjdm6y",
+   "path": "weapons/cells/Turncoat/strand"
+  },
+  {
+   "name": "AC-130 Unkillable Warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/ddrrpga",
+   "path": "weapons/cells/Gjallarhorn/solar"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/uyovxdq",
+   "path": "weapons/cells/Gjallarhorn/solar"
+  },
+  {
+   "name": "Dawn Chorus solar build",
+   "season": "S28",
+   "dim": "https://dim.gg/yg4naky",
+   "path": "weapons/cells/Gjallarhorn/solar"
+  },
+  {
+   "name": "Arc",
+   "season": "S28",
+   "dim": "https://dim.gg/ctd6yxa",
+   "path": "weapons/cells/Gjallarhorn/void"
+  },
+  {
+   "name": "V\u00e1cuo",
+   "season": "S28",
+   "dim": "https://dim.gg/klqmmfi",
+   "path": "weapons/cells/Gjallarhorn/void"
+  },
+  {
+   "name": "V\u00e1cuo",
+   "season": "S28",
+   "dim": "https://dim.gg/afi3iui",
+   "path": "weapons/cells/Gjallarhorn/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/kcci2vy",
+   "path": "weapons/cells/Gjallarhorn/strand"
+  },
+  {
+   "name": "Winters Guile Prismatic Renegades",
+   "season": "S28",
+   "dim": "https://dim.gg/cs63fkq",
+   "path": "weapons/cells/Gjallarhorn/prismatic"
+  },
+  {
+   "name": "Lady Freydis",
+   "season": "S27",
+   "dim": "https://dim.gg/ntzyudq",
+   "path": "weapons/cells/Gjallarhorn/prismatic"
+  },
+  {
+   "name": "Prismatic Buddy Buff Ash and Iron",
+   "season": "S27",
+   "dim": "https://dim.gg/t37m73a",
+   "path": "weapons/cells/Gjallarhorn/prismatic"
+  },
+  {
+   "name": "INFINITE WELL BUILD",
+   "season": "S28",
+   "dim": "https://dim.gg/wilgify",
+   "path": "weapons/cells/Hierarchy of Needs/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/5kkicvq",
+   "path": "weapons/cells/Hierarchy of Needs/solar"
+  },
+  {
+   "name": "TC - HIERARCHY Solar Monster",
+   "season": "S27",
+   "dim": "https://dim.gg/bppnn2q",
+   "path": "weapons/cells/Hierarchy of Needs/solar"
+  },
+  {
+   "name": "Cauterized sanguine",
+   "season": "S28",
+   "dim": "https://dim.gg/klbwzna",
+   "path": "weapons/cells/Hierarchy of Needs/prismatic"
+  },
+  {
+   "name": "Heirarchy of Needs Perfected for Warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/b2joy5i",
+   "path": "weapons/cells/Hierarchy of Needs/prismatic"
+  },
+  {
+   "name": "YT | ENDLESS FLAME",
+   "season": "S28",
+   "dim": "https://dim.gg/j2gq4sa",
+   "path": "weapons/cells/Hierarchy of Needs/prismatic"
+  },
+  {
+   "name": "CVHold Chunky",
+   "season": "S28",
+   "dim": "https://dim.gg/2nvxtkq",
+   "path": "weapons/cells/Leviathan's Breath/void"
+  },
+  {
+   "name": "Kimbos Nezarecs Sin",
+   "season": "S28",
+   "dim": "https://dim.gg/jwegh3i",
+   "path": "weapons/cells/Leviathan's Breath/void"
+  },
+  {
+   "name": "MANACLES",
+   "season": "S28",
+   "dim": "https://dim.gg/gmyfmvy",
+   "path": "weapons/cells/Leviathan's Breath/void"
+  },
+  {
+   "name": "Ruse de l'hiver",
+   "season": "S28",
+   "dim": "https://dim.gg/7jj4gjq",
+   "path": "weapons/cells/Leviathan's Breath/prismatic"
+  },
+  {
+   "name": "Prismatic Blight Warlock",
+   "season": "S27",
+   "dim": "https://dim.gg/2bqtopq",
+   "path": "weapons/cells/Leviathan's Breath/prismatic"
+  },
+  {
+   "name": "\u00c9quip\u00e9 30/09/2026 15:05:48",
+   "season": "S28",
+   "dim": "https://dim.gg/gcenvka",
+   "path": "weapons/cells/Vex Mythoclast/solar"
+  },
+  {
+   "name": "Beta",
+   "season": "S28",
+   "dim": "https://dim.gg/2nsf74i",
+   "path": "weapons/cells/Vex Mythoclast/solar"
+  },
+  {
+   "name": "Prismatica",
+   "season": "S28",
+   "dim": "https://dim.gg/a3p3rdq",
+   "path": "weapons/cells/Vex Mythoclast/solar"
+  },
+  {
+   "name": "rending cauterized",
+   "season": "S28",
+   "dim": "https://dim.gg/4e4hksy",
+   "path": "weapons/cells/Vex Mythoclast/stasis"
+  },
+  {
+   "name": "Support",
+   "season": "S28",
+   "dim": "https://dim.gg/ine4n3a",
+   "path": "weapons/cells/Vex Mythoclast/stasis"
+  },
+  {
+   "name": "INFINITE STASIS TURRET + TANK",
+   "season": "S28",
+   "dim": "https://dim.gg/jtvhjji",
+   "path": "weapons/cells/Vex Mythoclast/stasis"
+  },
+  {
+   "name": "Prismatic Vex Aced Up Sub",
+   "season": "S28",
+   "dim": "https://dim.gg/frk5meq",
+   "path": "weapons/cells/Vex Mythoclast/prismatic"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/il5agjy",
+   "path": "weapons/cells/Vex Mythoclast/prismatic"
+  },
+  {
+   "name": "The Rift Build to end all Rift Builds",
+   "season": "S28",
+   "dim": "https://dim.gg/r22erga",
+   "path": "weapons/cells/Vex Mythoclast/prismatic"
+  },
+  {
+   "name": "Handheld Mini-Suns Warlock Build",
+   "season": "S27",
+   "dim": "https://dim.gg/ael6ljy",
+   "path": "weapons/cells/Monte Carlo/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/7axrjxq",
+   "path": "weapons/cells/Monte Carlo/void"
+  },
+  {
+   "name": "PvE",
+   "season": "S28",
+   "dim": "https://dim.gg/du26mda",
+   "path": "weapons/cells/Monte Carlo/void"
+  },
+  {
+   "name": "Gamma",
+   "season": "S28",
+   "dim": "https://dim.gg/rtzayfa",
+   "path": "weapons/cells/Monte Carlo/void"
+  },
+  {
+   "name": "M\u00eal\u00e9e/controle Mataiodoxia",
+   "season": "S28",
+   "dim": "https://dim.gg/yrwox5y",
+   "path": "weapons/cells/Monte Carlo/strand"
+  },
+  {
+   "name": "Vampire's Greasy Stab",
+   "season": "S28",
+   "dim": "https://dim.gg/e7l3p5q",
+   "path": "weapons/cells/Monte Carlo/strand"
+  },
+  {
+   "name": "Malevolent Methods",
+   "season": "S28",
+   "dim": "https://dim.gg/p6so7za",
+   "path": "weapons/cells/Monte Carlo/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/7f2yiky",
+   "path": "weapons/cells/Monte Carlo/prismatic"
+  },
+  {
+   "name": "Feed The Conduit Carlo Warlock Build",
+   "season": "S28",
+   "dim": "https://dim.gg/cloy4hy",
+   "path": "weapons/cells/Monte Carlo/prismatic"
+  },
+  {
+   "name": "Pocket Lightning Surge Prismatic Build",
+   "season": "S27",
+   "dim": "https://dim.gg/fnzaxbi",
+   "path": "weapons/cells/Monte Carlo/prismatic"
+  },
+  {
+   "name": "solo-RON-1st-Lock",
+   "season": "S28",
+   "dim": "https://dim.gg/ed2zm7y",
+   "path": "weapons/cells/Riskrunner/arc"
+  },
+  {
+   "name": "PvP",
+   "season": "S28",
+   "dim": "https://dim.gg/huwzp3y",
+   "path": "weapons/cells/Riskrunner/arc"
+  },
+  {
+   "name": "Conquest - GM Heist Mars",
+   "season": "S28",
+   "dim": "https://dim.gg/vzmj7ni",
+   "path": "weapons/cells/Riskrunner/arc"
+  },
+  {
+   "name": "Solo Caretaker Damage",
+   "season": "S28",
+   "dim": "https://dim.gg/ndfmmqi",
+   "path": "weapons/cells/Riskrunner/void"
+  },
+  {
+   "name": "Solo Caretaker Running",
+   "season": "S28",
+   "dim": "https://dim.gg/bk55jka",
+   "path": "weapons/cells/Riskrunner/void"
+  },
+  {
+   "name": "Epsilon",
+   "season": "S27",
+   "dim": "https://dim.gg/hjfuf4q",
+   "path": "weapons/cells/Riskrunner/void"
+  },
+  {
+   "name": "Arc",
+   "season": "S28",
+   "dim": "https://dim.gg/syr7isq",
+   "path": "weapons/cells/Riskrunner/strand"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/ib4bbxy",
+   "path": "weapons/cells/Riskrunner/prismatic"
+  },
+  {
+   "name": "Sunless",
+   "season": "S28",
+   "dim": "https://dim.gg/4ggo7vy",
+   "path": "weapons/cells/Riskrunner/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/736ljva",
+   "path": "weapons/cells/Riskrunner/prismatic"
+  },
+  {
+   "name": "Equipped 7/22/2026, 8:16:50 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/msdnp6a",
+   "path": "weapons/cells/Legend of Acrius/solar"
+  },
+  {
+   "name": "TC -  EUNIOA SOLAR 3.0",
+   "season": "S27",
+   "dim": "https://dim.gg/662uyyi",
+   "path": "weapons/cells/Legend of Acrius/solar"
+  },
+  {
+   "name": "Arc Destruction Dance",
+   "season": "S28",
+   "dim": "https://dim.gg/sjz42qq",
+   "path": "weapons/cells/Legend of Acrius/arc"
+  },
+  {
+   "name": "loazulmak",
+   "season": "S28",
+   "dim": "https://dim.gg/l47ztpi",
+   "path": "weapons/cells/Legend of Acrius/prismatic"
+  },
+  {
+   "name": "LoA",
+   "season": "S28",
+   "dim": "https://dim.gg/isq3pmy",
+   "path": "weapons/cells/Legend of Acrius/prismatic"
+  },
+  {
+   "name": "LoA",
+   "season": "S28",
+   "dim": "https://dim.gg/2ndnawi",
+   "path": "weapons/cells/Legend of Acrius/prismatic"
+  },
+  {
+   "name": "cauterized fusion",
+   "season": "S28",
+   "dim": "https://dim.gg/gxeeeki",
+   "path": "weapons/cells/Heirloom/solar"
+  },
+  {
+   "name": "mantle of battle phoenix build",
+   "season": "S28",
+   "dim": "https://dim.gg/kntbhba",
+   "path": "weapons/cells/Heirloom/solar"
+  },
+  {
+   "name": "Kimbos Embers and Heirlooms",
+   "season": "S28",
+   "dim": "https://dim.gg/hmp23ja",
+   "path": "weapons/cells/Heirloom/solar"
+  },
+  {
+   "name": "Munici\u00f3n y Cargas de Armadura infinitas (Hechicero",
+   "season": "S28",
+   "dim": "https://dim.gg/yohd44q",
+   "path": "weapons/cells/Heirloom/stasis"
+  },
+  {
+   "name": "Heirloom Deimosuffusion",
+   "season": "S28",
+   "dim": "https://dim.gg/4uonf7q",
+   "path": "weapons/cells/Heirloom/strand"
+  },
+  {
+   "name": "Beta",
+   "season": "S28",
+   "dim": "https://dim.gg/qodd6xq",
+   "path": "weapons/cells/Heirloom/prismatic"
+  },
+  {
+   "name": "felwinters 140% debuff build",
+   "season": "S28",
+   "dim": "https://dim.gg/knmbcuy",
+   "path": "weapons/cells/Heirloom/prismatic"
+  },
+  {
+   "name": "All encompasing scorch",
+   "season": "S28",
+   "dim": "https://dim.gg/kj24t7i",
+   "path": "weapons/cells/Heirloom/prismatic"
+  },
+  {
+   "name": "STORMTRANCE 2026",
+   "season": "S28",
+   "dim": "https://dim.gg/qk5d3vq",
+   "path": "weapons/cells/Delicate Tomb/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/p4rrzwa",
+   "path": "weapons/cells/Delicate Tomb/arc"
+  },
+  {
+   "name": "The best build in the game",
+   "season": "S28",
+   "dim": "https://dim.gg/z7n74ri",
+   "path": "weapons/cells/Delicate Tomb/arc"
+  },
+  {
+   "name": "Unlimited abilities",
+   "season": "S27",
+   "dim": "https://dim.gg/brdfdfi",
+   "path": "weapons/cells/Delicate Tomb/prismatic"
+  },
+  {
+   "name": "EOF Sunbracers",
+   "season": "S27",
+   "dim": "https://dim.gg/hqiseiy",
+   "path": "weapons/cells/Lord of Wolves/solar"
+  },
+  {
+   "name": "INASANE DPS warlock RAID Build | Well of Radiance",
+   "season": "S27",
+   "dim": "https://dim.gg/676vcxa",
+   "path": "weapons/cells/Lord of Wolves/solar"
+  },
+  {
+   "name": "LoW cook",
+   "season": "S27",
+   "dim": "https://dim.gg/ncs5v6y",
+   "path": "weapons/cells/Lord of Wolves/solar"
+  },
+  {
+   "name": "Nightfall",
+   "season": "S28",
+   "dim": "https://dim.gg/6n7vhoi",
+   "path": "weapons/cells/Trinity Ghoul/solar"
+  },
+  {
+   "name": "[PvP] Trinity Ghoul + Karnstein Armlets (Arc)",
+   "season": "S28",
+   "dim": "https://dim.gg/doowhgy",
+   "path": "weapons/cells/Trinity Ghoul/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/m5de32q",
+   "path": "weapons/cells/Trinity Ghoul/arc"
+  },
+  {
+   "name": "Solaire",
+   "season": "S28",
+   "dim": "https://dim.gg/xhvdp2y",
+   "path": "weapons/cells/Trinity Ghoul/arc"
+  },
+  {
+   "name": "Trini - estasis (Hechicero)",
+   "season": "S28",
+   "dim": "https://dim.gg/fpthmaa",
+   "path": "weapons/cells/Trinity Ghoul/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/n56os3y",
+   "path": "weapons/cells/Trinity Ghoul/prismatic"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/yc3ix6y",
+   "path": "weapons/cells/Trinity Ghoul/prismatic"
+  },
+  {
+   "name": "\u00c9quip\u00e9 04/02/2026 20:02:44",
+   "season": "S28",
+   "dim": "https://dim.gg/iy7l3ty",
+   "path": "weapons/cells/Trinity Ghoul/prismatic"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/zwlyxpq",
+   "path": "weapons/cells/Fighting Lion/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/v75mnaa",
+   "path": "weapons/cells/Fighting Lion/solar"
+  },
+  {
+   "name": "Double GL 2026",
+   "season": "S28",
+   "dim": "https://dim.gg/kjg3gta",
+   "path": "weapons/cells/Fighting Lion/solar"
+  },
+  {
+   "name": "Fighting Siphon Warlock Build",
+   "season": "S28",
+   "dim": "https://dim.gg/w6r3xrq",
+   "path": "weapons/cells/Fighting Lion/void"
+  },
+  {
+   "name": "seraph warmind stasis",
+   "season": "S28",
+   "dim": "https://dim.gg/r6vgoqq",
+   "path": "weapons/cells/Fighting Lion/stasis"
+  },
+  {
+   "name": "THE BEST VOID WARLOCK BUILD IN DESTINY 2",
+   "season": "S28",
+   "dim": "https://dim.gg/7o6tapy",
+   "path": "weapons/cells/Slayer's Fang/void"
+  },
+  {
+   "name": "Equipado",
+   "season": "S28",
+   "dim": "https://dim.gg/zqk2dwa",
+   "path": "weapons/cells/Slayer's Fang/void"
+  },
+  {
+   "name": "Equipped 3/10/2026, 8:05:25 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/jqsx6ma",
+   "path": "weapons/cells/Slayer's Fang/void"
+  },
+  {
+   "name": "Ice Mage Stasis Warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/lsf4kny",
+   "path": "weapons/cells/Slayer's Fang/stasis"
+  },
+  {
+   "name": "Updated Stasis Lock Anti-Push",
+   "season": "S27",
+   "dim": "https://dim.gg/5b3mdli",
+   "path": "weapons/cells/Slayer's Fang/stasis"
+  },
+  {
+   "name": "Gamma",
+   "season": "S27",
+   "dim": "https://dim.gg/c6irqri",
+   "path": "weapons/cells/Slayer's Fang/stasis"
+  },
+  {
+   "name": "Vanguard",
+   "season": "S28",
+   "dim": "https://dim.gg/naqslnq",
+   "path": "weapons/cells/Slayer's Fang/prismatic"
+  },
+  {
+   "name": "Unkillable Dark Blink Prismatic Warlock Build",
+   "season": "S28",
+   "dim": "https://dim.gg/argw7qy",
+   "path": "weapons/cells/Slayer's Fang/prismatic"
+  },
+  {
+   "name": "\u00c9quip\u00e9 28/07/2026 08:37:03",
+   "season": "S28",
+   "dim": "https://dim.gg/cark6pq",
+   "path": "weapons/cells/Slayer's Fang/prismatic"
+  },
+  {
+   "name": "Equipped 10/16/2026, 4:45:05 PM",
+   "season": "S28",
+   "dim": "https://dim.gg/tnj4daq",
+   "path": "weapons/cells/Alethonym/solar"
+  },
+  {
+   "name": "SoloEpicKoregos-Final",
+   "season": "S28",
+   "dim": "https://dim.gg/cs7xmgi",
+   "path": "weapons/cells/Alethonym/void"
+  },
+  {
+   "name": "SoloEpicKoregos-FlyingApotheosis",
+   "season": "S28",
+   "dim": "https://dim.gg/mqcfb4y",
+   "path": "weapons/cells/Alethonym/void"
+  },
+  {
+   "name": "SoloEpicKoregos-FlyingDPS",
+   "season": "S28",
+   "dim": "https://dim.gg/tirduny",
+   "path": "weapons/cells/Alethonym/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/4xbvody",
+   "path": "weapons/cells/Alethonym/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/ca7k6la",
+   "path": "weapons/cells/Alethonym/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/k3kyd5q",
+   "path": "weapons/cells/Alethonym/stasis"
+  },
+  {
+   "name": "Getaway Artist Perfected",
+   "season": "S28",
+   "dim": "https://dim.gg/g6dbuea",
+   "path": "weapons/cells/Alethonym/prismatic"
+  },
+  {
+   "name": "PvE",
+   "season": "S28",
+   "dim": "https://dim.gg/dpfpydq",
+   "path": "weapons/cells/The Navigator/void"
+  },
+  {
+   "name": "Atheon 3 (Damage)",
+   "season": "S27",
+   "dim": "https://dim.gg/rqppibq",
+   "path": "weapons/cells/The Navigator/strand"
+  },
+  {
+   "name": "Commander Of Darkness (Warlock)",
+   "season": "S27",
+   "dim": "https://dim.gg/wqplf4q",
+   "path": "weapons/cells/The Navigator/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/2dyewnq",
+   "path": "weapons/cells/The Navigator/prismatic"
+  },
+  {
+   "name": "Osteo and Necrotic",
+   "season": "S28",
+   "dim": "https://dim.gg/a4m47iy",
+   "path": "weapons/cells/Osteo Striga/solar"
+  },
+  {
+   "name": "\u00c9quip\u00e9 24/07/2026 16:17:10",
+   "season": "S28",
+   "dim": "https://dim.gg/xnubnky",
+   "path": "weapons/cells/Osteo Striga/arc"
+  },
+  {
+   "name": "Birthplace of the Vile - Arc Warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/nlfjwlq",
+   "path": "weapons/cells/Osteo Striga/arc"
+  },
+  {
+   "name": "Crucible",
+   "season": "S28",
+   "dim": "https://dim.gg/jpgxiaq",
+   "path": "weapons/cells/Osteo Striga/arc"
+  },
+  {
+   "name": "Necrotic",
+   "season": "S28",
+   "dim": "https://dim.gg/sjxlwky",
+   "path": "weapons/cells/Osteo Striga/void"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/5nvyyhq",
+   "path": "weapons/cells/Osteo Striga/strand"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/e4hxs6y",
+   "path": "weapons/cells/Osteo Striga/strand"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/f2zj26i",
+   "path": "weapons/cells/Osteo Striga/strand"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/6qqcbza",
+   "path": "weapons/cells/Osteo Striga/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/4pjak7y",
+   "path": "weapons/cells/Osteo Striga/prismatic"
+  },
+  {
+   "name": "SoloGMAlert22-Mata",
+   "season": "S28",
+   "dim": "https://dim.gg/5fiumii",
+   "path": "weapons/cells/Osteo Striga/prismatic"
+  },
+  {
+   "name": "Solar",
+   "season": "S28",
+   "dim": "https://dim.gg/foia33i",
+   "path": "weapons/cells/The Queenbreaker/solar"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/v2m4muy",
+   "path": "weapons/cells/The Queenbreaker/arc"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S28",
+   "dim": "https://dim.gg/yrb6gly",
+   "path": "weapons/cells/The Queenbreaker/arc"
+  },
+  {
+   "name": "VH Endboss DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/rg4da2q",
+   "path": "weapons/cells/The Queenbreaker/prismatic"
+  },
+  {
+   "name": "VH Endboss Pre-DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/iv44zdq",
+   "path": "weapons/cells/The Queenbreaker/prismatic"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/hfodisy",
+   "path": "weapons/cells/The Queenbreaker/prismatic"
+  },
+  {
+   "name": "DPS EX-DIRIS LITURGIA SWAP DO PO\u00c7O",
+   "season": "S28",
+   "dim": "https://dim.gg/bsk5cry",
+   "path": "weapons/cells/Ex Diris/prismatic"
+  },
+  {
+   "name": "I Believe This's The Strongest AdClear Build In D2",
+   "season": "S27",
+   "dim": "https://dim.gg/ktcd4xa",
+   "path": "weapons/cells/Ex Diris/prismatic"
+  },
+  {
+   "name": "NEw M",
+   "season": "S28",
+   "dim": "https://dim.gg/xap25qi",
+   "path": "weapons/cells/New Malpais/solar"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S28",
+   "dim": "https://dim.gg/xmhygei",
+   "path": "weapons/cells/New Malpais/solar"
+  },
+  {
+   "name": "Build TonRpgTV Arcano iniciante Bracadeiras do sol",
+   "season": "S27",
+   "dim": "https://dim.gg/nz6xk3i",
+   "path": "weapons/cells/New Malpais/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/ckxs4oa",
+   "path": "weapons/cells/New Malpais/arc"
+  },
+  {
+   "name": "Monument-ConquestExpertSunlessCell",
+   "season": "S28",
+   "dim": "https://dim.gg/pdvu7zy",
+   "path": "weapons/cells/New Malpais/void"
+  },
+  {
+   "name": "Axion Printer",
+   "season": "S27",
+   "dim": "https://dim.gg/cbpxdoy",
+   "path": "weapons/cells/New Malpais/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/pmnu4vy",
+   "path": "weapons/cells/New Malpais/void"
+  },
+  {
+   "name": "Nercotic Explosion",
+   "season": "S28",
+   "dim": "https://dim.gg/hvpgqzq",
+   "path": "weapons/cells/New Malpais/strand"
+  },
+  {
+   "name": "UPDATED Suspending Warlock Build",
+   "season": "S27",
+   "dim": "https://dim.gg/zr4zy7q",
+   "path": "weapons/cells/New Malpais/strand"
+  },
+  {
+   "name": "Strand",
+   "season": "S27",
+   "dim": "https://dim.gg/m64l3wq",
+   "path": "weapons/cells/New Malpais/strand"
+  },
+  {
+   "name": "Solar",
+   "season": "S28",
+   "dim": "https://dim.gg/nwhdr6a",
+   "path": "weapons/cells/New Malpais/prismatic"
+  },
+  {
+   "name": "Alpha",
+   "season": "S28",
+   "dim": "https://dim.gg/cddevjy",
+   "path": "weapons/cells/New Malpais/prismatic"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S27",
+   "dim": "https://dim.gg/62gma6y",
+   "path": "weapons/cells/New Malpais/prismatic"
+  },
+  {
+   "name": "RADAHN (Elden Ring)",
+   "season": "S28",
+   "dim": "https://dim.gg/6put2nq",
+   "path": "weapons/cells/Black Talon/void"
+  },
+  {
+   "name": "nothing mannys",
+   "season": "S28",
+   "dim": "https://dim.gg/dlt7hkq",
+   "path": "weapons/cells/Black Talon/void"
+  },
+  {
+   "name": "NOTHING KILLS ALL",
+   "season": "S28",
+   "dim": "https://dim.gg/ak3rw4y",
+   "path": "weapons/cells/Black Talon/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/wk74uwi",
+   "path": "weapons/cells/Black Talon/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/uahr7si",
+   "path": "weapons/cells/Black Talon/prismatic"
+  },
+  {
+   "name": "Sax\u2019s Black Talon Warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/unqsnny",
+   "path": "weapons/cells/Black Talon/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/rtwk46i",
+   "path": "weapons/cells/The Lament/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/yet75oy",
+   "path": "weapons/cells/The Lament/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/fuvzvia",
+   "path": "weapons/cells/The Lament/prismatic"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/csizwai",
+   "path": "weapons/cells/The Lament/prismatic"
+  },
+  {
+   "name": "Nezy stafire run",
+   "season": "S28",
+   "dim": "https://dim.gg/3hwrywy",
+   "path": "weapons/cells/Graviton Lance/solar"
+  },
+  {
+   "name": "Solo Nez Starfire running build",
+   "season": "S27",
+   "dim": "https://dim.gg/x6vijoy",
+   "path": "weapons/cells/Graviton Lance/solar"
+  },
+  {
+   "name": "Solo Nez Starfire running build",
+   "season": "S27",
+   "dim": "https://dim.gg/utgawjy",
+   "path": "weapons/cells/Graviton Lance/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/jibgg6i",
+   "path": "weapons/cells/Graviton Lance/void"
+  },
+  {
+   "name": "Spammy Those Nades",
+   "season": "S28",
+   "dim": "https://dim.gg/mmbrura",
+   "path": "weapons/cells/Graviton Lance/void"
+  },
+  {
+   "name": "FREE TO PLAY VOID WARLOCK",
+   "season": "S28",
+   "dim": "https://dim.gg/cjls3mi",
+   "path": "weapons/cells/Graviton Lance/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/2hadnoi",
+   "path": "weapons/cells/Graviton Lance/strand"
+  },
+  {
+   "name": "Monument-SFPitOfHeresy-Warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/sr74tla",
+   "path": "weapons/cells/Graviton Lance/prismatic"
+  },
+  {
+   "name": "Explicator Run",
+   "season": "S28",
+   "dim": "https://dim.gg/bpvx32q",
+   "path": "weapons/cells/Graviton Lance/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/54xifhy",
+   "path": "weapons/cells/Graviton Lance/prismatic"
+  },
+  {
+   "name": "Solar",
+   "season": "S28",
+   "dim": "https://dim.gg/ori55ra",
+   "path": "weapons/cells/Skyburner's Oath/solar"
+  },
+  {
+   "name": "Equipado",
+   "season": "S28",
+   "dim": "https://dim.gg/uytu2my",
+   "path": "weapons/cells/Skyburner's Oath/solar"
+  },
+  {
+   "name": "ARCANO REI DO INFERNO, COLOQUE FOGO EM TUDO",
+   "season": "S28",
+   "dim": "https://dim.gg/ochc6rq",
+   "path": "weapons/cells/Skyburner's Oath/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/sju5n2y",
+   "path": "weapons/cells/Winterbite/stasis"
+  },
+  {
+   "name": "SoloGMAlert23-Winterbite",
+   "season": "S28",
+   "dim": "https://dim.gg/hqacgii",
+   "path": "weapons/cells/Winterbite/stasis"
+  },
+  {
+   "name": "Stasis & Solar: Best Of Both Worlds Warlock Build",
+   "season": "S28",
+   "dim": "https://dim.gg/4l3h4fy",
+   "path": "weapons/cells/Winterbite/stasis"
+  },
+  {
+   "name": "Void",
+   "season": "S28",
+   "dim": "https://dim.gg/aguiuqy",
+   "path": "weapons/cells/Winterbite/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/mv7ha6q",
+   "path": "weapons/cells/Winterbite/prismatic"
+  },
+  {
+   "name": "Gambit",
+   "season": "S28",
+   "dim": "https://dim.gg/ozpyixq",
+   "path": "weapons/cells/Winterbite/prismatic"
+  },
+  {
+   "name": "Dawn Ignitions",
+   "season": "S28",
+   "dim": "https://dim.gg/djof7zy",
+   "path": "weapons/cells/New Land Beyond/solar"
+  },
+  {
+   "name": "Sanguine Alchemy DPS Build",
+   "season": "S27",
+   "dim": "https://dim.gg/5ezsw4a",
+   "path": "weapons/cells/New Land Beyond/solar"
+  },
+  {
+   "name": "Starfire Solar Damage Build!",
+   "season": "S27",
+   "dim": "https://dim.gg/3cbq5va",
+   "path": "weapons/cells/New Land Beyond/solar"
+  },
+  {
+   "name": "Gamma",
+   "season": "S28",
+   "dim": "https://dim.gg/ekyj7sq",
+   "path": "weapons/cells/New Land Beyond/void"
+  },
+  {
+   "name": "TC-NOTHTING MANNICLES",
+   "season": "S27",
+   "dim": "https://dim.gg/ajqj5gi",
+   "path": "weapons/cells/New Land Beyond/void"
+  },
+  {
+   "name": "PRISAMTIC Deimosuffusion PVE BUILD",
+   "season": "S28",
+   "dim": "https://dim.gg/estq5ma",
+   "path": "weapons/cells/New Land Beyond/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/bbxupei",
+   "path": "weapons/cells/New Land Beyond/prismatic"
+  },
+  {
+   "name": "Freeze Lock",
+   "season": "S27",
+   "dim": "https://dim.gg/5s33v5i",
+   "path": "weapons/cells/New Land Beyond/prismatic"
+  },
+  {
+   "name": "Equipped 10/19/2026, 7:00:38 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/lyh2xnq",
+   "path": "weapons/cells/Barrow-Dyad/strand"
+  },
+  {
+   "name": "TESSITRICE SPETTRALE",
+   "season": "S28",
+   "dim": "https://dim.gg/axvvbjq",
+   "path": "weapons/cells/Barrow-Dyad/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/miy2ovi",
+   "path": "weapons/cells/Barrow-Dyad/strand"
+  },
+  {
+   "name": "SWARMSWARMSWARM",
+   "season": "S28",
+   "dim": "https://dim.gg/z67e3vi",
+   "path": "weapons/cells/Barrow-Dyad/prismatic"
+  },
+  {
+   "name": "Swarmers Debuff GG",
+   "season": "S28",
+   "dim": "https://dim.gg/y3rkdqq",
+   "path": "weapons/cells/Barrow-Dyad/prismatic"
+  },
+  {
+   "name": "Veritybuddy",
+   "season": "S27",
+   "dim": "https://dim.gg/52nx74q",
+   "path": "weapons/cells/Barrow-Dyad/prismatic"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/zzfhwxq",
+   "path": "weapons/cells/Euphony/strand"
+  },
+  {
+   "name": "Filamento",
+   "season": "S28",
+   "dim": "https://dim.gg/34vik7a",
+   "path": "weapons/cells/Euphony/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/xdsasui",
+   "path": "weapons/cells/Euphony/strand"
+  },
+  {
+   "name": "Gamma",
+   "season": "S28",
+   "dim": "https://dim.gg/yq2bl2i",
+   "path": "weapons/cells/Euphony/prismatic"
+  },
+  {
+   "name": "Gamma",
+   "season": "S28",
+   "dim": "https://dim.gg/xjsad3a",
+   "path": "weapons/cells/Euphony/prismatic"
+  },
+  {
+   "name": "Gamma",
+   "season": "S28",
+   "dim": "https://dim.gg/3jf6jdi",
+   "path": "weapons/cells/Euphony/prismatic"
+  },
+  {
+   "name": "Monument-SFSunderedWarlockLockset",
+   "season": "S28",
+   "dim": "https://dim.gg/4k3bb6q",
+   "path": "weapons/cells/Sunshot/solar"
+  },
+  {
+   "name": "Kimbo's Dawn Chorus",
+   "season": "S28",
+   "dim": "https://dim.gg/4nlhhbi",
+   "path": "weapons/cells/Sunshot/solar"
+  },
+  {
+   "name": "UPDATED Starfire Warlock Build",
+   "season": "S27",
+   "dim": "https://dim.gg/jjix4vy",
+   "path": "weapons/cells/Sunshot/solar"
+  },
+  {
+   "name": "nade-spam",
+   "season": "S27",
+   "dim": "https://dim.gg/ad6vetq",
+   "path": "weapons/cells/Sunshot/void"
+  },
+  {
+   "name": "Equipado",
+   "season": "S28",
+   "dim": "https://dim.gg/duvh4ga",
+   "path": "weapons/cells/Sunshot/stasis"
+  },
+  {
+   "name": "\u00c9quip\u00e9 14/07/2026 04:05:07",
+   "season": "S28",
+   "dim": "https://dim.gg/qosfp7y",
+   "path": "weapons/cells/Sunshot/prismatic"
+  },
+  {
+   "name": "ron 1 2",
+   "season": "S28",
+   "dim": "https://dim.gg/a2734ja",
+   "path": "weapons/cells/Sunshot/prismatic"
+  },
+  {
+   "name": "Solo Two Phase Explicator Running",
+   "season": "S27",
+   "dim": "https://dim.gg/hws2wsi",
+   "path": "weapons/cells/Sunshot/prismatic"
+  },
+  {
+   "name": "Final Geomag Build",
+   "season": "S28",
+   "dim": "https://dim.gg/2waij4y",
+   "path": "weapons/cells/Coldheart/arc"
+  },
+  {
+   "name": "Equipado",
+   "season": "S28",
+   "dim": "https://dim.gg/bglkjxy",
+   "path": "weapons/cells/Coldheart/arc"
+  },
+  {
+   "name": "Arc",
+   "season": "S28",
+   "dim": "https://dim.gg/dfpxupa",
+   "path": "weapons/cells/Coldheart/arc"
+  },
+  {
+   "name": "Meta Threadling Arc Build",
+   "season": "S28",
+   "dim": "https://dim.gg/y3iuqgq",
+   "path": "weapons/cells/Coldheart/prismatic"
+  },
+  {
+   "name": "ron transition",
+   "season": "S28",
+   "dim": "https://dim.gg/gcihtgi",
+   "path": "weapons/cells/Lodestar/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/i2ao3ly",
+   "path": "weapons/cells/Lodestar/arc"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/iupobei",
+   "path": "weapons/cells/Lodestar/arc"
+  },
+  {
+   "name": "Ausger\u00fcstet",
+   "season": "S28",
+   "dim": "https://dim.gg/dqig56q",
+   "path": "weapons/cells/Lodestar/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/bu7a6ry",
+   "path": "weapons/cells/Lodestar/strand"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/nc22vdi",
+   "path": "weapons/cells/Lodestar/prismatic"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/cbcyxvy",
+   "path": "weapons/cells/Heartshadow/void"
+  },
+  {
+   "name": "void strand build",
+   "season": "S27",
+   "dim": "https://dim.gg/sj7bpyi",
+   "path": "weapons/cells/Heartshadow/strand"
+  },
+  {
+   "name": "Felwinters threadlings",
+   "season": "S27",
+   "dim": "https://dim.gg/jbgykiy",
+   "path": "weapons/cells/Heartshadow/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/ig3yaxy",
+   "path": "weapons/cells/Heartshadow/prismatic"
+  },
+  {
+   "name": "Gamma",
+   "season": "S28",
+   "dim": "https://dim.gg/skll52i",
+   "path": "weapons/cells/Le Monarque/solar"
+  },
+  {
+   "name": "\u00c9quip\u00e9 18/03/2026 12:18:39",
+   "season": "S28",
+   "dim": "https://dim.gg/erljs7q",
+   "path": "weapons/cells/Le Monarque/void"
+  },
+  {
+   "name": "darkagehunt dps",
+   "season": "S28",
+   "dim": "https://dim.gg/j7coxqa",
+   "path": "weapons/cells/Le Monarque/void"
+  },
+  {
+   "name": "darkagehunt run",
+   "season": "S28",
+   "dim": "https://dim.gg/c7fxski",
+   "path": "weapons/cells/Le Monarque/void"
+  },
+  {
+   "name": "S27 Strand DBG Call to Arms Salt Mines",
+   "season": "S27",
+   "dim": "https://dim.gg/mqwoljy",
+   "path": "weapons/cells/Le Monarque/strand"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S27",
+   "dim": "https://dim.gg/slcjpsy",
+   "path": "weapons/cells/Le Monarque/prismatic"
+  },
+  {
+   "name": "ashy solar lock",
+   "season": "S28",
+   "dim": "https://dim.gg/nze7r3q",
+   "path": "weapons/cells/Tommy's Matchbook/solar"
+  },
+  {
+   "name": "SOLAR",
+   "season": "S28",
+   "dim": "https://dim.gg/plz5j4q",
+   "path": "weapons/cells/Tommy's Matchbook/solar"
+  },
+  {
+   "name": "Meta well lock",
+   "season": "S28",
+   "dim": "https://dim.gg/2pfxsli",
+   "path": "weapons/cells/Tommy's Matchbook/solar"
+  },
+  {
+   "name": "[PvP] Tommy's + Secant Filaments (Void)",
+   "season": "S27",
+   "dim": "https://dim.gg/urhckea",
+   "path": "weapons/cells/Tommy's Matchbook/void"
+  },
+  {
+   "name": "Harrow DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/hwkdsfy",
+   "path": "weapons/cells/Edge of Action/solar"
+  },
+  {
+   "name": "Harrow Finishers",
+   "season": "S28",
+   "dim": "https://dim.gg/fj5tlba",
+   "path": "weapons/cells/Edge of Action/solar"
+  },
+  {
+   "name": "Harrow 1",
+   "season": "S28",
+   "dim": "https://dim.gg/xmyknvy",
+   "path": "weapons/cells/Edge of Action/solar"
+  },
+  {
+   "name": "Munici\u00f3n LITERAL infinita! (Hechicero)",
+   "season": "S28",
+   "dim": "https://dim.gg/lo4mvuy",
+   "path": "weapons/cells/Edge of Action/void"
+  },
+  {
+   "name": "ABHHSNPG Build - Edge of Action",
+   "season": "S28",
+   "dim": "https://dim.gg/cynpm3q",
+   "path": "weapons/cells/Edge of Action/void"
+  },
+  {
+   "name": "Strand Lock Bubble Glaive Neutral",
+   "season": "S28",
+   "dim": "https://dim.gg/lkxucgi",
+   "path": "weapons/cells/Edge of Action/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/n7447va",
+   "path": "weapons/cells/Edge of Action/prismatic"
+  },
+  {
+   "name": "[200 Weapon] Lightweight Sword Bug",
+   "season": "S27",
+   "dim": "https://dim.gg/of6oaqi",
+   "path": "weapons/cells/Edge of Action/prismatic"
+  },
+  {
+   "name": "Solar Support SE/KF-VoG DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/eaj3gjy",
+   "path": "weapons/cells/Sleeper Simulant/solar"
+  },
+  {
+   "name": "Solar Support SE/KF-VoG Pre-DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/dsym46y",
+   "path": "weapons/cells/Sleeper Simulant/solar"
+  },
+  {
+   "name": "DPSIMIL / DPSLEEPER (Hechicero Solar)",
+   "season": "S28",
+   "dim": "https://dim.gg/bmbrspa",
+   "path": "weapons/cells/Sleeper Simulant/solar"
+  },
+  {
+   "name": "PvE",
+   "season": "S28",
+   "dim": "https://dim.gg/k5ubmby",
+   "path": "weapons/cells/Sleeper Simulant/prismatic"
+  },
+  {
+   "name": "Support",
+   "season": "S28",
+   "dim": "https://dim.gg/2tiaumq",
+   "path": "weapons/cells/Sleeper Simulant/prismatic"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/ixh3qga",
+   "path": "weapons/cells/Sleeper Simulant/prismatic"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/h6isnyi",
+   "path": "weapons/cells/Ager's Scepter/void"
+  },
+  {
+   "name": "ager's ballidorse iron banner build",
+   "season": "S28",
+   "dim": "https://dim.gg/j7zqslq",
+   "path": "weapons/cells/Ager's Scepter/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/43mlr2y",
+   "path": "weapons/cells/Ager's Scepter/stasis"
+  },
+  {
+   "name": "Ausger\u00fcstet",
+   "season": "S28",
+   "dim": "https://dim.gg/lmy5mmy",
+   "path": "weapons/cells/Ager's Scepter/stasis"
+  },
+  {
+   "name": "The darkness meta",
+   "season": "S28",
+   "dim": "https://dim.gg/qh4su6y",
+   "path": "weapons/cells/Ager's Scepter/strand"
+  },
+  {
+   "name": "GETAWAY AGERS 2.0",
+   "season": "S28",
+   "dim": "https://dim.gg/qavbihi",
+   "path": "weapons/cells/Ager's Scepter/prismatic"
+  },
+  {
+   "name": "Gambit",
+   "season": "S28",
+   "dim": "https://dim.gg/ngy6lii",
+   "path": "weapons/cells/Ager's Scepter/prismatic"
+  },
+  {
+   "name": "Fire & Ice Double Special",
+   "season": "S27",
+   "dim": "https://dim.gg/gzuemiq",
+   "path": "weapons/cells/Ager's Scepter/prismatic"
+  },
+  {
+   "name": "PvE",
+   "season": "S28",
+   "dim": "https://dim.gg/bpq2weq",
+   "path": "weapons/cells/Grand Overture/prismatic"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/brko3gq",
+   "path": "weapons/cells/Grand Overture/prismatic"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/7ysd3ai",
+   "path": "weapons/cells/Grand Overture/prismatic"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S28",
+   "dim": "https://dim.gg/yen55hi",
+   "path": "weapons/cells/Salvation's Grip/prismatic"
+  },
+  {
+   "name": "Beta",
+   "season": "S27",
+   "dim": "https://dim.gg/uya4oqa",
+   "path": "weapons/cells/The Huckleberry/solar"
+  },
+  {
+   "name": "GEOMAG ULTIME",
+   "season": "S28",
+   "dim": "https://dim.gg/nrsgttq",
+   "path": "weapons/cells/The Huckleberry/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/w2vkrwa",
+   "path": "weapons/cells/The Huckleberry/prismatic"
+  },
+  {
+   "name": "Solo Atheon - Ground Skate",
+   "season": "S28",
+   "dim": "https://dim.gg/xq74gei",
+   "path": "weapons/cells/Eriana's Vow/solar"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S27",
+   "dim": "https://dim.gg/xp6h3ly",
+   "path": "weapons/cells/Eriana's Vow/stasis"
+  },
+  {
+   "name": "Equipped 8/26/2025, 9:11:48 AM",
+   "season": "S27",
+   "dim": "https://dim.gg/fgqhsdy",
+   "path": "weapons/cells/Eriana's Vow/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/6kf4ysq",
+   "path": "weapons/cells/Eriana's Vow/stasis"
+  },
+  {
+   "name": "Trials",
+   "season": "S28",
+   "dim": "https://dim.gg/nuweiea",
+   "path": "weapons/cells/Eriana's Vow/prismatic"
+  },
+  {
+   "name": "Solo Two Phase Nezarec Running",
+   "season": "S27",
+   "dim": "https://dim.gg/juzra6a",
+   "path": "weapons/cells/Eriana's Vow/prismatic"
+  },
+  {
+   "name": "The Creator",
+   "season": "S27",
+   "dim": "https://dim.gg/ai5dvhq",
+   "path": "weapons/cells/Eriana's Vow/prismatic"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/2vo4xha",
+   "path": "weapons/cells/Izanagi's Burden/solar"
+  },
+  {
+   "name": "Apoth Build",
+   "season": "S27",
+   "dim": "https://dim.gg/2yr7jci",
+   "path": "weapons/cells/Izanagi's Burden/solar"
+  },
+  {
+   "name": "Eunoia build",
+   "season": "S27",
+   "dim": "https://dim.gg/cqli5va",
+   "path": "weapons/cells/Izanagi's Burden/solar"
+  },
+  {
+   "name": "PvE",
+   "season": "S28",
+   "dim": "https://dim.gg/xt2avjy",
+   "path": "weapons/cells/Izanagi's Burden/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/enwuq3q",
+   "path": "weapons/cells/Izanagi's Burden/void"
+  },
+  {
+   "name": "Renegades Meta",
+   "season": "S28",
+   "dim": "https://dim.gg/7klsnwi",
+   "path": "weapons/cells/Izanagi's Burden/void"
+  },
+  {
+   "name": "Monument-SoloArgos1PhaseBreaking",
+   "season": "S28",
+   "dim": "https://dim.gg/r4gtveq",
+   "path": "weapons/cells/Izanagi's Burden/strand"
+  },
+  {
+   "name": "The #1 Best Warlock Boss DPS Build",
+   "season": "S28",
+   "dim": "https://dim.gg/lqaszpi",
+   "path": "weapons/cells/Izanagi's Burden/prismatic"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/g63g2tq",
+   "path": "weapons/cells/Izanagi's Burden/prismatic"
+  },
+  {
+   "name": "Gamma",
+   "season": "S28",
+   "dim": "https://dim.gg/i343yia",
+   "path": "weapons/cells/Izanagi's Burden/prismatic"
+  },
+  {
+   "name": "Axion Spam",
+   "season": "S27",
+   "dim": "https://dim.gg/vs3ppzq",
+   "path": "weapons/cells/Deterministic Chaos/void"
+  },
+  {
+   "name": "The Pyro Meta",
+   "season": "S27",
+   "dim": "https://dim.gg/jtrw3si",
+   "path": "weapons/cells/Devil's Ruin/solar"
+  },
+  {
+   "name": "Starfire Protocol 1 nade build",
+   "season": "S27",
+   "dim": "https://dim.gg/gsus4jq",
+   "path": "weapons/cells/Devil's Ruin/solar"
+  },
+  {
+   "name": "Kimbo's Mantle-Devils Ruin",
+   "season": "S27",
+   "dim": "https://dim.gg/uzcct3a",
+   "path": "weapons/cells/Devil's Ruin/solar"
+  },
+  {
+   "name": "frostpulse submersion",
+   "season": "S27",
+   "dim": "https://dim.gg/gjyxx3q",
+   "path": "weapons/cells/Devil's Ruin/stasis"
+  },
+  {
+   "name": "EOF OG Swarmers",
+   "season": "S27",
+   "dim": "https://dim.gg/zzohf3a",
+   "path": "weapons/cells/Devil's Ruin/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/pk2fuki",
+   "path": "weapons/cells/Devil's Ruin/prismatic"
+  },
+  {
+   "name": "Swarming Fire",
+   "season": "S27",
+   "dim": "https://dim.gg/swooa2a",
+   "path": "weapons/cells/Devil's Ruin/prismatic"
+  },
+  {
+   "name": "Just BROKEN BUILD by Insightful gaming",
+   "season": "S27",
+   "dim": "https://dim.gg/yikpf4y",
+   "path": "weapons/cells/Devil's Ruin/prismatic"
+  },
+  {
+   "name": "STRAND WARLOCK PVP BUILD",
+   "season": "S28",
+   "dim": "https://dim.gg/j2wauja",
+   "path": "weapons/cells/Quicksilver Storm/strand"
+  },
+  {
+   "name": "DAMAGE OVER TIME WARLOCK",
+   "season": "S28",
+   "dim": "https://dim.gg/i46nd2a",
+   "path": "weapons/cells/Quicksilver Storm/prismatic"
+  },
+  {
+   "name": "Gambit",
+   "season": "S28",
+   "dim": "https://dim.gg/nbz2uqa",
+   "path": "weapons/cells/Quicksilver Storm/prismatic"
+  },
+  {
+   "name": "WARLOCK BUDDY BUILD PERFECTED",
+   "season": "S28",
+   "dim": "https://dim.gg/3mdtc2y",
+   "path": "weapons/cells/Quicksilver Storm/prismatic"
+  },
+  {
+   "name": "Solo Atheon - Initial",
+   "season": "S28",
+   "dim": "https://dim.gg/fl27qdi",
+   "path": "weapons/cells/Verglas Curve/solar"
+  },
+  {
+   "name": "Solo Atheon Verglas",
+   "season": "S28",
+   "dim": "https://dim.gg/n3di4oi",
+   "path": "weapons/cells/Verglas Curve/solar"
+  },
+  {
+   "name": "[Vog] Atheon 1P 1",
+   "season": "S27",
+   "dim": "https://dim.gg/imzivfa",
+   "path": "weapons/cells/Verglas Curve/solar"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/enyufpa",
+   "path": "weapons/cells/Verglas Curve/stasis"
+  },
+  {
+   "name": "Kimbo's Ballidorse Wrathweavers",
+   "season": "S27",
+   "dim": "https://dim.gg/mmqyqzi",
+   "path": "weapons/cells/Verglas Curve/stasis"
+  },
+  {
+   "name": "Malevolent Crystal",
+   "season": "S28",
+   "dim": "https://dim.gg/nblwyry",
+   "path": "weapons/cells/Verglas Curve/strand"
+  },
+  {
+   "name": "Solar",
+   "season": "S28",
+   "dim": "https://dim.gg/fc5dmnq",
+   "path": "weapons/cells/Lumina/solar"
+  },
+  {
+   "name": "Comp ep3",
+   "season": "S28",
+   "dim": "https://dim.gg/esxaxba",
+   "path": "weapons/cells/Lumina/solar"
+  },
+  {
+   "name": "Lumina Lunafaction Support Well",
+   "season": "S28",
+   "dim": "https://dim.gg/soromzy",
+   "path": "weapons/cells/Lumina/solar"
+  },
+  {
+   "name": "Kimbo's Boots of the Assembler",
+   "season": "S27",
+   "dim": "https://dim.gg/pb5r6fy",
+   "path": "weapons/cells/Lumina/arc"
+  },
+  {
+   "name": "Equipped 7/26/2026, 8:02:41 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/bha5gwy",
+   "path": "weapons/cells/Lumina/void"
+  },
+  {
+   "name": "IB",
+   "season": "S28",
+   "dim": "https://dim.gg/hdg5e3a",
+   "path": "weapons/cells/Lumina/void"
+  },
+  {
+   "name": "Equipped 2/10/2026, 7:41:41 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/zqxz73y",
+   "path": "weapons/cells/Lumina/void"
+  },
+  {
+   "name": "Avanguardia",
+   "season": "S28",
+   "dim": "https://dim.gg/i4myekq",
+   "path": "weapons/cells/Lumina/prismatic"
+  },
+  {
+   "name": "Strike",
+   "season": "S28",
+   "dim": "https://dim.gg/mazju6a",
+   "path": "weapons/cells/D.A.R.C.I./solar"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/6nbwnlq",
+   "path": "weapons/cells/D.A.R.C.I./solar"
+  },
+  {
+   "name": "Incursione",
+   "season": "S28",
+   "dim": "https://dim.gg/rl4kk5y",
+   "path": "weapons/cells/D.A.R.C.I./solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/bxkwp4y",
+   "path": "weapons/cells/D.A.R.C.I./arc"
+  },
+  {
+   "name": "Strike",
+   "season": "S28",
+   "dim": "https://dim.gg/wgyq27a",
+   "path": "weapons/cells/D.A.R.C.I./prismatic"
+  },
+  {
+   "name": "Solo Oracles",
+   "season": "S28",
+   "dim": "https://dim.gg/6voe2jy",
+   "path": "weapons/cells/Xenophage/solar"
+  },
+  {
+   "name": "Epsilon",
+   "season": "S28",
+   "dim": "https://dim.gg/omaefya",
+   "path": "weapons/cells/Xenophage/prismatic"
+  },
+  {
+   "name": "BOSS",
+   "season": "S27",
+   "dim": "https://dim.gg/u2mrecy",
+   "path": "weapons/cells/Xenophage/prismatic"
+  },
+  {
+   "name": "PvP",
+   "season": "S28",
+   "dim": "https://dim.gg/i4bvsoi",
+   "path": "weapons/cells/Buried Bloodline/solar"
+  },
+  {
+   "name": "Solo Atheon Groundskate",
+   "season": "S28",
+   "dim": "https://dim.gg/obxgdby",
+   "path": "weapons/cells/Buried Bloodline/solar"
+  },
+  {
+   "name": "Ultimate Sunbracers Ash and Iron Build",
+   "season": "S27",
+   "dim": "https://dim.gg/ggjanfq",
+   "path": "weapons/cells/Buried Bloodline/solar"
+  },
+  {
+   "name": "Voidlock Handheld supernova build",
+   "season": "S27",
+   "dim": "https://dim.gg/i5g4bcq",
+   "path": "weapons/cells/Buried Bloodline/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/ukp2yrq",
+   "path": "weapons/cells/Buried Bloodline/stasis"
+  },
+  {
+   "name": "Kimbo's Rime-Coat Raiment",
+   "season": "S27",
+   "dim": "https://dim.gg/pnkf4fa",
+   "path": "weapons/cells/Buried Bloodline/stasis"
+  },
+  {
+   "name": "Kimbo's Swarm of Whispers",
+   "season": "S27",
+   "dim": "https://dim.gg/3xui4qi",
+   "path": "weapons/cells/Buried Bloodline/strand"
+  },
+  {
+   "name": "Kimbo's Chrome Guns Burn",
+   "season": "S27",
+   "dim": "https://dim.gg/6wtza6i",
+   "path": "weapons/cells/Buried Bloodline/strand"
+  },
+  {
+   "name": "Equipado",
+   "season": "S28",
+   "dim": "https://dim.gg/qkcmo7y",
+   "path": "weapons/cells/Symmetry/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/uabm2zy",
+   "path": "weapons/cells/Symmetry/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/5ruktwa",
+   "path": "weapons/cells/Symmetry/arc"
+  },
+  {
+   "name": "OVACI\u00d3N DPS (Hechicero Solar)",
+   "season": "S28",
+   "dim": "https://dim.gg/knftatq",
+   "path": "weapons/cells/Whirling Ovation/solar"
+  },
+  {
+   "name": "Solo Witness Damage 1-2",
+   "season": "S27",
+   "dim": "https://dim.gg/a32qc6y",
+   "path": "weapons/cells/Whirling Ovation/solar"
+  },
+  {
+   "name": "Solo Witness 200 Super",
+   "season": "S27",
+   "dim": "https://dim.gg/yhorybq",
+   "path": "weapons/cells/Whirling Ovation/solar"
+  },
+  {
+   "name": "THREADLINGS TONIGHT WE TAKE THE MOOn",
+   "season": "S27",
+   "dim": "https://dim.gg/dgki4qa",
+   "path": "weapons/cells/Whirling Ovation/strand"
+  },
+  {
+   "name": "Beta",
+   "season": "S28",
+   "dim": "https://dim.gg/2x5lymi",
+   "path": "weapons/cells/Whirling Ovation/prismatic"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/hzwjgda",
+   "path": "weapons/cells/Whirling Ovation/prismatic"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S27",
+   "dim": "https://dim.gg/nriwnsa",
+   "path": "weapons/cells/Whirling Ovation/prismatic"
+  },
+  {
+   "name": "V\u00e1cuo",
+   "season": "S28",
+   "dim": "https://dim.gg/cvuhyjy",
+   "path": "weapons/cells/Deathbringer/void"
+  },
+  {
+   "name": "V\u00e1cuo",
+   "season": "S28",
+   "dim": "https://dim.gg/lernn2y",
+   "path": "weapons/cells/Deathbringer/void"
+  },
+  {
+   "name": "V\u00e1cuo",
+   "season": "S28",
+   "dim": "https://dim.gg/ywpyd2a",
+   "path": "weapons/cells/Deathbringer/void"
+  },
+  {
+   "name": "Chromaticism Revised",
+   "season": "S27",
+   "dim": "https://dim.gg/z43srly",
+   "path": "weapons/cells/Revision Zero/void"
+  },
+  {
+   "name": "Strongest Stasis Warlock Build in D2",
+   "season": "S28",
+   "dim": "https://dim.gg/z2lplxi",
+   "path": "weapons/cells/Revision Zero/stasis"
+  },
+  {
+   "name": "Best Stasis Warlock Build in D2",
+   "season": "S28",
+   "dim": "https://dim.gg/otym5cq",
+   "path": "weapons/cells/Revision Zero/stasis"
+  },
+  {
+   "name": "SoloGMAlert26-Stasis",
+   "season": "S28",
+   "dim": "https://dim.gg/3xzkpaa",
+   "path": "weapons/cells/Revision Zero/stasis"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/qeev34a",
+   "path": "weapons/cells/Revision Zero/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/co35gci",
+   "path": "weapons/cells/Revision Zero/prismatic"
+  },
+  {
+   "name": "Grandmaster alert Warden of nothing - MKL",
+   "season": "S28",
+   "dim": "https://dim.gg/oibtnoq",
+   "path": "weapons/cells/Revision Zero/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/zwgal2i",
+   "path": "weapons/cells/Revision Zero/prismatic"
+  },
+  {
+   "name": "Blink",
+   "season": "S28",
+   "dim": "https://dim.gg/7xfmdsy",
+   "path": "weapons/cells/The Chaperone/void"
+  },
+  {
+   "name": "\u00c9quip\u00e9 17/02/2026 06:00:31",
+   "season": "S28",
+   "dim": "https://dim.gg/u7dlnba",
+   "path": "weapons/cells/The Chaperone/void"
+  },
+  {
+   "name": "EuEx Manacles",
+   "season": "S28",
+   "dim": "https://dim.gg/j4ewpda",
+   "path": "weapons/cells/The Colony/void"
+  },
+  {
+   "name": "VOID",
+   "season": "S27",
+   "dim": "https://dim.gg/ydjhy3a",
+   "path": "weapons/cells/The Colony/void"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/dchyh6y",
+   "path": "weapons/cells/Cull's Shadow/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/veokwbq",
+   "path": "weapons/cells/Cull's Shadow/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/ogdy6xq",
+   "path": "weapons/cells/Cull's Shadow/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/o5sqawa",
+   "path": "weapons/cells/Cull's Shadow/prismatic"
+  },
+  {
+   "name": "PRIMATIC SLIDES FINAL :(",
+   "season": "S28",
+   "dim": "https://dim.gg/avugh6a",
+   "path": "weapons/cells/Tarrabah/prismatic"
+  },
+  {
+   "name": "Kahoona's Sentrylock!",
+   "season": "S27",
+   "dim": "https://dim.gg/7ju5a6q",
+   "path": "weapons/cells/Necrochasm/arc"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S28",
+   "dim": "https://dim.gg/hgbgkyq",
+   "path": "weapons/cells/Necrochasm/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/sqvbmjy",
+   "path": "weapons/cells/Necrochasm/prismatic"
+  },
+  {
+   "name": "Rest's Necrotic Scales",
+   "season": "S28",
+   "dim": "https://dim.gg/lzgqgoy",
+   "path": "weapons/cells/Necrochasm/prismatic"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S28",
+   "dim": "https://dim.gg/sxfqbxi",
+   "path": "weapons/cells/Merciless/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/dadrw2i",
+   "path": "weapons/cells/Merciless/prismatic"
+  },
+  {
+   "name": "Delta",
+   "season": "S28",
+   "dim": "https://dim.gg/j5sq7oq",
+   "path": "weapons/cells/Merciless/prismatic"
+  },
+  {
+   "name": "Solo Atheon - DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/3xk3tvy",
+   "path": "weapons/cells/Merciless/prismatic"
+  },
+  {
+   "name": "Gambit",
+   "season": "S28",
+   "dim": "https://dim.gg/5c22mdq",
+   "path": "weapons/cells/Tessellation/void"
+  },
+  {
+   "name": "Void",
+   "season": "S27",
+   "dim": "https://dim.gg/f5j46iq",
+   "path": "weapons/cells/Tessellation/void"
+  },
+  {
+   "name": "Void",
+   "season": "S27",
+   "dim": "https://dim.gg/adfjcuq",
+   "path": "weapons/cells/Tessellation/void"
+  },
+  {
+   "name": "Triple Strand Infinite Mint Build",
+   "season": "S27",
+   "dim": "https://dim.gg/cgjax7q",
+   "path": "weapons/cells/Tessellation/strand"
+  },
+  {
+   "name": "Meta",
+   "season": "S28",
+   "dim": "https://dim.gg/6bws5jq",
+   "path": "weapons/cells/Third Iteration/void"
+  },
+  {
+   "name": "briarbinds third iteration",
+   "season": "S27",
+   "dim": "https://dim.gg/vznvyoq",
+   "path": "weapons/cells/Third Iteration/void"
+  },
+  {
+   "name": "Equipado",
+   "season": "S27",
+   "dim": "https://dim.gg/dbhamfy",
+   "path": "weapons/cells/Third Iteration/void"
+  },
+  {
+   "name": "Weakening Spam Warlock",
+   "season": "S27",
+   "dim": "https://dim.gg/h5o7smy",
+   "path": "weapons/cells/Third Iteration/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/4qfusai",
+   "path": "weapons/cells/Third Iteration/prismatic"
+  },
+  {
+   "name": "Crucible",
+   "season": "S27",
+   "dim": "https://dim.gg/kzcl7iy",
+   "path": "weapons/cells/Third Iteration/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/ai6vtei",
+   "path": "weapons/cells/Outbreak Perfected/solar"
+  },
+  {
+   "name": "Eunoia Meta",
+   "season": "S27",
+   "dim": "https://dim.gg/3amuvra",
+   "path": "weapons/cells/Outbreak Perfected/solar"
+  },
+  {
+   "name": "Leveling Well",
+   "season": "S27",
+   "dim": "https://dim.gg/r72i6pq",
+   "path": "weapons/cells/Outbreak Perfected/solar"
+  },
+  {
+   "name": "TC - GEO MONSTA (EOF)",
+   "season": "S27",
+   "dim": "https://dim.gg/fxsisbq",
+   "path": "weapons/cells/Outbreak Perfected/arc"
+  },
+  {
+   "name": "Invencible PVP",
+   "season": "S28",
+   "dim": "https://dim.gg/hyfjwvq",
+   "path": "weapons/cells/Outbreak Perfected/void"
+  },
+  {
+   "name": "Kimbo's Secant Filaments",
+   "season": "S27",
+   "dim": "https://dim.gg/rfa6zcq",
+   "path": "weapons/cells/Outbreak Perfected/void"
+  },
+  {
+   "name": "best easy pvp warlock",
+   "season": "S27",
+   "dim": "https://dim.gg/33restq",
+   "path": "weapons/cells/Outbreak Perfected/stasis"
+  },
+  {
+   "name": "best easy pvp warlock",
+   "season": "S27",
+   "dim": "https://dim.gg/26rg4fq",
+   "path": "weapons/cells/Outbreak Perfected/stasis"
+  },
+  {
+   "name": "SIVA - WARMIND y atadura!!!?",
+   "season": "S28",
+   "dim": "https://dim.gg/4kofhmi",
+   "path": "weapons/cells/Outbreak Perfected/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/z7dwq5a",
+   "path": "weapons/cells/Outbreak Perfected/strand"
+  },
+  {
+   "name": "chromatic strand",
+   "season": "S27",
+   "dim": "https://dim.gg/mdguxky",
+   "path": "weapons/cells/Outbreak Perfected/strand"
+  },
+  {
+   "name": "Kinetic time",
+   "season": "S28",
+   "dim": "https://dim.gg/mkg54oy",
+   "path": "weapons/cells/Outbreak Perfected/prismatic"
+  },
+  {
+   "name": "Big Rocket DPS",
+   "season": "S28",
+   "dim": "https://dim.gg/juf4nxi",
+   "path": "weapons/cells/Outbreak Perfected/prismatic"
+  },
+  {
+   "name": "Chromatic",
+   "season": "S28",
+   "dim": "https://dim.gg/tqe5gby",
+   "path": "weapons/cells/Outbreak Perfected/prismatic"
+  },
+  {
+   "name": "Classic Solar Well-B*tch (DPS)",
+   "season": "S28",
+   "dim": "https://dim.gg/llqkncq",
+   "path": "weapons/cells/Fafnir/solar"
+  },
+  {
+   "name": "Classic Solar Well-B*tch (NEUTRAL GAME)",
+   "season": "S28",
+   "dim": "https://dim.gg/pcdvywq",
+   "path": "weapons/cells/Fafnir/solar"
+  },
+  {
+   "name": "Nightfall",
+   "season": "S28",
+   "dim": "https://dim.gg/lrpecfq",
+   "path": "weapons/cells/Fafnir/strand"
+  },
+  {
+   "name": "Void",
+   "season": "S28",
+   "dim": "https://dim.gg/vmwptsq",
+   "path": "weapons/cells/Fafnir/strand"
+  },
+  {
+   "name": "Strand",
+   "season": "S28",
+   "dim": "https://dim.gg/x4kxamq",
+   "path": "weapons/cells/Fafnir/strand"
+  },
+  {
+   "name": "PVP GOD Daykyri eof",
+   "season": "S27",
+   "dim": "https://dim.gg/iaw6zwi",
+   "path": "weapons/cells/Thorn/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/yfpqx3y",
+   "path": "weapons/cells/Thorn/strand"
+  },
+  {
+   "name": "Perma Suspend",
+   "season": "S28",
+   "dim": "https://dim.gg/ltp3xzi",
+   "path": "weapons/cells/Thorn/strand"
+  },
+  {
+   "name": "PvE",
+   "season": "S27",
+   "dim": "https://dim.gg/5zguira",
+   "path": "weapons/cells/Thorn/strand"
+  },
+  {
+   "name": "Equipped 8/2/2026, 7:19:46 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/ghctbvy",
+   "path": "weapons/cells/Thorn/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/jtkxmcq",
+   "path": "weapons/cells/Thorn/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/7n4hwmi",
+   "path": "weapons/cells/Thorn/prismatic"
+  },
+  {
+   "name": "BOW WARLOCK GIGA DAMAGE",
+   "season": "S28",
+   "dim": "https://dim.gg/ie5aoei",
+   "path": "weapons/cells/Divinity/solar"
+  },
+  {
+   "name": "SoloGMAlert25-Voidwalker",
+   "season": "S28",
+   "dim": "https://dim.gg/qek6lta",
+   "path": "weapons/cells/Divinity/void"
+  },
+  {
+   "name": "GK",
+   "season": "S28",
+   "dim": "https://dim.gg/hwp6e5y",
+   "path": "weapons/cells/Divinity/void"
+  },
+  {
+   "name": "PvP Battle Harmony",
+   "season": "S28",
+   "dim": "https://dim.gg/apqblfi",
+   "path": "weapons/cells/Divinity/stasis"
+  },
+  {
+   "name": "SUPPORT T\u00c1CTICO (Hechicero)",
+   "season": "S28",
+   "dim": "https://dim.gg/p35vt2y",
+   "path": "weapons/cells/Divinity/prismatic"
+  },
+  {
+   "name": "Kahoona's Sentrylock",
+   "season": "S27",
+   "dim": "https://dim.gg/kjeyyfa",
+   "path": "weapons/cells/Conditional Finality/arc"
+  },
+  {
+   "name": "Equipped 2/18/2026, 7:50:30 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/2kkokky",
+   "path": "weapons/cells/Conditional Finality/stasis"
+  },
+  {
+   "name": "Derealize",
+   "season": "S28",
+   "dim": "https://dim.gg/v4tggty",
+   "path": "weapons/cells/Conditional Finality/prismatic"
+  },
+  {
+   "name": "Be Aggressive be be aggressive",
+   "season": "S28",
+   "dim": "https://dim.gg/t3wwvdq",
+   "path": "weapons/cells/Conditional Finality/prismatic"
+  },
+  {
+   "name": "The Puppetmaster",
+   "season": "S28",
+   "dim": "https://dim.gg/o4il5na",
+   "path": "weapons/cells/Wish-Keeper/strand"
+  },
+  {
+   "name": "Renegades suspend warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/z5rcpei",
+   "path": "weapons/cells/Wish-Keeper/strand"
+  },
+  {
+   "name": "Kimbo's Swarmers",
+   "season": "S27",
+   "dim": "https://dim.gg/2q73daa",
+   "path": "weapons/cells/Wish-Keeper/strand"
+  },
+  {
+   "name": "Ensare Warlock Commander Build",
+   "season": "S27",
+   "dim": "https://dim.gg/5boztrq",
+   "path": "weapons/cells/Wish-Keeper/prismatic"
+  },
+  {
+   "name": "Equipped 1/15/2026, 7:59:38 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/5cyzlyq",
+   "path": "weapons/cells/Final Warning/solar"
+  },
+  {
+   "name": "Lots of Tangles",
+   "season": "S28",
+   "dim": "https://dim.gg/kyg7woq",
+   "path": "weapons/cells/Final Warning/strand"
+  },
+  {
+   "name": "Prismatic Threadlings Secant",
+   "season": "S27",
+   "dim": "https://dim.gg/axwu3ey",
+   "path": "weapons/cells/Final Warning/prismatic"
+  },
+  {
+   "name": "Prismatic Threadlings",
+   "season": "S27",
+   "dim": "https://dim.gg/gznkp5y",
+   "path": "weapons/cells/Final Warning/prismatic"
+  },
+  {
+   "name": "BOMBA NOVA LOCA!",
+   "season": "S28",
+   "dim": "https://dim.gg/tmzdk2i",
+   "path": "weapons/cells/Bad Juju/void"
+  },
+  {
+   "name": "Spam Nova Bomb",
+   "season": "S28",
+   "dim": "https://dim.gg/n5ixgjq",
+   "path": "weapons/cells/Bad Juju/void"
+  },
+  {
+   "name": "\u00c9quip\u00e9",
+   "season": "S28",
+   "dim": "https://dim.gg/nxihhya",
+   "path": "weapons/cells/Bad Juju/void"
+  },
+  {
+   "name": "Vanguard",
+   "season": "S27",
+   "dim": "https://dim.gg/eoanpfa",
+   "path": "weapons/cells/Bad Juju/prismatic"
+  },
+  {
+   "name": "Le Bad",
+   "season": "S27",
+   "dim": "https://dim.gg/x7taxcq",
+   "path": "weapons/cells/Bad Juju/prismatic"
+  },
+  {
+   "name": "Theorycraft Starfire Hellion",
+   "season": "S27",
+   "dim": "https://dim.gg/jhmavgy",
+   "path": "weapons/cells/Red Death Reformed/solar"
+  },
+  {
+   "name": "Arcano solar - EoF",
+   "season": "S27",
+   "dim": "https://dim.gg/x6vz5wi",
+   "path": "weapons/cells/Red Death Reformed/solar"
+  },
+  {
+   "name": "Another one ;)",
+   "season": "S27",
+   "dim": "https://dim.gg/txad3ha",
+   "path": "weapons/cells/Red Death Reformed/solar"
+  },
+  {
+   "name": "Swarmers",
+   "season": "S27",
+   "dim": "https://dim.gg/jczb6fq",
+   "path": "weapons/cells/Red Death Reformed/strand"
+  },
+  {
+   "name": "\u00c9quip\u00e9 05/07/2026 20:27:33",
+   "season": "S28",
+   "dim": "https://dim.gg/u2lm5ua",
+   "path": "weapons/cells/Red Death Reformed/prismatic"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S28",
+   "dim": "https://dim.gg/qei5jma",
+   "path": "weapons/cells/Prometheus Lens/solar"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/luxl5wq",
+   "path": "weapons/cells/Prometheus Lens/solar"
+  },
+  {
+   "name": "Beta",
+   "season": "S28",
+   "dim": "https://dim.gg/aaesrdq",
+   "path": "weapons/cells/Prometheus Lens/solar"
+  },
+  {
+   "name": "Meta Threadling King MOT",
+   "season": "S28",
+   "dim": "https://dim.gg/pnsn7za",
+   "path": "weapons/cells/Prometheus Lens/prismatic"
+  },
+  {
+   "name": "V\u00e1cuo",
+   "season": "S28",
+   "dim": "https://dim.gg/gj55kwq",
+   "path": "weapons/cells/Telesto/void"
+  },
+  {
+   "name": "SoloGMAlert13-Warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/chry6ti",
+   "path": "weapons/cells/The Wardcliff Coil/arc"
+  },
+  {
+   "name": "Equipped 12/23/2025, 9:58:05 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/4k3sabi",
+   "path": "weapons/cells/Hard Light/solar"
+  },
+  {
+   "name": "ultra light",
+   "season": "S28",
+   "dim": "https://dim.gg/6zrremq",
+   "path": "weapons/cells/Hard Light/void"
+  },
+  {
+   "name": "ironbanner warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/fgx3iea",
+   "path": "weapons/cells/Hard Light/void"
+  },
+  {
+   "name": "Equipped 7/16/2026, 8:27:52 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/zgf4moq",
+   "path": "weapons/cells/Hard Light/void"
+  },
+  {
+   "name": "Stasis + Cloudstrike EVIL",
+   "season": "S28",
+   "dim": "https://dim.gg/43mvhpq",
+   "path": "weapons/cells/Cloudstrike/stasis"
+  },
+  {
+   "name": "Secant Warlock",
+   "season": "S27",
+   "dim": "https://dim.gg/utxkbra",
+   "path": "weapons/cells/Graviton Spike/prismatic"
+  },
+  {
+   "name": "Felwinter's Helm - Prism Lightning Surge Grav Spik",
+   "season": "S27",
+   "dim": "https://dim.gg/bbvjrpa",
+   "path": "weapons/cells/Graviton Spike/prismatic"
+  },
+  {
+   "name": "Equipped 9/2/2025, 8:05:10 AM",
+   "season": "S27",
+   "dim": "https://dim.gg/m2w42wy",
+   "path": "weapons/cells/Graviton Spike/prismatic"
+  },
+  {
+   "name": "Build TonRpgTV Arco cinetica superamigos",
+   "season": "S27",
+   "dim": "https://dim.gg/xcz35oa",
+   "path": "weapons/cells/MIDA Multi-Tool/arc"
+  },
+  {
+   "name": "PvE",
+   "season": "S28",
+   "dim": "https://dim.gg/zfqxbkq",
+   "path": "weapons/cells/MIDA Multi-Tool/void"
+  },
+  {
+   "name": "Beta",
+   "season": "S28",
+   "dim": "https://dim.gg/v7qseya",
+   "path": "weapons/cells/MIDA Multi-Tool/void"
+  },
+  {
+   "name": "Kimbo's Chromatic Fire",
+   "season": "S27",
+   "dim": "https://dim.gg/64enocq",
+   "path": "weapons/cells/MIDA Multi-Tool/void"
+  },
+  {
+   "name": "Arc",
+   "season": "S28",
+   "dim": "https://dim.gg/enjoqhi",
+   "path": "weapons/cells/MIDA Multi-Tool/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/rvmakoq",
+   "path": "weapons/cells/Touch of Malice/void"
+  },
+  {
+   "name": "GM PRIMARY FIRE (Hechicero Cin\u00e9tico)",
+   "season": "S28",
+   "dim": "https://dim.gg/i3fseri",
+   "path": "weapons/cells/Touch of Malice/prismatic"
+  },
+  {
+   "name": "build toque da maldade prismatica v1 em breve v2",
+   "season": "S28",
+   "dim": "https://dim.gg/ppa35vq",
+   "path": "weapons/cells/Touch of Malice/prismatic"
+  },
+  {
+   "name": "touch of malice primary creep",
+   "season": "S28",
+   "dim": "https://dim.gg/nyxxkra",
+   "path": "weapons/cells/Touch of Malice/prismatic"
+  },
+  {
+   "name": "SoloGMAlert15-TwoTailed",
+   "season": "S28",
+   "dim": "https://dim.gg/hja2u3y",
+   "path": "weapons/cells/Two-Tailed Fox/arc"
+  },
+  {
+   "name": "manacles banacles",
+   "season": "S27",
+   "dim": "https://dim.gg/z5lmjzi",
+   "path": "weapons/cells/Two-Tailed Fox/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/zf4ab2i",
+   "path": "weapons/cells/Centrifuse/arc"
+  },
+  {
+   "name": "Verity Arc Damage Build",
+   "season": "S28",
+   "dim": "https://dim.gg/yryaihy",
+   "path": "weapons/cells/Centrifuse/arc"
+  },
+  {
+   "name": "Kimbo's Geomags",
+   "season": "S27",
+   "dim": "https://dim.gg/mxueq4a",
+   "path": "weapons/cells/Centrifuse/arc"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/oxsznya",
+   "path": "weapons/cells/Centrifuse/void"
+  },
+  {
+   "name": "Tempest Leveling Build",
+   "season": "S27",
+   "dim": "https://dim.gg/ttu3c7q",
+   "path": "weapons/cells/Centrifuse/prismatic"
+  },
+  {
+   "name": "Dungeon",
+   "season": "S28",
+   "dim": "https://dim.gg/454xyea",
+   "path": "weapons/cells/Ticuu's Divination/solar"
+  },
+  {
+   "name": "Verity's Brow Eyes of Tomorrow Build",
+   "season": "S28",
+   "dim": "https://dim.gg/g7sgzni",
+   "path": "weapons/cells/Eyes of Tomorrow/solar"
+  },
+  {
+   "name": "Eunoia Eyes of Tomorrow Build",
+   "season": "S28",
+   "dim": "https://dim.gg/ksiqisy",
+   "path": "weapons/cells/Eyes of Tomorrow/solar"
+  },
+  {
+   "name": "Raid",
+   "season": "S28",
+   "dim": "https://dim.gg/5mmpi7a",
+   "path": "weapons/cells/Eyes of Tomorrow/solar"
+  },
+  {
+   "name": "SoloGMAlert20-EyesOfTomorrow",
+   "season": "S28",
+   "dim": "https://dim.gg/dqippny",
+   "path": "weapons/cells/Eyes of Tomorrow/prismatic"
+  },
+  {
+   "name": "Deimosuffusion",
+   "season": "S28",
+   "dim": "https://dim.gg/4pzdmaq",
+   "path": "weapons/cells/Arbalest/strand"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/x6fbx5i",
+   "path": "weapons/cells/Arbalest/prismatic"
+  },
+  {
+   "name": "Final PERFECTED Getaway Warlock Build",
+   "season": "S28",
+   "dim": "https://dim.gg/otvwyai",
+   "path": "weapons/cells/The Manticore/prismatic"
+  },
+  {
+   "name": "Support",
+   "season": "S28",
+   "dim": "https://dim.gg/qmxztaa",
+   "path": "weapons/cells/Edge of Intent/solar"
+  },
+  {
+   "name": "Support",
+   "season": "S28",
+   "dim": "https://dim.gg/xr2zo3q",
+   "path": "weapons/cells/Edge of Intent/solar"
+  },
+  {
+   "name": "Kimbos Karnstein",
+   "season": "S28",
+   "dim": "https://dim.gg/jbm6d4q",
+   "path": "weapons/cells/Edge of Intent/solar"
+  },
+  {
+   "name": "Ultimate Endgame Stasis Warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/hjf7wli",
+   "path": "weapons/cells/Wicked Implement/stasis"
+  },
+  {
+   "name": "Stasis Bleak Watcher Build",
+   "season": "S27",
+   "dim": "https://dim.gg/sev4zcq",
+   "path": "weapons/cells/Wicked Implement/stasis"
+  },
+  {
+   "name": "BALLIDORSE WEAVER STASIS BUILD SEASON 23",
+   "season": "S27",
+   "dim": "https://dim.gg/kb2sesy",
+   "path": "weapons/cells/Wicked Implement/stasis"
+  },
+  {
+   "name": "BEST WARLOCK BUILD PRISMATIC",
+   "season": "S27",
+   "dim": "https://dim.gg/x66ckkq",
+   "path": "weapons/cells/Wicked Implement/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/6hoadey",
+   "path": "weapons/cells/Wicked Implement/prismatic"
+  },
+  {
+   "name": "Rime Coat Raiments",
+   "season": "S27",
+   "dim": "https://dim.gg/ws547ka",
+   "path": "weapons/cells/Wicked Implement/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/ieyrfgq",
+   "path": "weapons/cells/Hawkmoon/solar"
+  },
+  {
+   "name": "PvP",
+   "season": "S27",
+   "dim": "https://dim.gg/mbeohqq",
+   "path": "weapons/cells/Hawkmoon/void"
+  },
+  {
+   "name": "\u00c9quip\u00e9 12/06/2026 07:38:31",
+   "season": "S28",
+   "dim": "https://dim.gg/zpyxpay",
+   "path": "weapons/cells/Polaris Lance/solar"
+  },
+  {
+   "name": "Support",
+   "season": "S27",
+   "dim": "https://dim.gg/olmeeaq",
+   "path": "weapons/cells/Polaris Lance/solar"
+  },
+  {
+   "name": "Starfire protocol Encore",
+   "season": "S27",
+   "dim": "https://dim.gg/tvlsz3a",
+   "path": "weapons/cells/Polaris Lance/solar"
+  },
+  {
+   "name": "Featured Fortune/Fiasco? Nothing Manacles+ P Lance",
+   "season": "S27",
+   "dim": "https://dim.gg/fmkqrti",
+   "path": "weapons/cells/Polaris Lance/void"
+  },
+  {
+   "name": "Rifter 3.0",
+   "season": "S27",
+   "dim": "https://dim.gg/nxoqm6y",
+   "path": "weapons/cells/Polaris Lance/prismatic"
+  },
+  {
+   "name": "TC-RIME(EOF)",
+   "season": "S27",
+   "dim": "https://dim.gg/r6d3apy",
+   "path": "weapons/cells/Polaris Lance/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S27",
+   "dim": "https://dim.gg/yom5zai",
+   "path": "weapons/cells/Polaris Lance/prismatic"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/r72pkxa",
+   "path": "weapons/cells/The Jade Rabbit/prismatic"
+  },
+  {
+   "name": "Ace 2 Tap",
+   "season": "S28",
+   "dim": "https://dim.gg/ysm776a",
+   "path": "weapons/cells/Ace of Spades/solar"
+  },
+  {
+   "name": "Equipped 12/31/2025, 4:15:33 PM",
+   "season": "S28",
+   "dim": "https://dim.gg/7ijffyy",
+   "path": "weapons/cells/Ace of Spades/prismatic"
+  },
+  {
+   "name": "Alpha",
+   "season": "S27",
+   "dim": "https://dim.gg/iswix4a",
+   "path": "weapons/cells/Ace of Spades/prismatic"
+  },
+  {
+   "name": "GANG",
+   "season": "S27",
+   "dim": "https://dim.gg/rmrrdsy",
+   "path": "weapons/cells/Traveler's Chosen/void"
+  },
+  {
+   "name": "Riftwalker",
+   "season": "S28",
+   "dim": "https://dim.gg/ocqqmuq",
+   "path": "weapons/cells/Traveler's Chosen/strand"
+  },
+  {
+   "name": "toxic suspend warlock",
+   "season": "S28",
+   "dim": "https://dim.gg/aszhupy",
+   "path": "weapons/cells/Traveler's Chosen/strand"
+  },
+  {
+   "name": "Eunoia Cerberus",
+   "season": "S27",
+   "dim": "https://dim.gg/7mpq7fi",
+   "path": "weapons/cells/Cerberus+1/solar"
+  },
+  {
+   "name": "Hilarachas Infinitas - Sturm",
+   "season": "S27",
+   "dim": "https://dim.gg/yv72oka",
+   "path": "weapons/cells/Sturm/strand"
+  },
+  {
+   "name": "cheesy-farm",
+   "season": "S27",
+   "dim": "https://dim.gg/ixuq7pq",
+   "path": "weapons/cells/Sturm/prismatic"
+  },
+  {
+   "name": "[200 Super] Sturm and Lightweight Sword Bug",
+   "season": "S27",
+   "dim": "https://dim.gg/b6xoksy",
+   "path": "weapons/cells/Sturm/prismatic"
+  },
+  {
+   "name": "cheesy-farm",
+   "season": "S27",
+   "dim": "https://dim.gg/wdsixta",
+   "path": "weapons/cells/Sturm/prismatic"
+  },
+  {
+   "name": "SUSURRO DE DPS (Hechicero Solar)",
+   "season": "S28",
+   "dim": "https://dim.gg/yulcm4q",
+   "path": "weapons/cells/Whisper of the Worm/solar"
+  },
+  {
+   "name": "Arc soul/turret build",
+   "season": "S28",
+   "dim": "https://dim.gg/4m5v25y",
+   "path": "weapons/cells/Whisper of the Worm/arc"
+  },
+  {
+   "name": "Atheon 1 (Setup/Oracles)",
+   "season": "S27",
+   "dim": "https://dim.gg/f7qpqhi",
+   "path": "weapons/cells/Dead Man's Tale/solar"
+  },
+  {
+   "name": "Cryogenic Grasp",
+   "season": "S28",
+   "dim": "https://dim.gg/22tumyy",
+   "path": "weapons/cells/Cryosthesia 77K/void"
+  },
+  {
+   "name": "Equipped",
+   "season": "S28",
+   "dim": "https://dim.gg/sjlliaq",
+   "path": "weapons/cells/Wish-Ender/prismatic"
+  },
+  {
+   "name": "The Ultimate Chromatic Fire Warlock",
+   "season": "S27",
+   "dim": "https://dim.gg/mhpcuza",
+   "path": "weapons/cells/Wish-Ender/prismatic"
+  },
+  {
+   "name": "Equipped 1/6/2026, 8:13:19 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/yiunyla",
+   "path": "weapons/cells/No Time to Explain/stasis"
+  },
+  {
+   "name": "Solar",
+   "season": "S27",
+   "dim": "https://dim.gg/ryb3zri",
+   "path": "weapons/cells/No Time to Explain/prismatic"
+  },
+  {
+   "name": "Prismatic",
+   "season": "S27",
+   "dim": "https://dim.gg/uw2fvkq",
+   "path": "weapons/cells/No Time to Explain/prismatic"
+  },
+  {
+   "name": "Equipped 1/20/2026, 8:16:29 AM",
+   "season": "S28",
+   "dim": "https://dim.gg/43ahvcq",
+   "path": "weapons/cells/Borealis/void"
+  }
+ ]
+}
