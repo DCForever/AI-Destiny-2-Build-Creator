@@ -167,6 +167,28 @@ surfaces:
         status: done
         route: /builds
         notes: "builds_mock_bulk_fill_in AppBar + BulkFillInDialog"
+  - id: shell.nav.builds.gap-report
+    title: Per-build armor gap report
+    kind: surface
+    area: shell
+    parent: shell.nav.builds
+    notes: >
+      Build detail section when owned armor cannot fully satisfy exotic /
+      set-bonus / hard stat targets. Ideal requirements, named gaps, best
+      owned loadout. Collections note only — no Collections API. Daniel
+      2026-12-05 12:29 PM PT.
+    status: active
+    rules:
+      - DBR-GAP-001
+      - DBR-GAP-002
+      - DBR-GAP-003
+      - DAC-GAP-001
+      - BR-GAP-001
+    platforms:
+      flutter-windows:
+        status: done
+        route: /builds
+        notes: "BuildsGapReportSection on BuildsMockPage detail; fixture inject"
   - id: shell.nav.settings
     title: Nav → Settings
     kind: field
@@ -1109,6 +1131,9 @@ surfaces:
     kind: surface
     area: build
     parent: build.finish
+    notes: >
+      Finish walkthrough completeness gaps (armor/weapon/mod categories).
+      Distinct from shell.nav.builds.gap-report (owned-inventory shortfall).
     rules:
       - DBR-CMPL-001
       - DBR-CMPL-002
