@@ -37,18 +37,30 @@ export function isDetectorSelfTestPath(path) {
   return isCiGatePath(path) && path.startsWith("test/ci/");
 }
 
-/**
- * Agent skill docs and markdown prose — never production for size or
- * deletes/dest-write content scans (verification skill text mentions Apply
- * write APIs without shipping write code).
- */
-export function isSkillOrMarkdownProsePath(path) {
+/** Repo-root `.cursor/skills` only — nested `lib/.cursor/skills/...` is not. */
+export function isRootCursorSkillsPath(path) {
   if (!path) return false;
-  if (/(^|\/)\.cursor\/skills(\/|$)/.test(path)) return true;
+  return /^\.cursor\/skills(\/|$)/.test(path);
+}
+
+/**
+ * Markdown prose (any path ending in .md, including under .cursor/skills/).
+ * Skill scripts (.sh / .mjs / .py / .dart) are not prose.
+ */
+export function isMarkdownProsePath(path) {
+  if (!path) return false;
   return /\.md$/i.test(path);
 }
 
-/** Top-level docs/test + named tests + skill/markdown prose. */
+/** @deprecated alias — prose exemption is markdown-only. */
+export function isSkillOrMarkdownProsePath(path) {
+  return isMarkdownProsePath(path);
+}
+
+/**
+ * Top-level docs/test + named tests + markdown prose.
+ * Skill scripts under `.cursor/skills/**` are production (counted + scanned).
+ */
 export function isExcludedFromProduction(path) {
   if (!path) return true;
   if (/^docs(\/|$)/.test(path)) return true;
@@ -56,7 +68,7 @@ export function isExcludedFromProduction(path) {
   if (/^test(\/|$)/.test(path)) return true;
   if (/^tests(\/|$)/.test(path)) return true;
   if (/(^|\/)__tests__\//.test(path)) return true;
-  if (isSkillOrMarkdownProsePath(path)) return true;
+  if (isMarkdownProsePath(path)) return true;
   const name = basename(path);
   if (/_test\.(dart|ts|tsx|js|mjs|py|go)$/i.test(name)) return true;
   if (/\.test\.(ts|tsx|js|mjs)$/i.test(name)) return true;
@@ -94,17 +106,20 @@ export function addedBodies(patch) {
 }
 
 /**
- * Drop unified-diff hunks matching [shouldSkip]. Used for CI gate allowlist and
- * skill/markdown prose (never feed deletes/dest-write patterns).
+ * Drop unified-diff hunks matching [shouldSkip].
+ * When requireBoth is true (markdown prose), skip only if a-path AND b-path
+ * match — a rename from lib → skills must still be scanned.
  */
-export function stripDiffHunksWhere(patch, shouldSkip) {
+export function stripDiffHunksWhere(patch, shouldSkip, { requireBoth = false } = {}) {
   const lines = patch.split("\n");
   const keep = [];
   let skip = false;
   for (const line of lines) {
     const m = line.match(/^diff --git a\/(.+) b\/(.+)$/);
     if (m) {
-      skip = shouldSkip(m[1]) || shouldSkip(m[2]);
+      const aSkip = shouldSkip(m[1]);
+      const bSkip = shouldSkip(m[2]);
+      skip = requireBoth ? aSkip && bSkip : aSkip || bSkip;
       if (!skip) keep.push(line);
       continue;
     }
@@ -118,15 +133,20 @@ export function stripDiffHunksWhere(patch, shouldSkip) {
  * scripts/ci and test/ci detector fixtures.
  */
 export function stripCiGateHunks(patch) {
-  return stripDiffHunksWhere(
-    patch,
-    (p) => isCiGatePath(p),
-  );
+  return stripDiffHunksWhere(patch, (p) => isCiGatePath(p));
 }
 
-/** Drop skill docs + markdown prose hunks from content-flag scans. */
+/**
+ * Drop markdown prose hunks from deletes/dest-write scans only when both
+ * a-path and b-path are markdown (rename hole closed).
+ */
+export function stripMarkdownProseHunks(patch) {
+  return stripDiffHunksWhere(patch, isMarkdownProsePath, { requireBoth: true });
+}
+
+/** @deprecated use stripMarkdownProseHunks */
 export function stripSkillOrMarkdownHunks(patch) {
-  return stripDiffHunksWhere(patch, isSkillOrMarkdownProsePath);
+  return stripMarkdownProseHunks(patch);
 }
 
 /** Windows drive letters for dest-write (quoted, raw, forward/back slash). */
@@ -134,6 +154,14 @@ export const DEST_DRIVE_RE = /(?<![A-Za-z])[DdEeZz]:[\\/]/
 
 /** File delete / rename APIs used in this repo. */
 export const DELETE_API_RE = /\.(delete|deleteSync|rename|renameSync)\s*\(/;
+
+/**
+ * Auth/secret content patterns.
+ * `token[_-]?store` requires a non-letter boundary so CamelCase type names
+ * like MemoryTokenStore do not false-flag skill/README prose.
+ */
+export const AUTH_SECRETS_RE =
+  /CLIENT_SECRET|SESSION_SECRET|Bearer\s|refresh[_-]?token|access[_-]?token|(?<![A-Za-z])token[_-]?store\b|api[_-]?key/i;
 
 export function measureSizeRisk(input) {
   let added = 0;
@@ -148,11 +176,15 @@ export function measureSizeRisk(input) {
     if (a !== "-") added += Number.parseInt(a, 10) || 0;
     if (d !== "-") deleted += Number.parseInt(d, 10) || 0;
   }
+  // Non-markdown deletes always set deletes — do not filter through
+  // isExcludedFromProduction (skill scripts / docs non-md must still flag).
   for (const line of input.nameStatus.split("\n")) {
     if (!line.trim()) continue;
     const [status, ...rest] = line.split("\t");
     const path = rest[rest.length - 1];
-    if (!isExcludedFromProduction(path) && status.startsWith("D")) gone.push(path);
+    if (status.startsWith("D") && !isMarkdownProsePath(path)) {
+      gone.push(path);
+    }
   }
 
   const flags = new Set();
@@ -160,45 +192,43 @@ export function measureSizeRisk(input) {
   if (allPaths.some((p) => isCiGatePath(p))) {
     flags.add("ci-runner");
   }
-  // Content flags ignore gate detector source (still counted for size +
-  // ci-runner) and skill/markdown prose (never production write/delete code).
-  const productScan = stripSkillOrMarkdownHunks(
-    stripCiGateHunks(input.prodPatch || ""),
-  );
+
+  // CI gate sources are allowlisted for content flags (still size + ci-runner).
+  const afterCiGate = stripCiGateHunks(input.prodPatch || "");
+  // deletes / dest-write ignore markdown prose (both paths must be .md to skip).
+  const writeDeleteScan = stripMarkdownProseHunks(afterCiGate);
+  // auth-secrets / network-bind / migrations still scan markdown.
+  const broadScan = afterCiGate;
+
   if (
     gone.length ||
-    /\b(dismantle|DeleteItem)\b/.test(productScan) ||
-    DELETE_API_RE.test(productScan)
+    /\b(dismantle|DeleteItem)\b/.test(writeDeleteScan) ||
+    DELETE_API_RE.test(writeDeleteScan)
   ) {
     flags.add("deletes");
   }
   // Migrations: added AND removed body lines in non-test prod patch (drop
   // context only). Removing a schemaVersion/migration line still flags.
-  const productBodies = addedOrRemovedBodies(productScan);
+  const productBodies = addedOrRemovedBodies(broadScan);
   if (/(migration|schemaVersion|ALTER TABLE)/i.test(productBodies)) {
     flags.add("migrations");
   }
   if (
-    /\b(EquipItems?|TransferItem|InsertSocketPlugFree)\b/.test(productScan) ||
-    DEST_DRIVE_RE.test(productScan) ||
-    /\/Volumes\//.test(productScan)
+    /\b(EquipItems?|TransferItem|InsertSocketPlugFree)\b/.test(writeDeleteScan) ||
+    DEST_DRIVE_RE.test(writeDeleteScan) ||
+    /\/Volumes\//.test(writeDeleteScan)
   ) {
     flags.add("dest-write");
   }
-  if (
-    /(CLIENT_SECRET|SESSION_SECRET|Bearer\s|refresh[_-]?token|access[_-]?token|token[_-]?store|api[_-]?key)/i.test(
-      productScan,
-    )
-  ) {
+  if (AUTH_SECRETS_RE.test(broadScan)) {
     flags.add("auth-secrets");
   }
-  if (/(0\.0\.0\.0|HttpServer\.bind|listen\(|HOST\s*=)/i.test(productScan)) {
+  if (/(0\.0\.0\.0|HttpServer\.bind|listen\(|HOST\s*=)/i.test(broadScan)) {
     flags.add("network-bind");
   }
 
-  const testScan = addedOrRemovedBodies(
-    stripSkillOrMarkdownHunks(stripCiGateHunks(input.testPatch || "")),
-  );
+  // test-weakening still scans markdown (CI gates only stripped).
+  const testScan = addedOrRemovedBodies(stripCiGateHunks(input.testPatch || ""));
   const SKIP_WEAK_RE =
     /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*")|@Skip\b|\b(?:it|test|describe)\.skip\s*\(/;
   const testDeleted = (input.nameStatus || "")
