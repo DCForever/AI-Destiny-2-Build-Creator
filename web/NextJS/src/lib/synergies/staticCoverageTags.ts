@@ -16,8 +16,10 @@ export type TagColumn =
   | "resources"
   | "abilities"
   | "weapons"
+  | "weapon_types"
   | "stats"
-  | "origin_traits";
+  | "origin_traits"
+  | "champions";
 
 export type TagHit = {
   column: TagColumn;
@@ -97,8 +99,25 @@ const RESOURCE_TERMS: readonly { canonical: string; aliases: string[] }[] = [
   { canonical: "Primary ammo", aliases: ["Primary ammo", "Primary Ammo"] },
   { canonical: "Special ammo", aliases: ["Special ammo", "Special Ammo"] },
   { canonical: "Heavy ammo", aliases: ["Heavy ammo", "Heavy Ammo"] },
-  { canonical: "ammo brick", aliases: ["ammo brick", "bricks of Special ammo", "bricks of Heavy ammo", "bricks of Primary ammo", "smaller bricks"] },
-  { canonical: "ammo meter", aliases: ["ammo meter", "Special ammo meter", "Heavy ammo meter", "Primary ammo meter"] },
+  {
+    canonical: "ammo brick",
+    aliases: [
+      "ammo brick",
+      "bricks of Special ammo",
+      "bricks of Heavy ammo",
+      "bricks of Primary ammo",
+      "smaller bricks",
+    ],
+  },
+  {
+    canonical: "ammo meter",
+    aliases: [
+      "ammo meter",
+      "Special ammo meter",
+      "Heavy ammo meter",
+      "Primary ammo meter",
+    ],
+  },
   { canonical: "ammo generation", aliases: ["ammo generation"] },
   { canonical: "Heal", aliases: ["Heal", "Heals", "Healing"] },
   { canonical: "Restoration", aliases: ["Restoration"] },
@@ -111,16 +130,36 @@ const ABILITY_TERMS: readonly { canonical: string; aliases: string[] }[] = [
   // Avoid "+10 Super ▲" investment mods — those are stats, not Super ability.
   {
     canonical: "super",
-    aliases: ["your Super", "Super energy", "Super final blow", "Super final blows", "cast your Super", "supers"],
+    aliases: [
+      "your Super",
+      "Super energy",
+      "Super final blow",
+      "Super final blows",
+      "cast your Super",
+      "supers",
+    ],
   },
   {
     canonical: "class ability",
     aliases: ["class ability", "class abilities"],
   },
+  {
+    canonical: "finisher",
+    aliases: ["finisher", "finishers", "finisher final blows"],
+  },
 ];
 
+/** Weapon hooks / ammo-class weapons — archetypes live in weapon_types. */
 const WEAPON_HOOK_TERMS: readonly { canonical: string; aliases: string[] }[] = [
-  { canonical: "weapon damage", aliases: ["weapon damage", "bonus damage", "increased damage", "damage to weapons"] },
+  {
+    canonical: "weapon damage",
+    aliases: [
+      "weapon damage",
+      "bonus damage",
+      "increased damage",
+      "damage to weapons",
+    ],
+  },
   {
     canonical: "reload",
     aliases: ["reload", "reload speed", "reloading", "Reloading"],
@@ -138,7 +177,18 @@ const WEAPON_HOOK_TERMS: readonly { canonical: string; aliases: string[] }[] = [
   { canonical: "flinch", aliases: ["flinch", "incoming flinch"] },
   { canonical: "stability", aliases: ["stability"] },
   { canonical: "aim assist", aliases: ["aim assist"] },
-  { canonical: "weapon final blows", aliases: ["weapon final blows", "Void weapon final blows", "Strand weapon final blows", "Solar weapon final blows", "Arc weapon final blows", "Stasis weapon final blows", "Kinetic weapon final blows"] },
+  {
+    canonical: "weapon final blows",
+    aliases: [
+      "weapon final blows",
+      "Void weapon final blows",
+      "Strand weapon final blows",
+      "Solar weapon final blows",
+      "Arc weapon final blows",
+      "Stasis weapon final blows",
+      "Kinetic weapon final blows",
+    ],
+  },
   { canonical: "Heat weapons", aliases: ["Heat weapons", "Heat weapon"] },
   {
     canonical: "Primary ammo weapons",
@@ -152,11 +202,106 @@ const WEAPON_HOOK_TERMS: readonly { canonical: string; aliases: string[] }[] = [
     canonical: "Heavy ammo weapons",
     aliases: ["Heavy ammo weapons", "Heavy ammo weapon"],
   },
-  ...WEAPON_TYPE_NAMES.map((t) => ({
-    canonical: t,
-    aliases: [t, `${t}s`],
-  })),
 ];
+
+const CHAMPION_TERMS: readonly { canonical: string; aliases: string[] }[] = [
+  {
+    canonical: "Barrier",
+    aliases: [
+      "Barrier",
+      "Anti-Barrier",
+      "Barrier Champion",
+      "Barrier Champions",
+    ],
+  },
+  {
+    canonical: "Overload",
+    aliases: ["Overload", "Overload Champion", "Overload Champions"],
+  },
+  {
+    canonical: "Unstoppable",
+    aliases: [
+      "Unstoppable",
+      "Unstoppable Champion",
+      "Unstoppable Champions",
+    ],
+  },
+  {
+    canonical: "stun",
+    aliases: ["stun", "stuns", "stunned", "stunning"],
+  },
+  {
+    canonical: "anti-champion",
+    aliases: ["anti-champion", "anti-champions", "anti champion"],
+  },
+  {
+    canonical: "champions",
+    aliases: ["champions", "champion"],
+  },
+];
+
+/**
+ * Inflected verb forms → canonical curated verb.
+ * Keep multi-word glossary names out of this list (matched as wholes).
+ */
+const VERB_INFLECTIONS: readonly { canonical: string; forms: string[] }[] = [
+  {
+    canonical: "Suppression",
+    forms: ["suppress", "suppresses", "suppressed", "suppressing"],
+  },
+  { canonical: "Jolt", forms: ["jolts", "jolted", "jolting"] },
+  { canonical: "Scorch", forms: ["scorches", "scorched", "scorching"] },
+  {
+    canonical: "Freeze",
+    forms: ["freezes", "froze", "frozen", "freezing"],
+  },
+  {
+    canonical: "Weaken",
+    forms: ["weakens", "weakened", "weakening"],
+  },
+  { canonical: "Blind", forms: ["blinds", "blinded", "blinding"] },
+  { canonical: "Slow", forms: ["slows", "slowed", "slowing"] },
+  {
+    canonical: "Sever",
+    forms: ["severs", "severed", "severing"],
+  },
+  {
+    canonical: "Unravel",
+    forms: ["unravels", "unraveled", "unravelling", "unraveling"],
+  },
+  {
+    canonical: "Shatter",
+    forms: ["shatters", "shattered", "shattering"],
+  },
+  {
+    canonical: "Suspend",
+    forms: ["suspends", "suspended", "suspending"],
+  },
+  {
+    canonical: "Volatile",
+    forms: ["volatiles"],
+  },
+  {
+    canonical: "Ignition",
+    forms: ["ignite", "ignites", "ignited", "igniting", "ignitions"],
+  },
+  {
+    canonical: "Devour",
+    forms: ["devours", "devoured", "devouring"],
+  },
+  { canonical: "Cure", forms: ["cures", "cured", "curing"] },
+  {
+    canonical: "Exhaust",
+    forms: ["exhausts", "exhausted", "exhausting"],
+  },
+  {
+    canonical: "Amplified",
+    forms: ["amplify", "amplifies", "amplifying"],
+  },
+];
+
+/** Phrases that must not count as verb inflection hits. */
+const VERB_FALSE_POSITIVE_PHRASES = ["scorched earth"] as const;
 
 const MATCHING_ELEMENT_ALIASES = [
   "same damage type",
@@ -174,6 +319,15 @@ function escapeRegExp(value: string): string {
 function wordBoundaryMatch(text: string, phrase: string): boolean {
   const pattern = new RegExp(`\\b${escapeRegExp(phrase)}\\b`, "i");
   return pattern.test(text);
+}
+
+/** Blank out known false-positive phrases before inflection matching. */
+function maskFalsePositivePhrases(text: string): string {
+  let out = text;
+  for (const phrase of VERB_FALSE_POSITIVE_PHRASES) {
+    out = out.replace(new RegExp(escapeRegExp(phrase), "gi"), " ");
+  }
+  return out;
 }
 
 function dedupeHits(hits: TagHit[]): TagHit[] {
@@ -194,10 +348,13 @@ function pushHit(out: TagHit[], column: TagColumn, tag: string, hash?: number) {
 
 /** Expand group terms found in text into concrete tag hits. */
 function expandGroupTerms(text: string, out: TagHit[]): void {
-  if (wordBoundaryMatch(text, "elemental debuff") || wordBoundaryMatch(text, "elemental debuffs")) {
+  if (
+    wordBoundaryMatch(text, "elemental debuff") ||
+    wordBoundaryMatch(text, "elemental debuffs")
+  ) {
     for (const v of ELEMENTAL_DEBUFF_VERBS) pushHit(out, "verbs", v);
     for (const el of SYNERGY_ELEMENTS) {
-      if (el === "Kinetic") continue; // debuffs are Light/Darkness elements
+      if (el === "Kinetic") continue;
       pushHit(out, "elements", el);
     }
   }
@@ -228,13 +385,27 @@ function matchCuratedVerbs(text: string, out: TagHit[]): void {
   }
 }
 
+function matchVerbInflections(text: string, out: TagHit[]): void {
+  const masked = maskFalsePositivePhrases(text);
+  for (const entry of VERB_INFLECTIONS) {
+    for (const form of entry.forms) {
+      if (wordBoundaryMatch(masked, form)) {
+        pushHit(out, "verbs", entry.canonical);
+        break;
+      }
+    }
+  }
+}
+
 function matchElementsDirect(text: string, out: TagHit[]): void {
   for (const [alias, canonical] of Object.entries(ELEMENT_ALIASES)) {
-    // "Void weapon", "Rapid Strand", bare "Solar"
     if (wordBoundaryMatch(text, alias)) pushHit(out, "elements", canonical);
   }
   for (const phrase of MATCHING_ELEMENT_ALIASES) {
-    if (wordBoundaryMatch(text, phrase) || new RegExp(escapeRegExp(phrase), "i").test(text)) {
+    if (
+      wordBoundaryMatch(text, phrase) ||
+      new RegExp(escapeRegExp(phrase), "i").test(text)
+    ) {
       pushHit(out, "elements", "matching-element");
     }
   }
@@ -248,7 +419,11 @@ function matchTermList(
 ): void {
   for (const term of terms) {
     for (const alias of term.aliases) {
-      if (wordBoundaryMatch(text, alias) || (alias.includes(" ") && new RegExp(escapeRegExp(alias), "i").test(text))) {
+      if (
+        wordBoundaryMatch(text, alias) ||
+        (alias.includes(" ") &&
+          new RegExp(escapeRegExp(alias), "i").test(text))
+      ) {
         pushHit(out, column, term.canonical);
         break;
       }
@@ -256,14 +431,28 @@ function matchTermList(
   }
 }
 
+/**
+ * Longest-first so "Linear Fusion Rifle" wins over "Fusion Rifle".
+ * Consumes each match from a working copy to avoid double-tags.
+ */
+function matchWeaponTypes(text: string, out: TagHit[]): void {
+  const ordered = [...WEAPON_TYPE_NAMES].sort((a, b) => b.length - a.length);
+  let haystack = text;
+  for (const type of ordered) {
+    const pattern = new RegExp(`\\b${escapeRegExp(type)}s?\\b`, "i");
+    if (pattern.test(haystack)) {
+      pushHit(out, "weapon_types", type);
+      haystack = haystack.replace(pattern, " ");
+    }
+  }
+}
+
 function matchStats(text: string, out: TagHit[]): void {
   for (const stat of ARMOR_STAT_NAMES) {
-    // Investment mods: "+10 Super ▲"
     if (new RegExp(`\\+\\d+\\s+${escapeRegExp(stat)}\\b`, "i").test(text)) {
       pushHit(out, "stats", stat);
     }
   }
-  // "weapon and grenade stats", "grenade stats", etc.
   const statsPhrase =
     /\b((?:weapon|grenade|melee|super|class|health)s?(?:\s+and\s+(?:weapon|grenade|melee|super|class|health)s?)*)\s+stats?\b/gi;
   let m: RegExpExecArray | null;
@@ -286,12 +475,7 @@ function matchOriginTraits(
   for (const trait of originTraits) {
     const name = trait.name.trim();
     if (!name) continue;
-    const forms = [
-      name,
-      `${name} Origin Trait`,
-      `${name} origin trait`,
-    ];
-    // SUROS Synergy vs Suros Synergy
+    const forms = [name, `${name} Origin Trait`, `${name} origin trait`];
     for (const form of forms) {
       if (new RegExp(`\\b${escapeRegExp(form)}\\b`, "i").test(text)) {
         pushHit(out, "origin_traits", trait.name, trait.hash);
@@ -302,23 +486,29 @@ function matchOriginTraits(
 }
 
 /**
- * Collect all tag hits for a description. Verbs from curated glossary;
+ * Collect all tag hits for a description (and optional item name for
+ * weapon_types / champions). Verbs from curated glossary + inflections;
  * group terms expand; origin traits resolved against the provided catalog.
  */
 export function matchCoverageTags(
   description: string,
   originTraits: OriginTraitRef[] = [],
+  itemName = "",
 ): TagHit[] {
   const text = description ?? "";
-  if (!text.trim()) return [];
+  if (!text.trim() && !itemName.trim()) return [];
   const out: TagHit[] = [];
+  const nameAndDesc = [itemName, text].filter((s) => s.trim()).join("\n");
 
   expandGroupTerms(text, out);
   matchCuratedVerbs(text, out);
+  matchVerbInflections(text, out);
   matchElementsDirect(text, out);
   matchTermList(text, RESOURCE_TERMS, "resources", out);
   matchTermList(text, ABILITY_TERMS, "abilities", out);
   matchTermList(text, WEAPON_HOOK_TERMS, "weapons", out);
+  matchWeaponTypes(nameAndDesc, out);
+  matchTermList(nameAndDesc, CHAMPION_TERMS, "champions", out);
   matchStats(text, out);
   matchOriginTraits(text, originTraits, out);
 
@@ -327,7 +517,7 @@ export function matchCoverageTags(
 
 /** Producer / apply cues (Daniel: Applying counts). */
 const PRODUCER_CUE_RE =
-  /\b(?:creates?|creating|grants?|granting|applies?|applying|apply|spawns?|spawning|causes?|causing|spreads?|spreading|inflicts?|inflicting|generates?|generating|gains?|gaining|gives?|giving|provides?|providing|adds?|adding|builds?|building|triggers?|triggering|fills?|filling|become|becomes|becoming|makes?\s+you|picking\s+up|pick\s+up)\b/i;
+  /\b(?:creates?|creating|grants?|granting|applies?|applying|apply|spawns?|spawning|causes?|causing|spreads?|spreading|inflicts?|inflicting|generates?|generating|gains?|gaining|gives?|giving|provides?|providing|adds?|adding|builds?|building|triggers?|triggering|fills?|filling|become|becomes|becoming|makes?\s+you|picking\s+up|pick\s+up|suppresses?|suppressing)\b/i;
 
 /** Reactive / benefit cues without producing the tagged thing. */
 const REACTIVE_CUE_RE =
@@ -346,13 +536,10 @@ export function gradeFromTags(
   if (INVESTMENT_STAT_RE.test(description.trim())) return "strong";
   if (PRODUCER_CUE_RE.test(description)) return "strong";
   if (REACTIVE_CUE_RE.test(description)) return "weak";
-  // Tags present without classified cue → weak (not producer-proven).
   return "weak";
 }
 
-export function hitsByColumn(
-  hits: TagHit[],
-): Record<TagColumn, string[]> {
+export function hitsByColumn(hits: TagHit[]): Record<TagColumn, string[]> {
   const empty = (): string[] => [];
   const out: Record<TagColumn, string[]> = {
     verbs: empty(),
@@ -360,8 +547,10 @@ export function hitsByColumn(
     resources: empty(),
     abilities: empty(),
     weapons: empty(),
+    weapon_types: empty(),
     stats: empty(),
     origin_traits: empty(),
+    champions: empty(),
   };
   for (const h of hits) {
     const label =
@@ -383,6 +572,7 @@ export function isDeprecatedDescription(description: string): boolean {
 /**
  * Anti-Barrier / Overload / Unstoppable <weapon> champion mods
  * (artifact perk names like "Anti-Barrier Hand Cannon").
+ * These stay excluded from the table; other champion hooks are tagged.
  */
 export function isChampionWeaponMod(name: string, description: string): boolean {
   const n = name.trim();
@@ -392,10 +582,20 @@ export function isChampionWeaponMod(name: string, description: string): boolean 
   ) {
     return true;
   }
-  // Crossbows / Bows Unstoppable naming
-  if (/^(Anti-Barrier|Overload|Unstoppable)\b/i.test(n) && /\b(Bow|Crossbow)/i.test(n)) {
+  if (
+    /^(Anti-Barrier|Overload|Unstoppable)\b/i.test(n) &&
+    /\b(Bow|Crossbow)/i.test(n)
+  ) {
     return true;
   }
   void description;
   return false;
+}
+
+/** Replace em/en dashes so Excel / plain viewers show clean ASCII. */
+export function sanitizeCoverageItemName(name: string): string {
+  return name
+    .replace(/\s*[\u2014\u2013]\s*/g, " - ")
+    .replace(/ {2,}/g, " ")
+    .trim();
 }

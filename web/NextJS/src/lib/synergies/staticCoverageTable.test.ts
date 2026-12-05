@@ -10,6 +10,7 @@ import {
   collectStaticCoverageSources,
   elementsForVerbs,
   formatStaticCoverageCsv,
+  sanitizeCoverageItemName,
   UTF8_BOM,
   type StaticCoverageEntityStores,
 } from "./staticCoverageTable";
@@ -211,7 +212,7 @@ describe("Daniel flagged rows", () => {
     const row = buildStaticCoverageRow(
       {
         category: "set-bonus",
-        name: "Wild Anthem 4pc — Suros Harmony",
+        name: "Wild Anthem 4pc - Suros Harmony",
         hash: 2258577662,
         source: "entities/set-bonuses",
         description:
@@ -232,7 +233,7 @@ describe("Daniel flagged rows", () => {
   it("8 Thriving Survivor 4pc Room Clearing tags Heat/Primary ammo weapons, stats, ammo gen, damage", () => {
     const row = buildStaticCoverageRow({
       category: "set-bonus",
-      name: "Thriving Survivor 4pc — Room Clearing",
+      name: "Thriving Survivor 4pc - Room Clearing",
       hash: 2151917545,
       source: "entities/set-bonuses",
       description:
@@ -244,6 +245,72 @@ describe("Daniel flagged rows", () => {
     expect(row.resources.includes("ammo generation")).toBe(true);
     expect(["none", "weak"].includes(row.grade)).toBe(false);
     expect(row.weapons.includes("Heavy ammo weapons")).toBe(false);
+    expect(row.name.includes("\u2014")).toBe(false);
+  });
+
+  it("9 Suppressing Glaive tags Suppression verb via inflection and Glaive weapon_type", () => {
+    const row = buildStaticCoverageRow({
+      category: "artifact-perk",
+      name: "Suppressing Glaive",
+      hash: 4232817858,
+      source: "entities/artifacts",
+      description:
+        "Damaging combatants with your Glaive suppresses them, preventing them from using abilities for a short time.",
+    });
+    expect(row.verbs).toEqual(["Suppression"]);
+    expect(row.weaponTypes).toEqual(["Glaive"]);
+    expect(row.weapons.includes("Glaive")).toBe(false);
+    expect(row.grade).toBe("strong");
+    expect(row.elements.includes("Void")).toBe(true);
+  });
+});
+
+describe("Round 2 columns", () => {
+  it("tags finisher in abilities and rejects bare weapons column for it", () => {
+    const row = buildStaticCoverageRow({
+      category: "armor-mod",
+      name: "Finisher Mod",
+      hash: 9001,
+      source: "entities/mods",
+      description: "Finisher final blows create an Orb of Power.",
+    });
+    expect(row.abilities).toEqual(["finisher"]);
+    expect(row.resources).toContain("Orb of Power");
+    expect(row.abilities.includes("super")).toBe(false);
+  });
+
+  it("puts Pulse Rifle in weapon_types not weapons", () => {
+    const row = buildStaticCoverageRow({
+      category: "weapon-perk",
+      name: "Pulse Demo",
+      hash: 9002,
+      source: "entities/weapon-perks",
+      description: "Final blows with this Pulse Rifle grant bonus damage.",
+    });
+    expect(row.weaponTypes).toEqual(["Pulse Rifle"]);
+    expect(row.weapons).toEqual(expect.arrayContaining(["weapon damage"]));
+    expect(row.weapons.includes("Pulse Rifle")).toBe(false);
+  });
+
+  it("tags champions Barrier/stun without promoting dropped weapon mods", () => {
+    const row = buildStaticCoverageRow({
+      category: "artifact-perk",
+      name: "Champion Disruptor",
+      hash: 9003,
+      source: "entities/artifacts",
+      description: "Your abilities stun Barrier Champions.",
+    });
+    expect(row.champions.sort()).toEqual(
+      ["Barrier", "champions", "stun"].sort(),
+    );
+    expect(row.champions.includes("Overload")).toBe(false);
+  });
+
+  it("matches frozen inflection to Freeze without matching frost-as-freeze alone", () => {
+    const hits = matchCoverageTags("Targets frozen by this weapon shatter.");
+    const verbs = hits.filter((h) => h.column === "verbs").map((h) => h.tag);
+    expect(verbs).toEqual(expect.arrayContaining(["Freeze", "Shatter"]));
+    expect(verbs.includes("Frost Armor")).toBe(false);
   });
 });
 
@@ -260,6 +327,26 @@ describe("CSV encoding", () => {
     ]);
     expect(csv.startsWith(UTF8_BOM)).toBe(true);
     expect(csv).toContain("▲");
+  });
+
+  it("writes BOM as first three bytes and strips em-dash from item_name", () => {
+    const row = buildStaticCoverageRow({
+      category: "set-bonus",
+      name: "Thriving Survivor 4pc \u2014 Room Clearing",
+      hash: 2151917545,
+      source: "entities/set-bonuses",
+      description:
+        "Multiple final blows with Heat weapons or Primary ammo weapons grant bonuses to weapon and grenade stats.",
+    });
+    expect(sanitizeCoverageItemName("a\u2014b")).toBe("a - b");
+    expect(row.name).toBe("Thriving Survivor 4pc - Room Clearing");
+    const csv = formatStaticCoverageCsv([row]);
+    const bytes = Buffer.from(csv, "utf8");
+    expect(bytes[0]).toBe(0xef);
+    expect(bytes[1]).toBe(0xbb);
+    expect(bytes[2]).toBe(0xbf);
+    expect(csv.includes("\u2014")).toBe(false);
+    expect(csv).toContain("Thriving Survivor 4pc - Room Clearing");
   });
 });
 

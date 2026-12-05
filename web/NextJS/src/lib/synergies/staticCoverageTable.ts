@@ -1,7 +1,7 @@
 /**
  * Static synergy coverage table — read-only multi-column tag scan of
  * entity-store descriptions (verbs, elements, resources, abilities, weapons,
- * stats, origin traits). See staticCoverageTags.ts for vocab/aliases.
+ * weapon_types, stats, origin traits, champions). See staticCoverageTags.ts.
  */
 
 import { impliedElementForVerb, resolveVerbSubType } from "@/data/synergyVerbs";
@@ -23,14 +23,17 @@ import {
   isChampionWeaponMod,
   isDeprecatedDescription,
   matchCoverageTags,
+  sanitizeCoverageItemName,
   type CoverageGrade,
   type OriginTraitRef,
   type TagColumn,
   type TagHit,
 } from "./staticCoverageTags";
 
+export { sanitizeCoverageItemName };
+
 export const STATIC_COVERAGE_MATCH_RULE =
-  "staticCoverageTags word-boundary multi-column + group expansions";
+  "staticCoverageTags word-boundary multi-column + group expansions + verb inflections";
 
 export const STATIC_COVERAGE_GRADE_RULE =
   "gradeFromTags strong(producer|investment)>weak>none";
@@ -70,8 +73,10 @@ export type StaticCoverageRow = {
   resources: string[];
   abilities: string[];
   weapons: string[];
+  weaponTypes: string[];
   stats: string[];
   originTraits: string[];
+  champions: string[];
   grade: StaticCoverageGrade;
   ruleMatched: string;
   /** @deprecated alias of verbs — kept for spot-check helpers */
@@ -177,15 +182,19 @@ function considerItem(
   seen: Set<string>,
   counts: { droppedDeprecated: number; droppedChampion: number },
 ): void {
-  if (isDeprecatedDescription(item.description)) {
+  const normalized: StaticCoverageSourceItem = {
+    ...item,
+    name: sanitizeCoverageItemName(item.name),
+  };
+  if (isDeprecatedDescription(normalized.description)) {
     counts.droppedDeprecated += 1;
     return;
   }
-  if (isChampionWeaponMod(item.name, item.description)) {
+  if (isChampionWeaponMod(normalized.name, normalized.description)) {
     counts.droppedChampion += 1;
     return;
   }
-  pushUnique(out, seen, item);
+  pushUnique(out, seen, normalized);
 }
 
 /** Flatten entity stores; apply exclusions; return origin-trait catalog. */
@@ -268,7 +277,7 @@ export function collectStaticCoverageSources(
       considerItem(
         {
           category: "set-bonus",
-          name: `${set.name} ${perk.requiredCount}pc — ${perk.name}`,
+          name: `${set.name} ${perk.requiredCount}pc - ${perk.name}`,
           hash: set.hash,
           source: "entities/set-bonuses",
           description: perk.description ?? "",
@@ -381,7 +390,8 @@ export function buildStaticCoverageRow(
   item: StaticCoverageSourceItem,
   originTraits: OriginTraitRef[] = [],
 ): StaticCoverageRow {
-  const hits = matchCoverageTags(item.description, originTraits);
+  const name = sanitizeCoverageItemName(item.name);
+  const hits = matchCoverageTags(item.description, originTraits, name);
   const byCol = hitsByColumn(hits);
   // Merge DBR-SYN-013 implied elements from curated verbs into elements column.
   const implied = elementsForVerbs(byCol.verbs);
@@ -392,7 +402,7 @@ export function buildStaticCoverageRow(
   const grade = gradeFromTags(item.description, hits);
   return {
     category: item.category,
-    name: item.name,
+    name,
     hash: item.hash,
     source: item.source,
     description: item.description,
@@ -401,8 +411,10 @@ export function buildStaticCoverageRow(
     resources: byCol.resources,
     abilities: byCol.abilities,
     weapons: byCol.weapons,
+    weaponTypes: byCol.weapon_types,
     stats: byCol.stats,
     originTraits: byCol.origin_traits,
+    champions: byCol.champions,
     grade,
     ruleMatched:
       grade === "none"
@@ -440,8 +452,10 @@ export function summarizeStaticCoverage(
     resources: 0,
     abilities: 0,
     weapons: 0,
+    weapon_types: 0,
     stats: 0,
     origin_traits: 0,
+    champions: 0,
   };
 
   for (const row of rows) {
@@ -452,8 +466,10 @@ export function summarizeStaticCoverage(
     if (row.resources.length) perTagColumn.resources += 1;
     if (row.abilities.length) perTagColumn.abilities += 1;
     if (row.weapons.length) perTagColumn.weapons += 1;
+    if (row.weaponTypes.length) perTagColumn.weapon_types += 1;
     if (row.stats.length) perTagColumn.stats += 1;
     if (row.originTraits.length) perTagColumn.origin_traits += 1;
+    if (row.champions.length) perTagColumn.champions += 1;
     for (const verb of row.verbs) {
       perVerb[verb] = (perVerb[verb] ?? 0) + 1;
     }
@@ -489,13 +505,15 @@ export const STATIC_COVERAGE_CSV_HEADER = [
   "resources",
   "abilities",
   "weapons",
+  "weapon_types",
   "stats",
   "origin_traits",
+  "champions",
   "grade",
   "rule_matched",
 ] as const;
 
-/** UTF-8 BOM so Excel on Windows shows ▲ / em-dashes correctly. */
+/** UTF-8 BOM so Excel on Windows shows ▲ correctly (byte 0 of the file). */
 export const UTF8_BOM = "\uFEFF";
 
 export function formatStaticCoverageCsv(rows: StaticCoverageRow[]): string {
@@ -513,8 +531,10 @@ export function formatStaticCoverageCsv(rows: StaticCoverageRow[]): string {
         csvEscape(row.resources.join("; ")),
         csvEscape(row.abilities.join("; ")),
         csvEscape(row.weapons.join("; ")),
+        csvEscape(row.weaponTypes.join("; ")),
         csvEscape(row.stats.join("; ")),
         csvEscape(row.originTraits.join("; ")),
+        csvEscape(row.champions.join("; ")),
         csvEscape(row.grade),
         csvEscape(row.ruleMatched),
       ].join(","),
@@ -538,7 +558,7 @@ export function formatStaticCoverageMarkdown(
     "Read-only multi-column tag scan of offline entity-store descriptions.",
   );
   lines.push(
-    "Columns: verbs · elements · resources · abilities · weapons · stats · origin_traits. Group terms expand (elemental debuff, Elemental pickup).",
+    "Columns: verbs · elements · resources · abilities · weapons · weapon_types · stats · origin_traits · champions. Group terms expand (elemental debuff, Elemental pickup). Verb inflections matched.",
   );
   lines.push(
     "Grade: `strong` (producer/apply/investment) · `weak` (reactive/benefit/bare) · `none` (no tags).",

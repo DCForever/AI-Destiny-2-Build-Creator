@@ -1,14 +1,14 @@
 # Static synergy coverage table
 
 Read-only multi-column tag scan of offline entity-store descriptions.
-Columns: verbs · elements · resources · abilities · weapons · stats · origin_traits. Group terms expand (elemental debuff, Elemental pickup).
+Columns: verbs · elements · resources · abilities · weapons · weapon_types · stats · origin_traits · champions. Group terms expand (elemental debuff, Elemental pickup). Verb inflections matched.
 Grade: `strong` (producer/apply/investment) · `weak` (reactive/benefit/bare) · `none` (no tags).
 
 - Manifest version: `245114.26.10.13.2000-1-bnet.66137`
 - Total rows: **2549**
-- Grade strong: **884**
-- Grade weak: **806**
-- Grade none: **859**
+- Grade strong: **937**
+- Grade weak: **826**
+- Grade none: **786**
 - Dropped deprecated: **27** · Dropped champion weapon mods: **5**
 
 ## Counts by category
@@ -32,59 +32,61 @@ Grade: `strong` (producer/apply/investment) · `weak` (reactive/benefit/bare) ·
 
 | Grade | Count |
 | --- | ---: |
-| strong | 884 |
-| weak | 806 |
-| none | 859 |
+| strong | 937 |
+| weak | 826 |
+| none | 786 |
 
 ## Rows with ≥1 tag by column
 
 | Tag column | Rows with hits |
 | --- | ---: |
-| abilities | 402 |
-| elements | 618 |
+| abilities | 413 |
+| champions | 90 |
+| elements | 697 |
 | origin_traits | 9 |
 | resources | 319 |
 | stats | 34 |
-| verbs | 397 |
-| weapons | 946 |
+| verbs | 531 |
+| weapon_types | 178 |
+| weapons | 855 |
 
 ## Counts by matched verb
 
 | Verb | Rows |
 | --- | ---: |
-| Amplified | 34 |
+| Amplified | 36 |
 | Armor Charge | 47 |
-| Blind | 20 |
+| Blind | 34 |
 | Bolt Charge | 28 |
-| Cure | 15 |
+| Cure | 20 |
 | Devour | 14 |
-| Exhaust | 11 |
+| Exhaust | 22 |
 | Firesprite | 3 |
-| Freeze | 28 |
+| Freeze | 53 |
 | Frost Armor | 21 |
-| Ignition | 5 |
+| Ignition | 18 |
 | Invisibility | 7 |
 | Ionic Trace | 3 |
-| Jolt | 24 |
+| Jolt | 47 |
 | Radiant | 24 |
 | Restoration | 16 |
-| Scorch | 40 |
-| Sever | 13 |
-| Shatter | 9 |
+| Scorch | 72 |
+| Sever | 30 |
+| Shatter | 19 |
 | Sliding | 12 |
-| Slow | 24 |
+| Slow | 48 |
 | Stasis Crystal | 7 |
 | Stasis Shard | 15 |
-| Suppression | 9 |
-| Suspend | 9 |
+| Suppression | 30 |
+| Suspend | 19 |
 | Tangle | 23 |
 | Threadling | 11 |
 | Transcendence | 7 |
-| Unravel | 13 |
+| Unravel | 23 |
 | Void Breach | 13 |
 | Void Overshield | 16 |
 | Volatile | 30 |
-| Weaken | 24 |
+| Weaken | 58 |
 | Woven Mail | 12 |
 
 ## Full rows
