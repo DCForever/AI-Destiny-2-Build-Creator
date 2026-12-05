@@ -82,18 +82,12 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
     return null;
   }
 
-  Future<bool> _safeHasSnapshot() async {
-    try {
-      return await widget.engine.undoSnapshot.hasSnapshot();
-    } catch (_) {
-      return false;
-    }
-  }
+  /// Undo only when this Confirm's capture completed — not disk hasSnapshot alone.
+  bool get _canUndoThisRun => widget.engine.captureSucceededThisRun;
 
   Future<void> _refreshUndoAvailability() async {
-    final has = await _safeHasSnapshot();
     if (!mounted) return;
-    setState(() => _hasUndo = has);
+    setState(() => _hasUndo = _canUndoThisRun);
   }
 
   Future<void> _runDryRun() async {
@@ -165,25 +159,23 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
       );
       widget.onPlansChanged?.call();
       if (!mounted) return;
-      final has = await _safeHasSnapshot();
-      if (!mounted) return;
       setState(() {
         _summary = summary;
-        _hasUndo = has;
+        _hasUndo = _canUndoThisRun;
         _phase = _BulkPhase.done;
       });
     } catch (e) {
       widget.onPlansChanged?.call();
       if (!mounted) return;
-      // S2: never stick in applying if hasSnapshot itself throws.
-      final has = await _safeHasSnapshot();
-      if (!mounted) return;
+      // S2: leave applying even when snapshot probes fail; Undo only if
+      // this run's capture completed (never an older run's leftover file).
+      final canUndo = _canUndoThisRun;
       setState(() {
         _error = '$e';
-        _hasUndo = has;
+        _hasUndo = canUndo;
         _phase = _BulkPhase.done;
         _progressDetail = 'Apply failed — Close available'
-            '${has ? '; Undo bulk Fill In restores the pre-bulk snapshot.' : '.'}';
+            '${canUndo ? '; Undo bulk Fill In restores the pre-bulk snapshot.' : '.'}';
       });
     }
   }

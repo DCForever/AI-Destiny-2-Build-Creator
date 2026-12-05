@@ -94,8 +94,14 @@ class BulkFillInEngine {
   /// Ids actually written by the last successful [apply] (for scoped Undo).
   final List<String> _undoableBuildIds = [];
 
-  /// Dry-run names for [\_undoableBuildIds] — Undo skips live id/name drift.
+  /// Dry-run names for [_undoableBuildIds] — Undo skips live id/name drift.
   final Map<String, String> _undoExpectedNames = {};
+
+  /// True only after [capture] returned in the current [apply] (gates Undo UI).
+  var _captureSucceededThisRun = false;
+
+  /// Whether Confirm's capture completed this run (not merely disk hasSnapshot).
+  bool get captureSucceededThisRun => _captureSucceededThisRun;
 
   /// Plan every frozen [buildIds] id. Does not write.
   Future<BulkFillInDryRun> dryRun({
@@ -196,6 +202,7 @@ class BulkFillInEngine {
     // App store only — never invoke [networkProbe].
     _undoableBuildIds.clear();
     _undoExpectedNames.clear();
+    _captureSucceededThisRun = false;
 
     // N1: drop any earlier run's snapshot before this Confirm's capture.
     await undoSnapshot.invalidate();
@@ -221,6 +228,7 @@ class BulkFillInEngine {
       buildBlobs: blobs,
       priorPlanBlobs: priorPlans,
     );
+    _captureSucceededThisRun = true;
 
     final wouldFillIds = [
       for (final row in dryRun.report.rows)
@@ -301,20 +309,18 @@ class BulkFillInEngine {
 
   /// Restore only builds actually applied by the last [apply].
   ///
+  /// No-op when nothing was applied this run (never loads a prior-run manifest).
   /// Skips an id whose live id/name no longer matches the dry-run expectation.
   Future<void> undo({
     required void Function(MockBuild restored) onBuildRestored,
     BulkFillInLiveBuildResolver? resolveLiveBuild,
   }) async {
-    final onlyIds = Set<String>.from(_undoableBuildIds);
-    if (onlyIds.isEmpty) {
-      // Fall back to full snapshot scope when undoable set was lost (tests).
-      final payload = await undoSnapshot.loadRestorePayload();
-      onlyIds.addAll(payload.buildBlobs.keys.map((k) => k.trim()));
+    if (_undoableBuildIds.isEmpty) {
+      return;
     }
 
     final restoreIds = <String>{};
-    for (final id in onlyIds) {
+    for (final id in _undoableBuildIds) {
       final expectedName = _undoExpectedNames[id];
       final live = resolveLiveBuild?.call(id);
       if (expectedName != null &&
@@ -323,6 +329,9 @@ class BulkFillInEngine {
         continue;
       }
       restoreIds.add(id);
+    }
+    if (restoreIds.isEmpty) {
+      return;
     }
 
     final blobs = await undoSnapshot.restorePlansAndBuilds(
@@ -334,6 +343,7 @@ class BulkFillInEngine {
     }
     _undoableBuildIds.clear();
     _undoExpectedNames.clear();
+    _captureSucceededThisRun = false;
   }
 }
 
