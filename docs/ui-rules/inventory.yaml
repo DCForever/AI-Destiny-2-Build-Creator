@@ -72,6 +72,12 @@ pages:
                       Apply-to-character gate on BuildsMockPage. System browser Public+PKCE (no embedded webview). Daniel Nov 14 2026 5:53 PM PT mockup.
                     rules:
                       - BR-AUTH-001
+                  - id: shell.nav.builds.bulk-fill-in
+                    kind: modal
+                    title: Bulk Fill In
+                    notes: |
+                      AppBar-only entry gated by Settings Bulk Fill In (default OFF). Dry-run → Confirm → progress/Cancel → Undo. Reuses Fill In engine; complete-fill only; app store only; never Bungie. Daniel approved 2026-12-04 3:52 PM PT.
+                    rules: []
               - id: shell.nav.catalog
                 kind: field
                 title: Nav → Catalog
@@ -1689,6 +1695,12 @@ pages:
         atlas:
           - settings-signed-in
         children:
+          - id: settings.bulk-fill-in
+            kind: field
+            title: Bulk Fill In gate
+            notes: |
+              SwitchListTile default OFF. Persists settings/bulk_fill_in_enabled.txt (1/0). Gates Builds AppBar Bulk Fill In only — no Settings entry button.
+            rules: []
           - id: settings.inventory-sync
             kind: surface
             title: Inventory sync card
@@ -4820,6 +4832,12 @@ pages:
           - 003:SC-005
         atlas:
           - settings-inventory-sync
+      - id: flow.settings.bulk-fill-in-gate
+        kind: surface
+        title: Bulk Fill In gate
+        rules: []
+        atlas:
+          - settings-bulk-fill-in
       - id: flow.settings.manifest
         kind: surface
         title: Manifest card
@@ -4827,6 +4845,28 @@ pages:
           - BR-CAT-001
         atlas:
           - settings-manifest
+  - id: flow-flow-builds-bulk-fill-in
+    label: Bulk Fill In
+    description: Flow flow.builds.bulk-fill-in
+    nodes:
+      - id: flow.builds.bulk-fill-in.entry
+        kind: surface
+        title: Builds AppBar entry
+        rules: []
+        atlas:
+          - shell-nav-builds-bulk-fill-in
+      - id: flow.builds.bulk-fill-in.dry-run
+        kind: surface
+        title: Dry-run report
+        rules: []
+        atlas:
+          - shell-nav-builds-bulk-fill-in
+      - id: flow.builds.bulk-fill-in.apply
+        kind: surface
+        title: Progress / Cancel
+        rules: []
+        atlas:
+          - shell-nav-builds-bulk-fill-in
   - id: flow-flow-analyze
     label: Analyzer
     description: Flow flow.analyze

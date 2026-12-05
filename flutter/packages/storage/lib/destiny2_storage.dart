@@ -5,6 +5,8 @@
 /// `.cache` (Next.js legacy only).
 library;
 
+export 'src/bulk_fill_in_enabled_setting.dart';
+export 'src/bulk_fill_in_undo_snapshot.dart';
 export 'src/dim_armor_csv_import.dart';
 export 'src/dim_weapons_csv_import.dart';
 export 'src/dim_loadouts/dim_loadouts_reader.dart';

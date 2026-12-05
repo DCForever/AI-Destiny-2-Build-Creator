@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 
 import '../host_bootstrap.dart';
+import 'bulk_fill_in_enabled_controller.dart';
 import 'dim_csv_import_card.dart';
 import 'dim_csv_import_controller.dart';
 import 'inventory_sync_card.dart';
@@ -16,7 +17,7 @@ import 'warlock_matrix_path_card.dart';
 import 'warlock_matrix_path_controller.dart';
 
 /// Settings: account (OAuth) + inventory sync + DIM CSV / legacy DB import +
-/// Warlock matrix path + manifest (DART-019/023/025/048).
+/// Warlock matrix path + Bulk Fill In gate + manifest (DART-019/023/025/048).
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
     super.key,
@@ -25,7 +26,9 @@ class SettingsPage extends StatefulWidget {
     this.dimArmorImportController,
     this.dimWeaponsImportController,
     this.warlockMatrixPathController,
+    this.bulkFillInEnabledController,
     this.onWarlockMatrixPathSaved,
+    this.onBulkFillInEnabledChanged,
     this.themeMode = ThemeMode.light,
     this.onThemeModeChanged,
   });
@@ -44,15 +47,20 @@ class SettingsPage extends StatefulWidget {
   /// Optional injectable Warlock matrix path controller (tests).
   final WarlockMatrixPathController? warlockMatrixPathController;
 
+  /// Optional injectable Bulk Fill In gate controller (tests).
+  final BulkFillInEnabledController? bulkFillInEnabledController;
+
   /// Invoked after a successful matrix path Save (null when cleared).
   final ValueChanged<String?>? onWarlockMatrixPathSaved;
+
+  /// Invoked after the Bulk Fill In Settings toggle changes.
+  final ValueChanged<bool>? onBulkFillInEnabledChanged;
 
   /// Appearance preference (Cold Graphite dark / Paper Ledger light).
   final ThemeMode themeMode;
 
   /// When non-null, shows [FlapThemeModeTile] to cycle appearance.
   final ValueChanged<ThemeMode>? onThemeModeChanged;
-
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
@@ -68,10 +76,12 @@ class _SettingsPageState extends State<SettingsPage> {
   late final DimCsvImportController _dimArmorImport;
   late final DimCsvImportController _dimWeaponsImport;
   late final WarlockMatrixPathController _matrixPath;
+  late final BulkFillInEnabledController _bulkFillIn;
   var _ownsLegacyImport = false;
   var _ownsDimArmorImport = false;
   var _ownsDimWeaponsImport = false;
   var _ownsMatrixPath = false;
+  var _ownsBulkFillIn = false;
 
   @override
   void initState() {
@@ -108,11 +118,25 @@ class _SettingsPageState extends State<SettingsPage> {
       );
       _ownsMatrixPath = true;
     }
+    if (widget.bulkFillInEnabledController != null) {
+      _bulkFillIn = widget.bulkFillInEnabledController!;
+    } else {
+      _bulkFillIn = BulkFillInEnabledController(
+        storageRoot: widget.services.storageRoot,
+      );
+      _ownsBulkFillIn = true;
+    }
+    _bulkFillIn.addListener(_onBulkFillIn);
     _loadStatus();
+  }
+
+  void _onBulkFillIn() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    _bulkFillIn.removeListener(_onBulkFillIn);
     if (_ownsLegacyImport) {
       _legacyImport.dispose();
     }
@@ -124,6 +148,9 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     if (_ownsMatrixPath) {
       _matrixPath.dispose();
+    }
+    if (_ownsBulkFillIn) {
+      _bulkFillIn.dispose();
     }
     super.dispose();
   }
@@ -287,6 +314,36 @@ class _SettingsPageState extends State<SettingsPage> {
             controller: _matrixPath,
             onSaved: widget.onWarlockMatrixPathSaved,
           ),
+          const SizedBox(height: 24),
+          Text(
+            'Builds',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: SwitchListTile(
+              key: const Key('settings_bulk_fill_in_toggle'),
+              title: const Text('Bulk Fill In'),
+              subtitle: const Text(
+                'Show AppBar action on Builds · no Settings entry button',
+              ),
+              value: _bulkFillIn.enabled,
+              onChanged: _bulkFillIn.loading
+                  ? null
+                  : (value) async {
+                      await _bulkFillIn.setEnabled(value);
+                      widget.onBulkFillInEnabledChanged?.call(value);
+                    },
+            ),
+          ),
+          if (_bulkFillIn.error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _bulkFillIn.error!,
+              key: const Key('settings_bulk_fill_in_error'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
           const SizedBox(height: 24),
           Text(
             'Data migration',

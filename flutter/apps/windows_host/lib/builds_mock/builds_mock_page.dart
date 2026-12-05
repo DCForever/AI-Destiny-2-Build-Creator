@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import '../dim_loadouts/dim_loadout_details_panel.dart'
     show DimLoadoutsPanelStatus;
+import '../fill_in/bulk_fill_in_engine.dart';
 import '../fill_in/fill_in_cache_loader.dart';
 import '../fill_in/fill_in_dialog.dart';
 import '../fill_in/fill_in_saved_plan_card.dart';
@@ -21,6 +22,7 @@ import '../optimize/builds_weapon_optimize_results_panel.dart';
 import '../optimize/weapon_optimize_apply.dart';
 import '../sets/set_bonus_families.dart';
 import 'apply_sign_in_dialog.dart';
+import 'bulk_fill_in_dialog.dart';
 import 'builds_mock_apply.dart';
 import 'builds_mock_controller.dart';
 import 'builds_mock_derived_name.dart';
@@ -49,6 +51,7 @@ class BuildsMockPage extends StatefulWidget {
     this.applyPorts,
     this.fillInCacheLoader,
     this.optimizeController,
+    this.bulkFillInEnabled = false,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -62,6 +65,9 @@ class BuildsMockPage extends StatefulWidget {
 
   /// Test inject: Builds Optimize controller (CSV pool + results).
   final BuildsOptimizeController? optimizeController;
+
+  /// Settings gate for Bulk Fill In AppBar action (default OFF).
+  final bool bulkFillInEnabled;
 
   /// Path source: Settings saved path → `WARLOCK_MATRIX_PATH`.
   /// Ignored when [controller] is injected.
@@ -484,6 +490,59 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     setState(() => _detailTab = tab);
   }
 
+  bool get _bulkFillInFiltered => bulkFillInScopeIsFiltered(
+        query: _controller.query,
+        exoticArmor: _controller.filterExoticArmor,
+        exoticWeapon: _controller.filterExoticWeapon,
+        subclass: _controller.filterSubclass,
+        setId: _controller.filterSetId,
+        readiness: _controller.filterReadiness,
+      );
+
+  Widget _bulkFillInAction(BuildContext context) {
+    final visible = _controller.visibleBuilds;
+    final filtered = _bulkFillInFiltered;
+    final label = bulkFillInActionLabel(
+      visibleCount: visible.length,
+      filtered: filtered,
+    );
+    return TextButton(
+      key: const Key('builds_mock_bulk_fill_in'),
+      onPressed: visible.isEmpty
+          ? null
+          : () => _openBulkFillIn(
+                context,
+                frozenIds: [for (final b in visible) b.id],
+                filtered: filtered,
+              ),
+      child: Text(label),
+    );
+  }
+
+  Future<void> _openBulkFillIn(
+    BuildContext context, {
+    required List<String> frozenIds,
+    required bool filtered,
+  }) async {
+    final root = widget.storageRoot;
+    if (root == null) return;
+    final loader = widget.fillInCacheLoader ?? defaultFillInCacheLoader(root);
+    final engine = BulkFillInEngine(
+      loadCaches: loader,
+      fillInStore: FillInMissingListStore(root: root),
+      undoSnapshot: BulkFillInUndoSnapshotStore(root: root),
+    );
+    await showBulkFillInDialog(
+      context: context,
+      controller: _controller,
+      engine: engine,
+      frozenBuildIds: List<String>.unmodifiable(frozenIds),
+      filtered: filtered,
+      existingPlans: _savedFillInPlans,
+      onPlansChanged: () => _loadFillInPlans(root),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -492,6 +551,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       appBar: AppBar(
         title: const Text('Builds'),
         actions: [
+          if (widget.bulkFillInEnabled) _bulkFillInAction(context),
           _CapControl(controller: _controller),
         ],
       ),

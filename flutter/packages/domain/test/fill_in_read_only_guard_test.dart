@@ -33,7 +33,9 @@ const List<String> kFillInBannedPatterns = <String>[
 /// still no IO / no writes).
 /// Domain 13 → 14 when weapon Optimize v1 added `weapon_optimize.dart`
 /// (pure hard-filter + perk/synergy scoring; still no IO / no writes).
-const int kDomainFillInSourceFileCount = 14;
+/// Domain 14 → 15 when Bulk Fill In added `fill_in_bulk.dart` (complete-fill
+/// classify + dry-run assemble; still no IO / no writes).
+const int kDomainFillInSourceFileCount = 15;
 /// Was 4 → 5 when `fill_in_saved_plan_card.dart` was added (detail-card
 /// Armor/Weapons saved-plan UI; still read-only / no IO / no writes).
 /// Was 5 → 6 when Optimize Fill In added `fill_in_weapon_apply.dart`
@@ -42,7 +44,9 @@ const int kDomainFillInSourceFileCount = 14;
 /// Was 6 → 7 when `fill_in_plan_stabilize.dart` was extracted (shared
 /// saved-plan weapon pin stabilize for dialog + Optimize weapon pass;
 /// still no IO / no Bungie writes).
-const int kWindowsHostFillInSourceFileCount = 7;
+/// Was 7 → 10 when Bulk Fill In added plan-one / apply-build / engine
+/// (headless reuse of match+plan+Apply-to-build; still no IO / no Bungie).
+const int kWindowsHostFillInSourceFileCount = 10;
 
 void main() {
   test('Fill In sources never import write/transfer/equip/io/http', () {
