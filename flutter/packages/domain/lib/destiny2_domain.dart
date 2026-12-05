@@ -133,3 +133,11 @@ export 'src/pilot_review/pilot_reasons.dart';
 export 'src/pilot_review/pilot_review.dart';
 export 'src/pilot_review/pilot_source_record.dart';
 export 'src/pilot_review/pilot_text.dart';
+
+// Read-only bundled synergy assets (coverage CSV + build-loops JSON)
+export 'src/synergy_assets/build_loops.dart';
+export 'src/synergy_assets/build_loops_schema.dart';
+export 'src/synergy_assets/lazy_synergy_assets.dart';
+export 'src/synergy_assets/parse_build_loops.dart';
+export 'src/synergy_assets/parse_synergy_coverage.dart';
+export 'src/synergy_assets/synergy_coverage.dart';
