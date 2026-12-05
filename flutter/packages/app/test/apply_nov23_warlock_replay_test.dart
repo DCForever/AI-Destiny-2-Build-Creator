@@ -985,13 +985,10 @@ void main() {
         expect(writeKinds.contains('dismantle'), isFalse);
         expect(writeKinds.contains('delete'), isFalse);
         expect(writeKinds.contains('insertSocketPlug'), isFalse);
+        expect(writeKinds.contains('applyArtifactConfig'), isFalse);
+        expect(writeKinds.contains('applyFashionSlot'), isFalse);
         expect(
-          writeKinds.toSet().difference({
-            'transfer',
-            'equip',
-            'equipItems',
-            'insertSocketPlugFree',
-          }),
+          writeKinds.toSet().difference(kReplayAllowedWriteKinds),
           isEmpty,
         );
         expect(client.dismantleCalls, 0);
@@ -1003,12 +1000,61 @@ void main() {
         );
         expect(writeKinds.contains('insertSocketPlugFree'), isTrue);
         expect(result.items.singleWhere((i) => i.id == 'stay').label, 'Stay Frosty (Exotic weapon)');
+
+        // Unexpected write paths must record + throw (cannot pass silently).
+        await expectLater(
+          client.applyArtifactConfig(
+            ctx,
+            const ApplyArtifactArgs(characterId: target, artifactHash: 1),
+          ),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('applyArtifactConfig'),
+            ),
+          ),
+        );
+        await expectLater(
+          client.applyFashionSlot(
+            ctx,
+            const ApplyFashionArgs(
+              characterId: target,
+              slot: 'shader',
+              itemHash: 2,
+            ),
+          ),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('applyFashionSlot'),
+            ),
+          ),
+        );
+        expect(writeKinds.contains('applyArtifactConfig'), isTrue);
+        expect(writeKinds.contains('applyFashionSlot'), isTrue);
+        expect(
+          writeKinds.toSet().difference(kReplayAllowedWriteKinds),
+          containsAll(['applyArtifactConfig', 'applyFashionSlot']),
+        );
       },
     );
   });
 }
 
+/// Write kinds the Nov 23 Apply replay may observe on the happy path.
+const Set<String> kReplayAllowedWriteKinds = {
+  'transfer',
+  'equip',
+  'equipItems',
+  'insertSocketPlugFree',
+};
+
 /// Records every write-kind string for the Nov 23 replay safety assert.
+///
+/// Unexpected paths ([applyArtifactConfig], [applyFashionSlot]) record then
+/// throw so an accidental call fails the allow-list and cannot pass silently.
 class _ReplayRecordingWriteClient implements BungieWriteClient {
   _ReplayRecordingWriteClient(this.writeKinds);
 
@@ -1056,13 +1102,25 @@ class _ReplayRecordingWriteClient implements BungieWriteClient {
   Future<void> applyArtifactConfig(
     WriteClientContext ctx,
     ApplyArtifactArgs args,
-  ) async {}
+  ) async {
+    writeKinds.add('applyArtifactConfig');
+    throw StateError(
+      'unexpected Apply write path: applyArtifactConfig '
+      '(not in $kReplayAllowedWriteKinds)',
+    );
+  }
 
   @override
   Future<void> applyFashionSlot(
     WriteClientContext ctx,
     ApplyFashionArgs args,
-  ) async {}
+  ) async {
+    writeKinds.add('applyFashionSlot');
+    throw StateError(
+      'unexpected Apply write path: applyFashionSlot '
+      '(not in $kReplayAllowedWriteKinds)',
+    );
+  }
 
   Future<void> dismantleItem() async {
     dismantleCalls += 1;

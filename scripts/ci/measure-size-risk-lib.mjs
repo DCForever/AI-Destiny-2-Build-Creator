@@ -37,7 +37,18 @@ export function isDetectorSelfTestPath(path) {
   return isCiGatePath(path) && path.startsWith("test/ci/");
 }
 
-/** Top-level docs/test + named tests only — nested docs/fixtures/*.md do not hide prod. */
+/**
+ * Agent skill docs and markdown prose — never production for size or
+ * deletes/dest-write content scans (verification skill text mentions Apply
+ * write APIs without shipping write code).
+ */
+export function isSkillOrMarkdownProsePath(path) {
+  if (!path) return false;
+  if (/(^|\/)\.cursor\/skills(\/|$)/.test(path)) return true;
+  return /\.md$/i.test(path);
+}
+
+/** Top-level docs/test + named tests + skill/markdown prose. */
 export function isExcludedFromProduction(path) {
   if (!path) return true;
   if (/^docs(\/|$)/.test(path)) return true;
@@ -45,6 +56,7 @@ export function isExcludedFromProduction(path) {
   if (/^test(\/|$)/.test(path)) return true;
   if (/^tests(\/|$)/.test(path)) return true;
   if (/(^|\/)__tests__\//.test(path)) return true;
+  if (isSkillOrMarkdownProsePath(path)) return true;
   const name = basename(path);
   if (/_test\.(dart|ts|tsx|js|mjs|py|go)$/i.test(name)) return true;
   if (/\.test\.(ts|tsx|js|mjs)$/i.test(name)) return true;
@@ -82,23 +94,39 @@ export function addedBodies(patch) {
 }
 
 /**
- * Drop unified-diff hunks for CI gate paths (ci-runner allowlist), including
- * scripts/ci and test/ci detector fixtures.
+ * Drop unified-diff hunks matching [shouldSkip]. Used for CI gate allowlist and
+ * skill/markdown prose (never feed deletes/dest-write patterns).
  */
-export function stripCiGateHunks(patch) {
+export function stripDiffHunksWhere(patch, shouldSkip) {
   const lines = patch.split("\n");
   const keep = [];
   let skip = false;
   for (const line of lines) {
     const m = line.match(/^diff --git a\/(.+) b\/(.+)$/);
     if (m) {
-      skip = isCiGatePath(m[1]) || isCiGatePath(m[2]);
+      skip = shouldSkip(m[1]) || shouldSkip(m[2]);
       if (!skip) keep.push(line);
       continue;
     }
     if (!skip) keep.push(line);
   }
   return keep.join("\n");
+}
+
+/**
+ * Drop unified-diff hunks for CI gate paths (ci-runner allowlist), including
+ * scripts/ci and test/ci detector fixtures.
+ */
+export function stripCiGateHunks(patch) {
+  return stripDiffHunksWhere(
+    patch,
+    (p) => isCiGatePath(p),
+  );
+}
+
+/** Drop skill docs + markdown prose hunks from content-flag scans. */
+export function stripSkillOrMarkdownHunks(patch) {
+  return stripDiffHunksWhere(patch, isSkillOrMarkdownProsePath);
 }
 
 /** Windows drive letters for dest-write (quoted, raw, forward/back slash). */
@@ -132,8 +160,11 @@ export function measureSizeRisk(input) {
   if (allPaths.some((p) => isCiGatePath(p))) {
     flags.add("ci-runner");
   }
-  // Content flags ignore gate detector source (still counted for size + ci-runner).
-  const productScan = stripCiGateHunks(input.prodPatch || "");
+  // Content flags ignore gate detector source (still counted for size +
+  // ci-runner) and skill/markdown prose (never production write/delete code).
+  const productScan = stripSkillOrMarkdownHunks(
+    stripCiGateHunks(input.prodPatch || ""),
+  );
   if (
     gone.length ||
     /\b(dismantle|DeleteItem)\b/.test(productScan) ||
@@ -165,7 +196,9 @@ export function measureSizeRisk(input) {
     flags.add("network-bind");
   }
 
-  const testScan = addedOrRemovedBodies(stripCiGateHunks(input.testPatch || ""));
+  const testScan = addedOrRemovedBodies(
+    stripSkillOrMarkdownHunks(stripCiGateHunks(input.testPatch || "")),
+  );
   const SKIP_WEAK_RE =
     /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*")|@Skip\b|\b(?:it|test|describe)\.skip\s*\(/;
   const testDeleted = (input.nameStatus || "")

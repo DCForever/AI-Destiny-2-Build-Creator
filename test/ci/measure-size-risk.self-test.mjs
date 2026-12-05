@@ -9,9 +9,11 @@ import {
   addedOrRemovedBodies,
   isCiGatePath,
   isExcludedFromProduction,
+  isSkillOrMarkdownProsePath,
   measureSizeRisk,
   resolveBase,
   stripCiGateHunks,
+  stripSkillOrMarkdownHunks,
 } from "../../scripts/ci/measure-size-risk-lib.mjs";
 
 function ok(name, fn) {
@@ -291,8 +293,9 @@ ok("ci-gate hunks stripped from weakening scan", () => {
 });
 
 ok("nested paths must not hide production", () => {
-  if (isExcludedFromProduction("flutter/packages/app/README.md")) {
-    throw new Error("nested README should count as production for size");
+  // Markdown prose is excluded (skill/docs prose is not production code).
+  if (!isExcludedFromProduction("flutter/packages/app/README.md")) {
+    throw new Error("nested README.md should be excluded as markdown prose");
   }
   if (!isExcludedFromProduction("docs/README.md")) {
     throw new Error("docs/README.md should be excluded");
@@ -300,14 +303,94 @@ ok("nested paths must not hide production", () => {
   if (isExcludedFromProduction("packages/foo/fixtures/loader.dart")) {
     throw new Error("nested fixtures must not hide production");
   }
-  if (isExcludedFromProduction("flutter/packages/app/docs/note.md")) {
-    throw new Error("nested docs/ must not hide production");
+  // Nested docs/ directories must not hide non-markdown production sources.
+  if (isExcludedFromProduction("flutter/packages/app/docs/loader.dart")) {
+    throw new Error("nested docs/*.dart must not hide production");
+  }
+  if (!isExcludedFromProduction("flutter/packages/app/docs/note.md")) {
+    throw new Error("nested docs/*.md should be excluded as markdown prose");
   }
   if (isExcludedFromProduction("flutter/packages/app/test/helpers/util.dart")) {
     throw new Error("nested test/ helper without _test suffix must not hide production");
   }
   if (!isExcludedFromProduction("flutter/packages/app/test/foo_test.dart")) {
     throw new Error("named *_test.dart should still be excluded");
+  }
+});
+
+ok("skill-doc prose with InsertSocketPlugFree / dismantle sets NO flags", () => {
+  const skillPath =
+    ".cursor/skills/verify-destiny-flutter/SKILL.md";
+  if (!isSkillOrMarkdownProsePath(skillPath)) {
+    throw new Error("skill path must be skill/markdown prose");
+  }
+  if (!isExcludedFromProduction(skillPath)) {
+    throw new Error("skill path must be excluded from production ADDED");
+  }
+  const skillPatch = [
+    `diff --git a/${skillPath} b/${skillPath}`,
+    `--- a/${skillPath}`,
+    `+++ b/${skillPath}`,
+    "@@ -1,0 +1,3 @@",
+    "+Use InsertSocketPlugFree only.",
+    "+Assert no dismantle/delete kinds.",
+    "+DeleteItem is banned.",
+  ].join("\n");
+  const stripped = stripSkillOrMarkdownHunks(skillPatch);
+  if (stripped.includes("InsertSocketPlugFree")) {
+    throw new Error("skill hunk must be stripped from content scan");
+  }
+  const r = measureSizeRisk({
+    numstat: `12\t0\t${skillPath}`,
+    nameStatus: `M\t${skillPath}`,
+    prodPatch: skillPatch,
+    testPatch: "",
+    allPaths: [skillPath],
+  });
+  if (r.added !== 0) {
+    throw new Error(`skill docs must not count as ADDED: ${JSON.stringify(r)}`);
+  }
+  if (r.flags.includes("dest-write") || r.flags.includes("deletes")) {
+    throw new Error(
+      `skill-doc InsertSocketPlugFree/dismantle must set NO flags: ${JSON.stringify(r)}`,
+    );
+  }
+  if (r.flags.length !== 0) {
+    throw new Error(`expected empty flags for skill-only diff: ${JSON.stringify(r)}`);
+  }
+});
+
+ok("lib Dart with same InsertSocketPlugFree / dismantle tokens still flags", () => {
+  const libPath = "flutter/packages/app/lib/src/equip/apply_to_character.dart";
+  if (isSkillOrMarkdownProsePath(libPath)) {
+    throw new Error("lib Dart must not be skill/markdown prose");
+  }
+  if (isExcludedFromProduction(libPath)) {
+    throw new Error("lib Dart must count as production");
+  }
+  const r = measureSizeRisk({
+    numstat: `3\t0\t${libPath}`,
+    nameStatus: `M\t${libPath}`,
+    prodPatch: [
+      `diff --git a/${libPath} b/${libPath}`,
+      `--- a/${libPath}`,
+      `+++ b/${libPath}`,
+      "@@ -1,0 +1,3 @@",
+      "+Use InsertSocketPlugFree only.",
+      "+Assert no dismantle/delete kinds.",
+      "+DeleteItem is banned.",
+    ].join("\n"),
+    testPatch: "",
+    allPaths: [libPath],
+  });
+  if (r.added !== 3) {
+    throw new Error(`lib Dart must count ADDED: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("dest-write")) {
+    throw new Error(`lib InsertSocketPlugFree must set dest-write: ${JSON.stringify(r)}`);
+  }
+  if (!r.flags.includes("deletes")) {
+    throw new Error(`lib dismantle/DeleteItem must set deletes: ${JSON.stringify(r)}`);
   }
 });
 
