@@ -9,6 +9,10 @@ class WarlockMatrixBuild {
     this.creator,
     this.dimLink,
     this.armorSetProposal,
+    this.loop,
+    this.does,
+    this.note,
+    this.youtubeUrl,
     this.isWeaponExotic = false,
   });
 
@@ -29,6 +33,18 @@ class WarlockMatrixBuild {
 
   /// Mario's free-text armor set proposal (`armor_set_proposal`), when present.
   final String? armorSetProposal;
+
+  /// Mario's gameplay loop text (`loop`), when present.
+  final String? loop;
+
+  /// Mario's build summary text (`does`), when present.
+  final String? does;
+
+  /// Mario's build note text (`note`), when present.
+  final String? note;
+
+  /// Optional YouTube source URL from the matrix `youtube` field.
+  final String? youtubeUrl;
 
   /// True when the row came from `weapons.cells` (exotic weapon filing).
   final bool isWeaponExotic;
