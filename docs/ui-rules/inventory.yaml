@@ -1156,6 +1156,14 @@ pages:
                 title: Archetype / frame facet
                 notes: Weapons primary-line iconOnly official type silhouettes (GAP-CAT-BROWSE-004); not text under More for weapons.
                 rules: []
+              - id: catalog.weapons.filter.collections
+                kind: field
+                title: Saved filter collections
+                notes: |
+                  Named presets for Catalog filter criteria (save / apply / rename / delete). Soft apply only — never invents results, never Bungie equip/move. Compile-time kill-switch kCatalogShowSavedFilterCollections (default ON). Persist: Drift catalog_filter_collections (existing). No Settings gate / new save path. DBD-41 / FEAT-20260807-004.
+                rules:
+                  - BR-CAT-006
+                  - DAC-NME-003
               - id: catalog.weapons.filter.element
                 kind: field
                 title: Element facet (OR within)
@@ -4618,6 +4626,14 @@ pages:
         rules: []
         atlas:
           - catalog-filters-open
+      - id: flow.catalog.weapons.saved-filter-collections
+        kind: surface
+        title: Saved filter collections
+        rules:
+          - BR-CAT-006
+          - DAC-NME-003
+        atlas:
+          - catalog-weapons-filter-collections
       - id: flow.catalog.weapons.detail
         kind: surface
         title: Weapon detail
