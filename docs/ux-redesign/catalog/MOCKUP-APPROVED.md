@@ -52,7 +52,7 @@
 - **Mobile:** long-press (≥450ms) or Alt+tap → modal sheet + scrim; **tap = primary** only.
 - **Click/tap never opens info** (no pin-on-click); primary = select / roll-target cycle.
 - Body only from host `EntityPresentation` / fixture maps (DART-071); never invent Destiny text.
-- Honest empty: fixed **`No catalog description`**.
+- Honest empty: fixed **`No description in game data`** (DBD-39).
 - Hash never primary label; optional hash footer only.
 - Residual perk chrome locked (①/②/③ · gold/E · enhance note · equal @400 · no H-scroll).
 - Base vs enhanced compare in L2 only when both descs supplied; no E on ③/craft.
