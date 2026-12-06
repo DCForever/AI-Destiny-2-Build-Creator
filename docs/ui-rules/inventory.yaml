@@ -861,9 +861,16 @@ pages:
       - id: builds.optimize.rank-by-synergy
         kind: field
         title: Builds Optimize — Rank by synergy
-        notes: "DBD-42: armor + weapon optimizer session toggles (default OFF)."
+        notes: "DBD-42/43: armor + weapon optimizer session toggles (default OFF)."
         rules:
           - BR-OPT-005
+        children:
+          - id: builds.optimize.weapon-synergy-recs
+            kind: panel
+            title: Builds Optimize — synergy weapon top-3 picks
+            notes: "DBD-43: owned non-exotic top-3 per empty Kinetic/Energy/Power with one-line reason; peer Uses then element/verb; read-only."
+            rules:
+              - BR-OPT-005
   - id: catalog
     label: Catalog
     description: |

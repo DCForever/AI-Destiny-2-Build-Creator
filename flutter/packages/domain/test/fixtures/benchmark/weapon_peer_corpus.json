@@ -1,0 +1,69 @@
+{
+  "source": "synthetic-hold-out-fixture",
+  "builds": [
+    {
+      "id": "a1",
+      "exoticName": "Osmiomancy Gloves",
+      "subclassKey": "stasis",
+      "name": "best easy pvp warlock",
+      "note": "Uses: Funnelweb, Battle Scar, Apex Predator",
+      "usesWeaponNames": ["Funnelweb", "Battle Scar", "Apex Predator"]
+    },
+    {
+      "id": "a2",
+      "exoticName": "Osmiomancy Gloves",
+      "subclassKey": "stasis",
+      "name": "easy pvp twin",
+      "note": "Uses: Funnelweb, Chroma Rush, Cataclysmic",
+      "usesWeaponNames": ["Funnelweb", "Chroma Rush", "Cataclysmic"]
+    },
+    {
+      "id": "a3",
+      "exoticName": "Osmiomancy Gloves",
+      "subclassKey": "stasis",
+      "name": "pvp coldsnap",
+      "note": "Uses: Funnelweb, Accrued Redemption, Apex Predator",
+      "usesWeaponNames": ["Funnelweb", "Accrued Redemption", "Apex Predator"]
+    },
+    {
+      "id": "b1",
+      "exoticName": "Starfire Protocol",
+      "subclassKey": "solar",
+      "name": "raid well dps",
+      "note": "Uses: The Mountaintop, Forced Memorializer, Sullen Claw",
+      "usesWeaponNames": ["The Mountaintop", "Forced Memorializer", "Sullen Claw"]
+    },
+    {
+      "id": "b2",
+      "exoticName": "Starfire Protocol",
+      "subclassKey": "solar",
+      "name": "well dps twin",
+      "note": "Uses: The Mountaintop, Forced Memorializer, Apex Predator",
+      "usesWeaponNames": ["The Mountaintop", "Forced Memorializer", "Apex Predator"]
+    },
+    {
+      "id": "b3",
+      "exoticName": "Starfire Protocol",
+      "subclassKey": "solar",
+      "name": "ignition solar loop",
+      "note": "Uses: Sullen Claw, Forced Memorializer, Cataclysmic",
+      "usesWeaponNames": ["Sullen Claw", "Forced Memorializer", "Cataclysmic"]
+    },
+    {
+      "id": "c1",
+      "exoticName": "Dawn Chorus",
+      "subclassKey": "solar",
+      "name": "solo well chorus",
+      "note": "Uses: Better Devils, Ancient Gospel, Apex Predator",
+      "usesWeaponNames": ["Better Devils", "Ancient Gospel", "Apex Predator"]
+    },
+    {
+      "id": "c2",
+      "exoticName": "Dawn Chorus",
+      "subclassKey": "solar",
+      "name": "chorus solo twin",
+      "note": "Uses: Better Devils, Chattering Bone, Apex Predator",
+      "usesWeaponNames": ["Better Devils", "Chattering Bone", "Apex Predator"]
+    }
+  ]
+}

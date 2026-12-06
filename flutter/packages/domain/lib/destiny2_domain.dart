@@ -92,6 +92,7 @@ export 'src/benchmark/creator_benchmark_partial_spec.dart';
 export 'src/benchmark/creator_benchmark_pool.dart';
 export 'src/benchmark/creator_benchmark_real_inventory.dart';
 export 'src/benchmark/creator_benchmark_types.dart';
+export 'src/benchmark/weapon_recommend_benchmark.dart';
 
 
 // Pure DIM loadout JSON builders + equipReady-gated jsonOnly (DART-010)
@@ -129,6 +130,7 @@ export 'src/fill_in/fill_in_result.dart';
 export 'src/fill_in/fill_in_similar_weapon.dart';
 export 'src/fill_in/fill_in_substitute.dart';
 export 'src/fill_in/fill_in_two_plus_two.dart';
+export 'src/fill_in/recommend_weapons_from_spec.dart';
 export 'src/fill_in/weapon_optimize.dart';
 
 // Offline contrasting-build pilot (local fixture, synthetic proposals)

@@ -490,11 +490,30 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       for (final b in _controller.fixture.builds)
         ArmorSetCorpusEntry(
           id: b.id,
-          exoticName: b.exoticArmor,
+          exoticName: b.exoticArmor.isNotEmpty ? b.exoticArmor : b.exoticWeapon,
           subclassKey: b.subclass,
           name: b.name,
           loop: b.loop,
+          does: b.does,
+          note: b.note,
           armorSetProposal: b.armorSetProposal,
+        ),
+    ]);
+    // Read-only peer Uses corpus for weapon recommendations (DBD-43).
+    _optimize.setWeaponPeerCorpus([
+      for (final b in _controller.fixture.builds)
+        WeaponPeerCorpusEntry(
+          id: b.id,
+          exoticName: b.exoticArmor.isNotEmpty ? b.exoticArmor : b.exoticWeapon,
+          subclassKey: b.subclass,
+          name: b.name,
+          loop: b.loop,
+          does: b.does,
+          note: b.note,
+          usesWeaponNames: [
+            ...b.usesWeaponNames,
+            if (b.exoticWeapon.isNotEmpty) b.exoticWeapon,
+          ],
         ),
     ]);
     if (mounted) setState(() {});

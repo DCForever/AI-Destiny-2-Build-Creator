@@ -904,6 +904,88 @@ void main() {
       expect(c.armorAppliedBuild, isNotNull);
     },
   );
+
+  test(
+    'Rank by synergy default OFF; ON recommends owned peer weapons (DBD-43)',
+    () async {
+      final temp = await Directory.systemTemp.createTemp('opt_weapon_syn_');
+      addTearDown(() async {
+        if (await temp.exists()) await temp.delete(recursive: true);
+      });
+      final root = StorageRoot(basePath: temp.path);
+      final fiStore = FillInMissingListStore(root: root);
+      final b = build().copyWith(
+        exoticArmor: 'Osmiomancy Gloves',
+        subclass: 'Stasis',
+        name: 'easy pvp warlock',
+      );
+
+      final weapons = [
+        const FillInInventoryItem(
+          instanceId: 'w1',
+          itemHash: 401,
+          name: 'Funnelweb',
+          slot: EquipmentSlot.special,
+          isExotic: false,
+          weaponType: 'SMG',
+          damageType: 'Void',
+        ),
+        const FillInInventoryItem(
+          instanceId: 'w2',
+          itemHash: 402,
+          name: 'Other Scout',
+          slot: EquipmentSlot.primary,
+          isExotic: false,
+          weaponType: 'Scout Rifle',
+          damageType: 'Kinetic',
+        ),
+      ];
+
+      final c = BuildsOptimizeController(
+        loadArmorItems: () async => syntheticArmor(),
+        loadWeaponItems: () async => weapons,
+        optimizeRunner: fakeResponse,
+        fillInStore: fiStore,
+      );
+      expect(c.rankBySynergy, isFalse);
+      expect(c.weaponRecommendations, isNull);
+
+      c.setWeaponPeerCorpus(const [
+        WeaponPeerCorpusEntry(
+          id: 'peer1',
+          exoticName: 'Osmiomancy Gloves',
+          subclassKey: 'Stasis',
+          name: 'easy pvp warlock twin',
+          usesWeaponNames: ['Funnelweb'],
+        ),
+      ]);
+
+      await c.refreshArmorCsv();
+      await c.refreshWeaponsCsv();
+      final armorApplied = await c.runOptimize(
+        build: b,
+        mode: BuildsOptimizeMode.autoApplyFirst,
+      );
+      expect(armorApplied, isNotNull);
+
+      await c.prepareWeaponResults(build: armorApplied!);
+      expect(c.weaponRecommendations, isNull);
+
+      c.setRankBySynergy(true);
+      expect(c.rankBySynergy, isTrue);
+      // Toggle ON refreshes recs when panel data is ready.
+      expect(c.weaponRecommendations, isNotNull);
+      expect(c.weaponRecommendations!.rule, 'creatorPeers');
+      final names = [
+        for (final slot in c.weaponRecommendations!.bySlot)
+          for (final p in slot.picks) p.item.name,
+      ];
+      expect(names, contains('Funnelweb'));
+
+      c.setRankBySynergy(false);
+      expect(c.weaponRecommendations, isNull);
+    },
+  );
 }
 
 /// Optimize store that throws on the Nth [loadForBuild] (1-based).

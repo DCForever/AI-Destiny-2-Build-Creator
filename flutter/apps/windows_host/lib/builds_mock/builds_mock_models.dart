@@ -177,6 +177,9 @@ class MockBuild {
     this.exoticWeaponSlot,
     this.armorSetProposal,
     this.setBonusUnresolvedNote,
+    this.does,
+    this.note,
+    this.usesWeaponNames = const [],
     this.isOptimized = false,
   });
 
@@ -215,6 +218,15 @@ class MockBuild {
   /// Visible reason when Mario's proposal did not map to catalog goals.
   final String? setBonusUnresolvedNote;
 
+  /// Mario `does` / summary text when present (synergy peer matching).
+  final String? does;
+
+  /// Mario `note` / DIM notes when present (synergy peer matching + Uses).
+  final String? note;
+
+  /// Non-exotic weapon names parsed from Uses: notes (read-only corpus).
+  final List<String> usesWeaponNames;
+
   /// Optimize readiness hook — set when a confirmed Optimize result is applied.
   final bool isOptimized;
 
@@ -249,6 +261,9 @@ class MockBuild {
     String? exoticWeaponSlot,
     String? armorSetProposal,
     String? setBonusUnresolvedNote,
+    String? does,
+    String? note,
+    List<String>? usesWeaponNames,
     bool? isOptimized,
   }) {
     return MockBuild(
@@ -272,6 +287,9 @@ class MockBuild {
       armorSetProposal: armorSetProposal ?? this.armorSetProposal,
       setBonusUnresolvedNote:
           setBonusUnresolvedNote ?? this.setBonusUnresolvedNote,
+      does: does ?? this.does,
+      note: note ?? this.note,
+      usesWeaponNames: usesWeaponNames ?? this.usesWeaponNames,
       isOptimized: isOptimized ?? this.isOptimized,
     );
   }

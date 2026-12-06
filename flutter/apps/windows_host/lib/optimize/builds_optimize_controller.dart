@@ -95,6 +95,8 @@ class BuildsOptimizeController extends ChangeNotifier {
   String? _synergySetReason;
   /// Optional override keyword; when empty, uses build name token.
   String _synergyKeyword = '';
+  List<WeaponPeerCorpusEntry> _weaponPeerCorpus = const [];
+  WeaponRecommendResult? _weaponRecommendations;
 
   bool get running => _running;
   bool get applying => _applying;
@@ -127,6 +129,7 @@ class BuildsOptimizeController extends ChangeNotifier {
   String? get synergyUnavailableNote => _synergyUnavailableNote;
   String? get synergySetReason => _synergySetReason;
   String get synergyKeyword => _synergyKeyword;
+  WeaponRecommendResult? get weaponRecommendations => _weaponRecommendations;
 
   void setRankBySynergy(bool value) {
     if (_rankBySynergy == value) return;
@@ -134,19 +137,62 @@ class BuildsOptimizeController extends ChangeNotifier {
     if (!_rankBySynergy) {
       _synergyUnavailableNote = null;
       _synergySetReason = null;
+      _weaponRecommendations = null;
+    } else {
+      _refreshWeaponRecommendationsIfReady();
     }
     notifyListeners();
+  }
+
+  void _refreshWeaponRecommendationsIfReady() {
+    final build = _armorAppliedBuild;
+    if (!_rankBySynergy || build == null || _weaponResponse == null) {
+      return;
+    }
+    final inventory = _weaponItems.isNotEmpty
+        ? _weaponItems
+        : const <FillInInventoryItem>[];
+    if (inventory.isEmpty) {
+      _weaponRecommendations = null;
+      return;
+    }
+    final keyword = _synergyKeyword.trim().isNotEmpty
+        ? _synergyKeyword.trim()
+        : keywordFromCreatorName(build.name);
+    final empty = emptyUnpinnedWeaponSlots(
+      build: build,
+      plan: _planAfterArmor,
+    );
+    _weaponRecommendations = recommendWeaponsFromSpec(
+      exoticName: build.exoticArmor.isNotEmpty
+          ? build.exoticArmor
+          : build.exoticWeapon,
+      subclassKey: build.subclass,
+      keyword: keyword,
+      emptySlots: empty.isEmpty ? EquipmentSlot.weaponSlots : empty,
+      inventory: inventory,
+      corpus: _weaponPeerCorpus,
+      excludeIds: {build.id},
+    );
   }
 
   void setSynergyKeyword(String value) {
     if (_synergyKeyword == value) return;
     _synergyKeyword = value;
+    if (_rankBySynergy) {
+      _refreshWeaponRecommendationsIfReady();
+    }
     notifyListeners();
   }
 
   /// Inject read-only matrix/mock corpus for set derivation.
   void setArmorSetCorpus(List<ArmorSetCorpusEntry> corpus) {
     _synergyHost.setArmorSetCorpus(corpus);
+  }
+
+  /// Inject read-only peer Uses corpus for weapon recommendations.
+  void setWeaponPeerCorpus(List<WeaponPeerCorpusEntry> corpus) {
+    _weaponPeerCorpus = List<WeaponPeerCorpusEntry>.unmodifiable(corpus);
   }
 
   ArmorPoolCoverageReport? coverageForClass(GuardianClass cls) {
@@ -598,6 +644,24 @@ class BuildsOptimizeController extends ChangeNotifier {
       synergyItemTagsByHash: synergyItemTagsByHash,
     );
     _weaponResponse = response;
+    _weaponRecommendations = null;
+    if (_rankBySynergy) {
+      final keyword = _synergyKeyword.trim().isNotEmpty
+          ? _synergyKeyword.trim()
+          : keywordFromCreatorName(build.name);
+      final empty = emptyUnpinnedWeaponSlots(build: build, plan: plan);
+      _weaponRecommendations = recommendWeaponsFromSpec(
+        exoticName: build.exoticArmor.isNotEmpty
+            ? build.exoticArmor
+            : build.exoticWeapon,
+        subclassKey: build.subclass,
+        keyword: keyword,
+        emptySlots: empty.isEmpty ? EquipmentSlot.weaponSlots : empty,
+        inventory: inventory,
+        corpus: _weaponPeerCorpus,
+        excludeIds: {build.id},
+      );
+    }
     _weaponSelectedIndex = 0;
     _armorAppliedBuild = build;
     _planAfterArmor = plan;
