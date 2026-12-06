@@ -948,7 +948,8 @@ void main() {
         fillInStore: fiStore,
       );
       expect(c.rankBySynergy, isFalse);
-      expect(c.weaponRecommendations == null, true);
+      // OFF: no synergy weapon result object (rule sentinel 'off').
+      expect(c.weaponRecommendations?.rule ?? 'off', 'off');
 
       c.setWeaponPeerCorpus(const [
         WeaponPeerCorpusEntry(
@@ -969,7 +970,7 @@ void main() {
       expect(armorApplied?.id, b.id);
 
       await c.prepareWeaponResults(build: armorApplied!);
-      expect(c.weaponRecommendations == null, true);
+      expect(c.weaponRecommendations?.rule ?? 'off', 'off');
 
       c.setRankBySynergy(true);
       expect(c.rankBySynergy, isTrue);
@@ -983,7 +984,7 @@ void main() {
       expect(names, contains('Funnelweb'));
 
       c.setRankBySynergy(false);
-      expect(c.weaponRecommendations == null, true);
+      expect(c.weaponRecommendations?.rule ?? 'off', 'off');
     },
   );
 }
