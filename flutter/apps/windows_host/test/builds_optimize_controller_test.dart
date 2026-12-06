@@ -948,7 +948,7 @@ void main() {
         fillInStore: fiStore,
       );
       expect(c.rankBySynergy, isFalse);
-      expect(c.weaponRecommendations, isNull);
+      expect(c.weaponRecommendations == null, true);
 
       c.setWeaponPeerCorpus(const [
         WeaponPeerCorpusEntry(
@@ -966,24 +966,24 @@ void main() {
         build: b,
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(armorApplied, isNotNull);
+      expect(armorApplied?.id, b.id);
 
       await c.prepareWeaponResults(build: armorApplied!);
-      expect(c.weaponRecommendations, isNull);
+      expect(c.weaponRecommendations == null, true);
 
       c.setRankBySynergy(true);
       expect(c.rankBySynergy, isTrue);
       // Toggle ON refreshes recs when panel data is ready.
-      expect(c.weaponRecommendations, isNotNull);
-      expect(c.weaponRecommendations!.rule, 'creatorPeers');
+      final recs = c.weaponRecommendations;
+      expect(recs?.rule, 'creatorPeers');
       final names = [
-        for (final slot in c.weaponRecommendations!.bySlot)
+        for (final slot in recs!.bySlot)
           for (final p in slot.picks) p.item.name,
       ];
       expect(names, contains('Funnelweb'));
 
       c.setRankBySynergy(false);
-      expect(c.weaponRecommendations, isNull);
+      expect(c.weaponRecommendations == null, true);
     },
   );
 }
