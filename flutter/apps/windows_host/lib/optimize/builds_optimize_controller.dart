@@ -97,6 +97,8 @@ class BuildsOptimizeController extends ChangeNotifier {
   String _synergyKeyword = '';
   List<WeaponPeerCorpusEntry> _weaponPeerCorpus = const [];
   WeaponRecommendResult? _weaponRecommendations;
+  List<PlugPeerCorpusEntry> _plugPeerCorpus = const [];
+  PlugRecommendResult? _plugRecommendations;
 
   bool get running => _running;
   bool get applying => _applying;
@@ -130,6 +132,7 @@ class BuildsOptimizeController extends ChangeNotifier {
   String? get synergySetReason => _synergySetReason;
   String get synergyKeyword => _synergyKeyword;
   WeaponRecommendResult? get weaponRecommendations => _weaponRecommendations;
+  PlugRecommendResult? get plugRecommendations => _plugRecommendations;
 
   void setRankBySynergy(bool value) {
     if (_rankBySynergy == value) return;
@@ -138,40 +141,67 @@ class BuildsOptimizeController extends ChangeNotifier {
       _synergyUnavailableNote = null;
       _synergySetReason = null;
       _weaponRecommendations = null;
+      _plugRecommendations = null;
     } else {
-      _refreshWeaponRecommendationsIfReady();
+      _refreshSynergyRecommendationsIfReady();
     }
     notifyListeners();
   }
 
-  void _refreshWeaponRecommendationsIfReady() {
+  void _refreshSynergyRecommendationsIfReady() {
     final build = _armorAppliedBuild;
-    if (!_rankBySynergy || build == null || _weaponResponse == null) {
-      return;
-    }
-    final inventory = _weaponItems.isNotEmpty
-        ? _weaponItems
-        : const <FillInInventoryItem>[];
-    if (inventory.isEmpty) {
-      _weaponRecommendations = null;
-      return;
-    }
+    if (!_rankBySynergy || build == null) return;
     final keyword = _synergyKeyword.trim().isNotEmpty
         ? _synergyKeyword.trim()
         : keywordFromCreatorName(build.name);
-    final empty = emptyUnpinnedWeaponSlots(
-      build: build,
-      plan: _planAfterArmor,
-    );
-    _weaponRecommendations = recommendWeaponsFromSpec(
-      exoticName: build.exoticArmor.isNotEmpty
-          ? build.exoticArmor
-          : build.exoticWeapon,
+    final exotic = build.exoticArmor.isNotEmpty
+        ? build.exoticArmor
+        : build.exoticWeapon;
+
+    if (_weaponResponse != null) {
+      final inventory = _weaponItems.isNotEmpty
+          ? _weaponItems
+          : const <FillInInventoryItem>[];
+      if (inventory.isEmpty) {
+        _weaponRecommendations = null;
+      } else {
+        final empty = emptyUnpinnedWeaponSlots(
+          build: build,
+          plan: _planAfterArmor,
+        );
+        _weaponRecommendations = recommendWeaponsFromSpec(
+          exoticName: exotic,
+          subclassKey: build.subclass,
+          keyword: keyword,
+          emptySlots: empty.isEmpty ? EquipmentSlot.weaponSlots : empty,
+          inventory: inventory,
+          corpus: _weaponPeerCorpus,
+          excludeIds: {build.id},
+        );
+      }
+    }
+
+    final candidates = <PlugCandidate>[
+      for (final row in _plugPeerCorpus) ...[
+        for (final n in row.aspectNames)
+          PlugCandidate(name: n, kind: PlugRecommendKind.aspect),
+        for (final n in row.fragmentNames)
+          PlugCandidate(name: n, kind: PlugRecommendKind.fragment),
+        for (final n in row.modNames)
+          PlugCandidate(name: n, kind: PlugRecommendKind.armorMod),
+      ],
+    ];
+    _plugRecommendations = recommendPlugsFromSpec(
+      exoticName: exotic,
       subclassKey: build.subclass,
       keyword: keyword,
-      emptySlots: empty.isEmpty ? EquipmentSlot.weaponSlots : empty,
-      inventory: inventory,
-      corpus: _weaponPeerCorpus,
+      corpus: _plugPeerCorpus,
+      candidates: candidates,
+      emptyKinds: {
+        PlugRecommendKind.aspect,
+        PlugRecommendKind.fragment,
+        PlugRecommendKind.armorMod,
+      },
       excludeIds: {build.id},
     );
   }
@@ -180,7 +210,7 @@ class BuildsOptimizeController extends ChangeNotifier {
     if (_synergyKeyword == value) return;
     _synergyKeyword = value;
     if (_rankBySynergy) {
-      _refreshWeaponRecommendationsIfReady();
+      _refreshSynergyRecommendationsIfReady();
     }
     notifyListeners();
   }
@@ -193,6 +223,11 @@ class BuildsOptimizeController extends ChangeNotifier {
   /// Inject read-only peer Uses corpus for weapon recommendations.
   void setWeaponPeerCorpus(List<WeaponPeerCorpusEntry> corpus) {
     _weaponPeerCorpus = List<WeaponPeerCorpusEntry>.unmodifiable(corpus);
+  }
+
+  /// Inject read-only peer aspect/fragment/mod corpus.
+  void setPlugPeerCorpus(List<PlugPeerCorpusEntry> corpus) {
+    _plugPeerCorpus = List<PlugPeerCorpusEntry>.unmodifiable(corpus);
   }
 
   ArmorPoolCoverageReport? coverageForClass(GuardianClass cls) {
@@ -571,6 +606,9 @@ class BuildsOptimizeController extends ChangeNotifier {
       _panelOpen = false;
       _armorAppliedBuild = next;
       _planAfterArmor = mergedPlan;
+      if (_rankBySynergy) {
+        _refreshSynergyRecommendationsIfReady();
+      }
       notifyListeners();
       return next;
     } catch (e) {
@@ -645,26 +683,13 @@ class BuildsOptimizeController extends ChangeNotifier {
     );
     _weaponResponse = response;
     _weaponRecommendations = null;
-    if (_rankBySynergy) {
-      final keyword = _synergyKeyword.trim().isNotEmpty
-          ? _synergyKeyword.trim()
-          : keywordFromCreatorName(build.name);
-      final empty = emptyUnpinnedWeaponSlots(build: build, plan: plan);
-      _weaponRecommendations = recommendWeaponsFromSpec(
-        exoticName: build.exoticArmor.isNotEmpty
-            ? build.exoticArmor
-            : build.exoticWeapon,
-        subclassKey: build.subclass,
-        keyword: keyword,
-        emptySlots: empty.isEmpty ? EquipmentSlot.weaponSlots : empty,
-        inventory: inventory,
-        corpus: _weaponPeerCorpus,
-        excludeIds: {build.id},
-      );
-    }
+    _plugRecommendations = null;
     _weaponSelectedIndex = 0;
     _armorAppliedBuild = build;
     _planAfterArmor = plan;
+    if (_rankBySynergy) {
+      _refreshSynergyRecommendationsIfReady();
+    }
     if (response.combinations.isEmpty && !hasCsv) {
       // Never leave blank weapon slots silently when the substitute pool is empty.
       _weaponsCsvReason = kWeaponOptimizeEmptySubstitutePoolReason;

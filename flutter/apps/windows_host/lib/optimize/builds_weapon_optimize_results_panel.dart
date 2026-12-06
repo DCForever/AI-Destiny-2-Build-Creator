@@ -73,6 +73,12 @@ class BuildsWeaponOptimizeResultsPanel extends StatelessWidget {
                 _SynergyWeaponRecs(
                   result: controller.weaponRecommendations!,
                 ),
+              if (controller.plugRecommendations != null) ...[
+                const SizedBox(height: 8),
+                _SynergyPlugRecs(
+                  result: controller.plugRecommendations!,
+                ),
+              ],
               const SizedBox(height: 8),
             ],
             SegmentedButton<int>(
@@ -290,5 +296,64 @@ class _SynergyWeaponRecs extends StatelessWidget {
       default:
         return slot.wireName;
     }
+  }
+}
+
+/// Aspect / fragment / mod synergy picks (read-only; no equip).
+class _SynergyPlugRecs extends StatelessWidget {
+  const _SynergyPlugRecs({required this.result});
+
+  final PlugRecommendResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    if (result.byKind.isEmpty || result.rule == 'none') {
+      return Text(
+        result.reason,
+        key: const Key('builds_plug_synergy_recs_empty'),
+        style: neonMono(
+          color: FlapPalette.of(context).muted,
+          fontSize: 11,
+        ),
+      );
+    }
+    return Column(
+      key: const Key('builds_plug_synergy_recs'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Synergy plugs — ${result.reason}',
+          style: neonMono(
+            color: FlapPalette.of(context).muted,
+            fontSize: 11,
+          ),
+        ),
+        const SizedBox(height: 4),
+        for (final kind in result.byKind) ...[
+          Text(
+            plugRecommendKindLabel(kind.kind),
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          if (kind.picks.isEmpty)
+            Text(
+              'No match',
+              style: neonMono(
+                color: FlapPalette.of(context).muted,
+                fontSize: 11,
+              ),
+            )
+          else
+            for (var i = 0; i < kind.picks.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(
+                  '#${i + 1} ${kind.picks[i].name} — ${kind.picks[i].reason}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+          const SizedBox(height: 4),
+        ],
+      ],
+    );
   }
 }
