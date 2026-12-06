@@ -43,6 +43,30 @@ void main() {
     expect(weapon.exoticArmor, isEmpty);
   });
 
+  test(
+    'display loop stays name · creator; Mario loop only feeds Uses (DBD-43)',
+    () {
+      const row = WarlockMatrixBuild(
+        exoticName: 'Osmiomancy Gloves',
+        subclassKey: 'stasis',
+        name: 'easy pvp warlock',
+        creator: 'Fixture',
+        loop: 'coldsnap grenade loop with Bleak Watcher',
+        note: 'Uses: Funnelweb, Battle Scar',
+        does: 'pvp coldsnap',
+      );
+      final build = mockBuildFromWarlockMatrix(row, index: 0);
+      // OFF-path card subtitle must not become Mario gameplay loop prose.
+      expect(build.loop, 'easy pvp warlock · Fixture');
+      expect(build.loop, isNot(contains('coldsnap grenade loop')));
+      // Uses still parse from Mario note/loop/does.
+      expect(build.usesWeaponNames, contains('Funnelweb'));
+      expect(build.usesWeaponNames, contains('Battle Scar'));
+      expect(build.does, 'pvp coldsnap');
+      expect(build.note, 'Uses: Funnelweb, Battle Scar');
+    },
+  );
+
   test('carries armor_set_proposal; no-strong-fit sets unresolved note', () {
     final rows = parseWarlockMatrix(
       jsonDecode(File(_fixturePath()).readAsStringSync()),

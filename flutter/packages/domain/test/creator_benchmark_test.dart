@@ -280,4 +280,41 @@ void main() {
       expect(expanded.containsKey(503), isFalse);
     });
   });
+
+  group('CREATOR_BENCHMARK_OUT privacy guard', () {
+    test('refuses in-repo OUT while CREATOR_BENCHMARK_INVENTORY is set', () {
+      final tmp = Directory.systemTemp.createTempSync('bench_out_guard_');
+      addTearDown(() {
+        if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+      });
+      final csv = File('${tmp.path}/armor.csv')
+        ..writeAsStringSync(
+          'Name,Hash,Id,Equippable,Type,Rarity,'
+          'Weapons,Health,Class,Grenade,Super,Melee\n'
+          'Fake Helm,111,"id-w-helm",Warlock,Helmet,Legendary,'
+          '10,20,30,40,50,60\n',
+        );
+      final leakOut = Directory('build/benchmark-in-repo-leak-test');
+      if (leakOut.existsSync()) {
+        leakOut.deleteSync(recursive: true);
+      }
+      final result = Process.runSync(
+        Platform.resolvedExecutable,
+        ['run', 'bin/creator_optimizer_benchmark.dart'],
+        workingDirectory: Directory.current.path,
+        environment: {
+          ...Platform.environment,
+          'CREATOR_BENCHMARK_INVENTORY': csv.path,
+          'CREATOR_BENCHMARK_OUT': leakOut.path,
+        },
+      );
+      expect(result.exitCode, 2);
+      expect(
+        result.stderr,
+        contains('Refusing in-repo CREATOR_BENCHMARK_OUT'),
+      );
+      // Negative: must not create the in-repo leak directory.
+      expect(leakOut.existsSync(), isFalse);
+    });
+  });
 }

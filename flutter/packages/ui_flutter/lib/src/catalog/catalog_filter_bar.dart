@@ -380,22 +380,23 @@ class _FacetGroupInline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    // Wrap (not Row): a single facet group can be wider than the catalog pane
+    // at narrow desktop widths; Row overflowed the primary filter strip.
+    return Wrap(
+      spacing: compact ? 3 : 4,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         for (final value in group.values)
-          Padding(
-            padding: EdgeInsets.only(right: compact ? 3 : 4),
-            child: NeonFacetChip(
-              key: Key('${group.id}_chip_$value'),
-              label: group.labelOf?.call(value) ?? value,
-              value: value,
-              state: facetChipState(group.facet, value),
-              onCycle: () => group.onCycle(value),
-              iconOnly: group.iconOnly,
-              color: officialElementVisual(value)?.color ??
-                  officialAmmoVisual(value)?.color,
-            ),
+          NeonFacetChip(
+            key: Key('${group.id}_chip_$value'),
+            label: group.labelOf?.call(value) ?? value,
+            value: value,
+            state: facetChipState(group.facet, value),
+            onCycle: () => group.onCycle(value),
+            iconOnly: group.iconOnly,
+            color: officialElementVisual(value)?.color ??
+                officialAmmoVisual(value)?.color,
           ),
       ],
     );
