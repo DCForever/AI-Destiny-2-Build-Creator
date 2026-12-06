@@ -96,3 +96,5 @@ graphify-out/
 # Do not commit the full file. Tests use a trimmed fixture instead.
 warlock-matrix.json
 **/warlock-matrix.json
+flutter/apps/windows_host/test/failures/
+.ui-polish-out/

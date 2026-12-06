@@ -1478,6 +1478,23 @@ surfaces:
         status: done
         route: /catalog
         captureId: catalog-weapons-perk-grid
+  - id: catalog.weapons.entity-info-popover
+    title: Entity description popover
+    kind: modal
+    area: catalog
+    parent: catalog.weapons.perk-grid
+    rules:
+      - DBR-UI-001
+      - DBR-UI-005
+      - DBR-UI-006
+      - FEAT-UI-ENTITY-DESC
+      - DAC-DST-015
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /catalog
+        captureId: catalog-weapons-entity-info-popover
   - id: catalog.weapons.manifest
     title: Weapons — Manifest (all)
     kind: screen

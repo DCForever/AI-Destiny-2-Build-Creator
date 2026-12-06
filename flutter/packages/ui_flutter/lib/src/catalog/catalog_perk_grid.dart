@@ -506,7 +506,7 @@ class CatalogPerkGrid extends StatelessWidget {
     this.onCycleRollPlug,
     this.fixedPerks = false,
     this.entityInfoByHash = const {},
-    this.enableEntityInfo = true,
+    this.enableEntityInfo = kCatalogShowEntityDescriptionPopovers,
   });
 
   final List<CatalogPerkColumn> columns;
@@ -537,7 +537,8 @@ class CatalogPerkGrid extends StatelessWidget {
   /// Missing hash still opens info with cell name + honest empty description.
   final Map<int, EntityInfoData> entityInfoByHash;
 
-  /// When false, cells keep residual chrome without info hotspot (tests).
+  /// When false, cells keep residual chrome without info hotspot.
+  /// Defaults to [kCatalogShowEntityDescriptionPopovers] (DBD-39 kill-switch).
   final bool enableEntityInfo;
 
   @override
@@ -805,7 +806,7 @@ class _PerkColumnBody extends StatelessWidget {
     this.editingRollTarget = false,
     this.onCycleRollPlug,
     this.entityInfoByHash = const {},
-    this.enableEntityInfo = true,
+    this.enableEntityInfo = kCatalogShowEntityDescriptionPopovers,
   });
 
   final int columnIndex;

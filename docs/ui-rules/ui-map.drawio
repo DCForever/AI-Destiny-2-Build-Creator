@@ -1962,7 +1962,7 @@ equippable composer slice." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e
     </mxGraphModel>
   </diagram>
   <diagram id="catalog" name="Catalog">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="10710" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="10938" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -3130,10 +3130,51 @@ grid)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222
         <mxCell id="346" value="FEAT-UI-ENTITY-DESC
 (missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="726" y="10394" width="300" height="36" as="geometry"/></mxCell>
         <mxCell id="347" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="331" target="346"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="348" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="10630" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="349" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="10630" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="350" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="10630" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="351" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="10630" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="348" value="Entity description popover" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="200" y="10610" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="349" value="DBR-UI-001 — DBR-UI-001 **Destiny Item Manager
+(DIM)** is the **North Star** for presenting
+Destiny data in general: item/armor/weapon
+detail, perk grids, stat bars, mod placement
+chrome, loadout readouts, and similar
+inventory-like surfaces. Prefer DIM-familiar
+density, labeling, and affordances unless a
+product rule explicitly diverges." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="10610" width="300" height="102" as="geometry"/></mxCell>
+        <mxCell id="350" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="348" target="349"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="351" value="DBR-UI-005 — DBR-UI-005 **Icon-first
+presentation.** Destiny entities should
+surface primarily via **icons and assets**
+(item/perk/mod icons,
+element/ammo/class/weapon-type glyphs, rarity
+frames, loadout icon strips)—not long text
+labels. Text is secondary: tooltips/hotspots,
+accessible names, search results, and fallback
+when art is missing. Prefer dense icon
+grids/strips over text-heavy tables for
+inventory-like readouts." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="10720" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="352" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="348" target="351"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="353" value="DBR-UI-006 — DBR-UI-006 **No bare hashes in
+primary UI.** Item/plug hashes are never row
+labels, perk titles, or main detail headlines.
+Readable name + icon first. Hashes only as a
+**footer addendum** on detail (support/debug).
+Search may match hash; result row still shows
+name." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="10863" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="354" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="348" target="353"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="355" value="FEAT-UI-ENTITY-DESC
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="450" y="10962" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="356" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="348" target="355"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="357" value="DAC-DST-015 — No bare hashes in primary UI
+**Given** a perk, mod, or item on a row or
+detail headline **When** the user views
+primary UI **Then** they see readable name +
+icon, not a bare hash as the label **And**
+hashes may appear only in a detail footer
+addendum" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="11006" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="358" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="348" target="357"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="359" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="10858" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="360" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="10858" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="361" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="10858" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="362" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="10858" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

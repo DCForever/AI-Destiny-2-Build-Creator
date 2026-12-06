@@ -154,7 +154,7 @@ void main() {
     },
   );
 
-  testWidgets('browse Optimize tabs stay greyed; Re-optimize decision pending',
+  testWidgets('browse Optimize tabs hide Re-optimize until feature ships',
       (tester) async {
     final controller = BuildsMockController(
       fixture: BuildsMockFixture(
@@ -166,15 +166,18 @@ void main() {
     );
     await pumpPage(tester, controller: controller);
     expect(find.byKey(const Key('builds_mock_optimize_tabs')), findsOneWidget);
-    expect(find.textContaining("Daniel's call"), findsOneWidget);
+    expect(find.text('Re-optimize'), findsNothing);
+    expect(
+      find.textContaining('Re-optimize is not available yet'),
+      findsNothing,
+    );
 
     final tabs = tester.widget<SegmentedButton<String>>(
       find.byKey(const Key('builds_mock_optimize_tabs')),
     );
     final pool = tabs.segments.singleWhere((s) => s.value == 'pool');
-    final reopt = tabs.segments.singleWhere((s) => s.value == 'reopt');
     expect(pool.enabled, isFalse);
-    expect(reopt.enabled, isFalse);
+    expect(tabs.segments.any((s) => s.value == 'reopt'), isFalse);
   });
 
   testWidgets('detail shows mods; grid does not; flat DIM list gone',
