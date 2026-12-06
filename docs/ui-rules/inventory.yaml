@@ -1054,6 +1054,7 @@ pages:
           - DBR-IDL-006
           - DBR-IDL-007
           - DBR-IDL-008
+          - DBR-IDL-009
           - FEAT-UI-WEAPON-ROLL-TARGETS
           - GAP-UI-ROLL-01
         atlas:
@@ -1079,6 +1080,25 @@ pages:
               - DBR-IDL-006
               - DBR-IDL-007
               - DBR-IDL-008
+              - DBR-IDL-009
+              - FEAT-UI-WEAPON-ROLL-TARGETS
+              - GAP-UI-ROLL-01
+          - id: catalog.weapon.detail.roll-targets
+            kind: field
+            title: Weapon roll targets (preferred + avoid)
+            notes: DBD-40 kill-switch kCatalogShowWeaponRollTargets. Soft scores only; exotics excluded (DBR-IDL-009); never equip/move.
+            rules:
+              - DBR-IDL-001
+              - DBR-IDL-002
+              - DBR-IDL-003
+              - DBR-IDL-004
+              - DBR-IDL-005
+              - DBR-IDL-006
+              - DBR-IDL-007
+              - DBR-IDL-008
+              - DBR-IDL-009
+              - DBR-UI-006
+              - BR-CAT-016
               - FEAT-UI-WEAPON-ROLL-TARGETS
               - GAP-UI-ROLL-01
           - id: catalog.weapon.detail.stats
@@ -4638,6 +4658,7 @@ pages:
           - DBR-IDL-006
           - DBR-IDL-007
           - DBR-IDL-008
+          - DBR-IDL-009
           - FEAT-UI-WEAPON-ROLL-TARGETS
           - GAP-UI-ROLL-01
         path: /catalog

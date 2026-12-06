@@ -766,6 +766,7 @@ class CatalogWeaponDetail extends StatelessWidget {
     this.familyMembers = const [],
     this.onSelectFamilyMember,
     // 003 CatalogRollTargets
+    this.enableRollTargets = kCatalogShowWeaponRollTargets,
     this.rollTargets = const [],
     this.activeRollTargetId,
     this.activeRollTargetName,
@@ -824,6 +825,10 @@ class CatalogWeaponDetail extends StatelessWidget {
   final ValueChanged<WeaponFamilyMember>? onSelectFamilyMember;
 
   // --- 003 CatalogRollTargets props (host-wired) ---
+
+  /// When false, roll-target chrome is hidden (DBD-40 kill-switch).
+  /// Defaults to [kCatalogShowWeaponRollTargets].
+  final bool enableRollTargets;
 
   final List<CatalogRollTargetOption> rollTargets;
   final String? activeRollTargetId;
@@ -948,7 +953,10 @@ class CatalogWeaponDetail extends StatelessWidget {
                 ),
                 const SizedBox(height: kSpace8),
                 // Roll targets: legendary only (DBR-IDL-009 — exotic perks fixed).
-                if (!item.isExotic && onActiveRollTargetChanged != null) ...[
+                // DBD-40: also gated by [enableRollTargets] / kill-switch.
+                if (enableRollTargets &&
+                    !item.isExotic &&
+                    onActiveRollTargetChanged != null) ...[
                   CatalogRollTargets(
                     targets: rollTargets,
                     activeTargetId: activeRollTargetId,
@@ -978,10 +986,15 @@ class CatalogWeaponDetail extends StatelessWidget {
                     selectedInstanceId: selectedInstanceId ??
                         defaultHighestPowerInstanceId(instances),
                     onSelect: onSelectInstance ?? (_) {},
-                    scoresByInstanceId: instanceRollScores,
-                    preserveCallerOrder: preserveInstanceOrder,
-                    rankedByRollTarget: rankedByRollTarget,
-                    activeTargetName: activeRollTargetName,
+                    scoresByInstanceId: enableRollTargets
+                        ? instanceRollScores
+                        : const {},
+                    preserveCallerOrder:
+                        enableRollTargets && preserveInstanceOrder,
+                    rankedByRollTarget:
+                        enableRollTargets && rankedByRollTarget,
+                    activeTargetName:
+                        enableRollTargets ? activeRollTargetName : null,
                   ),
                   const SizedBox(height: kSpace8),
                 ] else ...[
@@ -1008,7 +1021,7 @@ class CatalogWeaponDetail extends StatelessWidget {
                 // Hide toggles while editing roll target (editor forces pool).
                 if (hasOwnedCopy &&
                     !item.isExotic &&
-                    !editingRollTarget &&
+                    !(enableRollTargets && editingRollTarget) &&
                     onCanRollChanged != null &&
                     onCraftChanged != null) ...[
                   CatalogDetailToggles(
@@ -1048,10 +1061,13 @@ class CatalogWeaponDetail extends StatelessWidget {
                   CatalogEnhanceNote(contextLabel: enhanceContext),
                 CatalogPerkGrid(
                   columns: columns,
-                  preferredByColumn: preferredByColumn,
-                  avoidByColumn: avoidByColumn,
-                  editingRollTarget: editingRollTarget,
-                  onCycleRollPlug: onCycleRollPlug,
+                  preferredByColumn:
+                      enableRollTargets ? preferredByColumn : const {},
+                  avoidByColumn: enableRollTargets ? avoidByColumn : const {},
+                  editingRollTarget:
+                      enableRollTargets && editingRollTarget,
+                  onCycleRollPlug:
+                      enableRollTargets ? onCycleRollPlug : null,
                   fixedPerks: item.isExotic,
                   entityInfoByHash: entityInfoByHash,
                 ),

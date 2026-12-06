@@ -6,6 +6,17 @@ import '../flap_palette.dart';
 import '../neon_fonts.dart';
 
 // ---------------------------------------------------------------------------
+// Feature flag (DBD-40)
+// ---------------------------------------------------------------------------
+
+/// Kill-switch for Catalog weapon roll targets (DBD-40).
+///
+/// Default ON. Set to `false` to hide switcher/editor/dual scores/rank without
+/// removing the DART-073 score/persist stack. Host and
+/// [CatalogWeaponDetail.enableRollTargets] default to this constant.
+const bool kCatalogShowWeaponRollTargets = true;
+
+// ---------------------------------------------------------------------------
 // Presentation models (host maps domain; ui_flutter stays free of domain deps)
 // ---------------------------------------------------------------------------
 
