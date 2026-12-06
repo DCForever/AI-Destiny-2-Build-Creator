@@ -1024,7 +1024,8 @@ void main() {
         optimizeRunner: fakeResponse,
         fillInStore: fiStore,
       );
-      expect(c.plugRecommendations?.rule ?? 'off', 'off');
+      expect(c.rankBySynergy, isFalse);
+      expect(c.plugRecommendations?.byKind.length ?? -1, -1);
 
       c.setPlugPeerCorpus(const [
         PlugPeerCorpusEntry(
@@ -1047,7 +1048,11 @@ void main() {
       expect(armorApplied?.id, b.id);
       await c.prepareWeaponResults(build: armorApplied!);
       // OFF after prepare: no synergy plug result.
-      expect(c.plugRecommendations?.rule ?? 'off', 'off');
+      expect(
+        c.plugRecommendations,
+        isNull,
+        reason: 'OFF-after-prepare must not emit plug recommendations',
+      );
 
       c.setRankBySynergy(true);
       expect(c.plugRecommendations?.rule, 'creatorPeers');
