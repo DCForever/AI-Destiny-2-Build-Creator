@@ -585,6 +585,9 @@ flows:
       - id: filters
         title: Filters expanded
         surface: catalog.filters.open
+      - id: saved-filter-collections
+        title: Saved filter collections
+        surface: catalog.weapons.filter.collections
       - id: detail
         title: Weapon detail
         surface: catalog.weapon.detail
