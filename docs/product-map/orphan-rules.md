@@ -1,6 +1,6 @@
 # Orphan rules (not on product map)
 
-Generated: 2026-12-05
+Generated: 2026-12-06
 
 Rules listed here exist in domain/feature markdown but are **not** referenced by any surface or flow phase `rules:` list.
 That can be intentional (backend-only, not yet mapped, superseded).
@@ -8,7 +8,7 @@ That can be intentional (backend-only, not yet mapped, superseded).
 | Layer | Total | Attached | Orphan |
 |-------|-------|----------|--------|
 | DAC | 52 | 43 | 9 |
-| DBR | 166 | 117 | 49 |
+| DBR | 166 | 118 | 48 |
 | BR | 148 | 108 | 40 |
 
 ## DAC (9)
@@ -25,7 +25,7 @@ That can be intentional (backend-only, not yet mapped, superseded).
 | `DAC-VAR-004b` | — |
 | `DAC-VAR-004c` | — |
 
-## DBR (49)
+## DBR (48)
 
 | ID | Section |
 |----|---------|
@@ -49,7 +49,6 @@ That can be intentional (backend-only, not yet mapped, superseded).
 | `DBR-ID-008b` | 3. Build identity |
 | `DBR-ID-010` | 3. Build identity |
 | `DBR-ID-011` | 3. Build identity |
-| `DBR-IDL-009` | 8. Rolls, instances, wishlist |
 | `DBR-LLM-003` | 6. Synergies |
 | `DBR-LLM-004` | 6. Synergies |
 | `DBR-LLM-005` | 6. Synergies |
