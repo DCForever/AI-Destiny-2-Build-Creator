@@ -163,13 +163,14 @@ class BuildsOptimizeController extends ChangeNotifier {
       build: build,
       plan: _planAfterArmor,
     );
+    // Only empty/unpinned slots — never fall back to all weapon slots.
     _weaponRecommendations = recommendWeaponsFromSpec(
       exoticName: build.exoticArmor.isNotEmpty
           ? build.exoticArmor
           : build.exoticWeapon,
       subclassKey: build.subclass,
       keyword: keyword,
-      emptySlots: empty.isEmpty ? EquipmentSlot.weaponSlots : empty,
+      emptySlots: empty,
       inventory: inventory,
       corpus: _weaponPeerCorpus,
       excludeIds: {build.id},
@@ -571,6 +572,7 @@ class BuildsOptimizeController extends ChangeNotifier {
       _panelOpen = false;
       _armorAppliedBuild = next;
       _planAfterArmor = mergedPlan;
+      _weaponRecommendations = null;
       notifyListeners();
       return next;
     } catch (e) {
@@ -650,13 +652,14 @@ class BuildsOptimizeController extends ChangeNotifier {
           ? _synergyKeyword.trim()
           : keywordFromCreatorName(build.name);
       final empty = emptyUnpinnedWeaponSlots(build: build, plan: plan);
+      // Only empty/unpinned slots — never fall back to all weapon slots.
       _weaponRecommendations = recommendWeaponsFromSpec(
         exoticName: build.exoticArmor.isNotEmpty
             ? build.exoticArmor
             : build.exoticWeapon,
         subclassKey: build.subclass,
         keyword: keyword,
-        emptySlots: empty.isEmpty ? EquipmentSlot.weaponSlots : empty,
+        emptySlots: empty,
         inventory: inventory,
         corpus: _weaponPeerCorpus,
         excludeIds: {build.id},
@@ -718,6 +721,7 @@ class BuildsOptimizeController extends ChangeNotifier {
       }
       _weaponPanelOpen = false;
       _weaponResponse = null;
+      _weaponRecommendations = null;
       _weaponSelectedIndex = 0;
       _applying = false;
       notifyListeners();
@@ -789,6 +793,7 @@ class BuildsOptimizeController extends ChangeNotifier {
       _priorOptimizeCaptured = false;
       _weaponPanelOpen = false;
       _weaponResponse = null;
+      _weaponRecommendations = null;
       _weaponSelectedIndex = 0;
       _armorAppliedBuild = null;
       _planAfterArmor = null;

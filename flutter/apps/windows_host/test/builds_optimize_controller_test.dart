@@ -986,6 +986,205 @@ void main() {
       expect(c.weaponRecommendations?.rule ?? 'cleared', 'cleared');
     },
   );
+
+  test(
+    'weapon synergy recs clear on armor apply, weapon apply, and undo (DBD-43)',
+    () async {
+      final temp = await Directory.systemTemp.createTemp('opt_weapon_clear_');
+      addTearDown(() async {
+        if (await temp.exists()) await temp.delete(recursive: true);
+      });
+      final root = StorageRoot(basePath: temp.path);
+      final fiStore = FillInMissingListStore(root: root);
+      final optStore = OptimizeBuildStore(root: root);
+      final b = build();
+      final weapons = [
+        const FillInInventoryItem(
+          instanceId: 'wk1',
+          itemHash: 201,
+          name: 'Kinetic Scout',
+          slot: EquipmentSlot.primary,
+          isExotic: false,
+          weaponType: 'Scout Rifle',
+          damageType: 'Kinetic',
+        ),
+        const FillInInventoryItem(
+          instanceId: 'we1',
+          itemHash: 202,
+          name: 'Funnelweb',
+          slot: EquipmentSlot.special,
+          isExotic: false,
+          weaponType: 'SMG',
+          damageType: 'Void',
+        ),
+        const FillInInventoryItem(
+          instanceId: 'wp1',
+          itemHash: 203,
+          name: 'Power Rocket',
+          slot: EquipmentSlot.heavy,
+          isExotic: false,
+          weaponType: 'Rocket Launcher',
+          damageType: 'Solar',
+        ),
+      ];
+      final c = BuildsOptimizeController(
+        loadArmorItems: () async => syntheticArmor(),
+        loadWeaponItems: () async => weapons,
+        optimizeRunner: fakeResponse,
+        fillInStore: fiStore,
+        optimizeStore: optStore,
+      );
+      c.setWeaponPeerCorpus(const [
+        WeaponPeerCorpusEntry(
+          id: 'peer-clear',
+          exoticName: 'Osmiomancy Gloves',
+          subclassKey: 'Prismatic',
+          name: 'Techsec Prismatic twin',
+          usesWeaponNames: ['Funnelweb'],
+        ),
+      ]);
+      await c.refreshArmorCsv();
+      await c.refreshWeaponsCsv();
+      expect(c.hasWeaponsCsv, isTrue);
+
+      final armorApplied = await c.runOptimize(
+        build: b,
+        mode: BuildsOptimizeMode.autoApplyFirst,
+      );
+      expect(armorApplied?.id, b.id);
+      // Armor apply clears any stale weapon recs.
+      expect(c.weaponRecommendations?.rule ?? 'cleared', 'cleared');
+
+      await c.prepareWeaponResults(
+        build: armorApplied!,
+        existingPlan: await fiStore.loadForBuild(b.id),
+        openPanel: true,
+      );
+      expect(c.weaponCombinations, isNotEmpty);
+      c.setRankBySynergy(true);
+      expect(c.weaponRecommendations?.rule, 'creatorPeers');
+
+      final weaponApplied = await c.applySelectedWeaponResult(
+        build: armorApplied,
+        index: 0,
+        existingPlan: await fiStore.loadForBuild(b.id),
+      );
+      expect(weaponApplied, isNotNull);
+      expect(c.weaponRecommendations?.rule ?? 'cleared', 'cleared');
+
+      // Undo clear: arm recs on a fresh prepare of the pre-weapon build, then undo.
+      // Clear the post-apply plan pins so empty slots exist again for recs.
+      await fiStore.saveBuildPlan(
+        FillInSavedBuildPlan(buildId: b.id, missing: const [], applied: const []),
+      );
+      await c.prepareWeaponResults(
+        build: armorApplied,
+        existingPlan: await fiStore.loadForBuild(b.id),
+        openPanel: true,
+      );
+      c.setRankBySynergy(true);
+      expect(c.weaponRecommendations?.rule, 'creatorPeers');
+      await c.undoLastApply();
+      expect(c.weaponRecommendations?.rule ?? 'cleared', 'cleared');
+    },
+  );
+
+  test(
+    'weapon synergy recs only for empty slots (DBD-43)',
+    () async {
+      final temp = await Directory.systemTemp.createTemp('opt_weapon_empty_');
+      addTearDown(() async {
+        if (await temp.exists()) await temp.delete(recursive: true);
+      });
+      final root = StorageRoot(basePath: temp.path);
+      final fiStore = FillInMissingListStore(root: root);
+      // All three weapon slots occupied → emptyUnpinnedWeaponSlots is empty.
+      final b = build().copyWith(
+        exoticArmor: 'Osmiomancy Gloves',
+        subclass: 'Stasis',
+        name: 'easy pvp filled',
+        slots: const [
+          MockSlotAssignment(
+            slot: 'primary',
+            setId: 'w',
+            pieceName: 'Battle Scar',
+          ),
+          MockSlotAssignment(
+            slot: 'special',
+            setId: 'w',
+            pieceName: 'Funnelweb',
+          ),
+          MockSlotAssignment(
+            slot: 'heavy',
+            setId: 'w',
+            pieceName: 'Apex Predator',
+          ),
+        ],
+      );
+      final weapons = [
+        const FillInInventoryItem(
+          instanceId: 'w1',
+          itemHash: 401,
+          name: 'Funnelweb',
+          slot: EquipmentSlot.special,
+          isExotic: false,
+          weaponType: 'SMG',
+          damageType: 'Void',
+        ),
+        const FillInInventoryItem(
+          instanceId: 'w2',
+          itemHash: 402,
+          name: 'Battle Scar',
+          slot: EquipmentSlot.primary,
+          isExotic: false,
+          weaponType: 'Pulse Rifle',
+          damageType: 'Kinetic',
+        ),
+        const FillInInventoryItem(
+          instanceId: 'w3',
+          itemHash: 403,
+          name: 'Apex Predator',
+          slot: EquipmentSlot.heavy,
+          isExotic: false,
+          weaponType: 'Rocket Launcher',
+          damageType: 'Solar',
+        ),
+      ];
+      final c = BuildsOptimizeController(
+        loadArmorItems: () async => syntheticArmor(),
+        loadWeaponItems: () async => weapons,
+        optimizeRunner: fakeResponse,
+        fillInStore: fiStore,
+      );
+      c.setWeaponPeerCorpus(const [
+        WeaponPeerCorpusEntry(
+          id: 'peer-filled',
+          exoticName: 'Osmiomancy Gloves',
+          subclassKey: 'Stasis',
+          name: 'easy pvp twin',
+          usesWeaponNames: ['Funnelweb', 'Battle Scar', 'Apex Predator'],
+        ),
+      ]);
+      await c.refreshArmorCsv();
+      await c.refreshWeaponsCsv();
+      final armorApplied = await c.runOptimize(
+        build: b,
+        mode: BuildsOptimizeMode.autoApplyFirst,
+      );
+      expect(armorApplied?.id, b.id);
+
+      // Keep filled weapon slots on the applied build for empty-slot gating.
+      final filled = armorApplied!.copyWith(slots: b.slots);
+      await c.prepareWeaponResults(build: filled);
+      c.setRankBySynergy(true);
+      expect(c.weaponRecommendations?.rule, 'none');
+      expect(c.weaponRecommendations?.bySlot, isEmpty);
+      expect(
+        c.weaponRecommendations?.reason,
+        contains('No empty weapon slots'),
+      );
+    },
+  );
 }
 
 /// Optimize store that throws on the Nth [loadForBuild] (1-based).

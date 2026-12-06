@@ -43,16 +43,16 @@ MockBuild mockBuildFromWarlockMatrix(
   final unresolved = resolved.noStrongFit || resolved.unparseable
       ? resolved.unresolvedNote
       : null;
-  final displayLoop = row.loop?.trim().isNotEmpty == true
-      ? row.loop!.trim()
-      : (creator == null || creator.isEmpty
-          ? row.name
-          : '${row.name} · $creator');
+  // Display loop stays name · creator (OFF-path card copy unchanged). Mario
+  // `loop` text is kept on [MockBuild.does]/[MockBuild.note] / Uses parse —
+  // never overwrite the subtitle with synergy-only gameplay loop prose.
+  final displayLoop = creator == null || creator.isEmpty
+      ? row.name
+      : '${row.name} · $creator';
   final uses = <String>{
     ...parseWeaponUsesFromNotes(row.note),
     ...parseWeaponUsesFromNotes(row.loop),
     ...parseWeaponUsesFromNotes(row.does),
-    ...parseWeaponUsesFromNotes(displayLoop),
   };
   return MockBuild(
     id: 'matrix_$index',
