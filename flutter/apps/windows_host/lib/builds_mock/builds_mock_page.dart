@@ -517,19 +517,12 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         ),
     ]);
     // Read-only peer plugs corpus for aspects/fragments/mods (DBD-44).
+    // Prefer matrix/enriched fields; fall back to matched DIM subclass plugs.
     _optimize.setPlugPeerCorpus([
       for (final b in _controller.fixture.builds)
-        PlugPeerCorpusEntry(
-          id: b.id,
-          exoticName: b.exoticArmor.isNotEmpty ? b.exoticArmor : b.exoticWeapon,
-          subclassKey: b.subclass,
-          name: b.name,
-          loop: b.loop,
-          does: b.does,
-          note: b.note,
-          aspectNames: b.aspectNames,
-          fragmentNames: b.fragmentNames,
-          modNames: b.modNames,
+        plugPeerCorpusEntryForBuild(
+          b,
+          loadout: _controller.dimLoadoutFor(b),
         ),
     ]);
     if (mounted) setState(() {});

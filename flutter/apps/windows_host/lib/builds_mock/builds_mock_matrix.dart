@@ -72,6 +72,57 @@ MockBuild mockBuildFromWarlockMatrix(
     does: row.does,
     note: row.note,
     usesWeaponNames: uses.toList(growable: false),
+    aspectNames: List<String>.from(row.aspectNames),
+    fragmentNames: List<String>.from(row.fragmentNames),
+    modNames: List<String>.from(row.modNames),
+  );
+}
+
+/// Fill aspect/fragment/mod names from a matched DIM loadout when empty.
+///
+/// Matrix rows often omit plug arrays; compiled DIM cache carries them.
+MockBuild enrichMockBuildPlugsFromDim(
+  MockBuild build,
+  CachedDimLoadout? loadout,
+) {
+  if (loadout == null) return build;
+  final split = splitSubclassPlugNames([
+    for (final p in loadout.subclassPlugs)
+      if (p.name.trim().isNotEmpty) p.name.trim(),
+  ]);
+  final mods = [
+    for (final m in loadout.mods)
+      if (m.name.trim().isNotEmpty) m.name.trim(),
+  ];
+  return build.copyWith(
+    aspectNames:
+        build.aspectNames.isNotEmpty ? build.aspectNames : split.aspects,
+    fragmentNames: build.fragmentNames.isNotEmpty
+        ? build.fragmentNames
+        : split.fragments,
+    modNames: build.modNames.isNotEmpty ? build.modNames : mods,
+  );
+}
+
+/// Peer corpus row for plug recommendations (matrix fields, else DIM).
+PlugPeerCorpusEntry plugPeerCorpusEntryForBuild(
+  MockBuild build, {
+  CachedDimLoadout? loadout,
+}) {
+  final enriched = enrichMockBuildPlugsFromDim(build, loadout);
+  return PlugPeerCorpusEntry(
+    id: enriched.id,
+    exoticName: enriched.exoticArmor.isNotEmpty
+        ? enriched.exoticArmor
+        : enriched.exoticWeapon,
+    subclassKey: enriched.subclass,
+    name: enriched.name,
+    loop: enriched.loop,
+    does: enriched.does,
+    note: enriched.note,
+    aspectNames: enriched.aspectNames,
+    fragmentNames: enriched.fragmentNames,
+    modNames: enriched.modNames,
   );
 }
 

@@ -915,6 +915,7 @@ void main() {
       final root = StorageRoot(basePath: temp.path);
       final fiStore = FillInMissingListStore(root: root);
       final b = build().copyWith(
+        id: 'weapon-syn-osmio-1',
         exoticArmor: 'Osmiomancy Gloves',
         subclass: 'Stasis',
         name: 'easy pvp warlock',
@@ -965,7 +966,7 @@ void main() {
         build: b,
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(armorApplied?.exoticArmor, 'Osmiomancy Gloves');
+      expect(armorApplied?.id, b.id);
 
       await c.prepareWeaponResults(build: armorApplied!);
       // OFF after prepare: no synergy weapon result.
@@ -996,10 +997,15 @@ void main() {
       });
       final root = StorageRoot(basePath: temp.path);
       final fiStore = FillInMissingListStore(root: root);
+      // Empty plug lists → emptyKinds includes aspect/fragment/mod.
       final b = build().copyWith(
+        id: 'plug-syn-osmio-1',
         exoticArmor: 'Osmiomancy Gloves',
         subclass: 'Stasis',
         name: 'easy pvp warlock',
+        aspectNames: const [],
+        fragmentNames: const [],
+        modNames: const [],
       );
 
       final c = BuildsOptimizeController(
@@ -1038,11 +1044,19 @@ void main() {
         build: b,
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(armorApplied?.subclass, 'Stasis');
+      expect(armorApplied?.id, b.id);
       await c.prepareWeaponResults(build: armorApplied!);
+      // OFF after prepare: no synergy plug result.
+      expect(c.plugRecommendations?.rule ?? 'off', 'off');
 
       c.setRankBySynergy(true);
       expect(c.plugRecommendations?.rule, 'creatorPeers');
+      final kinds = {
+        for (final kind in c.plugRecommendations!.byKind) kind.kind,
+      };
+      expect(kinds, contains(PlugRecommendKind.aspect));
+      expect(kinds, contains(PlugRecommendKind.fragment));
+      expect(kinds, contains(PlugRecommendKind.armorMod));
       final aspectNames = [
         for (final kind in c.plugRecommendations!.byKind)
           if (kind.kind == PlugRecommendKind.aspect)

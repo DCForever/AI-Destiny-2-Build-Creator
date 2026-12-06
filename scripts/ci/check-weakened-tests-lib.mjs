@@ -152,6 +152,21 @@ function detectLoosening(removed, added) {
   if (/\bfindsNothing\b/.test(rm) && /\bfindsWidgets\b/.test(ad)) {
     tips.push("nothing-to-widgets");
   }
+  // expect(x?.id, y.id) / expect(x.id, y.id) loosened to expect(x?.field, …)
+  // (exact id assert on Apply path rewritten as a looser field equality).
+  const idRm = rm.match(
+    /\bexpect\s*\(\s*([A-Za-z_][\w.?]*)(?:\?\.|\.)id\b/,
+  );
+  const fieldAd = ad.match(
+    /\bexpect\s*\(\s*([A-Za-z_][\w.?]*)(?:\?\.|\.)(?!id\b)([A-Za-z_][\w]*)\b/,
+  );
+  if (idRm && fieldAd) {
+    const recvRm = idRm[1].replace(/\?$/g, "");
+    const recvAd = fieldAd[1].replace(/\?$/g, "");
+    if (recvRm === recvAd) {
+      tips.push("id-to-field");
+    }
+  }
   return tips;
 }
 

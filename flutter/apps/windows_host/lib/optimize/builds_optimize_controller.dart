@@ -198,9 +198,9 @@ class BuildsOptimizeController extends ChangeNotifier {
       corpus: _plugPeerCorpus,
       candidates: candidates,
       emptyKinds: {
-        PlugRecommendKind.aspect,
-        PlugRecommendKind.fragment,
-        PlugRecommendKind.armorMod,
+        if (build.aspectNames.isEmpty) PlugRecommendKind.aspect,
+        if (build.fragmentNames.isEmpty) PlugRecommendKind.fragment,
+        if (build.modNames.isEmpty) PlugRecommendKind.armorMod,
       },
       excludeIds: {build.id},
     );

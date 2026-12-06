@@ -30,6 +30,36 @@ ok("spaced == to >= detected", () => {
   }
 });
 
+ok("id equality rewritten as field equality detected", () => {
+  const diff = [
+    "diff --git a/flutter/apps/windows_host/test/builds_optimize_controller_test.dart b/flutter/apps/windows_host/test/builds_optimize_controller_test.dart",
+    "--- a/flutter/apps/windows_host/test/builds_optimize_controller_test.dart",
+    "+++ b/flutter/apps/windows_host/test/builds_optimize_controller_test.dart",
+    "@@ -1 +1 @@",
+    "-expect(armorApplied?.id, b.id);",
+    "+expect(armorApplied?.exoticArmor, 'Osmiomancy Gloves');",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff);
+  if (!f.some((x) => x.kind === "loosened-matcher" && x.detail === "id-to-field")) {
+    throw new Error(JSON.stringify(f));
+  }
+});
+
+ok("id-to-field clean diff passes", () => {
+  const diff = [
+    "diff --git a/flutter/apps/windows_host/test/builds_optimize_controller_test.dart b/flutter/apps/windows_host/test/builds_optimize_controller_test.dart",
+    "--- a/flutter/apps/windows_host/test/builds_optimize_controller_test.dart",
+    "+++ b/flutter/apps/windows_host/test/builds_optimize_controller_test.dart",
+    "@@ -1 +1 @@",
+    "-expect(armorApplied?.exoticArmor, 'Osmiomancy Gloves');",
+    "+expect(armorApplied?.id, b.id);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff);
+  if (f.some((x) => x.detail === "id-to-field")) {
+    throw new Error(`unexpected id-to-field on restore: ${JSON.stringify(f)}`);
+  }
+});
+
 ok("equals → greaterThanOrEqualTo detected", () => {
   const diff = [
     "diff --git a/test/a_test.dart b/test/a_test.dart",
