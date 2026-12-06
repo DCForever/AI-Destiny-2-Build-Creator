@@ -80,6 +80,7 @@ export 'src/evaluators/optimizer_enumerate.dart';
 export 'src/evaluators/optimizer_prune.dart';
 export 'src/evaluators/optimizer_ranking.dart';
 export 'src/evaluators/optimizer_score.dart';
+export 'src/evaluators/optimizer_synergy.dart';
 
 // Optimizer pure pipeline + empty reasons (DART-035)
 export 'src/evaluators/optimizer_explain_empty.dart';
@@ -153,4 +154,5 @@ export 'src/synergy_assets/synergy_coverage.dart';
 // Pure in-memory per-build synergy profile (tags, origins, weights; no I/O)
 export 'src/synergy_profile/build_synergy_profile.dart';
 export 'src/synergy_profile/synergy_profile.dart';
+export 'src/synergy_profile/synergy_tag_index.dart';
 export 'src/synergy_profile/youtube_video_id.dart';
