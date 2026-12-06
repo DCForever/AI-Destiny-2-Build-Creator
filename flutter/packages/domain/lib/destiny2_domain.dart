@@ -86,6 +86,9 @@ export 'src/evaluators/optimizer_synergy.dart';
 export 'src/evaluators/optimizer_explain_empty.dart';
 export 'src/evaluators/optimizer_pipeline.dart';
 
+// Per-build armor gap report when owned inventory cannot fully satisfy (DBD-38)
+export 'src/evaluators/build_gap_report.dart';
+
 // Creator-loadout optimizer benchmark (pure score + synthetic pool; DBD-35)
 export 'src/benchmark/creator_benchmark.dart';
 export 'src/benchmark/creator_benchmark_partial_spec.dart';

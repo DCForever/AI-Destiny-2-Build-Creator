@@ -2,12 +2,13 @@
 ///
 /// Never logs instance ids or item names from the CSV — only build ids/names
 /// from creator_targets and catalog exotic/set labels already in the snapshot.
+/// Per-build [BuildGapReport.toJson] also omits instance ids.
 library;
 
+import '../evaluators/build_gap_report.dart';
 import '../models/equipment.dart';
 import '../models/optimizer.dart';
 import 'creator_benchmark.dart';
-import 'creator_benchmark_identity.dart';
 import 'creator_benchmark_types.dart';
 
 /// Why a creator target cannot be satisfied from the provided inventory.
@@ -96,10 +97,33 @@ Map<String, Object?> analyzeRealInventory({
 
   final satScores = <CreatorBenchmarkBuildScore>[];
   final bugs = <Map<String, Object?>>[];
+  final perBuildGaps = <Map<String, Object?>>[];
 
   for (var i = 0; i < targets.length; i++) {
     final t = targets[i];
     final s = report.scores[i];
+    final gapReport = analyzeBuildGaps(
+      BuildGapAnalysisInput(
+        candidates: inventory,
+        constraints: constraintsForCreatorTarget(
+          t,
+          exoticIdentity: exoticIdentity,
+        ),
+        lockedExoticName: t.exoticArmorName,
+        statTargets: t.hasStatConstraints ? t.statConstraints : null,
+        requireThresholds: t.hasStatConstraints,
+        statPriorities: t.statPriorities,
+        maxResults: maxResults,
+        classType: GuardianClass.warlock.wireName,
+      ),
+    );
+    if (gapReport.hasGaps) {
+      perBuildGaps.add({
+        'dimId': t.dimId,
+        'name': t.name,
+        'gapReport': gapReport.toJson(),
+      });
+    }
     final pre = classifyUnsatisfiable(
       target: t,
       fullPool: inventory,
@@ -201,6 +225,8 @@ Map<String, Object?> analyzeRealInventory({
       ],
     },
     'bugs': bugs,
+    'perBuildGapReports': perBuildGaps,
+    'gapReportCount': perBuildGaps.length,
     'formula': report.toJson()['formula'],
   };
 }
