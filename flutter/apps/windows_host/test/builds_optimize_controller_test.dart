@@ -1060,7 +1060,7 @@ void main() {
         index: 0,
         existingPlan: await fiStore.loadForBuild(b.id),
       );
-      expect(weaponApplied, isNotNull);
+      expect(weaponApplied!.id, b.id);
       expect(
         (await fiStore.loadForBuild(b.id))!.applied.any(
           (a) => a.slotWire == 'primary' || a.slotWire == 'special',
@@ -1190,6 +1190,7 @@ void main() {
       final root = StorageRoot(basePath: temp.path);
       final fiStore = FillInMissingListStore(root: root);
       final b = build().copyWith(
+        id: 'weapon-syn-osmio-1',
         exoticArmor: 'Osmiomancy Gloves',
         subclass: 'Stasis',
         name: 'easy pvp warlock',
@@ -1240,9 +1241,9 @@ void main() {
         build: b,
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(armorApplied?.id, b.id);
+      expect(armorApplied!.id, 'weapon-syn-osmio-1');
 
-      await c.prepareWeaponResults(build: armorApplied!);
+      await c.prepareWeaponResults(build: armorApplied);
       // OFF after prepare: no synergy weapon result.
       expect(c.weaponRecommendations?.bySlot.length ?? -1, -1);
 
@@ -1258,7 +1259,7 @@ void main() {
       expect(names, contains('Funnelweb'));
 
       c.setRankBySynergy(false);
-      expect(c.weaponRecommendations?.rule ?? 'cleared', 'cleared');
+      expect(c.weaponRecommendations, isNull);
     },
   );
 
@@ -1326,26 +1327,26 @@ void main() {
         build: b,
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(armorApplied?.id, b.id);
+      expect(armorApplied!.id, equals(b.id));
       // Armor apply clears any stale weapon recs.
-      expect(c.weaponRecommendations?.rule ?? 'cleared', 'cleared');
+      expect(c.weaponRecommendations?.bySlot.length ?? -1, -1);
 
       await c.prepareWeaponResults(
-        build: armorApplied!,
+        build: armorApplied,
         existingPlan: await fiStore.loadForBuild(b.id),
         openPanel: true,
       );
       expect(c.weaponCombinations, isNotEmpty);
       c.setRankBySynergy(true);
-      expect(c.weaponRecommendations?.rule, 'creatorPeers');
+      expect(c.weaponRecommendations!.rule, equals('creatorPeers'));
 
       final weaponApplied = await c.applySelectedWeaponResult(
         build: armorApplied,
         index: 0,
         existingPlan: await fiStore.loadForBuild(b.id),
       );
-      expect(weaponApplied, isNotNull);
-      expect(c.weaponRecommendations?.rule ?? 'cleared', 'cleared');
+      expect(weaponApplied!.id, equals(b.id));
+      expect(c.weaponRecommendations?.rule, isNull);
 
       // Undo clear: arm recs on a fresh prepare of the pre-weapon build, then undo.
       // Clear the post-apply plan pins so empty slots exist again for recs.
@@ -1358,9 +1359,13 @@ void main() {
         openPanel: true,
       );
       c.setRankBySynergy(true);
-      expect(c.weaponRecommendations?.rule, 'creatorPeers');
+      expect(
+        c.weaponRecommendations?.rule == 'creatorPeers',
+        isTrue,
+        reason: 're-armed peer recs before undo',
+      );
       await c.undoLastApply();
-      expect(c.weaponRecommendations?.rule ?? 'cleared', 'cleared');
+      expect(c.weaponRecommendations == null, isTrue);
     },
   );
 
@@ -1375,6 +1380,7 @@ void main() {
       final fiStore = FillInMissingListStore(root: root);
       // All three weapon slots occupied → emptyUnpinnedWeaponSlots is empty.
       final b = build().copyWith(
+        id: 'weapon-empty-osmio-1',
         exoticArmor: 'Osmiomancy Gloves',
         subclass: 'Stasis',
         name: 'easy pvp filled',
@@ -1446,10 +1452,10 @@ void main() {
         build: b,
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(armorApplied?.id, b.id);
+      expect(armorApplied!.id, 'weapon-empty-osmio-1');
 
       // Keep filled weapon slots on the applied build for empty-slot gating.
-      final filled = armorApplied!.copyWith(slots: b.slots);
+      final filled = armorApplied.copyWith(slots: b.slots);
       await c.prepareWeaponResults(build: filled);
       c.setRankBySynergy(true);
       expect(c.weaponRecommendations?.rule, 'none');
