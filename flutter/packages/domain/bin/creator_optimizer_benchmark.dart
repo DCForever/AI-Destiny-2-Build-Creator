@@ -41,7 +41,19 @@ Future<void> main(List<String> args) async {
 
   List<CandidatePiece>? inventory;
   ExoticIdentityIndex? exoticIdentity;
-  final invPath = Platform.environment['CREATOR_BENCHMARK_INVENTORY'];
+  // CI fixture path (CI=true): ignore CREATOR_BENCHMARK_INVENTORY so runners
+  // never load a private DIM CSV into the checked-in fixture harness.
+  // Opt in with CREATOR_BENCHMARK_ALLOW_INVENTORY=1 for intentional private runs.
+  final ciFixturePath = Platform.environment['CI'] == 'true' &&
+      Platform.environment['CREATOR_BENCHMARK_ALLOW_INVENTORY'] != '1';
+  final invPathRaw = Platform.environment['CREATOR_BENCHMARK_INVENTORY'];
+  final invPath = ciFixturePath ? null : invPathRaw;
+  if (ciFixturePath && invPathRaw != null && invPathRaw.trim().isNotEmpty) {
+    stdout.writeln(
+      'CI fixture path: ignoring CREATOR_BENCHMARK_INVENTORY '
+      '(set CREATOR_BENCHMARK_ALLOW_INVENTORY=1 to override)',
+    );
+  }
   if (invPath != null && invPath.trim().isNotEmpty) {
     final loaded = _loadRealInventory(invPath.trim());
     if (loaded == null) {

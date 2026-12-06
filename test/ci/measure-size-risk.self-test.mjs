@@ -16,6 +16,7 @@ import {
   isSkillOrMarkdownProsePath,
   measureSizeRisk,
   parseNumstatRenamePath,
+  refuseIfMergeBaseEqualsHeadUnlessEmpty,
   resolveBase,
   resolveMergeBase,
   stripCiGateHunks,
@@ -807,6 +808,58 @@ ok("resolveMergeBase fails closed when merge-base missing", () => {
     threw = true;
   }
   if (!threw) throw new Error("expected throw");
+});
+
+ok("refuse when merge-base equals HEAD and PR diff is non-empty", () => {
+  const sha = "abc111same";
+  let threw = false;
+  let message = "";
+  try {
+    refuseIfMergeBaseEqualsHeadUnlessEmpty({
+      mergeBase: sha,
+      headSha: sha,
+      nameStatus: "M\tlib/foo.dart",
+    });
+  } catch (err) {
+    threw = true;
+    message = err instanceof Error ? err.message : String(err);
+  }
+  if (!threw) throw new Error("expected refuse for non-empty PR");
+  if (!message.includes("merge-base equals HEAD")) {
+    throw new Error(`message missing refuse reason: ${message}`);
+  }
+  // Negative: distinct merge-base must not refuse.
+  refuseIfMergeBaseEqualsHeadUnlessEmpty({
+    mergeBase: "aaa",
+    headSha: "bbb",
+    nameStatus: "M\tlib/foo.dart",
+  });
+});
+
+ok("allow empty PR when merge-base equals HEAD", () => {
+  const sha = "abc222empty";
+  refuseIfMergeBaseEqualsHeadUnlessEmpty({
+    mergeBase: sha,
+    headSha: sha,
+    nameStatus: "",
+  });
+  refuseIfMergeBaseEqualsHeadUnlessEmpty({
+    mergeBase: sha,
+    headSha: sha,
+    nameStatus: "   \n",
+  });
+  // Negative: whitespace-only is empty; a real path must still refuse.
+  let threw = false;
+  try {
+    refuseIfMergeBaseEqualsHeadUnlessEmpty({
+      mergeBase: sha,
+      headSha: sha,
+      nameStatus: "A\tdocs/note.md",
+    });
+  } catch {
+    threw = true;
+  }
+  if (!threw) throw new Error("expected refuse for non-empty name-status");
 });
 
 // Piggyback (no .github edit): run out-writer guard self-test here.

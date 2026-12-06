@@ -162,6 +162,7 @@ class CreatorBenchmarkReport {
         'oracleSkipped': oracleSkipped,
         'synergyMeanScore': synergyMeanScore,
         'bugCount': bugs.length,
+        // Privacy: omit oracleBestKey / optimizerTopKey (instance-id kit keys).
         'worst': [
           for (final w in worst)
             {
@@ -173,8 +174,6 @@ class CreatorBenchmarkReport {
               'rankComponent': w.rankComponent,
               'top1EqualsOracle': w.top1EqualsOracle,
               'oracleRank': w.oracleRank,
-              'oracleBestKey': w.oracleBestKey,
-              'optimizerTopKey': w.optimizerTopKey,
               'notes': w.notes,
             },
         ],
@@ -184,8 +183,6 @@ class CreatorBenchmarkReport {
               'dimId': b.dimId,
               'name': b.name,
               'gradedScore': b.gradedScore,
-              'oracleBestKey': b.oracleBestKey,
-              'optimizerTopKey': b.optimizerTopKey,
               'oracleObjective': b.oracleObjective,
               'optimizerObjective': b.optimizerObjective,
               'notes': b.notes,
