@@ -965,7 +965,7 @@ void main() {
         build: b,
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(armorApplied?.id, b.id);
+      expect(armorApplied?.exoticArmor, 'Osmiomancy Gloves');
 
       await c.prepareWeaponResults(build: armorApplied!);
       // OFF after prepare: no synergy weapon result.
@@ -1038,7 +1038,7 @@ void main() {
         build: b,
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(armorApplied?.id, b.id);
+      expect(armorApplied?.subclass, 'Stasis');
       await c.prepareWeaponResults(build: armorApplied!);
 
       c.setRankBySynergy(true);
