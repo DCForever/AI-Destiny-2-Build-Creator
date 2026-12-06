@@ -1,6 +1,6 @@
 # Orphan rules (not on product map)
 
-Generated: 2026-12-05
+Generated: 2026-12-06
 
 Rules listed here exist in domain/feature markdown but are **not** referenced by any surface or flow phase `rules:` list.
 That can be intentional (backend-only, not yet mapped, superseded).
@@ -9,7 +9,7 @@ That can be intentional (backend-only, not yet mapped, superseded).
 |-------|-------|----------|--------|
 | DAC | 52 | 42 | 10 |
 | DBR | 166 | 117 | 49 |
-| BR | 148 | 108 | 40 |
+| BR | 149 | 109 | 40 |
 
 ## DAC (10)
 

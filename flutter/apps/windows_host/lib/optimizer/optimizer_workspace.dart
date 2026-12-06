@@ -289,6 +289,17 @@ class _OptimizerWorkspaceState extends State<OptimizerWorkspace> {
           value: _c.requireThresholds,
           onChanged: _c.setRequireThresholds,
         ),
+        SwitchListTile(
+          key: const Key('optimizer_rank_by_synergy'),
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Rank by synergy'),
+          subtitle: Text(
+            _c.synergyUnavailableNote ??
+                'Session only — default off; uses bundled synergy table',
+          ),
+          value: _c.rankBySynergy,
+          onChanged: _c.setRankBySynergy,
+        ),
         const SizedBox(height: 4),
         Text(
           'Soft stat thresholds (optional)',

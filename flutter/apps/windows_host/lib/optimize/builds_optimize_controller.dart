@@ -9,6 +9,7 @@ import '../builds_mock/builds_mock_models.dart';
 import '../builds_mock/builds_mock_proposed_sets.dart';
 import '../optimizer/optimizer_controller.dart' show OptimizeRunner;
 import '../optimizer/optimizer_format.dart';
+import '../synergy/synergy_ranking_host.dart';
 import 'builds_optimize_apply.dart';
 import 'builds_optimize_preferred_stats.dart';
 import 'weapon_optimize_apply.dart';
@@ -34,10 +35,13 @@ class BuildsOptimizeController extends ChangeNotifier {
     this.setBonusKeyByItemHash = const <int, String>{},
     this.knownSetKeys = const <String>{},
     this.statTargets = const SoftStatTargets(),
-  });
+    SynergyRankingHost? synergyRankingHost,
+  }) : _synergyHost = synergyRankingHost ?? SynergyRankingHost();
 
   /// Defaults to [optimizeArmorInIsolate].
   final OptimizeRunner? optimizeRunner;
+
+  final SynergyRankingHost _synergyHost;
 
   /// Load DIM armor CSV cache items (armor only). Null → no CSV.
   final Future<List<FillInInventoryItem>?> Function()? loadArmorItems;
@@ -85,6 +89,10 @@ class BuildsOptimizeController extends ChangeNotifier {
   MockBuild? _armorAppliedBuild;
   FillInSavedBuildPlan? _planAfterArmor;
 
+  /// Session-only Rank by synergy (armor + weapons). Default OFF.
+  bool _rankBySynergy = false;
+  String? _synergyUnavailableNote;
+
   bool get running => _running;
   bool get applying => _applying;
   String? get error => _error;
@@ -112,6 +120,15 @@ class BuildsOptimizeController extends ChangeNotifier {
   List<WeaponOptimizeCombination> get weaponCombinations =>
       _weaponResponse?.combinations ?? const [];
   MockBuild? get armorAppliedBuild => _armorAppliedBuild;
+  bool get rankBySynergy => _rankBySynergy;
+  String? get synergyUnavailableNote => _synergyUnavailableNote;
+
+  void setRankBySynergy(bool value) {
+    if (_rankBySynergy == value) return;
+    _rankBySynergy = value;
+    if (!_rankBySynergy) _synergyUnavailableNote = null;
+    notifyListeners();
+  }
 
   ArmorPoolCoverageReport? coverageForClass(GuardianClass cls) {
     if (_armorItems.isEmpty) return null;
@@ -280,6 +297,32 @@ class BuildsOptimizeController extends ChangeNotifier {
         for (final p in preferred.priorities)
           if ((preferred.targets[p] ?? 0) >= highPriorityFloor) p,
       ];
+      var rankingMode = ArmorOptimizeRankingMode.standard;
+      var synergyTagWeights = const <String, int>{};
+      var synergyItemTagsByHash = const <int, List<String>>{};
+      _synergyUnavailableNote = null;
+      if (_rankBySynergy) {
+        rankingMode = ArmorOptimizeRankingMode.synergy;
+        final loaded = await _synergyHost.ensureLoaded();
+        if (!loaded) {
+          _synergyUnavailableNote = kSynergyDataUnavailableNote;
+        } else {
+          final ctx = _synergyHost.contextForBuild(
+            build: build,
+            itemHashes: candidates.map((c) => c.itemHash),
+            itemNamesByHash: {
+              for (final c in candidates)
+                if (c.itemName != null) c.itemHash: c.itemName,
+            },
+          );
+          if (ctx == null || ctx.isEmpty) {
+            _synergyUnavailableNote = kSynergyDataUnavailableNote;
+          } else {
+            synergyTagWeights = ctx.tagWeights;
+            synergyItemTagsByHash = ctx.itemTagsByHash;
+          }
+        }
+      }
       final request = ArmorOptimizeRequest(
         candidates: candidates,
         constraints: KitConstraints(
@@ -291,6 +334,9 @@ class BuildsOptimizeController extends ChangeNotifier {
         statThresholds: preferred.targets.isEmpty ? null : preferred.targets,
         requireThresholds: false,
         preferReuse: true,
+        rankingMode: rankingMode,
+        synergyTagWeights: synergyTagWeights,
+        synergyItemTagsByHash: synergyItemTagsByHash,
         maxResults: kOptimizerDefaultMaxResults,
         classType: guardianClass.wireName,
         hasInventory: candidates.isNotEmpty,
@@ -442,12 +488,40 @@ class BuildsOptimizeController extends ChangeNotifier {
       ];
     }
     final plan = existingPlan ?? _planAfterArmor;
+    var rankingMode = WeaponOptimizeRankingMode.standard;
+    var synergyTagWeights = const <String, int>{};
+    var synergyItemTagsByHash = const <int, List<String>>{};
+    if (_rankBySynergy) {
+      rankingMode = WeaponOptimizeRankingMode.synergy;
+      final loaded = await _synergyHost.ensureLoaded();
+      if (!loaded) {
+        _synergyUnavailableNote = kSynergyDataUnavailableNote;
+      } else {
+        final ctx = _synergyHost.contextForBuild(
+          build: build,
+          itemHashes: inventory.map((i) => i.itemHash),
+          itemNamesByHash: {
+            for (final i in inventory)
+              if (i.name != null) i.itemHash: i.name,
+          },
+        );
+        if (ctx == null || ctx.isEmpty) {
+          _synergyUnavailableNote = kSynergyDataUnavailableNote;
+        } else {
+          synergyTagWeights = ctx.tagWeights;
+          synergyItemTagsByHash = ctx.itemTagsByHash;
+        }
+      }
+    }
     final response = runWeaponOptimizeForBuild(
       build: build,
       weaponInventory: inventory,
       hasWeaponsCsv: hasCsv,
       plan: plan,
       random: random,
+      rankingMode: rankingMode,
+      synergyTagWeights: synergyTagWeights,
+      synergyItemTagsByHash: synergyItemTagsByHash,
     );
     _weaponResponse = response;
     _weaponSelectedIndex = 0;

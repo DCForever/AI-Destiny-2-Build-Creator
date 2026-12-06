@@ -46,6 +46,17 @@ class BuildsOptimizeResultsPanel extends StatelessWidget {
               key: const Key('builds_optimize_advisory'),
               style: neonMono(color: palette.muted, fontSize: 11),
             ),
+            SwitchListTile(
+              key: const Key('builds_optimize_rank_by_synergy'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Rank by synergy'),
+              subtitle: Text(
+                controller.synergyUnavailableNote ??
+                    'Session only — default off',
+              ),
+              value: controller.rankBySynergy,
+              onChanged: controller.setRankBySynergy,
+            ),
             const SizedBox(height: 8),
             SegmentedButton<int>(
               key: const Key('builds_optimize_result_tabs'),
