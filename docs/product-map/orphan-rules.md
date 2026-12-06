@@ -9,7 +9,7 @@ That can be intentional (backend-only, not yet mapped, superseded).
 |-------|-------|----------|--------|
 | DAC | 53 | 44 | 9 |
 | DBR | 169 | 121 | 48 |
-| BR | 149 | 109 | 40 |
+| BR | 150 | 110 | 40 |
 
 ## DAC (9)
 

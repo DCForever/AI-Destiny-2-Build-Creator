@@ -80,6 +80,7 @@ export 'src/evaluators/optimizer_enumerate.dart';
 export 'src/evaluators/optimizer_prune.dart';
 export 'src/evaluators/optimizer_ranking.dart';
 export 'src/evaluators/optimizer_score.dart';
+export 'src/evaluators/optimizer_synergy.dart';
 
 // Optimizer pure pipeline + empty reasons (DART-035)
 export 'src/evaluators/optimizer_explain_empty.dart';
@@ -90,6 +91,7 @@ export 'src/evaluators/build_gap_report.dart';
 
 // Creator-loadout optimizer benchmark (pure score + synthetic pool; DBD-35)
 export 'src/benchmark/creator_benchmark.dart';
+export 'src/benchmark/creator_benchmark_partial_spec.dart';
 export 'src/benchmark/creator_benchmark_pool.dart';
 export 'src/benchmark/creator_benchmark_real_inventory.dart';
 export 'src/benchmark/creator_benchmark_types.dart';
@@ -102,6 +104,7 @@ export 'src/evaluators/dim_builders.dart';
 export 'src/evaluators/roll_target_score.dart';
 
 // Read-only Warlock community matrix (parse, exotic filter, Solipsism flag)
+export 'src/warlock_matrix/derive_armor_set_from_spec.dart';
 export 'src/warlock_matrix/filter_warlock_builds.dart';
 export 'src/warlock_matrix/parse_armor_set_proposal.dart';
 export 'src/warlock_matrix/parse_warlock_matrix.dart';
@@ -156,4 +159,5 @@ export 'src/synergy_assets/synergy_coverage.dart';
 // Pure in-memory per-build synergy profile (tags, origins, weights; no I/O)
 export 'src/synergy_profile/build_synergy_profile.dart';
 export 'src/synergy_profile/synergy_profile.dart';
+export 'src/synergy_profile/synergy_tag_index.dart';
 export 'src/synergy_profile/youtube_video_id.dart';

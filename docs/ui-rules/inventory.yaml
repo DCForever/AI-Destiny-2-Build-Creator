@@ -711,6 +711,19 @@ pages:
                 kind: field
                 title: Goals (set bonuses + seeded stats)
                 rules: []
+                children:
+                  - id: build.finish.armor-optimize.goals.rank-by-synergy
+                    kind: field
+                    title: Rank by synergy (session toggle)
+                    notes: "DBD-42: default OFF, session-only; set-first then loop stats then BuildSynergyProfile; optional keyword/subclass when ON."
+                    rules:
+                      - BR-OPT-005
+                  - id: build.finish.armor-optimize.goals.synergy-keyword
+                    kind: field
+                    title: Synergy keyword / subclass (optional)
+                    notes: Shown only when Rank by synergy is ON; drives partial-spec set derivation.
+                    rules:
+                      - BR-OPT-005
           - id: build.finish.character
             kind: field
             title: Character picker (equip)
@@ -858,6 +871,12 @@ pages:
           - DBR-BLD-005
         atlas:
           - build-signed-out
+      - id: builds.optimize.rank-by-synergy
+        kind: field
+        title: Builds Optimize — Rank by synergy
+        notes: "DBD-42: armor + weapon optimizer session toggles (default OFF)."
+        rules:
+          - BR-OPT-005
   - id: catalog
     label: Catalog
     description: |
@@ -1482,6 +1501,7 @@ pages:
           - BR-OPT-001
           - BR-OPT-002
           - BR-OPT-004
+          - BR-OPT-005
           - 026:SC-001
           - G-SET-013
           - DBR-SETB-003
@@ -2948,6 +2968,7 @@ pages:
                   - BR-OPT-001
                   - BR-OPT-002
                   - BR-OPT-004
+                  - BR-OPT-005
                   - 026:SC-001
                   - G-SET-013
                   - DBR-SETB-003
@@ -4188,6 +4209,7 @@ pages:
               - BR-OPT-001
               - BR-OPT-002
               - BR-OPT-004
+              - BR-OPT-005
               - 026:SC-001
               - G-SET-013
               - DBR-SETB-003
@@ -4355,6 +4377,7 @@ pages:
           - BR-OPT-001
           - BR-OPT-002
           - BR-OPT-004
+          - BR-OPT-005
           - 026:SC-001
           - G-SET-013
           - DBR-SETB-003

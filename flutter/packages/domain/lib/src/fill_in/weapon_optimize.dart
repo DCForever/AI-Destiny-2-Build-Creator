@@ -1,9 +1,19 @@
 import 'dart:math';
 
+import '../evaluators/optimizer_synergy.dart';
 import '../models/equipment.dart';
 import 'fill_in_inventory.dart';
 import 'fill_in_similar_weapon.dart';
 import 'fill_in_substitute.dart';
+
+/// Post-score ranking mode for [optimizeWeapons] (DBD-42 synergy toggle).
+enum WeaponOptimizeRankingMode {
+  /// Existing soft-score order (toggle OFF).
+  standard,
+
+  /// Soft score, then synergy bonus from the build profile (toggle ON).
+  synergy,
+}
 
 /// Soft-score weights (Daniel / PR #44 plan; Nov 14 2026).
 const int kWeaponOptimizeOppositeRangePoints = 40;
@@ -97,6 +107,9 @@ class WeaponOptimizeRequest {
     this.maxResults = 3,
     this.hasWeaponsCsv = true,
     this.random,
+    this.rankingMode = WeaponOptimizeRankingMode.standard,
+    this.synergyTagWeights = const <String, int>{},
+    this.synergyItemTagsByHash = const <int, List<String>>{},
   });
 
   /// Combat buckets that still need a weapon (empty / unpinned only).
@@ -130,6 +143,15 @@ class WeaponOptimizeRequest {
 
   /// Seeded RNG for substitute fallback / tie noise.
   final Random? random;
+
+  /// Synergy toggle ranking mode (default [standard] / OFF).
+  final WeaponOptimizeRankingMode rankingMode;
+
+  /// Profile tag weights when [rankingMode] is synergy; empty → fail-closed.
+  final Map<String, int> synergyTagWeights;
+
+  /// Candidate itemHash → coverage tags (host fills only when toggle ON).
+  final Map<int, List<String>> synergyItemTagsByHash;
 }
 
 /// Rank held weapons for empty Kinetic/Energy/Power slots.
@@ -171,6 +193,15 @@ WeaponOptimizeResponse optimizeWeapons(WeaponOptimizeRequest request) {
   ];
   final usedIds = Set<String>.from(request.pinnedInstanceIds);
 
+  final synergyContext =
+      request.rankingMode == WeaponOptimizeRankingMode.synergy &&
+              request.synergyTagWeights.isNotEmpty
+          ? SynergyRankingContext(
+              tagWeights: request.synergyTagWeights,
+              itemTagsByHash: request.synergyItemTagsByHash,
+            )
+          : null;
+
   final rankedPerSlot = <EquipmentSlot, List<_ScoredCandidate>>{};
   for (final slot in slots) {
     rankedPerSlot[slot] = _rankSlotCandidates(
@@ -182,6 +213,7 @@ WeaponOptimizeResponse optimizeWeapons(WeaponOptimizeRequest request) {
       keywords: keywords,
       usedIds: usedIds,
       exoticsAlreadyOnBuild: request.exoticsAlreadyOnBuild,
+      synergyContext: synergyContext,
     );
   }
 
@@ -190,6 +222,7 @@ WeaponOptimizeResponse optimizeWeapons(WeaponOptimizeRequest request) {
     rankedPerSlot: rankedPerSlot,
     maxResults: request.maxResults,
     exoticsAlreadyOnBuild: request.exoticsAlreadyOnBuild,
+    synergyContext: synergyContext,
   );
   return WeaponOptimizeResponse(
     combinations: List<WeaponOptimizeCombination>.unmodifiable(combos),
@@ -331,6 +364,7 @@ List<_ScoredCandidate> _rankSlotCandidates({
   required List<String> keywords,
   required Set<String> usedIds,
   required int exoticsAlreadyOnBuild,
+  SynergyRankingContext? synergyContext,
 }) {
   final hard = [
     for (final item in inventory)
@@ -373,6 +407,7 @@ List<_ScoredCandidate> _rankSlotCandidates({
           keywords: keywords,
           preferLegendary: preferLegendary,
         ),
+        synergyBonus: _weaponSynergyBonus(item, synergyContext),
         elementMismatch: false,
       ),
   ];
@@ -388,6 +423,7 @@ List<_ScoredCandidate> _rankSlotCandidates({
             keywords: keywords,
             preferLegendary: preferLegendary,
           ),
+          synergyBonus: _weaponSynergyBonus(item, synergyContext),
           elementMismatch: true,
         ),
       );
@@ -396,6 +432,18 @@ List<_ScoredCandidate> _rankSlotCandidates({
 
   scored.sort(_compareScored);
   return scored;
+}
+
+int _weaponSynergyBonus(
+  FillInInventoryItem item,
+  SynergyRankingContext? synergyContext,
+) {
+  if (synergyContext == null || synergyContext.isEmpty) return 0;
+  return synergyBonusForWeaponItem(
+    context: synergyContext,
+    itemHash: item.itemHash,
+    extraTags: item.perkTags,
+  );
 }
 
 int _softScore({
@@ -443,6 +491,7 @@ List<WeaponOptimizeCombination> _buildCombinations({
   required Map<EquipmentSlot, List<_ScoredCandidate>> rankedPerSlot,
   required int maxResults,
   required int exoticsAlreadyOnBuild,
+  SynergyRankingContext? synergyContext,
 }) {
   // Greedy top-N: take the best unused candidate per slot for each rank depth.
   final combos = <WeaponOptimizeCombination>[];
@@ -515,9 +564,26 @@ List<WeaponOptimizeCombination> _buildCombinations({
   combos.sort((a, b) {
     final byScore = b.score.compareTo(a.score);
     if (byScore != 0) return byScore;
+    if (synergyContext != null && synergyContext.isNotEmpty) {
+      final aBonus = _comboSynergyBonus(a, synergyContext);
+      final bBonus = _comboSynergyBonus(b, synergyContext);
+      final bySynergy = bBonus.compareTo(aBonus);
+      if (bySynergy != 0) return bySynergy;
+    }
     return _comboKey(a)!.compareTo(_comboKey(b)!);
   });
   return combos;
+}
+
+int _comboSynergyBonus(
+  WeaponOptimizeCombination combo,
+  SynergyRankingContext context,
+) {
+  var total = 0;
+  for (final pick in combo.picks) {
+    total += _weaponSynergyBonus(pick.item, context);
+  }
+  return total;
 }
 
 String? _comboKey(WeaponOptimizeCombination combo) {
@@ -561,6 +627,8 @@ bool _isWeaponCombatSlot(EquipmentSlot slot) {
 int _compareScored(_ScoredCandidate a, _ScoredCandidate b) {
   final byScore = b.score.compareTo(a.score);
   if (byScore != 0) return byScore;
+  final bySynergy = b.synergyBonus.compareTo(a.synergyBonus);
+  if (bySynergy != 0) return bySynergy;
   final byHash = a.item.itemHash.compareTo(b.item.itemHash);
   if (byHash != 0) return byHash;
   return a.item.instanceId.compareTo(b.item.instanceId);
@@ -571,9 +639,11 @@ class _ScoredCandidate {
     required this.item,
     required this.score,
     required this.elementMismatch,
+    this.synergyBonus = 0,
   });
 
   final FillInInventoryItem item;
   final int score;
+  final int synergyBonus;
   final bool elementMismatch;
 }

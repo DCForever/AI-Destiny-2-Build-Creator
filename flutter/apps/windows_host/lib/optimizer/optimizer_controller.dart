@@ -3,6 +3,7 @@ import 'package:destiny2_db/destiny2_db.dart' hide Build, SetItem, Synergy, Syne
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:flutter/foundation.dart';
 
+import '../synergy/synergy_ranking_host.dart';
 import 'optimizer_candidate_map.dart';
 import 'optimizer_format.dart';
 
@@ -42,16 +43,20 @@ class OptimizerController extends ChangeNotifier {
     required this.resolveUserId,
     this.optimizeRunner,
     this.listInventory,
+    SynergyRankingHost? synergyRankingHost,
     List<CandidatePiece>? initialCandidates,
     bool? initialHasInventory,
   })  : _injectedCandidates = initialCandidates,
-        _injectedHasInventory = initialHasInventory;
+        _injectedHasInventory = initialHasInventory,
+        _synergyHost = synergyRankingHost ?? SynergyRankingHost();
 
   final AppDatabase db;
   final Future<int> Function() resolveUserId;
 
   /// Defaults to [optimizeArmorInIsolate].
   final OptimizeRunner? optimizeRunner;
+
+  final SynergyRankingHost _synergyHost;
 
   /// Optional inventory loader for default candidate board.
   final Future<List<InventoryItemRecord>> Function(int userId)? listInventory;
@@ -66,6 +71,14 @@ class OptimizerController extends ChangeNotifier {
   String _lockedExoticText = '';
   bool _preferReuse = false;
   bool _requireThresholds = false;
+  /// Session-only Rank by synergy toggle (DBD-42). Default OFF; not persisted.
+  bool _rankBySynergy = false;
+  String? _synergyUnavailableNote;
+  /// Optional keyword/verb for partial-spec set derivation (session-only).
+  String _synergyKeyword = '';
+  /// Optional subclass key for partial-spec set derivation (session-only).
+  String _synergySubclass = '';
+  String? _synergySetReason;
   List<SetBonusCoverageGoal> _setBonusGoals = const [];
   List<ArmorStatName> _statPriorities = const [];
   final Map<ArmorStatName, String> _thresholdFields = {
@@ -86,6 +99,11 @@ class OptimizerController extends ChangeNotifier {
   String get lockedExoticText => _lockedExoticText;
   bool get preferReuse => _preferReuse;
   bool get requireThresholds => _requireThresholds;
+  bool get rankBySynergy => _rankBySynergy;
+  String? get synergyUnavailableNote => _synergyUnavailableNote;
+  String get synergyKeyword => _synergyKeyword;
+  String get synergySubclass => _synergySubclass;
+  String? get synergySetReason => _synergySetReason;
   List<SetBonusCoverageGoal> get setBonusGoals =>
       List<SetBonusCoverageGoal>.unmodifiable(_setBonusGoals);
   Map<ArmorStatName, String> get thresholdFields =>
@@ -171,6 +189,31 @@ class OptimizerController extends ChangeNotifier {
   void setRequireThresholds(bool value) {
     if (_requireThresholds == value) return;
     _requireThresholds = value;
+    notifyListeners();
+  }
+
+  /// Session-only Rank by synergy (default OFF). Does not persist.
+  void setRankBySynergy(bool value) {
+    if (_rankBySynergy == value) return;
+    _rankBySynergy = value;
+    if (!_rankBySynergy) {
+      _synergyUnavailableNote = null;
+      _synergySetReason = null;
+    }
+    notifyListeners();
+  }
+
+  /// Session-only keyword/verb for set derivation when Rank by synergy is ON.
+  void setSynergyKeyword(String value) {
+    if (_synergyKeyword == value) return;
+    _synergyKeyword = value;
+    notifyListeners();
+  }
+
+  /// Session-only subclass key (`strand`, `solar`, …) for set derivation.
+  void setSynergySubclass(String value) {
+    if (_synergySubclass == value) return;
+    _synergySubclass = value;
     notifyListeners();
   }
 
@@ -271,8 +314,107 @@ class OptimizerController extends ChangeNotifier {
       statThresholds: thresholds.isEmpty ? null : thresholds,
       requireThresholds: _requireThresholds && thresholds.isNotEmpty,
       preferReuse: _preferReuse,
+      rankingMode: _rankBySynergy
+          ? ArmorOptimizeRankingMode.synergy
+          : ArmorOptimizeRankingMode.standard,
       maxResults: _maxResults,
       hasInventory: hasInventory,
+    );
+  }
+
+  Future<ArmorOptimizeRequest?> _buildRequestWithSynergy(
+    List<CandidatePiece> candidates,
+    bool hasInventory,
+  ) async {
+    final base = _buildRequest(candidates, hasInventory);
+    if (base == null) return null;
+    if (!_rankBySynergy) {
+      _synergyUnavailableNote = null;
+      return base;
+    }
+    final loaded = await _synergyHost.ensureLoaded();
+    if (!loaded) {
+      _synergyUnavailableNote = kSynergyDataUnavailableNote;
+      return base; // fail-closed: synergy mode with empty weights
+    }
+    final ctx = _synergyHost.contextForKitFields(
+      exoticArmorName: _lockedExoticText.trim().isEmpty
+          ? null
+          : _lockedExoticText.trim(),
+      itemHashes: candidates.map((c) => c.itemHash),
+      itemNamesByHash: {
+        for (final c in candidates)
+          if (c.itemName != null) c.itemHash: c.itemName,
+      },
+    );
+    if (ctx == null || ctx.isEmpty) {
+      _synergyUnavailableNote = kSynergyDataUnavailableNote;
+      return base;
+    }
+    _synergyUnavailableNote = null;
+
+    var preferred = const <SetBonusCoverageGoal>[];
+    var preferredAlt = const <SetBonusCoverageGoal>[];
+    _synergySetReason = null;
+    if (_setBonusGoals.isNotEmpty) {
+      preferred = List<SetBonusCoverageGoal>.from(_setBonusGoals);
+      _synergySetReason = 'Using current set goals';
+    } else {
+      var exotic = _lockedExoticText.trim();
+      final lockedHash = int.tryParse(exotic);
+      if (lockedHash != null) {
+        for (final c in candidates) {
+          if (c.itemHash == lockedHash &&
+              c.itemName != null &&
+              c.itemName!.trim().isNotEmpty) {
+            exotic = c.itemName!.trim();
+            break;
+          }
+        }
+      }
+      final subclass = _synergySubclass.trim();
+      final keyword = _synergyKeyword.trim();
+      if (exotic.isNotEmpty && subclass.isNotEmpty && keyword.isNotEmpty) {
+        final derived = _synergyHost.deriveSetTarget(
+          exoticName: exotic,
+          subclassKey: subclass,
+          keyword: keyword,
+        );
+        preferred = [
+          for (final p in derived.primaryGoals)
+            SetBonusCoverageGoal(
+              setBonusKey: p.familyName,
+              minPieces: p.pieces,
+            ),
+        ];
+        preferredAlt = [
+          for (final p in derived.altGoals)
+            SetBonusCoverageGoal(
+              setBonusKey: p.familyName,
+              minPieces: p.pieces,
+            ),
+        ];
+        _synergySetReason = derived.reason;
+      }
+    }
+
+    return ArmorOptimizeRequest(
+      candidates: base.candidates,
+      constraints: base.constraints,
+      statPriorities: base.statPriorities,
+      statThresholds: base.statThresholds,
+      requireThresholds: base.requireThresholds,
+      preferReuse: base.preferReuse,
+      rankingMode: ArmorOptimizeRankingMode.synergy,
+      synergyTagWeights: ctx.tagWeights,
+      synergyItemTagsByHash: ctx.itemTagsByHash,
+      synergyPreferredSetGoals: preferred,
+      synergyPreferredAltSetGoals: preferredAlt,
+      synergySetReason: _synergySetReason,
+      maxResults: base.maxResults,
+      maxCombinations: base.maxCombinations,
+      classType: base.classType,
+      hasInventory: base.hasInventory,
     );
   }
 
@@ -304,7 +446,8 @@ class OptimizerController extends ChangeNotifier {
     try {
       final userId = await resolveUserId();
       final board = await _resolveCandidates(userId);
-      final request = _buildRequest(board.candidates, board.hasInventory);
+      final request =
+          await _buildRequestWithSynergy(board.candidates, board.hasInventory);
       if (request == null) {
         _running = false;
         _status = null;
@@ -328,8 +471,11 @@ class OptimizerController extends ChangeNotifier {
       } else {
         final n = response.combinations.length;
         final trunc = response.truncated ? ' (truncated)' : '';
+        final synergyNote = _synergyUnavailableNote == null
+            ? ''
+            : ' ($_synergyUnavailableNote)';
         _status =
-            'Found $n kit${n == 1 ? '' : 's'}$trunc. Confirm a kit to apply — nothing written yet.';
+            'Found $n kit${n == 1 ? '' : 's'}$trunc$synergyNote. Confirm a kit to apply — nothing written yet.';
       }
       notifyListeners();
     } catch (e) {

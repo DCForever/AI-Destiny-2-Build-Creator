@@ -9,6 +9,7 @@ class WarlockMatrixBuild {
     this.creator,
     this.dimLink,
     this.armorSetProposal,
+    this.armorSetReason,
     this.loop,
     this.does,
     this.note,
@@ -33,6 +34,9 @@ class WarlockMatrixBuild {
 
   /// Mario's free-text armor set proposal (`armor_set_proposal`), when present.
   final String? armorSetProposal;
+
+  /// Mario's free-text reason (`armor_set_reason`), when present.
+  final String? armorSetReason;
 
   /// Mario's gameplay loop text (`loop`), when present.
   final String? loop;

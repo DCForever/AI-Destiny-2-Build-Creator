@@ -146,7 +146,7 @@ class CreatorBenchmarkReport {
   final List<CreatorBenchmarkBuildScore> worst;
   final List<CreatorBenchmarkBuildScore> bugs;
 
-  /// Synergy mode mean (currently equals standard until PR C).
+  /// Synergy mode mean graded score (toggle ON column from off-vs-on pass).
   final double? synergyMeanScore;
 
   Map<String, Object?> toJson() => {

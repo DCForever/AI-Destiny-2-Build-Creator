@@ -25,7 +25,7 @@ String creatorBenchmarkReportMarkdown(CreatorBenchmarkReport report) {
   buf.writeln('- Ranking mode: `${report.rankingMode.name}`');
   if (report.synergyMeanScore != null) {
     buf.writeln(
-      '- Synergy mode mean (PR C seam; currently = standard): '
+      '- Synergy mode mean (toggle ON column): '
       '${report.synergyMeanScore!.toStringAsFixed(4)}',
     );
   }

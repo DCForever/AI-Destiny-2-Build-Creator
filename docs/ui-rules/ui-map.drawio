@@ -235,7 +235,7 @@ test cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor
     </mxGraphModel>
   </diagram>
   <diagram id="build" name="Build">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="19953" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="20721" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -1702,17 +1702,61 @@ library." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#2
         <mxCell id="505" value="Top-3 compare" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="15884" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="506" value="Find kits" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="15948" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="507" value="Goals (set bonuses + seeded stats)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="16012" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="508" value="Character picker (equip)
-📷 build-edit-finish" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="16076" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="509" value="DBR-BLD-004 — DBR-BLD-004 Builds are
-**class-bound** (Titan / Hunter / Warlock).
-Character is chosen at equip time." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16076" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="508" value="Rank by synergy (session toggle)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="160" y="16076" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="509" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
+Optimize MAY expose a session-only **Rank by
+synergy** toggle (default **OFF**, not
+persisted unless an existing settings store
+can hold it with no migration). When OFF,
+synergy assets are not parsed and ranking is
+exactly the current stat/soft-score order.
+When ON for armor, ranking is **set-first**:
+prefer kits that complete a derived or
+proposed armor set target (primary or alt),
+then loop-fit stat priorities, then
+[BuildSynergyProfile](../flutter/packages/domain/lib/src/synergy_profile/synergy_profile.dart)
+tag weights; set targets may be derived from a
+partial spec (exotic + subclass + keyword) via
+Mario matrix / creator corpus without
+requiring a pre-stored `armor_set_proposal`.
+Empty/unavailable assets or no set target fail
+closed to the OFF order with a small note.
+Optional keyword/subclass fields appear only
+while the toggle is ON. Ran…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="16076" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="510" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="508" target="509"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="511" value="DBR-EQP-005 — DBR-EQP-005 At equip, user
+        <mxCell id="511" value="Synergy keyword / subclass (optional)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="160" y="16332" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="512" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
+Optimize MAY expose a session-only **Rank by
+synergy** toggle (default **OFF**, not
+persisted unless an existing settings store
+can hold it with no migration). When OFF,
+synergy assets are not parsed and ranking is
+exactly the current stat/soft-score order.
+When ON for armor, ranking is **set-first**:
+prefer kits that complete a derived or
+proposed armor set target (primary or alt),
+then loop-fit stat priorities, then
+[BuildSynergyProfile](../flutter/packages/domain/lib/src/synergy_profile/synergy_profile.dart)
+tag weights; set targets may be derived from a
+partial spec (exotic + subclass + keyword) via
+Mario matrix / creator corpus without
+requiring a pre-stored `armor_set_proposal`.
+Empty/unavailable assets or no set target fail
+closed to the OFF order with a small note.
+Optional keyword/subclass fields appear only
+while the toggle is ON. Ran…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="16332" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="513" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="511" target="512"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="514" value="Character picker (equip)
+📷 build-edit-finish" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="16588" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="515" value="DBR-BLD-004 — DBR-BLD-004 Builds are
+**class-bound** (Titan / Hunter / Warlock).
+Character is chosen at equip time." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16588" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="516" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="514" target="515"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="517" value="DBR-EQP-005 — DBR-EQP-005 At equip, user
 **always chooses** the target character among
-class-matching characters." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16131" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="512" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="508" target="511"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="513" value="DAC-P1-007 — Equip in-game (Bungie API)
+class-matching characters." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16643" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="518" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="514" target="517"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="519" value="DAC-P1-007 — Equip in-game (Bungie API)
 **Given** an equip-ready default variant
 (owned instance pins on all applied slots)
 **When** the user equips **Then** inventory
@@ -1726,33 +1770,33 @@ non-exotic replacement there), and the loadout
 applied via Bungie API **And** failures are
 reported as best-effort partial apply with
 truthful move/equip outcome rows; retry is the
-recovery path" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16186" width="300" height="179" as="geometry"/></mxCell>
-        <mxCell id="514" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="508" target="513"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="515" value="DIM export / share
-📷 build-edit-finish" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="16401" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="516" value="DAC-P1-008 — DIM export **Given** the same
+recovery path" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16698" width="300" height="179" as="geometry"/></mxCell>
+        <mxCell id="520" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="514" target="519"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="521" value="DIM export / share
+📷 build-edit-finish" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="16913" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="522" value="DAC-P1-008 — DIM export **Given** the same
 equip-ready variant **When** the user exports
 to DIM **Then** a full variant loadout is
 produced (subclass kit, gear, mods, fashion,
 artifact) **And** wishlist-only / unpinned
-variants cannot export" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16401" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="517" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="515" target="516"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="518" value="DBR-EQP-002 — DBR-EQP-002 **DIM export** of a
+variants cannot export" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16913" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="523" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="521" target="522"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="524" value="DBR-EQP-002 — DBR-EQP-002 **DIM export** of a
 full variant loadout is also a core
-capability." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16489" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="519" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="515" target="518"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="520" value="DBR-EQP-003 — DBR-EQP-003 Both equip and DIM
+capability." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17001" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="525" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="521" target="524"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="526" value="DBR-EQP-003 — DBR-EQP-003 Both equip and DIM
 export require **owned, instance-pinned**
 slots for everything being applied;
-wishlist-only variants are blocked." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16544" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="521" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="515" target="520"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="522" value="DBR-EQP-004 — DBR-EQP-004 DIM export includes:
+wishlist-only variants are blocked." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17056" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="527" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="521" target="526"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="528" value="DBR-EQP-004 — DBR-EQP-004 DIM export includes:
 subclass kit, weapons/armor, mods, fashion,
-artifact config." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16610" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="523" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="515" target="522"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="524" value="Equip in-game
-📷 build-edit-finish" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="16693" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="525" value="DAC-P1-007 — Equip in-game (Bungie API)
+artifact config." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17122" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="529" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="521" target="528"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="530" value="Equip in-game
+📷 build-edit-finish" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="17205" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="531" value="DAC-P1-007 — Equip in-game (Bungie API)
 **Given** an equip-ready default variant
 (owned instance pins on all applied slots)
 **When** the user equips **Then** inventory
@@ -1766,21 +1810,21 @@ non-exotic replacement there), and the loadout
 applied via Bungie API **And** failures are
 reported as best-effort partial apply with
 truthful move/equip outcome rows; retry is the
-recovery path" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16693" width="300" height="179" as="geometry"/></mxCell>
-        <mxCell id="526" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="524" target="525"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="527" value="DBR-EQP-001 — DBR-EQP-001 In-game equip via
-**direct Bungie API** is a core capability." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16880" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="528" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="524" target="527"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="529" value="DBR-EQP-003 — DBR-EQP-003 Both equip and DIM
+recovery path" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17205" width="300" height="179" as="geometry"/></mxCell>
+        <mxCell id="532" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="530" target="531"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="533" value="DBR-EQP-001 — DBR-EQP-001 In-game equip via
+**direct Bungie API** is a core capability." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17392" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="534" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="530" target="533"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="535" value="DBR-EQP-003 — DBR-EQP-003 Both equip and DIM
 export require **owned, instance-pinned**
 slots for everything being applied;
-wishlist-only variants are blocked." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16924" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="530" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="524" target="529"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="531" value="DBR-EQP-005 — DBR-EQP-005 At equip, user
+wishlist-only variants are blocked." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17436" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="536" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="530" target="535"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="537" value="DBR-EQP-005 — DBR-EQP-005 At equip, user
 **always chooses** the target character among
-class-matching characters." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="16990" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="532" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="524" target="531"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="533" value="DBR-EQP-006 — DBR-EQP-006 Equip **transfers**
+class-matching characters." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17502" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="538" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="530" target="537"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="539" value="DBR-EQP-006 — DBR-EQP-006 Equip **transfers**
 required items from vault/other characters,
 then equips. When a needed item is **equipped
 on another character**, Apply first equips a
@@ -1796,217 +1840,239 @@ every move and every equip (including
 replacements on other characters); no rollback
 when a later step fails. Allowed writes stay
 TransferItem / EquipItem / EquipItems /
-InsertSocketPlugFree only." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17045" width="300" height="201" as="geometry"/></mxCell>
-        <mxCell id="534" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="524" target="533"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="535" value="DBR-EQP-007 — DBR-EQP-007 Inventory is
+InsertSocketPlugFree only." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17557" width="300" height="201" as="geometry"/></mxCell>
+        <mxCell id="540" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="530" target="539"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="541" value="DBR-EQP-007 — DBR-EQP-007 Inventory is
 **refreshed on equip**, subject to Bungie rate
 limits (~**once per minute**); reuse a
-fresh-enough sync within that window." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="666" y="16693" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="536" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="524" target="535"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="537" value="DBR-EQP-008 — DBR-EQP-008 Equip is
+fresh-enough sync within that window." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="666" y="17205" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="542" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="530" target="541"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="543" value="DBR-EQP-008 — DBR-EQP-008 Equip is
 **best-effort partial**: apply what succeeded,
 report failures, leave character as-is;
 **retry** until it works. No hard rollback
-requirement." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="666" y="16759" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="538" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="524" target="537"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="539" value="DAC-VAR-001 — Non-default gaps **Given** a
+requirement." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="666" y="17271" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="544" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="530" target="543"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="545" value="DAC-VAR-001 — Non-default gaps **Given** a
 non-default variant with some empty combat
 slots **When** the user confirms
 equip-with-gaps **Then** specified slots apply
-and empty slots leave character gear unchanged" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="666" y="16836" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="540" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="524" target="539"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="541" value="Equip/export blocked until pins
-📷 build-edit-finish" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="17041" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="542" value="DAC-P1-005 — Wishlist vs equip-ready **Given**
+and empty slots leave character gear unchanged" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="666" y="17348" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="546" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="530" target="545"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="547" value="Equip/export blocked until pins
+📷 build-edit-finish" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="17553" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="548" value="DAC-P1-005 — Wishlist vs equip-ready **Given**
 a variant with a desired roll the user does
 not own **When** they save **Then** the
 variant saves with desired roll data (item +
 plugs) marked unowned **And** in-game equip
 and DIM export for that variant are blocked
 until every applied slot has a pinned owned
-instance" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17041" width="300" height="102" as="geometry"/></mxCell>
-        <mxCell id="543" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="541" target="542"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="544" value="DBR-EQP-003 — DBR-EQP-003 Both equip and DIM
+instance" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17553" width="300" height="102" as="geometry"/></mxCell>
+        <mxCell id="549" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="547" target="548"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="550" value="DBR-EQP-003 — DBR-EQP-003 Both equip and DIM
 export require **owned, instance-pinned**
 slots for everything being applied;
-wishlist-only variants are blocked." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17151" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="545" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="541" target="544"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="546" value="DBR-ROLL-004 — DBR-ROLL-004 **Equip** requires
+wishlist-only variants are blocked." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17663" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="551" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="547" target="550"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="552" value="DBR-ROLL-004 — DBR-ROLL-004 **Equip** requires
 a **pinned owned instance** for **every
-equipment slot being applied**." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17217" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="547" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="541" target="546"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="548" value="DBR-ROLL-005 — DBR-ROLL-005 Variants may be
+equipment slot being applied**." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17729" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="553" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="547" target="552"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="554" value="DBR-ROLL-005 — DBR-ROLL-005 Variants may be
 **saved** without instance pins (wishlist OK).
 Equip/export is blocked until pins exist for
-applied slots." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17272" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="549" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="541" target="548"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="550" value="Gap list / missing reasons
-📷 build-edit-finish" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="17366" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="551" value="DBR-CMPL-001 — DBR-CMPL-001 **Default
+applied slots." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17784" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="555" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="547" target="554"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="556" value="Gap list / missing reasons
+📷 build-edit-finish" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="17878" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="557" value="DBR-CMPL-001 — DBR-CMPL-001 **Default
 variant** must be a **full combat loadout**:
 legal subclass kit (DBR-SUB-006–007), all
 three weapon slots, all five armor slots, Mod
 Set path for combat mods, and artifact
 selected with **filled config**
-(DBR-ART-003a)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17366" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="552" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="550" target="551"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="553" value="DBR-CMPL-002 — DBR-CMPL-002 **Non-default
+(DBR-ART-003a)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17878" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="558" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="556" target="557"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="559" value="DBR-CMPL-002 — DBR-CMPL-002 **Non-default
 variants** may leave some combat slots
 **empty** and need not pass gates 1–2 for save
-(soft guidance only for coverage)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17465" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="554" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="550" target="553"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="555" value="BR-SAVE-001 — BR-SAVE-001 **Superseded by**
+(soft guidance only for coverage)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17977" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="560" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="556" target="559"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="561" value="BR-SAVE-001 — BR-SAVE-001 **Superseded by**
 [DBR-CMPL-001](./domain-business-rules.md):
 default variant must be a **full combat
-loadout**, not merely ≥1 slot." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17531" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="556" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="550" target="555"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="557" value="BR-SAVE-002 — BR-SAVE-002 **Superseded in part
+loadout**, not merely ≥1 slot." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="18043" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="562" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="556" target="561"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="563" value="BR-SAVE-002 — BR-SAVE-002 **Superseded in part
 by**
 [DBR-CMPL-002](./domain-business-rules.md):
 non-default variants may have empty slots;
 default must be complete. Wishlist/unowned
 desired rolls may save; equip gated separately
-([DBR-ROLL-005](./domain-business-rules.md))." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="17597" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="558" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="550" target="557"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="559" value="Capture sets from build" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="17724" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="560" value="One-tap Create set" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="17788" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="561" value="First empty slot fill loop" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="17852" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="562" value="Build library
+([DBR-ROLL-005](./domain-business-rules.md))." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="18109" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="564" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="556" target="563"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="565" value="Capture sets from build" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="18236" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="566" value="One-tap Create set" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="18300" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="567" value="First empty slot fill loop" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="18364" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="568" value="Build library
 [signed-in]
 /build
-📷 build-library" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="17916" width="220" height="68" as="geometry"/></mxCell>
-        <mxCell id="563" value="DBR-BLD-001 — DBR-BLD-001 A **Build** is both
+📷 build-library" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="18428" width="220" height="68" as="geometry"/></mxCell>
+        <mxCell id="569" value="DBR-BLD-001 — DBR-BLD-001 A **Build** is both
 a **fully equippable loadout** and a **stable
-identity** with **variants**." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="17916" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="564" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="562" target="563"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="565" value="DBR-BLD-005 — DBR-BLD-005 Builds are
+identity** with **variants**." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18428" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="570" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="568" target="569"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="571" value="DBR-BLD-005 — DBR-BLD-005 Builds are
 **private** per user. Shareable read-only
 links are planned, not required for the first
-equippable composer slice." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="17971" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="566" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="562" target="565"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="567" value="BR-BLD-001 — BR-BLD-001 Build contains one
+equippable composer slice." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18483" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="572" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="568" target="571"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="573" value="BR-BLD-001 — BR-BLD-001 Build contains one
 default variant and optional additional
-variants." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18037" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="568" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="562" target="567"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="569" value="BR-TAG-006 — BR-TAG-006 Builds use the **same
-concept tag vocabulary** as Sets." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18092" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="570" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="562" target="569"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="571" value="BR-TAG-008 — BR-TAG-008 Tag filter is
+variants." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18549" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="574" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="568" target="573"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="575" value="BR-TAG-006 — BR-TAG-006 Builds use the **same
+concept tag vocabulary** as Sets." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18604" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="576" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="568" target="575"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="577" value="BR-TAG-008 — BR-TAG-008 Tag filter is
 available in **SetAttachPicker**, **Sets
 list**, and **Builds list**; empty state when
-no matches." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18136" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="572" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="562" target="571"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="573" value="BR-VAR-004 — BR-VAR-004 Filter builds by
-exotic armor, exotic weapon, and concept tags." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18202" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="574" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="562" target="573"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="575" value="DAC-NME-002 — Tag filter without identity
+no matches." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18648" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="578" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="568" target="577"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="579" value="BR-VAR-004 — BR-VAR-004 Filter builds by
+exotic armor, exotic weapon, and concept tags." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18714" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="580" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="568" target="579"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="581" value="DAC-NME-002 — Tag filter without identity
 **Given** builds tagged PVE or Dungeon without
 matching synergies **When** the user filters
 by those tags **Then** matching builds appear
 **And** changing tags does not trigger
-identity confirm/fork" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18246" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="576" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="562" target="575"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="577" value="001:SC-002 — 001-build-sets-synergies SC-002
+identity confirm/fork" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18758" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="582" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="568" target="581"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="583" value="001:SC-002 — 001-build-sets-synergies SC-002
 Sets or synergies can be located using search
-or concept tag filters in under 5 seconds." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18334" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="578" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="562" target="577"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="579" value="Build list" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="18417" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="580" value="Filter by exotic armor / weapon" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="18481" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="581" value="BR-VAR-004 — BR-VAR-004 Filter builds by
-exotic armor, exotic weapon, and concept tags." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="18481" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="582" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="580" target="581"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="583" value="Concept tag filter (AND)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="18553" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="584" value="BR-TAG-007 — BR-TAG-007 Multi-tag filter uses
+or concept tag filters in under 5 seconds." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="18846" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="584" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="568" target="583"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="585" value="Build list" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="18929" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="586" value="Filter by exotic armor / weapon" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="18993" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="587" value="BR-VAR-004 — BR-VAR-004 Filter builds by
+exotic armor, exotic weapon, and concept tags." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="18993" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="588" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="586" target="587"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="589" value="Concept tag filter (AND)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="19065" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="590" value="BR-TAG-007 — BR-TAG-007 Multi-tag filter uses
 **AND semantics**: `Solar` + `Melee` returns
-only entities with **both** tags." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="18553" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="585" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="583" target="584"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="586" value="BR-TAG-008 — BR-TAG-008 Tag filter is
+only entities with **both** tags." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19065" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="591" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="589" target="590"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="592" value="BR-TAG-008 — BR-TAG-008 Tag filter is
 available in **SetAttachPicker**, **Sets
 list**, and **Builds list**; empty state when
-no matches." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="18608" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="587" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="583" target="586"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="588" value="BR-TAG-009 — BR-TAG-009 UI notation like
+no matches." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19120" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="593" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="589" target="592"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="594" value="BR-TAG-009 — BR-TAG-009 UI notation like
 `Solar · Melee` is a **filter shorthand** for
-two tags — not a single compound tag." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="18674" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="589" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="583" target="588"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="590" value="DAC-NME-002 — Tag filter without identity
+two tags — not a single compound tag." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19186" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="595" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="589" target="594"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="596" value="DAC-NME-002 — Tag filter without identity
 **Given** builds tagged PVE or Dungeon without
 matching synergies **When** the user filters
 by those tags **Then** matching builds appear
 **And** changing tags does not trigger
-identity confirm/fork" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="18729" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="591" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="583" target="590"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="592" value="DBR-ID-002 — DBR-ID-002 **Concept tags are not
+identity confirm/fork" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19241" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="597" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="589" target="596"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="598" value="DBR-ID-002 — DBR-ID-002 **Concept tags are not
 identity**. Tags are optional filter metadata
 (e.g. PVE, Dungeon) when no synergy covers
 that context. Changing tags does not fork
-identity." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="18817" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="593" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="583" target="592"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="594" value="Build row (name, class, identity hints)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="120" y="18922" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="595" value="DAC-NME-001 — Default and unique names
+identity." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19329" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="599" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="589" target="598"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="600" value="Build row (name, class, identity hints)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="120" y="19434" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="601" value="DAC-NME-001 — Default and unique names
 **Given** a new build **When** saved without a
 custom name **Then** a default name is derived
 from Class, Element, Super, Exotic Armor,
 Exotic Weapon, Synergies (omitting missing
 segments) **And** manual renames are unique
-per class" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="18922" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="596" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="594" target="595"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="597" value="DBR-NAME-001 — DBR-NAME-001 Default Build name
+per class" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19434" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="602" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="600" target="601"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="603" value="DBR-NAME-001 — DBR-NAME-001 Default Build name
 is derived from: **Class, Element, Super,
-Exotic Armor, Exotic Weapon, Synergies**." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19021" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="598" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="594" target="597"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="599" value="Search builds by name" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="19104" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="600" value="New Build action" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="19168" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="601" value="Selected build summary
+Exotic Armor, Exotic Weapon, Synergies**." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19533" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="604" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="600" target="603"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="605" value="Search builds by name" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="19616" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="606" value="New Build action" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="19680" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="607" value="Selected build summary
 [signed-in]
 /build
-📷 build-library-selected" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0f3460;fontColor=#e8e8e8;strokeColor=#533483;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="19232" width="220" height="68" as="geometry"/></mxCell>
-        <mxCell id="602" value="DBR-BLD-001 — DBR-BLD-001 A **Build** is both
+📷 build-library-selected" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0f3460;fontColor=#e8e8e8;strokeColor=#533483;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="19744" width="220" height="68" as="geometry"/></mxCell>
+        <mxCell id="608" value="DBR-BLD-001 — DBR-BLD-001 A **Build** is both
 a **fully equippable loadout** and a **stable
-identity** with **variants**." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="19232" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="603" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="601" target="602"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="604" value="DBR-BLD-003 — DBR-BLD-003 Exactly one
-**default variant** per build." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="19287" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="605" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="601" target="604"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="606" value="BR-BLD-006 — BR-BLD-006 Exactly one default
-variant per build." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="19331" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="607" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="601" target="606"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="608" value="Edit build (open composer)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="19403" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="609" value="Variant cards / switcher" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="120" y="19467" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="610" value="DBR-BLD-002 — DBR-BLD-002 Variants may swap
+identity** with **variants**." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="19744" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="609" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="607" target="608"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="610" value="DBR-BLD-003 — DBR-BLD-003 Exactly one
+**default variant** per build." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="19799" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="611" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="607" target="610"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="612" value="BR-BLD-006 — BR-BLD-006 Exactly one default
+variant per build." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="19843" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="613" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="607" target="612"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="614" value="Edit build (open composer)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="19915" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="615" value="Variant cards / switcher" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="120" y="19979" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="616" value="DBR-BLD-002 — DBR-BLD-002 Variants may swap
 weapons and/or armor (and other variant
 fields) while preserving identity — e.g.
 several kits that all create Ionic Traces and
-Jolt." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19467" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="611" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="609" target="610"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="612" value="DBR-BLD-003 — DBR-BLD-003 Exactly one
-**default variant** per build." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19544" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="613" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="609" target="612"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="614" value="BR-VAR-001 — BR-VAR-001 Multiple variants per
-build with different sets and exotic weapons." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19588" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="615" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="609" target="614"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="616" value="BR-VAR-003 — BR-VAR-003 Compare view
+Jolt." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19979" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="617" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="615" target="616"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="618" value="DBR-BLD-003 — DBR-BLD-003 Exactly one
+**default variant** per build." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="20056" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="619" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="615" target="618"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="620" value="BR-VAR-001 — BR-VAR-001 Multiple variants per
+build with different sets and exotic weapons." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="20100" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="621" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="615" target="620"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="622" value="BR-VAR-003 — BR-VAR-003 Compare view
 highlights set/weapon/notes differences; shows
-shared fields as common." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="19632" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="617" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="609" target="616"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="618" value="Build — signed-out gate
+shared fields as common." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="20144" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="623" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="615" target="622"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="624" value="Build — signed-out gate
 [signed-out]
 /build
-📷 build-signed-out" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="19715" width="220" height="68" as="geometry"/></mxCell>
-        <mxCell id="619" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
-Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="19715" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="620" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="618" target="619"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="621" value="DBR-BLD-005 — DBR-BLD-005 Builds are
+📷 build-signed-out" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="20227" width="220" height="68" as="geometry"/></mxCell>
+        <mxCell id="625" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
+Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="20227" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="626" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="624" target="625"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="627" value="DBR-BLD-005 — DBR-BLD-005 Builds are
 **private** per user. Shareable read-only
 links are planned, not required for the first
-equippable composer slice." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="19759" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="622" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="618" target="621"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="623" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="600" target="17"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="624" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="608" target="278"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="625" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="19873" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="626" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="19873" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="627" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="19873" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="628" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="19873" width="140" height="32" as="geometry"/></mxCell>
+equippable composer slice." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="20271" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="628" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="624" target="627"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="629" value="Builds Optimize — Rank by synergy" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="40" y="20365" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="630" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
+Optimize MAY expose a session-only **Rank by
+synergy** toggle (default **OFF**, not
+persisted unless an existing settings store
+can hold it with no migration). When OFF,
+synergy assets are not parsed and ranking is
+exactly the current stat/soft-score order.
+When ON for armor, ranking is **set-first**:
+prefer kits that complete a derived or
+proposed armor set target (primary or alt),
+then loop-fit stat priorities, then
+[BuildSynergyProfile](../flutter/packages/domain/lib/src/synergy_profile/synergy_profile.dart)
+tag weights; set targets may be derived from a
+partial spec (exotic + subclass + keyword) via
+Mario matrix / creator corpus without
+requiring a pre-stored `armor_set_proposal`.
+Empty/unavailable assets or no set target fail
+closed to the OFF order with a small note.
+Optional keyword/subclass fields appear only
+while the toggle is ON. Ran…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="20365" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="631" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="629" target="630"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="632" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="606" target="17"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="633" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="614" target="278"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="634" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="20641" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="635" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="20641" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="636" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="20641" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="637" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="20641" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -3323,7 +3389,7 @@ addendum" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#3
     </mxGraphModel>
   </diagram>
   <diagram id="sets" name="Sets">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="6686" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="6726" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -3959,56 +4025,77 @@ also checks. **Suggest-then-confirm** — never
 silent auto-apply. Manual refresh remains
 available." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6229" width="300" height="91" as="geometry"/></mxCell>
         <mxCell id="213" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="207" target="212"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="214" value="026:SC-001 — 026-armor-set-optimizer SC-001
+        <mxCell id="214" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
+Optimize MAY expose a session-only **Rank by
+synergy** toggle (default **OFF**, not
+persisted unless an existing settings store
+can hold it with no migration). When OFF,
+synergy assets are not parsed and ranking is
+exactly the current stat/soft-score order.
+When ON for armor, ranking is **set-first**:
+prefer kits that complete a derived or
+proposed armor set target (primary or alt),
+then loop-fit stat priorities, then
+[BuildSynergyProfile](../flutter/packages/domain/lib/src/synergy_profile/synergy_profile.dart)
+tag weights; set targets may be derived from a
+partial spec (exotic + subclass + keyword) via
+Mario matrix / creator corpus without
+requiring a pre-stored `armor_set_proposal`.
+Empty/unavailable assets or no set target fail
+closed to the OFF order with a small note.
+Optional keyword/subclass fields appear only
+while the toggle is ON. Ran…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6328" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="215" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="207" target="214"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="216" value="026:SC-001 — 026-armor-set-optimizer SC-001
 From a Build with a filled armor loadout, a
 user can create and attach an Armor Set in one
 flow in under 1 minute (excluding inventory
-sync time)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6328" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="215" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="207" target="214"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="216" value="G-SET-013
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="320" y="6405" width="300" height="36" as="geometry"/></mxCell>
+sync time)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="5976" width="300" height="69" as="geometry"/></mxCell>
         <mxCell id="217" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="207" target="216"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="218" value="DBR-SETB-003 — DBR-SETB-003 An **Armor Set**
+        <mxCell id="218" value="G-SET-013
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="636" y="6053" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="219" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="207" target="218"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="220" value="DBR-SETB-003 — DBR-SETB-003 An **Armor Set**
 may declare **zero or a legal multi-goal
 set-bonus constraint combo** (G-SET-013):
 **none · 1×2pc · 2×2pc (different families) ·
 1×4pc** (a 4pc goal includes that family’s
 2pc). Only Armor Sets may use this constraint.
 *(Supersedes singular-family wording
-2026-08-10.)*" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6449" width="300" height="102" as="geometry"/></mxCell>
-        <mxCell id="219" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="207" target="218"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="220" value="Pair set exotic constraints" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="6244" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="221" value="BR-PAIR-001 — BR-PAIR-001 Pair Set exotic
-armor must match build exotic armor." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6244" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="222" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="220" target="221"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="223" value="BR-PAIR-002 — BR-PAIR-002 Mismatch →
-`PAIR_ARMOR_MISMATCH`." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6288" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="224" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="220" target="223"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="225" value="BR-PAIR-003 — BR-PAIR-003 Pair Set primarily
-supplies variant exotic weapon." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6332" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="226" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="220" target="225"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="227" value="DBR-CMP-004 — DBR-CMP-004 **Pair Sets** are
+2026-08-10.)*" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="6097" width="300" height="102" as="geometry"/></mxCell>
+        <mxCell id="221" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="207" target="220"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="222" value="Pair set exotic constraints" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="6284" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="223" value="BR-PAIR-001 — BR-PAIR-001 Pair Set exotic
+armor must match build exotic armor." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6284" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="224" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="222" target="223"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="225" value="BR-PAIR-002 — BR-PAIR-002 Mismatch →
+`PAIR_ARMOR_MISMATCH`." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6328" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="226" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="222" target="225"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="227" value="BR-PAIR-003 — BR-PAIR-003 Pair Set primarily
+supplies variant exotic weapon." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6372" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="228" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="222" target="227"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="229" value="DBR-CMP-004 — DBR-CMP-004 **Pair Sets** are
 optional convenience packages for exotic
 combos; exotics may also be set directly or
-via other sets." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6376" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="228" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="220" target="227"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="229" value="Sets — signed-out gate
+via other sets." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6416" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="230" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="222" target="229"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="231" value="Sets — signed-out gate
 [signed-out]
 /sets
-📷 sets-signed-out" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="6470" width="220" height="68" as="geometry"/></mxCell>
-        <mxCell id="230" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
-Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6470" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="231" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="229" target="230"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="232" value="BR-SET-003 — BR-SET-003 Sets are **private per
-user**; no sharing in initial scope." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6514" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="233" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="229" target="232"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="234" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="86" target="106"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="235" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="87" target="147"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="236" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="205" target="4"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="237" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="6606" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="238" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="6606" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="239" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="6606" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="240" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="6606" width="140" height="32" as="geometry"/></mxCell>
+📷 sets-signed-out" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="6510" width="220" height="68" as="geometry"/></mxCell>
+        <mxCell id="232" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
+Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6510" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="233" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="231" target="232"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="234" value="BR-SET-003 — BR-SET-003 Sets are **private per
+user**; no sharing in initial scope." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6554" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="235" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="231" target="234"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="236" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="86" target="106"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="237" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="87" target="147"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="238" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="205" target="4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="239" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="6646" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="240" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="6646" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="241" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="6646" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="242" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="6646" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -6456,7 +6543,7 @@ artifact config." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;font
     </mxGraphModel>
   </diagram>
   <diagram id="flow-journey-p2-library" name="P2 — Library curation">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="9624" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="9664" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -7591,44 +7678,65 @@ changing constraints unless the user
 edits/saves or **clears** them (clear opts out
 of improvement checks)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8727" width="300" height="146" as="geometry"/></mxCell>
         <mxCell id="337" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="331" target="336"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="338" value="026:SC-001 — 026-armor-set-optimizer SC-001
+        <mxCell id="338" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
+Optimize MAY expose a session-only **Rank by
+synergy** toggle (default **OFF**, not
+persisted unless an existing settings store
+can hold it with no migration). When OFF,
+synergy assets are not parsed and ranking is
+exactly the current stat/soft-score order.
+When ON for armor, ranking is **set-first**:
+prefer kits that complete a derived or
+proposed armor set target (primary or alt),
+then loop-fit stat priorities, then
+[BuildSynergyProfile](../flutter/packages/domain/lib/src/synergy_profile/synergy_profile.dart)
+tag weights; set targets may be derived from a
+partial spec (exotic + subclass + keyword) via
+Mario matrix / creator corpus without
+requiring a pre-stored `armor_set_proposal`.
+Empty/unavailable assets or no set target fail
+closed to the OFF order with a small note.
+Optional keyword/subclass fields appear only
+while the toggle is ON. Ran…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8881" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="339" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="331" target="338"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="340" value="026:SC-001 — 026-armor-set-optimizer SC-001
 From a Build with a filled armor loadout, a
 user can create and attach an Armor Set in one
 flow in under 1 minute (excluding inventory
-sync time)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8881" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="339" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="331" target="338"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="340" value="G-SET-013
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="380" y="8958" width="300" height="36" as="geometry"/></mxCell>
+sync time)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="696" y="8529" width="300" height="69" as="geometry"/></mxCell>
         <mxCell id="341" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="331" target="340"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="342" value="DBR-SETB-003 — DBR-SETB-003 An **Armor Set**
+        <mxCell id="342" value="G-SET-013
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="696" y="8606" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="343" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="331" target="342"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="344" value="DBR-SETB-003 — DBR-SETB-003 An **Armor Set**
 may declare **zero or a legal multi-goal
 set-bonus constraint combo** (G-SET-013):
 **none · 1×2pc · 2×2pc (different families) ·
 1×4pc** (a 4pc goal includes that family’s
 2pc). Only Armor Sets may use this constraint.
 *(Supersedes singular-family wording
-2026-08-10.)*" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9002" width="300" height="102" as="geometry"/></mxCell>
-        <mxCell id="343" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="331" target="342"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="344" value="Second exotic blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="120" y="8797" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="345" value="BR-SLOT-008 — BR-SLOT-008 **Weapon Sets**: at
+2026-08-10.)*" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="696" y="8650" width="300" height="102" as="geometry"/></mxCell>
+        <mxCell id="345" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="331" target="344"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="346" value="Second exotic blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="120" y="8837" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="347" value="BR-SLOT-008 — BR-SLOT-008 **Weapon Sets**: at
 most **one exotic weapon** across all slots
 (kit must stay attachable without
 dual-exotic). Replacing the slot that holds
-the exotic is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8797" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="346" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="344" target="345"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="347" value="DAC-DST-001 — Exotic limits **Given** a
+the exotic is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8837" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="348" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="346" target="347"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="349" value="DAC-DST-001 — Exotic limits **Given** a
 variant that would equip two exotic weapons or
 two exotic armor pieces **When** the user
 saves **Then** save is rejected **And** the
 normal UI prevents selecting / completing the
-second exotic when composition is known" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8874" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="348" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="344" target="347"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="349" value="BR-SLOT-009 — BR-SLOT-009 **Armor Sets**: at
+second exotic when composition is known" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8914" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="350" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="346" target="349"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="351" value="BR-SLOT-009 — BR-SLOT-009 **Armor Sets**: at
 most **one exotic armor** (including exotic
 class item) across all slots. Replacing the
-exotic piece’s slot is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8962" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="350" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="344" target="349"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="351" value="DAC-DST-009 — UI prevention of hard
+exotic piece’s slot is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9002" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="352" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="346" target="351"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="353" value="DAC-DST-009 — UI prevention of hard
 composition constraints **Given** a user
 composing a Set (slot fill) or Build/variant
 (equipment, exotics, kit, mods) **When** an
@@ -7639,38 +7747,38 @@ slot conflict, illegal kit, mod energy, exotic
 ability mismatch) **Then** the normal UI
 filters or blocks the action with
 plain-language reasons **And** the API still
-rejects the same invalid payload if submitted" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9028" width="300" height="146" as="geometry"/></mxCell>
-        <mxCell id="352" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="344" target="351"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="353" value="In-flow create still works
+rejects the same invalid payload if submitted" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9068" width="300" height="146" as="geometry"/></mxCell>
+        <mxCell id="354" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="346" target="353"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="355" value="In-flow create still works
 [signed-in]
 /build
-📷 build-edit-armor-create" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="9210" width="220" height="68" as="geometry"/></mxCell>
-        <mxCell id="354" value="DAC-P2-005 — In-flow create still works
+📷 build-edit-armor-create" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="9250" width="220" height="68" as="geometry"/></mxCell>
+        <mxCell id="356" value="DAC-P2-005 — In-flow create still works
 **Given** a thin library **When** the user
 composes a build **Then** they can create
 needed synergies/sets during compose without a
-hard library gate --- ## Variants &amp; identity" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="9210" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="355" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="353" target="354"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="356" value="DBR-PUR-004 — DBR-PUR-004 Users may create
+hard library gate --- ## Variants &amp; identity" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="9250" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="357" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="355" target="356"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="358" value="DBR-PUR-004 — DBR-PUR-004 Users may create
 synergies and sets **in-flow** during compose;
 a deep library is not a hard gate to start
-composing." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="9287" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="357" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="353" target="356"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="358" value="BR-BLD-007 — BR-BLD-007 Production Builds
+composing." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="9327" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="359" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="355" target="358"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="360" value="BR-BLD-007 — BR-BLD-007 Production Builds
 provides a **guided finish walkthrough**
 (Armor → Weapons → Mods): create empty Set +
 live attach (replace-by-type), link existing,
 capture-from-build when resolved gear exists,
 fill slots from Builds; Skip for now does not
-satisfy. **v1 shipped in 028.**" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="9353" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="359" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="353" target="358"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="360" value="BR-SET-001 — BR-SET-001 Users can create,
-name, tag, edit, view, and delete Sets." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="9452" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="361" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="353" target="360"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="362" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="9544" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="363" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="9544" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="364" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="9544" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="365" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="9544" width="140" height="32" as="geometry"/></mxCell>
+satisfy. **v1 shipped in 028.**" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="9393" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="361" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="355" target="360"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="362" value="BR-SET-001 — BR-SET-001 Users can create,
+name, tag, edit, view, and delete Sets." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="9492" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="363" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="355" target="362"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="364" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="9584" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="365" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="9584" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="366" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="9584" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="367" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="9584" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -9775,7 +9883,7 @@ that user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=
     </mxGraphModel>
   </diagram>
   <diagram id="flow-flow-sets-library" name="Sets library — browse → detail → edit / fill / create">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="5610" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="5650" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -10534,44 +10642,65 @@ changing constraints unless the user
 edits/saves or **clears** them (clear opts out
 of improvement checks)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5027" width="300" height="146" as="geometry"/></mxCell>
         <mxCell id="231" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="225" target="230"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="232" value="026:SC-001 — 026-armor-set-optimizer SC-001
+        <mxCell id="232" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
+Optimize MAY expose a session-only **Rank by
+synergy** toggle (default **OFF**, not
+persisted unless an existing settings store
+can hold it with no migration). When OFF,
+synergy assets are not parsed and ranking is
+exactly the current stat/soft-score order.
+When ON for armor, ranking is **set-first**:
+prefer kits that complete a derived or
+proposed armor set target (primary or alt),
+then loop-fit stat priorities, then
+[BuildSynergyProfile](../flutter/packages/domain/lib/src/synergy_profile/synergy_profile.dart)
+tag weights; set targets may be derived from a
+partial spec (exotic + subclass + keyword) via
+Mario matrix / creator corpus without
+requiring a pre-stored `armor_set_proposal`.
+Empty/unavailable assets or no set target fail
+closed to the OFF order with a small note.
+Optional keyword/subclass fields appear only
+while the toggle is ON. Ran…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5181" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="233" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="225" target="232"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="234" value="026:SC-001 — 026-armor-set-optimizer SC-001
 From a Build with a filled armor loadout, a
 user can create and attach an Armor Set in one
 flow in under 1 minute (excluding inventory
-sync time)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5181" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="233" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="225" target="232"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="234" value="G-SET-013
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="350" y="5258" width="300" height="36" as="geometry"/></mxCell>
+sync time)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="666" y="4829" width="300" height="69" as="geometry"/></mxCell>
         <mxCell id="235" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="225" target="234"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="236" value="DBR-SETB-003 — DBR-SETB-003 An **Armor Set**
+        <mxCell id="236" value="G-SET-013
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="666" y="4906" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="237" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="225" target="236"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="238" value="DBR-SETB-003 — DBR-SETB-003 An **Armor Set**
 may declare **zero or a legal multi-goal
 set-bonus constraint combo** (G-SET-013):
 **none · 1×2pc · 2×2pc (different families) ·
 1×4pc** (a 4pc goal includes that family’s
 2pc). Only Armor Sets may use this constraint.
 *(Supersedes singular-family wording
-2026-08-10.)*" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5302" width="300" height="102" as="geometry"/></mxCell>
-        <mxCell id="237" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="225" target="236"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="238" value="Second exotic blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="5097" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="239" value="BR-SLOT-008 — BR-SLOT-008 **Weapon Sets**: at
+2026-08-10.)*" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="666" y="4950" width="300" height="102" as="geometry"/></mxCell>
+        <mxCell id="239" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="225" target="238"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="240" value="Second exotic blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="5137" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="241" value="BR-SLOT-008 — BR-SLOT-008 **Weapon Sets**: at
 most **one exotic weapon** across all slots
 (kit must stay attachable without
 dual-exotic). Replacing the slot that holds
-the exotic is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5097" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="240" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="238" target="239"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="241" value="DAC-DST-001 — Exotic limits **Given** a
+the exotic is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5137" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="242" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="240" target="241"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="243" value="DAC-DST-001 — Exotic limits **Given** a
 variant that would equip two exotic weapons or
 two exotic armor pieces **When** the user
 saves **Then** save is rejected **And** the
 normal UI prevents selecting / completing the
-second exotic when composition is known" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5174" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="242" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="238" target="241"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="243" value="BR-SLOT-009 — BR-SLOT-009 **Armor Sets**: at
+second exotic when composition is known" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5214" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="244" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="240" target="243"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="245" value="BR-SLOT-009 — BR-SLOT-009 **Armor Sets**: at
 most **one exotic armor** (including exotic
 class item) across all slots. Replacing the
-exotic piece’s slot is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5262" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="244" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="238" target="243"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="245" value="DAC-DST-009 — UI prevention of hard
+exotic piece’s slot is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5302" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="246" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="240" target="245"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="247" value="DAC-DST-009 — UI prevention of hard
 composition constraints **Given** a user
 composing a Set (slot fill) or Build/variant
 (equipment, exotics, kit, mods) **When** an
@@ -10582,12 +10711,12 @@ slot conflict, illegal kit, mod energy, exotic
 ability mismatch) **Then** the normal UI
 filters or blocks the action with
 plain-language reasons **And** the API still
-rejects the same invalid payload if submitted" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5328" width="300" height="146" as="geometry"/></mxCell>
-        <mxCell id="246" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="238" target="245"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="247" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="5530" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="248" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="5530" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="249" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="5530" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="250" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="5530" width="140" height="32" as="geometry"/></mxCell>
+rejects the same invalid payload if submitted" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5368" width="300" height="146" as="geometry"/></mxCell>
+        <mxCell id="248" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="240" target="247"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="249" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="5570" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="250" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="5570" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="251" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="5570" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="252" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="5570" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -11008,7 +11137,7 @@ convenience) or Fashion occupancy." style="rounded=0;whiteSpace=wrap;html=1;fill
     </mxGraphModel>
   </diagram>
   <diagram id="flow-flow-sets-edit-fill" name="Edit set + fill slot">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1443" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1483" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -11133,44 +11262,65 @@ changing constraints unless the user
 edits/saves or **clears** them (clear opts out
 of improvement checks)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="860" width="300" height="146" as="geometry"/></mxCell>
         <mxCell id="36" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="30" target="35"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="37" value="026:SC-001 — 026-armor-set-optimizer SC-001
+        <mxCell id="37" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
+Optimize MAY expose a session-only **Rank by
+synergy** toggle (default **OFF**, not
+persisted unless an existing settings store
+can hold it with no migration). When OFF,
+synergy assets are not parsed and ranking is
+exactly the current stat/soft-score order.
+When ON for armor, ranking is **set-first**:
+prefer kits that complete a derived or
+proposed armor set target (primary or alt),
+then loop-fit stat priorities, then
+[BuildSynergyProfile](../flutter/packages/domain/lib/src/synergy_profile/synergy_profile.dart)
+tag weights; set targets may be derived from a
+partial spec (exotic + subclass + keyword) via
+Mario matrix / creator corpus without
+requiring a pre-stored `armor_set_proposal`.
+Empty/unavailable assets or no set target fail
+closed to the OFF order with a small note.
+Optional keyword/subclass fields appear only
+while the toggle is ON. Ran…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1014" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="30" target="37"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="39" value="026:SC-001 — 026-armor-set-optimizer SC-001
 From a Build with a filled armor loadout, a
 user can create and attach an Armor Set in one
 flow in under 1 minute (excluding inventory
-sync time)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1014" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="30" target="37"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="39" value="G-SET-013
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="320" y="1091" width="300" height="36" as="geometry"/></mxCell>
+sync time)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="662" width="300" height="69" as="geometry"/></mxCell>
         <mxCell id="40" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="30" target="39"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="41" value="DBR-SETB-003 — DBR-SETB-003 An **Armor Set**
+        <mxCell id="41" value="G-SET-013
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="636" y="739" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="30" target="41"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="43" value="DBR-SETB-003 — DBR-SETB-003 An **Armor Set**
 may declare **zero or a legal multi-goal
 set-bonus constraint combo** (G-SET-013):
 **none · 1×2pc · 2×2pc (different families) ·
 1×4pc** (a 4pc goal includes that family’s
 2pc). Only Armor Sets may use this constraint.
 *(Supersedes singular-family wording
-2026-08-10.)*" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1135" width="300" height="102" as="geometry"/></mxCell>
-        <mxCell id="42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="30" target="41"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="43" value="Second exotic blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="930" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="44" value="BR-SLOT-008 — BR-SLOT-008 **Weapon Sets**: at
+2026-08-10.)*" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="783" width="300" height="102" as="geometry"/></mxCell>
+        <mxCell id="44" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="30" target="43"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="45" value="Second exotic blocked" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="970" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="46" value="BR-SLOT-008 — BR-SLOT-008 **Weapon Sets**: at
 most **one exotic weapon** across all slots
 (kit must stay attachable without
 dual-exotic). Replacing the slot that holds
-the exotic is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="930" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="43" target="44"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="46" value="DAC-DST-001 — Exotic limits **Given** a
+the exotic is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="970" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="45" target="46"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="48" value="DAC-DST-001 — Exotic limits **Given** a
 variant that would equip two exotic weapons or
 two exotic armor pieces **When** the user
 saves **Then** save is rejected **And** the
 normal UI prevents selecting / completing the
-second exotic when composition is known" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1007" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="43" target="46"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="48" value="BR-SLOT-009 — BR-SLOT-009 **Armor Sets**: at
+second exotic when composition is known" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1047" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="45" target="48"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="50" value="BR-SLOT-009 — BR-SLOT-009 **Armor Sets**: at
 most **one exotic armor** (including exotic
 class item) across all slots. Replacing the
-exotic piece’s slot is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1095" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="43" target="48"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="50" value="DAC-DST-009 — UI prevention of hard
+exotic piece’s slot is allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1135" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="45" target="50"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="52" value="DAC-DST-009 — UI prevention of hard
 composition constraints **Given** a user
 composing a Set (slot fill) or Build/variant
 (equipment, exotics, kit, mods) **When** an
@@ -11181,12 +11331,12 @@ slot conflict, illegal kit, mod energy, exotic
 ability mismatch) **Then** the normal UI
 filters or blocks the action with
 plain-language reasons **And** the API still
-rejects the same invalid payload if submitted" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1161" width="300" height="146" as="geometry"/></mxCell>
-        <mxCell id="51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="43" target="50"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="52" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="1363" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="53" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="1363" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="54" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="1363" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="55" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="1363" width="140" height="32" as="geometry"/></mxCell>
+rejects the same invalid payload if submitted" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1201" width="300" height="146" as="geometry"/></mxCell>
+        <mxCell id="53" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="45" target="52"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="54" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="1403" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="55" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="1403" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="56" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="1403" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="57" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="1403" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

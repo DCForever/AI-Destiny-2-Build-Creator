@@ -196,9 +196,10 @@ class _OptimizerWorkspaceState extends State<OptimizerWorkspace> {
           width: kFlapRuleThickness,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           Text(
             'Armor optimizer',
             style: Theme.of(context).textTheme.titleSmall,
@@ -251,6 +252,7 @@ class _OptimizerWorkspaceState extends State<OptimizerWorkspace> {
           const SizedBox(height: 12),
           _buildSuggestions(context),
         ],
+        ),
       ),
     );
   }
@@ -289,6 +291,40 @@ class _OptimizerWorkspaceState extends State<OptimizerWorkspace> {
           value: _c.requireThresholds,
           onChanged: _c.setRequireThresholds,
         ),
+        SwitchListTile(
+          key: const Key('optimizer_rank_by_synergy'),
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Rank by synergy'),
+          subtitle: Text(
+            _c.synergyUnavailableNote ??
+                _c.synergySetReason ??
+                'Session only — default off; set-first then loop stats',
+          ),
+          value: _c.rankBySynergy,
+          onChanged: _c.setRankBySynergy,
+        ),
+        if (_c.rankBySynergy) ...[
+          const SizedBox(height: 4),
+          TextField(
+            key: const Key('optimizer_synergy_subclass'),
+            decoration: const InputDecoration(
+              labelText: 'Subclass (e.g. strand) — optional',
+              isDense: true,
+              border: OutlineInputBorder(),
+            ),
+            onChanged: _c.setSynergySubclass,
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('optimizer_synergy_keyword'),
+            decoration: const InputDecoration(
+              labelText: 'Keyword / verb (e.g. threadlings) — optional',
+              isDense: true,
+              border: OutlineInputBorder(),
+            ),
+            onChanged: _c.setSynergyKeyword,
+          ),
+        ],
         const SizedBox(height: 4),
         Text(
           'Soft stat thresholds (optional)',

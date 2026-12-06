@@ -26,7 +26,9 @@ void main() {
   });
 
   group('ranking mode seam', () {
-    test('synergy mode currently matches standard ordering', () {
+    // Changed (DBD-42): without a synergy context, synergy mode still fails
+    // closed to standard ordering (toggle ON + unavailable data).
+    test('synergy mode without context matches standard ordering', () {
       final target = const CreatorBenchmarkTarget(
         dimId: 'seam',
         name: 'Seam',
@@ -129,6 +131,24 @@ void main() {
       );
       // Negative: weakened must not match or beat standard.
       expect(weakened.meanScore >= standard.meanScore, isFalse);
+    });
+  });
+
+  group('synergy off vs on', () {
+    test('synthetic off equals PR96 baseline; on fails closed without tags', () {
+      final doc =
+          jsonDecode(fixture.readAsStringSync()) as Map<String, Object?>;
+      final targets = parseCreatorBenchmarkTargets(doc);
+      final cmp = runCreatorBenchmarkOffVsOn(targets: targets);
+      expect(cmp.offEqualsPr96Baseline, isTrue);
+      expect(cmp.off.top1Rate, equals(1.0));
+      expect(cmp.off.meanGradedCloseness, equals(1.0));
+      // Empty synergy context → on == off (fail-closed).
+      expect(cmp.on.top1Rate, equals(cmp.off.top1Rate));
+      expect(cmp.on.meanGradedCloseness, equals(cmp.off.meanGradedCloseness));
+      expect(cmp.deltaTop1Rate, equals(0.0));
+      // Negative: off must not regress below the floor shape.
+      expect(cmp.off.meanGradedCloseness < kCreatorBenchmarkMeanScoreFloor, isFalse);
     });
   });
 
@@ -258,6 +278,43 @@ void main() {
       expect(expanded[502], 'Fake Set');
       // Negative: unrelated armor name stays unmapped.
       expect(expanded.containsKey(503), isFalse);
+    });
+  });
+
+  group('CREATOR_BENCHMARK_OUT privacy guard', () {
+    test('refuses in-repo OUT while CREATOR_BENCHMARK_INVENTORY is set', () {
+      final tmp = Directory.systemTemp.createTempSync('bench_out_guard_');
+      addTearDown(() {
+        if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+      });
+      final csv = File('${tmp.path}/armor.csv')
+        ..writeAsStringSync(
+          'Name,Hash,Id,Equippable,Type,Rarity,'
+          'Weapons,Health,Class,Grenade,Super,Melee\n'
+          'Fake Helm,111,"id-w-helm",Warlock,Helmet,Legendary,'
+          '10,20,30,40,50,60\n',
+        );
+      final leakOut = Directory('build/benchmark-in-repo-leak-test');
+      if (leakOut.existsSync()) {
+        leakOut.deleteSync(recursive: true);
+      }
+      final result = Process.runSync(
+        Platform.resolvedExecutable,
+        ['run', 'bin/creator_optimizer_benchmark.dart'],
+        workingDirectory: Directory.current.path,
+        environment: {
+          ...Platform.environment,
+          'CREATOR_BENCHMARK_INVENTORY': csv.path,
+          'CREATOR_BENCHMARK_OUT': leakOut.path,
+        },
+      );
+      expect(result.exitCode, 2);
+      expect(
+        result.stderr,
+        contains('Refusing in-repo CREATOR_BENCHMARK_OUT'),
+      );
+      // Negative: must not create the in-repo leak directory.
+      expect(leakOut.existsSync(), isFalse);
     });
   });
 }

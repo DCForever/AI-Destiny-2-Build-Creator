@@ -1163,6 +1163,32 @@ surfaces:
     area: build
     parent: build.finish.armor-optimize
     status: active
+  - id: build.finish.armor-optimize.goals.rank-by-synergy
+    title: Rank by synergy (session toggle)
+    kind: field
+    area: build
+    parent: build.finish.armor-optimize.goals
+    notes: "DBD-42: default OFF, session-only; set-first then loop stats then BuildSynergyProfile; optional keyword/subclass when ON."
+    rules:
+      - BR-OPT-005
+    status: active
+    platforms:
+      flutter-windows:
+        status: partial
+        route: /build
+  - id: build.finish.armor-optimize.goals.synergy-keyword
+    title: Synergy keyword / subclass (optional)
+    kind: field
+    area: build
+    parent: build.finish.armor-optimize.goals
+    notes: "Shown only when Rank by synergy is ON; drives partial-spec set derivation."
+    rules:
+      - BR-OPT-005
+    status: active
+    platforms:
+      flutter-windows:
+        status: partial
+        route: /build
   - id: build.finish.armor-optimize.find
     title: Find kits
     kind: field
@@ -2184,6 +2210,7 @@ surfaces:
       - BR-OPT-001
       - BR-OPT-002
       - BR-OPT-004
+      - BR-OPT-005
       - 026:SC-001
       - G-SET-013
       - DBR-SETB-003
@@ -2193,6 +2220,19 @@ surfaces:
         status: partial
         route: /sets
         captureId: sets-optimize
+  - id: builds.optimize.rank-by-synergy
+    title: Builds Optimize — Rank by synergy
+    kind: field
+    area: build
+    parent: null
+    notes: "DBD-42: armor + weapon optimizer session toggles (default OFF)."
+    rules:
+      - BR-OPT-005
+    status: active
+    platforms:
+      flutter-windows:
+        status: partial
+        route: /builds
   - id: synergy.signed-out
     title: Synergy — signed-out gate
     kind: gate

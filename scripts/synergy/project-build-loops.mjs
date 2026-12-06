@@ -26,7 +26,13 @@
  *     flutter/apps/windows_host/assets/synergy/build-loops.json
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,6 +54,45 @@ function assertAllowedOutPath(outPath) {
     process.exit(1);
   }
   const realAllowedDir = realpathSync(ALLOWED_OUT_DIR);
+  // Use lstat so a dangling symlink still trips the guard (existsSync is false
+  // for dangling links and would otherwise skip the check).
+  let outStat = null;
+  try {
+    outStat = lstatSync(resolvedOut);
+  } catch {
+    outStat = null;
+  }
+  if (outStat?.isSymbolicLink()) {
+    let realOut;
+    try {
+      realOut = realpathSync(resolvedOut);
+    } catch {
+      console.error(
+        `Refusing to write --out via dangling symlink: ${outPath}`,
+      );
+      process.exit(1);
+    }
+    if (
+      realOut !== realAllowedDir &&
+      !isPathInsideDir(realAllowedDir, realOut)
+    ) {
+      console.error(
+        `Refusing to write --out via symlink outside docs/synergy/: ${outPath}`,
+      );
+      process.exit(1);
+    }
+  } else if (outStat) {
+    const realOut = realpathSync(resolvedOut);
+    if (
+      realOut !== realAllowedDir &&
+      !isPathInsideDir(realAllowedDir, realOut)
+    ) {
+      console.error(
+        `Refusing to write --out via symlink outside docs/synergy/: ${outPath}`,
+      );
+      process.exit(1);
+    }
+  }
   const parent = dirname(resolvedOut);
   if (existsSync(parent)) {
     const realParent = realpathSync(parent);

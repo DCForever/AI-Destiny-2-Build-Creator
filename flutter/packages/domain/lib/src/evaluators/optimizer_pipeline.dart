@@ -13,6 +13,7 @@ import 'optimizer_explain_empty.dart';
 import 'optimizer_prune.dart';
 import 'optimizer_ranking.dart';
 import 'optimizer_score.dart';
+import 'optimizer_synergy.dart';
 
 /// Map a candidate piece to the API combination piece DTO.
 ArmorOptimizePiece toCombinationPiece(CandidatePiece piece) {
@@ -96,11 +97,26 @@ ArmorOptimizeResponse optimizeArmorCore(ArmorOptimizeRequest request) {
     combos = combos.where((c) => c.meetsSoftThresholds).toList();
   }
 
+  final synergyContext = request.rankingMode == ArmorOptimizeRankingMode.synergy
+      ? SynergyRankingContext(
+          tagWeights: request.synergyTagWeights,
+          itemTagsByHash: request.synergyItemTagsByHash,
+          preferredSet: request.synergyPreferredSetGoals.isEmpty
+              ? null
+              : SynergyPreferredSetTarget(
+                  primaryGoals: request.synergyPreferredSetGoals,
+                  altGoals: request.synergyPreferredAltSetGoals,
+                  reason: request.synergySetReason,
+                ),
+        )
+      : null;
+
   combos = rankArmorOptimizeCombinations(
     combinations: combos,
     rankingMode: request.rankingMode,
     priorities: request.statPriorities,
     preferReuse: request.preferReuse,
+    synergyContext: synergyContext,
   );
 
   final truncated =

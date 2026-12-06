@@ -150,6 +150,7 @@ WarlockMatrixBuild? _buildFromMap(
     creator: _trimmedString(item['creator']),
     dimLink: _trimmedString(item['dim']),
     armorSetProposal: _trimmedString(item['armor_set_proposal']),
+    armorSetReason: _trimmedString(item['armor_set_reason']),
     loop: _trimmedString(item['loop']),
     does: _trimmedString(item['does']),
     note: _trimmedString(item['note']),

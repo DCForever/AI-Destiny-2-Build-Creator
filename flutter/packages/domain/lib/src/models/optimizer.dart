@@ -355,9 +355,10 @@ class ArmorOptimizeSeed {
 /// Post-optimize combination ranking mode.
 ///
 /// [standard] is today's product order (stat priorities + preferReuse) —
-/// the synergy-ranking toggle OFF path. [synergy] is reserved for PR C
-/// (toggle ON); until that lands, callers that pass [synergy] still get
-/// [standard] ordering so benchmarks can wire the seam without score drift.
+/// the synergy-ranking toggle OFF path. [synergy] applies a synergy bonus
+/// from the selected build's [BuildSynergyProfile] after the existing
+/// stat order (DBD-42). Empty/unavailable synergy context fails closed to
+/// [standard] order.
 enum ArmorOptimizeRankingMode {
   standard,
   synergy,
@@ -373,6 +374,11 @@ class ArmorOptimizeRequest {
     this.requireThresholds = false,
     this.preferReuse = false,
     this.rankingMode = ArmorOptimizeRankingMode.standard,
+    this.synergyTagWeights = const <String, int>{},
+    this.synergyItemTagsByHash = const <int, List<String>>{},
+    this.synergyPreferredSetGoals = const <SetBonusCoverageGoal>[],
+    this.synergyPreferredAltSetGoals = const <SetBonusCoverageGoal>[],
+    this.synergySetReason,
     this.maxResults = 25,
     this.maxCombinations,
     this.classType,
@@ -386,9 +392,25 @@ class ArmorOptimizeRequest {
   final bool requireThresholds;
   final bool preferReuse;
 
-  /// Ranking seam for the future synergy toggle (PR C). Only [standard]
-  /// behavior is implemented today.
+  /// Ranking mode for the synergy toggle (default [standard] / toggle OFF).
   final ArmorOptimizeRankingMode rankingMode;
+
+  /// Lowercased profile tag → origin weight. Used only when [rankingMode] is
+  /// [ArmorOptimizeRankingMode.synergy]; empty → fail-closed to standard.
+  final Map<String, int> synergyTagWeights;
+
+  /// Candidate itemHash → coverage tags. Filled by the host only when the
+  /// synergy toggle is ON (lazy asset parse).
+  final Map<int, List<String>> synergyItemTagsByHash;
+
+  /// Soft set-first preference (synergy ON). Not a hard [KitConstraints] filter.
+  final List<SetBonusCoverageGoal> synergyPreferredSetGoals;
+
+  /// Optional alt set goals that also count as a match (e.g. `(alt: 4pc CODA)`).
+  final List<SetBonusCoverageGoal> synergyPreferredAltSetGoals;
+
+  /// One-line reason for the preferred set (UI / benchmark).
+  final String? synergySetReason;
 
   /// Cap on returned combinations (product clamps 1..50).
   final int maxResults;

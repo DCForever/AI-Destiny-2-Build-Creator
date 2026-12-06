@@ -248,6 +248,9 @@ WeaponOptimizeResponse runWeaponOptimizeForBuild({
   FillInSavedBuildPlan? plan,
   Random? random,
   int maxResults = 3,
+  WeaponOptimizeRankingMode rankingMode = WeaponOptimizeRankingMode.standard,
+  Map<String, int> synergyTagWeights = const <String, int>{},
+  Map<int, List<String>> synergyItemTagsByHash = const <int, List<String>>{},
 }) {
   final empty = emptyUnpinnedWeaponSlots(build: build, plan: plan);
   if (empty.isEmpty) {
@@ -270,6 +273,9 @@ WeaponOptimizeResponse runWeaponOptimizeForBuild({
       maxResults: maxResults,
       hasWeaponsCsv: hasWeaponsCsv,
       random: random,
+      rankingMode: rankingMode,
+      synergyTagWeights: synergyTagWeights,
+      synergyItemTagsByHash: synergyItemTagsByHash,
     ),
   );
 }
