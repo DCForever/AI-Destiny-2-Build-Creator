@@ -585,6 +585,9 @@ flows:
       - id: filters
         title: Filters expanded
         surface: catalog.filters.open
+      - id: saved-filter-collections
+        title: Saved filter collections
+        surface: catalog.weapons.filter.collections
       - id: detail
         title: Weapon detail
         surface: catalog.weapon.detail
@@ -691,6 +694,9 @@ flows:
       - id: bulk-fill-in-gate
         title: Bulk Fill In gate
         surface: settings.bulk-fill-in
+      - id: catalog-saved-filter-collections-gate
+        title: Catalog saved filter collections gate
+        surface: settings.catalog-saved-filter-collections
       - id: manifest
         title: Manifest card
         surface: settings.manifest

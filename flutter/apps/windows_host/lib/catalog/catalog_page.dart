@@ -4,6 +4,7 @@ import 'package:destiny2_app/destiny2_app.dart';
 import 'package:destiny2_db/destiny2_db.dart';
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
+import 'package:destiny2_storage/destiny2_storage.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:destiny2_ui_tokens/destiny2_ui_tokens.dart';
 import 'package:flutter/material.dart';
@@ -37,6 +38,8 @@ class CatalogPage extends StatefulWidget {
     this.bridge,
     this.reloadToken = 0,
     this.onOpenSettings,
+    this.savedFilterCollectionsEnabled =
+        kCatalogSavedFilterCollectionsEnabledDefault,
   });
 
   final AppServices services;
@@ -50,6 +53,12 @@ class CatalogPage extends StatefulWidget {
 
   /// Shell callback to open Settings (empty-state CTAs).
   final VoidCallback? onOpenSettings;
+
+  /// DBD-41 kill-switch: when false, hide Saved filter collections chrome.
+  ///
+  /// Default OFF (`kCatalogSavedFilterCollectionsEnabledDefault`). Production
+  /// hosts pass the Settings gate value.
+  final bool savedFilterCollectionsEnabled;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -1861,24 +1870,28 @@ class _CatalogPageState extends State<CatalogPage> {
                           ownedLabel: _ownedChipLabel(),
                           onChanged: _setScope,
                         ),
-                        trailing: CatalogFilterCollectionsControl(
-                          key: const Key('catalog_filter_collections_control'),
-                          items: _filterCollectionItems,
-                          browseModeLabel: _browseModeWire,
-                          activeId: _activeFilterCollectionId,
-                          activeName: _activeFilterCollectionName,
-                          dirty: _filterCollectionDirty,
-                          signedIn: _bridge.userId != null,
-                          canSave: _canSaveFilterCollection,
-                          atCap: _filterCollections.length >=
-                              kMaxCatalogFilterCollectionsPerUserMode,
-                          preferSheet:
-                              MediaQuery.sizeOf(context).width < 520,
-                          onApply: _applyFilterCollection,
-                          onSave: _saveFilterCollection,
-                          onRename: _renameFilterCollection,
-                          onDelete: _deleteFilterCollection,
-                        ),
+                        trailing: widget.savedFilterCollectionsEnabled
+                            ? CatalogFilterCollectionsControl(
+                                key: const Key(
+                                  'catalog_filter_collections_control',
+                                ),
+                                items: _filterCollectionItems,
+                                browseModeLabel: _browseModeWire,
+                                activeId: _activeFilterCollectionId,
+                                activeName: _activeFilterCollectionName,
+                                dirty: _filterCollectionDirty,
+                                signedIn: _bridge.userId != null,
+                                canSave: _canSaveFilterCollection,
+                                atCap: _filterCollections.length >=
+                                    kMaxCatalogFilterCollectionsPerUserMode,
+                                preferSheet:
+                                    MediaQuery.sizeOf(context).width < 520,
+                                onApply: _applyFilterCollection,
+                                onSave: _saveFilterCollection,
+                                onRename: _renameFilterCollection,
+                                onDelete: _deleteFilterCollection,
+                              )
+                            : null,
                         primaryGroups: _primaryFacetGroups(),
                         secondaryGroups: _secondaryFacetGroups(),
                       ),

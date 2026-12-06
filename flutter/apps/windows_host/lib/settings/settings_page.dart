@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../host_bootstrap.dart';
 import 'bulk_fill_in_enabled_controller.dart';
+import 'catalog_saved_filter_collections_enabled_controller.dart';
 import 'dim_csv_import_card.dart';
 import 'dim_csv_import_controller.dart';
 import 'inventory_sync_card.dart';
@@ -17,7 +18,8 @@ import 'warlock_matrix_path_card.dart';
 import 'warlock_matrix_path_controller.dart';
 
 /// Settings: account (OAuth) + inventory sync + DIM CSV / legacy DB import +
-/// Warlock matrix path + Bulk Fill In gate + manifest (DART-019/023/025/048).
+/// Warlock matrix path + Bulk Fill In gate + Catalog saved filters gate +
+/// manifest (DART-019/023/025/048, DBD-41).
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
     super.key,
@@ -27,8 +29,10 @@ class SettingsPage extends StatefulWidget {
     this.dimWeaponsImportController,
     this.warlockMatrixPathController,
     this.bulkFillInEnabledController,
+    this.catalogSavedFilterCollectionsEnabledController,
     this.onWarlockMatrixPathSaved,
     this.onBulkFillInEnabledChanged,
+    this.onCatalogSavedFilterCollectionsEnabledChanged,
     this.themeMode = ThemeMode.light,
     this.onThemeModeChanged,
   });
@@ -50,11 +54,18 @@ class SettingsPage extends StatefulWidget {
   /// Optional injectable Bulk Fill In gate controller (tests).
   final BulkFillInEnabledController? bulkFillInEnabledController;
 
+  /// Optional injectable Catalog saved filter collections gate (tests).
+  final CatalogSavedFilterCollectionsEnabledController?
+      catalogSavedFilterCollectionsEnabledController;
+
   /// Invoked after a successful matrix path Save (null when cleared).
   final ValueChanged<String?>? onWarlockMatrixPathSaved;
 
   /// Invoked after the Bulk Fill In Settings toggle changes.
   final ValueChanged<bool>? onBulkFillInEnabledChanged;
+
+  /// Invoked after the Catalog saved filter collections Settings toggle changes.
+  final ValueChanged<bool>? onCatalogSavedFilterCollectionsEnabledChanged;
 
   /// Appearance preference (Cold Graphite dark / Paper Ledger light).
   final ThemeMode themeMode;
@@ -77,11 +88,13 @@ class _SettingsPageState extends State<SettingsPage> {
   late final DimCsvImportController _dimWeaponsImport;
   late final WarlockMatrixPathController _matrixPath;
   late final BulkFillInEnabledController _bulkFillIn;
+  late final CatalogSavedFilterCollectionsEnabledController _catalogSavedFilters;
   var _ownsLegacyImport = false;
   var _ownsDimArmorImport = false;
   var _ownsDimWeaponsImport = false;
   var _ownsMatrixPath = false;
   var _ownsBulkFillIn = false;
+  var _ownsCatalogSavedFilters = false;
 
   @override
   void initState() {
@@ -126,7 +139,17 @@ class _SettingsPageState extends State<SettingsPage> {
       );
       _ownsBulkFillIn = true;
     }
+    if (widget.catalogSavedFilterCollectionsEnabledController != null) {
+      _catalogSavedFilters =
+          widget.catalogSavedFilterCollectionsEnabledController!;
+    } else {
+      _catalogSavedFilters = CatalogSavedFilterCollectionsEnabledController(
+        storageRoot: widget.services.storageRoot,
+      );
+      _ownsCatalogSavedFilters = true;
+    }
     _bulkFillIn.addListener(_onBulkFillIn);
+    _catalogSavedFilters.addListener(_onCatalogSavedFilters);
     _loadStatus();
   }
 
@@ -134,9 +157,14 @@ class _SettingsPageState extends State<SettingsPage> {
     if (mounted) setState(() {});
   }
 
+  void _onCatalogSavedFilters() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _bulkFillIn.removeListener(_onBulkFillIn);
+    _catalogSavedFilters.removeListener(_onCatalogSavedFilters);
     if (_ownsLegacyImport) {
       _legacyImport.dispose();
     }
@@ -151,6 +179,9 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     if (_ownsBulkFillIn) {
       _bulkFillIn.dispose();
+    }
+    if (_ownsCatalogSavedFilters) {
+      _catalogSavedFilters.dispose();
     }
     super.dispose();
   }
@@ -341,6 +372,42 @@ class _SettingsPageState extends State<SettingsPage> {
             Text(
               _bulkFillIn.error!,
               key: const Key('settings_bulk_fill_in_error'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
+          const SizedBox(height: 24),
+          Text(
+            'Catalog',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: SwitchListTile(
+              key: const Key(
+                'settings_catalog_saved_filter_collections_toggle',
+              ),
+              title: const Text('Saved filter collections'),
+              subtitle: const Text(
+                'Show Saved on Catalog filter band · presets only, never '
+                'touches game items',
+              ),
+              value: _catalogSavedFilters.enabled,
+              onChanged: _catalogSavedFilters.loading
+                  ? null
+                  : (value) async {
+                      await _catalogSavedFilters.setEnabled(value);
+                      widget.onCatalogSavedFilterCollectionsEnabledChanged
+                          ?.call(value);
+                    },
+            ),
+          ),
+          if (_catalogSavedFilters.error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _catalogSavedFilters.error!,
+              key: const Key(
+                'settings_catalog_saved_filter_collections_error',
+              ),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],

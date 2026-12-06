@@ -1,4 +1,5 @@
 import 'package:destiny2_db/destiny2_db.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:test/test.dart';
 
 void main() {
@@ -236,6 +237,40 @@ void main() {
     test('core tables include catalog_filter_collections', () async {
       final tables = await db.listUserTableNames();
       expect(tables, contains('catalog_filter_collections'));
+    });
+
+    test('corrupt filters_json loads empty and is not rewritten', () async {
+      final userId = await seedUser();
+      const corrupt = 'NOT_JSON{{{';
+      await db.into(db.catalogFilterCollections).insert(
+            CatalogFilterCollectionsCompanion.insert(
+              id: 'corrupt',
+              userId: userId,
+              browseMode: 'weapons',
+              name: 'Broken',
+              filtersJson: const Value(corrupt),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+
+      final loaded = await getCatalogFilterCollection(db, userId, 'corrupt');
+      expect(loaded, isNotNull);
+      expect(loaded!.scope, 'all');
+      expect(loaded.query, isNull);
+      expect(loaded.elements.isEmpty, isTrue);
+      // Negative: must not invent criteria from garbage JSON.
+      expect(loaded.elements.include, isEmpty);
+      expect(loaded.query, isNot('solar'));
+
+      final raw = await (db.select(db.catalogFilterCollections)
+            ..where((t) => t.id.equals('corrupt')))
+          .getSingle();
+      expect(
+        raw.filtersJson,
+        corrupt,
+        reason: 'get/list must not rewrite corrupt filters_json',
+      );
     });
   });
 }

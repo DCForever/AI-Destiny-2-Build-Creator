@@ -9,6 +9,7 @@ import 'catalog/catalog_page.dart';
 import 'host_bootstrap.dart';
 import 'sets/sets_library_page.dart';
 import 'settings/bulk_fill_in_enabled_controller.dart';
+import 'settings/catalog_saved_filter_collections_enabled_controller.dart';
 import 'settings/settings_page.dart';
 import 'theme/flap_theme.dart';
 
@@ -67,6 +68,10 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
   /// Bulk Fill In Settings gate (default OFF).
   late final BulkFillInEnabledController _bulkFillInEnabled;
 
+  /// Catalog saved filter collections Settings gate (default OFF).
+  late final CatalogSavedFilterCollectionsEnabledController
+      _catalogSavedFilterCollectionsEnabled;
+
   @override
   void initState() {
     super.initState();
@@ -74,6 +79,12 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
       storageRoot: widget.services.storageRoot,
     );
     _bulkFillInEnabled.addListener(_onBulkFillInEnabled);
+    _catalogSavedFilterCollectionsEnabled =
+        CatalogSavedFilterCollectionsEnabledController(
+      storageRoot: widget.services.storageRoot,
+    );
+    _catalogSavedFilterCollectionsEnabled
+        .addListener(_onCatalogSavedFilterCollectionsEnabled);
     if (widget.warlockMatrixPath != null) {
       // Test inject: skip saved-file wait; Builds loads the override immediately.
       _savedMatrixPathResolved = true;
@@ -86,10 +97,17 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
     if (mounted) setState(() {});
   }
 
+  void _onCatalogSavedFilterCollectionsEnabled() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _bulkFillInEnabled.removeListener(_onBulkFillInEnabled);
     _bulkFillInEnabled.dispose();
+    _catalogSavedFilterCollectionsEnabled
+        .removeListener(_onCatalogSavedFilterCollectionsEnabled);
+    _catalogSavedFilterCollectionsEnabled.dispose();
     super.dispose();
   }
 
@@ -191,6 +209,8 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
                       onOpenSettings: () => _onDestinationSelected(
                         Destiny2WindowsApp.settingsNavIndex,
                       ),
+                      savedFilterCollectionsEnabled:
+                          _catalogSavedFilterCollectionsEnabled.enabled,
                     ),
                     SetsLibraryPage(
                       key: const Key('sets_library_page'),
@@ -217,6 +237,11 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
                       onWarlockMatrixPathSaved: _onMatrixPathSaved,
                       bulkFillInEnabledController: _bulkFillInEnabled,
                       onBulkFillInEnabledChanged: (_) {
+                        if (mounted) setState(() {});
+                      },
+                      catalogSavedFilterCollectionsEnabledController:
+                          _catalogSavedFilterCollectionsEnabled,
+                      onCatalogSavedFilterCollectionsEnabledChanged: (_) {
                         if (mounted) setState(() {});
                       },
                     ),
