@@ -1067,6 +1067,7 @@ pages:
           - DBR-IDL-006
           - DBR-IDL-007
           - DBR-IDL-008
+          - DBR-IDL-009
           - FEAT-UI-WEAPON-ROLL-TARGETS
           - GAP-UI-ROLL-01
         atlas:
@@ -1092,6 +1093,25 @@ pages:
               - DBR-IDL-006
               - DBR-IDL-007
               - DBR-IDL-008
+              - DBR-IDL-009
+              - FEAT-UI-WEAPON-ROLL-TARGETS
+              - GAP-UI-ROLL-01
+          - id: catalog.weapon.detail.roll-targets
+            kind: field
+            title: Weapon roll targets (preferred + avoid)
+            notes: DBD-40 kill-switch kCatalogShowWeaponRollTargets. Soft scores only; exotics excluded (DBR-IDL-009); never equip/move.
+            rules:
+              - DBR-IDL-001
+              - DBR-IDL-002
+              - DBR-IDL-003
+              - DBR-IDL-004
+              - DBR-IDL-005
+              - DBR-IDL-006
+              - DBR-IDL-007
+              - DBR-IDL-008
+              - DBR-IDL-009
+              - DBR-UI-006
+              - BR-CAT-016
               - FEAT-UI-WEAPON-ROLL-TARGETS
               - GAP-UI-ROLL-01
           - id: catalog.weapon.detail.stats
@@ -1149,6 +1169,14 @@ pages:
                 title: Archetype / frame facet
                 notes: Weapons primary-line iconOnly official type silhouettes (GAP-CAT-BROWSE-004); not text under More for weapons.
                 rules: []
+              - id: catalog.weapons.filter.collections
+                kind: field
+                title: Saved filter collections
+                notes: |
+                  Named presets for Catalog filter criteria (save / apply / rename / delete). Soft apply only — never invents results, never Bungie equip/move. Compile-time kill-switch kCatalogShowSavedFilterCollections (default ON). Persist: Drift catalog_filter_collections (existing). No Settings gate / new save path. DBD-41 / FEAT-20260807-004.
+                rules:
+                  - BR-CAT-006
+                  - DAC-NME-003
               - id: catalog.weapons.filter.element
                 kind: field
                 title: Element facet (OR within)
@@ -1204,6 +1232,16 @@ pages:
                       - DBR-UI-006
                       - DBR-UI-007
                       - FEAT-UI-ENTITY-DESC
+                    children:
+                      - id: catalog.weapons.entity-info-popover
+                        kind: modal
+                        title: Entity description popover
+                        rules:
+                          - DBR-UI-001
+                          - DBR-UI-005
+                          - DBR-UI-006
+                          - FEAT-UI-ENTITY-DESC
+                          - DAC-DST-015
   - id: sets
     label: Sets
     description: |
@@ -4601,6 +4639,14 @@ pages:
         rules: []
         atlas:
           - catalog-filters-open
+      - id: flow.catalog.weapons.saved-filter-collections
+        kind: surface
+        title: Saved filter collections
+        rules:
+          - BR-CAT-006
+          - DAC-NME-003
+        atlas:
+          - catalog-weapons-filter-collections
       - id: flow.catalog.weapons.detail
         kind: surface
         title: Weapon detail
@@ -4625,6 +4671,7 @@ pages:
           - DBR-IDL-006
           - DBR-IDL-007
           - DBR-IDL-008
+          - DBR-IDL-009
           - FEAT-UI-WEAPON-ROLL-TARGETS
           - GAP-UI-ROLL-01
         path: /catalog

@@ -38,6 +38,10 @@ part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
 part 'builds_mock_page_build_detail.dart';
 
+/// Flip to `true` when Re-optimize ships. While false the tab and its hint are
+/// not rendered (Daniel 2026-12-05 12:11 PM PT: "Hide Re-optimize until it works.").
+const bool kBuildsShowReoptimizeTab = false;
+
 /// Builds list page — production feeds the Warlock matrix; tests inject a
 /// controller with the synthetic fixture.
 class BuildsMockPage extends StatefulWidget {

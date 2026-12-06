@@ -21,7 +21,7 @@
 
 - **Desktop:** hover/focus opens ~280 popover; **click = primary** (select/cycle)
 - **Mobile / sheet:** long-press ≥450ms or Alt+tap opens sheet; **tap = primary**
-- Empty body: **`No catalog description`**
+- Empty body: **`No description in game data`** (DBD-39)
 - Never invents Destiny text; host maps only
 
 ## Verify

@@ -3816,6 +3816,11 @@
           "kind": "step"
         },
         {
+          "screenId": "catalog-weapons-filter-collections",
+          "label": "Saved filter collections",
+          "kind": "step"
+        },
+        {
           "screenId": "catalog-weapon-detail",
           "label": "Weapon detail",
           "kind": "step"
@@ -3849,6 +3854,13 @@
           "kind": "step",
           "surfaceId": "catalog.filters.open",
           "screenId": "catalog-filters-open"
+        },
+        {
+          "id": "saved-filter-collections",
+          "title": "Saved filter collections",
+          "kind": "step",
+          "surfaceId": "catalog.weapons.filter.collections",
+          "screenId": "catalog-weapons-filter-collections"
         },
         {
           "id": "detail",

@@ -1431,6 +1431,26 @@ surfaces:
       - DBR-ROLL-010
       - BR-CAT-007
     status: active
+  - id: catalog.weapons.filter.collections
+    title: Saved filter collections
+    kind: field
+    area: catalog
+    parent: catalog.weapons.filters
+    notes: >
+      Named presets for Catalog filter criteria (save / apply / rename / delete).
+      Soft apply only — never invents results, never Bungie equip/move.
+      Compile-time kill-switch kCatalogShowSavedFilterCollections (default ON).
+      Persist: Drift catalog_filter_collections (existing). No Settings gate /
+      new save path. DBD-41 / FEAT-20260807-004.
+    rules:
+      - BR-CAT-006
+      - DAC-NME-003
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /catalog
+        notes: "catalog_filter_collections_control + kCatalogShowSavedFilterCollections"
   - id: catalog.weapons.list
     title: Result list / instance cards
     kind: surface
@@ -1483,6 +1503,23 @@ surfaces:
         status: done
         route: /catalog
         captureId: catalog-weapons-perk-grid
+  - id: catalog.weapons.entity-info-popover
+    title: Entity description popover
+    kind: modal
+    area: catalog
+    parent: catalog.weapons.perk-grid
+    rules:
+      - DBR-UI-001
+      - DBR-UI-005
+      - DBR-UI-006
+      - FEAT-UI-ENTITY-DESC
+      - DAC-DST-015
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /catalog
+        captureId: catalog-weapons-entity-info-popover
   - id: catalog.weapons.manifest
     title: Weapons — Manifest (all)
     kind: screen
@@ -1531,6 +1568,7 @@ surfaces:
       - DBR-IDL-006
       - DBR-IDL-007
       - DBR-IDL-008
+      - DBR-IDL-009
       - FEAT-UI-WEAPON-ROLL-TARGETS
       - GAP-UI-ROLL-01
     status: active
@@ -1570,9 +1608,36 @@ surfaces:
       - DBR-IDL-006
       - DBR-IDL-007
       - DBR-IDL-008
+      - DBR-IDL-009
       - FEAT-UI-WEAPON-ROLL-TARGETS
       - GAP-UI-ROLL-01
     status: active
+  - id: catalog.weapon.detail.roll-targets
+    title: Weapon roll targets (preferred + avoid)
+    kind: field
+    area: catalog
+    parent: catalog.weapon.detail
+    notes: DBD-40 kill-switch kCatalogShowWeaponRollTargets. Soft scores only; exotics excluded (DBR-IDL-009); never equip/move.
+    rules:
+      - DBR-IDL-001
+      - DBR-IDL-002
+      - DBR-IDL-003
+      - DBR-IDL-004
+      - DBR-IDL-005
+      - DBR-IDL-006
+      - DBR-IDL-007
+      - DBR-IDL-008
+      - DBR-IDL-009
+      - DBR-UI-006
+      - BR-CAT-016
+      - FEAT-UI-WEAPON-ROLL-TARGETS
+      - GAP-UI-ROLL-01
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /catalog
+        captureId: catalog-weapon-detail-roll-targets
   - id: catalog.weapon.detail.synergies
     title: Linked library synergies
     kind: field
