@@ -1225,7 +1225,7 @@ void main() {
       expect(seenMode, ArmorOptimizeRankingMode.standard);
       expect(seenSetReason, isNull);
       expect(c.synergySetReason, isNull);
-      expect(c.weaponRecommendations == null, isTrue);
+      expect(c.weaponRecommendations, equals(null));
       expect(identical(c.plugRecommendations, null), isTrue);
     },
   );
