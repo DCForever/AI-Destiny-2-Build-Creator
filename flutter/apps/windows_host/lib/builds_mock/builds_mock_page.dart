@@ -487,7 +487,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     };
     // Read-only corpus for Rank-by-synergy set derivation (never writes Mario).
     _optimize.setArmorSetCorpus([
-      for (final b in _controller.builds)
+      for (final b in _controller.fixture.builds)
         ArmorSetCorpusEntry(
           id: b.id,
           exoticName: b.exoticArmor,
