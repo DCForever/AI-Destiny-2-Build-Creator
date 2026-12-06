@@ -2,7 +2,7 @@
 //
 // Writes under Directory.systemTemp (or DBD41_SHOT_DIR). Copy to the agent
 // artifacts folder outside this file — tests must not hardcode
-// /opt/cursor/artifacts (skeptic path guard).
+// agent artifacts dir (skeptic path guard).
 //
 // ```text
 // flutter test test/catalog_saved_filter_collections_shot_test.dart
