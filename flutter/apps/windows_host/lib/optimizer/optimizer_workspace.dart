@@ -196,9 +196,10 @@ class _OptimizerWorkspaceState extends State<OptimizerWorkspace> {
           width: kFlapRuleThickness,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           Text(
             'Armor optimizer',
             style: Theme.of(context).textTheme.titleSmall,
@@ -251,6 +252,7 @@ class _OptimizerWorkspaceState extends State<OptimizerWorkspace> {
           const SizedBox(height: 12),
           _buildSuggestions(context),
         ],
+        ),
       ),
     );
   }
