@@ -1,17 +1,17 @@
 # Orphan rules (not on product map)
 
-Generated: 2026-12-05
+Generated: 2026-12-06
 
 Rules listed here exist in domain/feature markdown but are **not** referenced by any surface or flow phase `rules:` list.
 That can be intentional (backend-only, not yet mapped, superseded).
 
 | Layer | Total | Attached | Orphan |
 |-------|-------|----------|--------|
-| DAC | 52 | 42 | 10 |
+| DAC | 52 | 43 | 9 |
 | DBR | 166 | 118 | 48 |
 | BR | 148 | 108 | 40 |
 
-## DAC (10)
+## DAC (9)
 
 | ID | Section |
 |----|---------|
@@ -19,7 +19,6 @@ That can be intentional (backend-only, not yet mapped, superseded).
 | `DAC-DST-012` | — |
 | `DAC-DST-013` | — |
 | `DAC-DST-014` | — |
-| `DAC-DST-015` | — |
 | `DAC-P2-003a` | — |
 | `DAC-PLT-004` | — |
 | `DAC-VAR-004a` | — |

@@ -7,7 +7,7 @@
 | Scenario (matrix id) | must | Mockup | Implementation shot | Residual |
 | --- | --- | --- | --- | --- |
 | desktop-info-desc-present | true | `mockups/004-entity-info-hotspot-desktop.html` | `desktop-info-desc-present.png` | Live Flap chrome / real perk icons not in canvas shot |
-| desktop-info-honest-empty | true | same | `desktop-info-honest-empty.png` | Fixed `No catalog description` proven |
+| desktop-info-honest-empty | true | same | `desktop-info-honest-empty.png` | Fixed empty copy (now DBD-39 `No description in game data`) |
 | desktop-click-selects-not-info | true | same | `desktop-click-selects-not-info.png` | Gesture proven in widget tests + diagram |
 | mobile-longpress-info-sheet | true | `mockups/004-entity-info-hotspot-mobile.html` | `mobile-longpress-info-sheet.png` | Sticky multi-perk sheet still OOS |
 | desktop-unknown-no-hash-primary | true | same | `desktop-unknown-no-hash-primary.png` | Unknown label + `#hash` footer only |
