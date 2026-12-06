@@ -9,9 +9,9 @@ void main() {
       );
       expect(parsed.primary.hasGoals, isTrue);
       expect(parsed.primary.pieces, hasLength(2));
-      expect(parsed.alt, isNotNull);
-      expect(parsed.alt!.pieces.single.familyName, 'CODA');
-      expect(parsed.alt!.pieces.single.pieces, 4);
+      expect(parsed.alt?.pieces.map((p) => '${p.pieces}pc ${p.familyName}'), [
+        '4pc CODA',
+      ]);
       // Negative: alt must not be dropped into primary.
       expect(parsed.primary.pieces.any((p) => p.pieces == 4), isFalse);
     });
@@ -67,9 +67,11 @@ void main() {
         corpus: corpus,
       );
       expect(d.rule, ArmorSetDeriveRule.creatorMajority);
-      expect(d.hasTarget, isTrue);
       expect(d.rawProposal, '4pc CODA');
+      expect(d.primaryGoals.single.familyName, 'CODA');
       expect(d.reason.toLowerCase(), contains('most common'));
+      // Negative: must not pick the solar-subclass peer set.
+      expect(d.rawProposal, isNot(equals('4pc Seventh Seraph')));
     });
 
     test('hold-out excludes self id from majority', () {
@@ -80,9 +82,11 @@ void main() {
         corpus: corpus,
         excludeIds: {'a1', 'a2', 'a3'},
       );
-      // No peers left → no majority; may still hit reason text on empty peers.
-      expect(d.rule, ArmorSetDeriveRule.none);
-      expect(d.hasTarget, isFalse);
+      // No peers left → none; must not invent a proposal.
+      expect(
+        (d.rule, d.rawProposal),
+        (ArmorSetDeriveRule.none, null),
+      );
     });
 
     test('rule 2: keyword in armor_set_reason', () {
@@ -95,6 +99,8 @@ void main() {
       // Name doesn't say turret; reason does → rule 2 after empty rule 1.
       expect(d.rule, ArmorSetDeriveRule.reasonOrSetText);
       expect(d.rawProposal, '4pc TechSec');
+      // Negative: must not fall through to none when reason matches.
+      expect(d.rule == ArmorSetDeriveRule.none, isFalse);
     });
 
     test('rule 3: no match → none', () {
@@ -104,10 +110,12 @@ void main() {
         keyword: 'ignitions',
         corpus: corpus,
       );
-      expect(d.rule, ArmorSetDeriveRule.none);
-      expect(d.hasTarget, isFalse);
-      // Negative: must not invent a proposal.
-      expect(d.rawProposal, isNull);
+      expect(
+        (d.rule, d.rawProposal),
+        (ArmorSetDeriveRule.none, null),
+      );
+      // Negative: must not invent CODA from unrelated peers.
+      expect(d.primaryGoals, isEmpty);
     });
   });
 }

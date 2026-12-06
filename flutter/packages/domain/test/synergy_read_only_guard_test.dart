@@ -31,7 +31,7 @@ const List<String> kSynergyReadOnlyBannedPatterns = <String>[
 
 /// Exact production Dart source counts (exclude test/) so new files cannot
 /// silently skip the read-only source scan.
-const int kWarlockMatrixSourceCount = 5;
+const int kWarlockMatrixSourceCount = 6;
 const int kSynergyAssetsSourceCount = 6;
 const int kSynergyProfileSourceCount = 4;
 
