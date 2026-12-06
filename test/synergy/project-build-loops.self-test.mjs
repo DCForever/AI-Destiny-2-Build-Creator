@@ -182,9 +182,29 @@ try {
     fail("symlink --out target file must remain unchanged");
   }
 
+  // Negative: dangling symlink at --out must not skip the check (lstat).
+  const danglingOut = join(repoRoot, "docs", "synergy", "dangling-out.json");
+  rmSync(danglingOut, { force: true });
+  symlinkSync(join(dir, "missing-target.json"), danglingOut);
+  const danglingRun = spawnSync(
+    process.execPath,
+    [script, "--source", "self-test", "--out", danglingOut, a],
+    { encoding: "utf8" },
+  );
+  rmSync(danglingOut, { force: true });
+  if (danglingRun.status === 0) {
+    fail("expected non-zero exit for dangling symlink --out");
+  }
+  if (/dangling symlink/i.test(danglingRun.stderr || "") === false) {
+    fail(`expected dangling symlink stderr, got: ${danglingRun.stderr}`);
+  }
+
   console.log("project-build-loops.self-test: ok");
 } finally {
   rmSync(out, { force: true });
   rmSync(join(repoRoot, "docs", "synergy", "link.json"), { force: true });
+  rmSync(join(repoRoot, "docs", "synergy", "dangling-out.json"), {
+    force: true,
+  });
   rmSync(dir, { recursive: true, force: true });
 }

@@ -1217,6 +1217,16 @@ pages:
                       - DBR-UI-006
                       - DBR-UI-007
                       - FEAT-UI-ENTITY-DESC
+                    children:
+                      - id: catalog.weapons.entity-info-popover
+                        kind: modal
+                        title: Entity description popover
+                        rules:
+                          - DBR-UI-001
+                          - DBR-UI-005
+                          - DBR-UI-006
+                          - FEAT-UI-ENTITY-DESC
+                          - DAC-DST-015
   - id: sets
     label: Sets
     description: |

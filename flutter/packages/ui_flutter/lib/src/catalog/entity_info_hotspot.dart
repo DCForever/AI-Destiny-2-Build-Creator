@@ -13,8 +13,16 @@ import '../neon_fonts.dart';
 // Presentation DTO (host maps domain EntityPresentation; no domain dep here)
 // ---------------------------------------------------------------------------
 
+/// Kill-switch for Catalog entity description popovers (DBD-39).
+///
+/// Default ON. Set to `false` to disable Catalog perk-grid hotspots without
+/// touching other surfaces that reuse [EntityInfoHotspot] (e.g. Sets).
+const bool kCatalogShowEntityDescriptionPopovers = true;
+
 /// Fixed empty body when description is missing (DBR-UI-005 — never invent).
-const String kEntityInfoNoDescription = 'No catalog description';
+///
+/// Exact game text only when present; never paraphrase. DBD-39 empty state.
+const String kEntityInfoNoDescription = 'No description in game data';
 
 /// Chrome-facing entity info (mirrors pure [EntityPresentation] fields).
 ///

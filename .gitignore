@@ -104,3 +104,7 @@ warlock-matrix.json
 dim-armor*.csv
 **/dim-armor*.csv
 **/benchmark-out/
+
+# UI polish golden failure dumps / local capture out
+flutter/apps/windows_host/test/failures/
+.ui-polish-out/
