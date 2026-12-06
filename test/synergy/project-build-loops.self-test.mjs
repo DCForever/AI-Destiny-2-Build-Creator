@@ -8,6 +8,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -160,8 +161,30 @@ try {
     fail("traversal --out must not write any file");
   }
 
+  // Negative: existing --out FILE that is a symlink outside docs/synergy/.
+  const outsideTarget = join(dir, "outside-target.json");
+  writeFileSync(outsideTarget, '{"keep":true}\n', "utf8");
+  const linkOut = join(repoRoot, "docs", "synergy", "link.json");
+  rmSync(linkOut, { force: true });
+  symlinkSync(outsideTarget, linkOut);
+  const beforeLink = readFileSync(outsideTarget, "utf8");
+  const linkRun = spawnSync(
+    process.execPath,
+    [script, "--source", "self-test", "--out", linkOut, a],
+    { encoding: "utf8" },
+  );
+  const afterLink = readFileSync(outsideTarget, "utf8");
+  rmSync(linkOut, { force: true });
+  if (linkRun.status === 0) {
+    fail("expected non-zero exit for docs/synergy/link.json symlink --out");
+  }
+  if (afterLink !== beforeLink) {
+    fail("symlink --out target file must remain unchanged");
+  }
+
   console.log("project-build-loops.self-test: ok");
 } finally {
   rmSync(out, { force: true });
+  rmSync(join(repoRoot, "docs", "synergy", "link.json"), { force: true });
   rmSync(dir, { recursive: true, force: true });
 }

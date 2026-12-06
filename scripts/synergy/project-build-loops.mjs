@@ -48,6 +48,20 @@ function assertAllowedOutPath(outPath) {
     process.exit(1);
   }
   const realAllowedDir = realpathSync(ALLOWED_OUT_DIR);
+  // If the destination FILE already exists (incl. as a symlink), realpath it
+  // and refuse when it resolves outside docs/synergy/.
+  if (existsSync(resolvedOut)) {
+    const realOut = realpathSync(resolvedOut);
+    if (
+      realOut !== realAllowedDir &&
+      !isPathInsideDir(realAllowedDir, realOut)
+    ) {
+      console.error(
+        `Refusing to write --out via symlink outside docs/synergy/: ${outPath}`,
+      );
+      process.exit(1);
+    }
+  }
   const parent = dirname(resolvedOut);
   if (existsSync(parent)) {
     const realParent = realpathSync(parent);
