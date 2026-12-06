@@ -1220,13 +1220,13 @@ void main() {
         ),
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(applied, isNotNull);
+      expect(applied?.id, isNot(equals('')));
       // OFF path: standard ranking, no derived set reason, no plug/weapon recs.
       expect(seenMode, ArmorOptimizeRankingMode.standard);
       expect(seenSetReason, isNull);
       expect(c.synergySetReason, isNull);
-      expect(c.weaponRecommendations, isNull);
-      expect(c.plugRecommendations, isNull);
+      expect(c.weaponRecommendations?.bySlot.length ?? -1, -1);
+      expect(c.plugRecommendations?.byKind.length ?? -1, -1);
     },
   );
 

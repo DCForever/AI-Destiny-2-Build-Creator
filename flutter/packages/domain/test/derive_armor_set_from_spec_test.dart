@@ -67,11 +67,11 @@ void main() {
         corpus: corpus,
       );
       expect(d.rule, ArmorSetDeriveRule.creatorMajority);
-      expect(d.rawProposal, '4pc CODA');
+      expect(d.rawProposal, equals('4pc CODA'));
       expect(d.primaryGoals.single.familyName, 'CODA');
       expect(d.reason.toLowerCase(), contains('most common'));
       // Negative: must not pick the solar-subclass peer set.
-      expect(d.rawProposal, isNot(equals('4pc Seventh Seraph')));
+      expect(d.rawProposal?.contains('Seventh Seraph'), isFalse);
     });
 
     test('hold-out excludes self id from majority', () {
@@ -98,10 +98,10 @@ void main() {
       );
       // Keyword misses peer notes → exotic+subclass majority (DBD-45).
       expect(d.rule, ArmorSetDeriveRule.exoticSubclassMajority);
-      expect(d.rawProposal, '4pc CODA');
+      expect((d.rawProposal ?? '') == '4pc CODA', isTrue);
       expect(d.reason.toLowerCase(), contains('no keyword'));
       // Negative: must not pick solar-subclass Seventh Seraph.
-      expect(d.rawProposal, isNot(equals('4pc Seventh Seraph')));
+      expect(d.rawProposal == '4pc Seventh Seraph', isFalse);
     });
 
     test('rule 2 hold-out still excludes self', () {
