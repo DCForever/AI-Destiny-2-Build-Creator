@@ -17,10 +17,12 @@ import {
   measureSizeRisk,
   parseNumstatRenamePath,
   resolveBase,
+  resolveMergeBase,
   stripCiGateHunks,
   stripMarkdownProseHunks,
   stripSkillOrMarkdownHunks,
 } from "../../scripts/ci/measure-size-risk-lib.mjs";
+import { spawnSync } from "node:child_process";
 
 function ok(name, fn) {
   fn();
@@ -774,5 +776,52 @@ ok("missing base fails closed", () => {
   }
   if (!threw) throw new Error("expected throw");
 });
+
+ok("resolveMergeBase uses git merge-base(HEAD, preferred)", () => {
+  const calls = [];
+  const sha = resolveMergeBase("origin/main", {
+    sh: (c) => {
+      calls.push(c);
+      if (c.startsWith("git rev-parse --verify")) return "origin/main";
+      if (c.startsWith("git merge-base")) return "abc123mergebase";
+      throw new Error(`unexpected sh: ${c}`);
+    },
+    head: "HEAD",
+  });
+  if (sha !== "abc123mergebase") throw new Error(`got ${sha}`);
+  if (!calls.some((c) => c === "git merge-base HEAD origin/main")) {
+    throw new Error(`merge-base not called: ${JSON.stringify(calls)}`);
+  }
+});
+
+ok("resolveMergeBase fails closed when merge-base missing", () => {
+  let threw = false;
+  try {
+    resolveMergeBase("origin/main", {
+      sh: (c) => {
+        if (c.startsWith("git rev-parse --verify")) return "origin/main";
+        throw new Error("no merge-base");
+      },
+    });
+  } catch {
+    threw = true;
+  }
+  if (!threw) throw new Error("expected throw");
+});
+
+// Piggyback (no .github edit): run out-writer guard self-test here.
+{
+  const r = spawnSync(
+    process.execPath,
+    ["test/ci/check-benchmark-out-writers.self-test.mjs"],
+    { encoding: "utf8" },
+  );
+  if (r.status !== 0) {
+    console.error(r.stdout || "");
+    console.error(r.stderr || "");
+    throw new Error("check-benchmark-out-writers.self-test failed");
+  }
+  console.log("PASS nested check-benchmark-out-writers.self-test");
+}
 
 console.log("size-risk self-test: ok");

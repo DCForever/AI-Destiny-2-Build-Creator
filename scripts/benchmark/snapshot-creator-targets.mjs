@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertSafeOutPath } from "../ci/benchmark-out-guard.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
@@ -24,13 +25,30 @@ const LINKS_PATH = path.join(
   REPO_ROOT,
   "flutter/packages/domain/test/fixtures/benchmark/creator_links.json",
 );
-const OUT_PATH = path.join(
-  REPO_ROOT,
-  "flutter/packages/domain/test/fixtures/benchmark/creator_targets.json",
+// Checked-in fixture writer: allow in-repo, still refuse dest drives / symlinks.
+const OUT_PATH = assertSafeOutPath(
+  path.join(
+    REPO_ROOT,
+    "flutter/packages/domain/test/fixtures/benchmark/creator_targets.json",
+  ),
+  {
+    envName: "OUT_PATH",
+    alwaysRefuseInRepo: false,
+    inventoryMode: false,
+    repoRoot: REPO_ROOT,
+  },
 );
-const META_PATH = path.join(
-  REPO_ROOT,
-  "flutter/packages/domain/test/fixtures/benchmark/creator_targets.meta.json",
+const META_PATH = assertSafeOutPath(
+  path.join(
+    REPO_ROOT,
+    "flutter/packages/domain/test/fixtures/benchmark/creator_targets.meta.json",
+  ),
+  {
+    envName: "META_PATH",
+    alwaysRefuseInRepo: false,
+    inventoryMode: false,
+    repoRoot: REPO_ROOT,
+  },
 );
 
 const DELAY_MS = Number(process.env.DELAY_MS || 250);

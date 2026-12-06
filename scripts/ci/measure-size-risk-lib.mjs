@@ -20,6 +20,26 @@ export function resolveBase(preferred) {
 }
 
 /**
+ * Diff base for size/risk: merge-base(HEAD, preferred) so stacked /
+ * squash-merged history does not count other PRs' lines.
+ *
+ * @param {string} preferred e.g. origin/main
+ * @param {{ sh?: (c: string) => string, head?: string }} [opts]
+ */
+export function resolveMergeBase(preferred, opts = {}) {
+  const sh = opts.sh || ((c) => execSync(c, { encoding: "utf8" }).trim());
+  const head = opts.head || "HEAD";
+  const base = resolveBase(preferred);
+  try {
+    return sh(`git merge-base ${head} ${base}`);
+  } catch {
+    throw new Error(
+      `merge-base missing for ${head} and ${base} (fail closed)`,
+    );
+  }
+}
+
+/**
  * Gate / CI paths — always set ci-runner; pattern source allowlisted.
  * Includes test/ci/ so gutting detector self-tests still flags review.
  */

@@ -19,6 +19,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertSafeOutPath } from "../ci/benchmark-out-guard.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
@@ -26,9 +27,6 @@ const LINKS_PATH = path.join(
   REPO_ROOT,
   "flutter/packages/domain/test/fixtures/benchmark/creator_links.json",
 );
-const OUT_DIR =
-  process.env.ENRICH_OUT ||
-  "/cursor/stores/bot/destiny-private/benchmark-out";
 const ITEMS_PATH =
   process.env.MANIFEST_ITEMS_CACHE || "/tmp/bungie-manifest/items.json";
 const DELAY_MS = Number(process.env.DELAY_MS || 80);
@@ -36,6 +34,18 @@ const LIMIT = process.env.ENRICH_LIMIT
   ? Number(process.env.ENRICH_LIMIT)
   : Infinity;
 const USER_AGENT = "dbd45-synergy-coverage/1.0 (+private enrich; one-shot)";
+
+function resolveEnrichOutDir() {
+  return assertSafeOutPath(
+    process.env.ENRICH_OUT ||
+      "/cursor/stores/bot/destiny-private/benchmark-out",
+    {
+      envName: "ENRICH_OUT",
+      alwaysRefuseInRepo: true,
+      repoRoot: REPO_ROOT,
+    },
+  );
+}
 
 const WEAPON_BUCKETS = new Set([
   1498876634, // kinetic
@@ -231,6 +241,7 @@ async function loadManifestIndex() {
 }
 
 async function main() {
+  const OUT_DIR = resolveEnrichOutDir();
   const linksDoc = JSON.parse(await readFile(LINKS_PATH, "utf8"));
   const builds = linksDoc.builds || [];
   await mkdir(OUT_DIR, { recursive: true });

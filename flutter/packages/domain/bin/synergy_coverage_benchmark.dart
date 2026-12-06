@@ -15,14 +15,31 @@ import 'dart:io';
 
 import 'package:destiny2_domain/destiny2_domain.dart';
 
+import 'benchmark_out_guard.dart';
+
 Future<void> main(List<String> args) async {
   final packageRoot = Directory.current;
+  final armorPath = Platform.environment['CREATOR_BENCHMARK_INVENTORY'];
+  final inventorySet =
+      armorPath != null && armorPath.trim().isNotEmpty;
   final outEnv = Platform.environment['CREATOR_BENCHMARK_OUT'];
-  final outDir = Directory(
-    outEnv == null || outEnv.isEmpty
-        ? '/cursor/stores/bot/destiny-private/benchmark-out'
-        : outEnv,
-  )..createSync(recursive: true);
+  final defaultOut = inventorySet
+      ? '/cursor/stores/bot/destiny-private/benchmark-out'
+      : '${packageRoot.path}/build/benchmark';
+  final outPath = outEnv == null || outEnv.isEmpty ? defaultOut : outEnv;
+  try {
+    assertSafeBenchmarkOutPath(
+      outPath: outPath,
+      packageRoot: packageRoot,
+      inventorySet: inventorySet,
+      envName: 'CREATOR_BENCHMARK_OUT',
+    );
+  } on BenchmarkOutGuardException catch (e) {
+    stderr.writeln('$e');
+    exitCode = 2;
+    return;
+  }
+  final outDir = Directory(outPath)..createSync(recursive: true);
 
   final fixture = File.fromUri(
     packageRoot.uri.resolve('test/fixtures/benchmark/creator_targets.json'),
@@ -32,9 +49,8 @@ Future<void> main(List<String> args) async {
 
   List<CandidatePiece>? armorInventory;
   ExoticIdentityIndex? exoticIdentity;
-  final armorPath = Platform.environment['CREATOR_BENCHMARK_INVENTORY'];
-  if (armorPath != null && armorPath.trim().isNotEmpty) {
-    final loaded = _loadArmor(armorPath.trim());
+  if (inventorySet) {
+    final loaded = _loadArmor(armorPath!.trim());
     if (loaded != null) {
       armorInventory = loaded.candidates;
       exoticIdentity = loaded.exoticIdentity;

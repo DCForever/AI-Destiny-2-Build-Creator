@@ -1220,7 +1220,7 @@ void main() {
         ),
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
-      expect(applied?.id, isNot(equals('')));
+      expect(applied!.id, isNotEmpty);
       // OFF path: standard ranking, no derived set reason, no plug/weapon recs.
       expect(seenMode, ArmorOptimizeRankingMode.standard);
       expect(seenSetReason, isNull);
@@ -1378,8 +1378,20 @@ void main() {
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
       expect(armorApplied!.id, equals(b.id));
-      // Armor apply clears any stale weapon recs.
-      expect(c.weaponRecommendations?.rule ?? 'cleared-after-armor', 'cleared-after-armor');
+      // Armor apply clears any stale weapon recs (object-level null via ?.rule).
+      expect(c.weaponRecommendations?.rule, isNull);
+
+      c.setPlugPeerCorpus(const [
+        PlugPeerCorpusEntry(
+          id: 'peer-plug-clear',
+          exoticName: 'Osmiomancy Gloves',
+          subclassKey: 'Prismatic',
+          name: 'Techsec Prismatic twin',
+          aspectNames: ['Feed the Void'],
+          fragmentNames: ['Facets of Dawn'],
+          modNames: ['Ashes to Assets'],
+        ),
+      ]);
 
       await c.prepareWeaponResults(
         build: armorApplied,
@@ -1389,6 +1401,7 @@ void main() {
       expect(c.weaponCombinations.isNotEmpty, isTrue);
       c.setRankBySynergy(true);
       expect(c.weaponRecommendations!.rule, equals('creatorPeers'));
+      expect(c.plugRecommendations?.rule, 'creatorPeers');
 
       final weaponApplied = await c.applySelectedWeaponResult(
         build: armorApplied,
@@ -1397,6 +1410,7 @@ void main() {
       );
       expect(identical(weaponApplied!.id, b.id), isTrue);
       expect(c.weaponRecommendations?.rule, isNull);
+      expect(c.plugRecommendations?.rule, isNull);
 
       // Undo clear: arm recs on a fresh prepare of the pre-weapon build, then undo.
       // Clear the post-apply plan pins so empty slots exist again for recs.
@@ -1414,8 +1428,10 @@ void main() {
         isTrue,
         reason: 're-armed peer recs before undo',
       );
+      expect(c.plugRecommendations?.rule, 'creatorPeers');
       await c.undoLastApply();
       expect(c.weaponRecommendations == null, isTrue);
+      expect(c.plugRecommendations?.rule, isNull);
     },
   );
 

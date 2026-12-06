@@ -515,4 +515,59 @@ ok("padding-assert: trivial expect(1,1) and isNotNull", () => {
   }
 });
 
+ok("padding-assert: nullable ?.x + isNot(equals) pad", () => {
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1 +1 @@",
+    "-expect(applied, isNotNull);",
+    "+expect(applied?.id, isNot(equals('')));",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff);
+  if (
+    !f.some(
+      (x) =>
+        x.kind === "padding-assert" &&
+        x.detail.includes("isNot(equals"),
+    )
+  ) {
+    throw new Error(`expected nullable isNot(equals) pad: ${JSON.stringify(f)}`);
+  }
+  if (
+    !f.some(
+      (x) =>
+        x.kind === "loosened-matcher" &&
+        x.detail === "isnull-to-nullable-isnot-equals",
+    )
+  ) {
+    throw new Error(
+      `expected isnull-to-nullable-isnot-equals: ${JSON.stringify(f)}`,
+    );
+  }
+});
+
+ok("nullable isNot(equals) restore (bang id) is clean", () => {
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1 +1 @@",
+    "-expect(applied?.id, isNot(equals('')));",
+    "+expect(applied!.id, isNotEmpty);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff);
+  if (f.some((x) => x.detail === "isnull-to-nullable-isnot-equals")) {
+    throw new Error(`unexpected loosening on restore: ${JSON.stringify(f)}`);
+  }
+  if (
+    f.some(
+      (x) =>
+        x.kind === "padding-assert" && x.detail.includes("isNot(equals"),
+    )
+  ) {
+    throw new Error(`unexpected pad on restore: ${JSON.stringify(f)}`);
+  }
+});
+
 console.log("weakened-test self-test: ok");

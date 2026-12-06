@@ -316,5 +316,65 @@ void main() {
       // Negative: must not create the in-repo leak directory.
       expect(leakOut.existsSync(), isFalse);
     });
+
+    test('synergy_coverage_benchmark refuses dest-drive OUT', () {
+      final tmp = Directory.systemTemp.createTempSync('bench_drive_guard_');
+      addTearDown(() {
+        if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+      });
+      final csv = File('${tmp.path}/armor.csv')
+        ..writeAsStringSync(
+          'Name,Hash,Id,Equippable,Type,Rarity,'
+          'Weapons,Health,Class,Grenade,Super,Melee\n'
+          'Fake Helm,111,"id-w-helm",Warlock,Helmet,Legendary,'
+          '10,20,30,40,50,60\n',
+        );
+      final result = Process.runSync(
+        Platform.resolvedExecutable,
+        ['run', 'bin/synergy_coverage_benchmark.dart'],
+        workingDirectory: Directory.current.path,
+        environment: {
+          ...Platform.environment,
+          'CREATOR_BENCHMARK_INVENTORY': csv.path,
+          'CREATOR_BENCHMARK_OUT': 'D:/rips/benchmark-out',
+        },
+      );
+      expect(result.exitCode, 2);
+      expect(result.stderr, contains('dest drive'));
+    });
+
+    test('synergy_coverage_benchmark refuses in-repo OUT with inventory', () {
+      final tmp = Directory.systemTemp.createTempSync('bench_syn_inrepo_');
+      addTearDown(() {
+        if (tmp.existsSync()) tmp.deleteSync(recursive: true);
+      });
+      final csv = File('${tmp.path}/armor.csv')
+        ..writeAsStringSync(
+          'Name,Hash,Id,Equippable,Type,Rarity,'
+          'Weapons,Health,Class,Grenade,Super,Melee\n'
+          'Fake Helm,111,"id-w-helm",Warlock,Helmet,Legendary,'
+          '10,20,30,40,50,60\n',
+        );
+      final leakOut = Directory('build/synergy-coverage-in-repo-leak');
+      if (leakOut.existsSync()) {
+        leakOut.deleteSync(recursive: true);
+      }
+      final result = Process.runSync(
+        Platform.resolvedExecutable,
+        ['run', 'bin/synergy_coverage_benchmark.dart'],
+        workingDirectory: Directory.current.path,
+        environment: {
+          ...Platform.environment,
+          'CREATOR_BENCHMARK_INVENTORY': csv.path,
+          'CREATOR_BENCHMARK_OUT': leakOut.path,
+        },
+      );
+      expect(result.exitCode, 2);
+      expect(
+        result.stderr,
+        contains('Refusing in-repo CREATOR_BENCHMARK_OUT'),
+      );
+      expect(leakOut.existsSync(), isFalse);
+    });
   });
 }

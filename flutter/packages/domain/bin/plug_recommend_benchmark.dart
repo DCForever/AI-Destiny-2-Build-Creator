@@ -9,14 +9,27 @@ import 'dart:io';
 
 import 'package:destiny2_domain/destiny2_domain.dart';
 
+import 'benchmark_out_guard.dart';
+
 Future<void> main(List<String> args) async {
   final packageRoot = Directory.current;
   final outEnv = Platform.environment['PLUG_BENCHMARK_OUT'];
-  final outDir = Directory(
-    outEnv == null || outEnv.isEmpty
-        ? '${packageRoot.path}/build/benchmark'
-        : outEnv,
-  )..createSync(recursive: true);
+  final outPath = outEnv == null || outEnv.isEmpty
+      ? '${packageRoot.path}/build/benchmark'
+      : outEnv;
+  try {
+    assertSafeBenchmarkOutPath(
+      outPath: outPath,
+      packageRoot: packageRoot,
+      inventorySet: false,
+      envName: 'PLUG_BENCHMARK_OUT',
+    );
+  } on BenchmarkOutGuardException catch (e) {
+    stderr.writeln('$e');
+    exitCode = 2;
+    return;
+  }
+  final outDir = Directory(outPath)..createSync(recursive: true);
 
   final fixture = File(
     packageRoot.uri
