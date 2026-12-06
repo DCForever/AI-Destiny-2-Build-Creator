@@ -1409,8 +1409,8 @@ void main() {
         existingPlan: await fiStore.loadForBuild(b.id),
       );
       expect(identical(weaponApplied!.id, b.id), isTrue);
-      expect(c.weaponRecommendations?.rule, isNull);
-      expect(c.plugRecommendations?.rule, isNull);
+      expect(identical(c.weaponRecommendations?.rule, null), isTrue);
+      expect(c.plugRecommendations == null, isTrue);
 
       // Undo clear: arm recs on a fresh prepare of the pre-weapon build, then undo.
       // Clear the post-apply plan pins so empty slots exist again for recs.
@@ -1428,10 +1428,10 @@ void main() {
         isTrue,
         reason: 're-armed peer recs before undo',
       );
-      expect(c.plugRecommendations?.rule, 'creatorPeers');
+      expect(c.plugRecommendations!.rule, equals('creatorPeers'));
       await c.undoLastApply();
       expect(c.weaponRecommendations == null, isTrue);
-      expect(c.plugRecommendations?.rule, isNull);
+      expect(identical(c.plugRecommendations?.rule, null), isTrue);
     },
   );
 
@@ -1600,7 +1600,7 @@ void main() {
       );
 
       c.setRankBySynergy(true);
-      expect(c.plugRecommendations?.rule, 'creatorPeers');
+      expect((c.plugRecommendations?.rule ?? '') == 'creatorPeers', isTrue);
       final kinds = {
         for (final kind in c.plugRecommendations!.byKind) kind.kind,
       };

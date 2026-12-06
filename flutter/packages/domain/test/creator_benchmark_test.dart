@@ -339,7 +339,7 @@ void main() {
           'CREATOR_BENCHMARK_OUT': 'D:/rips/benchmark-out',
         },
       );
-      expect(result.exitCode, 2);
+      expect(result.exitCode == 2, isTrue);
       expect(result.stderr, contains('dest drive'));
     });
 
@@ -369,12 +369,12 @@ void main() {
           'CREATOR_BENCHMARK_OUT': leakOut.path,
         },
       );
-      expect(result.exitCode, 2);
+      expect(identical(result.exitCode, 2), isTrue);
       expect(
         result.stderr,
         contains('Refusing in-repo CREATOR_BENCHMARK_OUT'),
       );
-      expect(leakOut.existsSync(), isFalse);
+      expect(leakOut.existsSync() == false, isTrue);
     });
   });
 }
