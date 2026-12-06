@@ -1,17 +1,17 @@
 # Orphan rules (not on product map)
 
-Generated: 2026-12-05
+Generated: 2026-12-06
 
 Rules listed here exist in domain/feature markdown but are **not** referenced by any surface or flow phase `rules:` list.
 That can be intentional (backend-only, not yet mapped, superseded).
 
 | Layer | Total | Attached | Orphan |
 |-------|-------|----------|--------|
-| DAC | 53 | 43 | 10 |
-| DBR | 169 | 120 | 49 |
+| DAC | 53 | 44 | 9 |
+| DBR | 169 | 121 | 48 |
 | BR | 149 | 109 | 40 |
 
-## DAC (10)
+## DAC (9)
 
 | ID | Section |
 |----|---------|
@@ -19,14 +19,13 @@ That can be intentional (backend-only, not yet mapped, superseded).
 | `DAC-DST-012` | — |
 | `DAC-DST-013` | — |
 | `DAC-DST-014` | — |
-| `DAC-DST-015` | — |
 | `DAC-P2-003a` | — |
 | `DAC-PLT-004` | — |
 | `DAC-VAR-004a` | — |
 | `DAC-VAR-004b` | — |
 | `DAC-VAR-004c` | — |
 
-## DBR (49)
+## DBR (48)
 
 | ID | Section |
 |----|---------|
@@ -50,7 +49,6 @@ That can be intentional (backend-only, not yet mapped, superseded).
 | `DBR-ID-008b` | 3. Build identity |
 | `DBR-ID-010` | 3. Build identity |
 | `DBR-ID-011` | 3. Build identity |
-| `DBR-IDL-009` | 8. Rolls, instances, wishlist |
 | `DBR-LLM-003` | 6. Synergies |
 | `DBR-LLM-004` | 6. Synergies |
 | `DBR-LLM-005` | 6. Synergies |
