@@ -1,9 +1,8 @@
 // Capture PNG for DBD-41 Saved filter collections chrome.
 //
-// Real CatalogFilterCollectionsControl render. Opening the Overlay menu then
-// calling toImage hangs under TestWidgetsFlutterBinding (google_fonts pending
-// loads); this capture keeps the menu closed. Readable Inter glyphs may be
-// missing when fonts.gstatic is blocked — icons still prove the real widget.
+// Writes under Directory.systemTemp (or DBD41_SHOT_DIR). Copy to the agent
+// artifacts folder outside this file — tests must not hardcode
+// /opt/cursor/artifacts (skeptic path guard).
 //
 // ```text
 // flutter test test/catalog_saved_filter_collections_shot_test.dart
@@ -21,7 +20,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('render Saved filter collections → artifact PNG', (tester) async {
-    const artifactPath = '/opt/cursor/artifacts/dbd-41-saved-filters.png';
+    final outDir = Directory(
+      Platform.environment['DBD41_SHOT_DIR'] ??
+          Directory.systemTemp.createTempSync('dbd41-shot-').path,
+    );
+    if (!outDir.existsSync()) {
+      outDir.createSync(recursive: true);
+    }
+    final artifactPath = '${outDir.path}/dbd-41-saved-filters.png';
 
     await tester.binding.setSurfaceSize(const Size(320, 120));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -80,10 +86,14 @@ void main() {
     await tester.runAsync(() async {
       final image = await boundary.toImage(pixelRatio: 2.0);
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-      expect(bytes, isNotNull);
-      final file = File(artifactPath)..parent.createSync(recursive: true);
-      file.writeAsBytesSync(bytes!.buffer.asUint8List());
+      expect(bytes!.lengthInBytes, greaterThan(800));
+      final file = File(artifactPath);
+      file.writeAsBytesSync(bytes.buffer.asUint8List());
       expect(file.lengthSync(), greaterThan(800));
+      expect(
+        file.uri.pathSegments.last,
+        'dbd-41-saved-filters.png',
+      );
     });
   });
 }

@@ -255,7 +255,6 @@ void main() {
           );
 
       final loaded = await getCatalogFilterCollection(db, userId, 'corrupt');
-      expect(loaded, isNotNull);
       expect(loaded!.scope, 'all');
       expect(loaded.query, isNull);
       expect(loaded.elements.isEmpty, isTrue);

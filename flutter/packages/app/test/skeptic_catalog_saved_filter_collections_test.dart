@@ -86,7 +86,6 @@ void main() {
         userId: userId,
         id: 'fc-void-kinetic',
       );
-      expect(reloaded, isNotNull);
       expect(reloaded!.id, created.id);
       expect(reloaded.name, 'Void kinetic');
       expect(reloaded.elements.include, ['Void']);
@@ -101,7 +100,6 @@ void main() {
         userId: userId,
         id: 'fc-void-kinetic',
       );
-      expect(client, isNotNull);
       expect(normalizeFacet(client!.elements).include, ['Void']);
       expect(normalizeFacet(client.slots).include, ['Kinetic']);
 
@@ -182,7 +180,6 @@ void main() {
         userId: userId,
         id: 'keep',
       );
-      expect(keepAfterDelete, isNotNull);
       expect(keepAfterDelete!.name, 'Keep Me');
       expect(keepAfterDelete.query, 'keep-query');
       // Negative: delete must not remove the sibling.
@@ -216,7 +213,6 @@ void main() {
         userId: userId,
         id: 'corrupt-row',
       );
-      expect(loaded, isNotNull);
       expect(loaded!.name, 'Broken');
       expect(loaded.scope, kCatalogScopeAll);
       expect(loaded.query, isNull);
