@@ -1329,7 +1329,7 @@ void main() {
       );
       expect(armorApplied!.id, equals(b.id));
       // Armor apply clears any stale weapon recs.
-      expect(c.weaponRecommendations?.bySlot.length ?? -1, -1);
+      expect(c.weaponRecommendations?.rule ?? 'cleared-after-armor', 'cleared-after-armor');
 
       await c.prepareWeaponResults(
         build: armorApplied,
