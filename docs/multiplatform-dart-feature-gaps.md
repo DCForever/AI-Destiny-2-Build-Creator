@@ -173,7 +173,7 @@ Shell columns: **cutover** spine (destination present) vs **fidelity** host dens
 | -- | ------- | ---------------- | ---------- | ---- | ------------ |
 | **FEAT-UI-ENTITY-DESC** | Destiny **entity description** capability: shared presentation **model** + **1+3** chrome (L1 hotspot + L2 popover/sheet) | DBR-UI-001/005/006; DIM perk popup; Next `EntityHotspot`/`InfoHotspot` | Sparse inline desc + name tooltips; no shared model or L1→L2 stack | **planned** (split) | **GAP-UI-DESC-01**: **system** **DART-071** (entity presentation ref + resolve); **UX** `UX-CATALOG-ENTITY-DESC` (area-ux 1+3 chrome). Soft never auto-applies; no invent text |
 | **FEAT-UI-CATALOG-NESTED-GROUP** | Catalog **multi-level (nested) group-by**: ordered dims form a **tree** (Energy → Arc → …), not flat `A · B · C` headers | Product UX request 2026-08-06; BR-CAT-007 view-only collapse | Flat composite multi-dim group-by (DART-062) | **in progress** (sys done; UX brief locked) | **GAP-UI-CATALOG-11**: **system** DART-072 **landed**; **UX** `UX-CATALOG-NESTED-GROUP` brief `005-catalog-nested-groupby-brief.md` → area-implement. BR-CAT-006 unchanged |
-| **FEAT-UI-WEAPON-ROLL-TARGETS** | Catalog **weapon roll targets**: named multi-profiles with **preferred** + **avoid** multi-pick; rank owned by preferred then avoid hits; **exotics excluded** (fixed perks, DBR-IDL-009) | Product plan 2026-08-07 (Catalog-first; not equip-ready “wishlist”) | Pure score/persist + Catalog chrome shipped (003); exotic detail hides roll-target UI | **planned** (split) | **GAP-UI-ROLL-01** / **DART-073** + **UX-CATALOG-ROLL-TARGETS**. Soft display only; soft never auto-applies |
+| **FEAT-UI-WEAPON-ROLL-TARGETS** | Catalog **weapon roll targets**: named multi-profiles with **preferred** + **avoid** multi-pick; rank owned by preferred then avoid hits; **exotics excluded** (fixed perks, DBR-IDL-009) | Product plan 2026-08-07 (Catalog-first; not equip-ready “wishlist”) | Pure score/persist + Catalog chrome shipped (003); exotic detail hides roll-target UI; **DBD-40** kill-switch `kCatalogShowWeaponRollTargets` + confirmed fixture check | **partial** (shipped + toggle) | **GAP-UI-ROLL-01** / **DART-073** + **UX-CATALOG-ROLL-TARGETS**. Soft display only; soft never auto-applies |
 
 ### Inventory planning coverage check
 
@@ -277,7 +277,7 @@ Shell columns: **cutover** spine (destination present) vs **fidelity** host dens
 | **GAP-UI-SETTINGS-02** | Inventory sync card presentation | **P2** | `closed` (DART-068) | ONLINE chip + human last sync + Refresh | ONLINE + human last sync + Refresh | **DART-068** | **BUG-20260725-003** |
 | **GAP-UI-SETTINGS-04** | Post-sync soft armor kit banner | **P2** | `closed` (DART-067) | Confirm/Dismiss better-kit Callout | Windows afterSync Confirm/Dismiss only | **DART-067** done | Soft never auto-apply |
 | **GAP-UI-SHELL-01** | AppShell nav labels/order | **P2** | `closed` (DART-068) | Loadouts, Build, Synergy, Sets, Catalog, Settings | Product short labels + order | **DART-068** | Not cutover; fidelity |
-| **GAP-UI-DESC-01** | Entity descriptions (model + 1+3 chrome) | **P2** | `partial` | Next EntityHotspot; DIM perk popup | Pure model + Catalog perk L1/L2 chrome landed (2026-08-08); residual polish / dual-truth optional | **sys** DART-071 + **ux** UX-CATALOG-ENTITY-DESC | Not cutover |
+| **GAP-UI-DESC-01** | Entity descriptions (model + 1+3 chrome) | **P2** | `partial` | Next EntityHotspot; DIM perk popup | Pure model + Catalog perk L1/L2 chrome landed (2026-08-08); DBD-39 kill-switch + empty copy + golden (2026-12); residual armor/meta wire optional | **sys** DART-071 + **ux** UX-CATALOG-ENTITY-DESC | Not cutover |
 | **GAP-UI-CATALOG-11** | Nested multi-level group-by (tree + chrome) | **P2** | `partial` | Product: Energy → Arc → …; BR-CAT-007 | Pure tree + nested chrome landed (2026-08-08); residual Capture optional | **sys** DART-072 + **ux** UX-CATALOG-NESTED-GROUP | Not cutover |
 | **GAP-UI-ROLL-01** | Weapon roll targets (preferred + avoid + rank owned) | **P2** | `partial` | Product plan: Catalog ideal/anti-ideal | Pure score + chrome shipped; residual polish / dual-truth | **sys** DART-073 + **ux** UX-CATALOG-ROLL-TARGETS | Not cutover; ≠ DBR-ROLL wishlist |
 | **GAP-PERF-01** | Catalog refilter: no debounce; full base scan + page setState every keystroke | **P2** | `partial` | Next-ish progressive filter UX | Free-text 200 ms debounce landed host; facets still immediate full browse | Optional pure index / progressive filter; **tests:** filter perf harness | Not cutover; feel/jank |
@@ -678,26 +678,28 @@ Shell columns: **cutover** spine (destination present) vs **fidelity** host dens
 
 ---
 
-### GAP-UI-ROLL-01 — Weapon roll targets preferred + avoid (**P2**) — **open / planned** (split)
+### GAP-UI-ROLL-01 — Weapon roll targets preferred + avoid (**P2**) — **partial** (shipped + DBD-40 toggle)
 
 **Problem:** Catalog shows owned plugs but cannot answer “how close to my ideal?” or “how bad is this roll vs perks I avoid?” Equip-ready **wishlist** (DBR-ROLL-*) is a different compose concept.
 
 **Product (locked):** Catalog-first named multi-profiles; multi-pick **preferred** + multi-pick **avoid** per column; rank by preferred ratio desc then avoid hits asc; dual chips; soft display only.
 
-#### Track A — **System / Spec Kit: DART-073** `weapon-roll-targets` (in progress)
+**DBD-40 (2026-12):** Feature already landed on main (DART-073 + Catalog 003). Ticket closes residual: kill-switch `kCatalogShowWeaponRollTargets`, Daniel’s confirmed fixture check (counts/sort/exotics/no-equip), flag-off hides chrome, product-map surface `catalog.weapon.detail.roll-targets`. Persist path unchanged (`weapon_roll_targets` / `weapon_roll_target_active`).
+
+#### Track A — **System / Spec Kit: DART-073** `weapon-roll-targets` (**landed**)
 
 | Deliverable | Exit | Status |
 | ----------- | ---- | ------ |
 | Pure `WeaponRollTarget` + score/rank | Unit tests | **landed** (`packages/domain`) |
 | Persist CRUD + active target | User-scoped Drift; soft never auto-applies | **landed** (`weapon_roll_targets`, `weapon_roll_target_active`; app use cases) |
-| Docs DBR-IDL-*/FEAT/GAP | Ledger | **landed** DBR-IDL-001–008 |
+| Docs DBR-IDL-*/FEAT/GAP | Ledger | **landed** DBR-IDL-001–009 |
 | Full Spec Kit folder / finish-spec | Optional formalize | pending |
 
 **Not in DART-073:** Catalog editor chrome, dual-truth Capture.
 
-#### Track B — **UI/UX: UX-CATALOG-ROLL-TARGETS** (after Track A)
+#### Track B — **UI/UX: UX-CATALOG-ROLL-TARGETS** (**landed** + DBD-40 toggle)
 
-Want \| Avoid \| Off pool editor; dual chips on owned; rank list; Neon/Flap; no dismantle CTA MVP.
+Want \| Avoid \| Off pool editor; dual chips on owned; rank list; Neon/Flap; no dismantle CTA MVP. Kill-switch + confirmed check (DBD-40).
 
 **Related:** **FEAT-UI-WEAPON-ROLL-TARGETS**; ≠ DBR-ROLL wishlist.
 

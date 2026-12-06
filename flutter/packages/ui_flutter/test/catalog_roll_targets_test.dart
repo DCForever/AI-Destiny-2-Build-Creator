@@ -1,6 +1,9 @@
+import 'package:destiny2_db/destiny2_db.dart';
+import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 Widget _wrap(Widget child) {
   return MaterialApp(
@@ -11,6 +14,11 @@ Widget _wrap(Widget child) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
+
+  test('DBD-40 feature flag defaults ON', () {
+    expect(kCatalogShowWeaponRollTargets, isTrue);
+  });
 
   group('catalog roll target pure helpers', () {
     test('columnKey is socketIndex (manifest socket), not labels', () {
@@ -276,6 +284,97 @@ void main() {
       await tester.tap(find.byKey(const Key('roll_target_save')));
       await tester.pump();
       expect(saved, isTrue);
+    });
+  });
+
+  group('DBD-40 feature flag gating', () {
+    const legendary = CatalogItem(
+      hash: 900001,
+      name: 'Roll Target HC',
+      isExotic: false,
+      owned: true,
+      ownedCount: 2,
+      itemTypeName: 'Hand Cannon',
+    );
+
+    CatalogInstanceProjection inst(String id, int power) =>
+        CatalogInstanceProjection(
+          instanceId: id,
+          itemHash: 900001,
+          bucket: 'Equippable',
+          location: 'Vault',
+          power: power,
+          syncedAt: '2026-01-01T00:00:00.000Z',
+        );
+
+    testWidgets('flag off: enableRollTargets false hides switcher chrome',
+        (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          CatalogWeaponDetail(
+            item: legendary,
+            enableRollTargets: false,
+            instances: [inst('a', 1800), inst('b', 1700)],
+            selectedInstanceId: 'a',
+            onSelectInstance: (_) {},
+            onCanRollChanged: (_) {},
+            onCraftChanged: (_) {},
+            rollTargets: const [
+              CatalogRollTargetOption(id: 'rt-pve', name: 'PvE'),
+            ],
+            activeRollTargetId: 'rt-pve',
+            activeRollTargetName: 'PvE',
+            onActiveRollTargetChanged: (_) {},
+            instanceRollScores: const {
+              'a': CatalogInstanceRollScore(
+                preferredMatched: 2,
+                preferredScored: 2,
+                avoidHits: 0,
+                avoidScored: 1,
+              ),
+            },
+            rankedByRollTarget: true,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Roll Target HC'), findsOneWidget);
+      expect(find.byKey(const Key('catalog_roll_targets')), findsNothing);
+      expect(find.byKey(const Key('catalog_roll_target_editor')), findsNothing);
+      expect(find.byKey(const Key('roll_target_opt_off')), findsNothing);
+    });
+
+    testWidgets('skeptic_flag_off_never_shows_roll_target_labels',
+        (tester) async {
+      // Negative: with flag off, named profile + OFF chrome must not appear.
+      await tester.pumpWidget(
+        _wrap(
+          CatalogWeaponDetail(
+            item: legendary,
+            enableRollTargets: false,
+            instances: [inst('a', 1800)],
+            selectedInstanceId: 'a',
+            onSelectInstance: (_) {},
+            onCanRollChanged: (_) {},
+            onCraftChanged: (_) {},
+            rollTargets: const [
+              CatalogRollTargetOption(id: 'rt-pve', name: 'PvE'),
+              CatalogRollTargetOption(id: 'rt-pvp', name: 'PvP'),
+            ],
+            activeRollTargetId: 'rt-pve',
+            activeRollTargetName: 'PvE',
+            onActiveRollTargetChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('OFF'), findsNothing);
+      expect(find.text('PVE'), findsNothing);
+      expect(find.text('PVP'), findsNothing);
+      expect(find.byKey(const Key('roll_target_new')), findsNothing);
+      expect(find.byKey(const Key('roll_target_edit')), findsNothing);
     });
   });
 }
