@@ -1,0 +1,85 @@
+{
+  "source": "synthetic-hold-out-fixture",
+  "builds": [
+    {
+      "id": "s1",
+      "exoticName": "Osmiomancy Gloves",
+      "subclassKey": "stasis",
+      "name": "best easy pvp warlock",
+      "note": "coldsnap pvp with Bleak Watcher",
+      "aspectNames": ["Iceflare Bolts", "Bleak Watcher"],
+      "fragmentNames": ["Whisper of Bonds", "Whisper of Hedrons", "Whisper of Rending"],
+      "modNames": ["Ashes to Assets", "Grenade Kickstart", "Harmonic Siphon"]
+    },
+    {
+      "id": "s2",
+      "exoticName": "Osmiomancy Gloves",
+      "subclassKey": "stasis",
+      "name": "easy pvp twin",
+      "note": "pvp coldsnap twin",
+      "aspectNames": ["Iceflare Bolts", "Bleak Watcher"],
+      "fragmentNames": ["Whisper of Bonds", "Whisper of Fissures", "Whisper of Hedrons"],
+      "modNames": ["Ashes to Assets", "Grenade Kickstart", "Powerful Attraction"]
+    },
+    {
+      "id": "s3",
+      "exoticName": "Osmiomancy Gloves",
+      "subclassKey": "stasis",
+      "name": "pvp coldsnap",
+      "note": "coldsnap grenade loop",
+      "aspectNames": ["Iceflare Bolts", "Frostpulse"],
+      "fragmentNames": ["Whisper of Bonds", "Whisper of Hedrons", "Whisper of Torment"],
+      "modNames": ["Ashes to Assets", "Harmonic Siphon", "Time Dilation"]
+    },
+    {
+      "id": "t1",
+      "exoticName": "Starfire Protocol",
+      "subclassKey": "solar",
+      "name": "raid well dps",
+      "note": "well ignition raid",
+      "aspectNames": ["Touch of Flame", "Heat Rises"],
+      "fragmentNames": ["Ember of Empyrean", "Ember of Ashes", "Ember of Benevolence"],
+      "modNames": ["Solar Siphon", "Radiant Light", "Powerful Attraction"]
+    },
+    {
+      "id": "t2",
+      "exoticName": "Starfire Protocol",
+      "subclassKey": "solar",
+      "name": "well dps twin",
+      "note": "well dps twin ignition",
+      "aspectNames": ["Touch of Flame", "Heat Rises"],
+      "fragmentNames": ["Ember of Empyrean", "Ember of Ashes", "Ember of Char"],
+      "modNames": ["Solar Siphon", "Radiant Light", "Grenade Kickstart"]
+    },
+    {
+      "id": "t3",
+      "exoticName": "Starfire Protocol",
+      "subclassKey": "solar",
+      "name": "ignition solar loop",
+      "note": "ignition loop solar",
+      "aspectNames": ["Touch of Flame", "Icarus Dash"],
+      "fragmentNames": ["Ember of Empyrean", "Ember of Singeing", "Ember of Ashes"],
+      "modNames": ["Solar Siphon", "Powerful Attraction", "Time Dilation"]
+    },
+    {
+      "id": "u1",
+      "exoticName": "Necrotic Grip",
+      "subclassKey": "strand",
+      "name": "threadling woven mail",
+      "note": "threadling woven mail loop",
+      "aspectNames": ["Weaver's Call", "Mindspun Invocation"],
+      "fragmentNames": ["Thread of Generation", "Thread of Continuity", "Thread of Warding"],
+      "modNames": ["Strand Siphon", "Orbital", "Powerful Attraction"]
+    },
+    {
+      "id": "u2",
+      "exoticName": "Necrotic Grip",
+      "subclassKey": "strand",
+      "name": "threadling twin",
+      "note": "threadlings and woven mail",
+      "aspectNames": ["Weaver's Call", "The Wanderer"],
+      "fragmentNames": ["Thread of Generation", "Thread of Continuity", "Thread of Mind"],
+      "modNames": ["Strand Siphon", "Orbital", "Harmonic Siphon"]
+    }
+  ]
+}

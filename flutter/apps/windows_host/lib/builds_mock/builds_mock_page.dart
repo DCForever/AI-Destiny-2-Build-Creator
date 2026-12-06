@@ -30,6 +30,7 @@ import 'builds_mock_derived_name.dart';
 import 'builds_mock_derived_title.dart';
 import 'builds_mock_icon_paths.dart';
 import 'builds_mock_loadout_card.dart';
+import 'builds_mock_matrix.dart';
 import 'builds_mock_matrix_loader.dart';
 import 'builds_mock_models.dart';
 import 'builds_mock_presentation.dart';
@@ -524,6 +525,15 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
             ...b.usesWeaponNames,
             if (b.exoticWeapon.isNotEmpty) b.exoticWeapon,
           ],
+        ),
+    ]);
+    // Read-only peer plugs corpus for aspects/fragments/mods (DBD-44).
+    // Prefer matrix/enriched fields; fall back to matched DIM subclass plugs.
+    _optimize.setPlugPeerCorpus([
+      for (final b in _controller.fixture.builds)
+        plugPeerCorpusEntryForBuild(
+          b,
+          loadout: _controller.dimLoadoutFor(b),
         ),
     ]);
     if (mounted) setState(() {});

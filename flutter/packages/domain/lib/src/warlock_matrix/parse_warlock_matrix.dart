@@ -155,6 +155,9 @@ WarlockMatrixBuild? _buildFromMap(
     does: _trimmedString(item['does']),
     note: _trimmedString(item['note']),
     youtubeUrl: _trimmedString(item['youtube']),
+    aspectNames: _stringList(item['aspectNames'] ?? item['aspects']),
+    fragmentNames: _stringList(item['fragmentNames'] ?? item['fragments']),
+    modNames: _stringList(item['modNames'] ?? item['mods']),
     isWeaponExotic: isWeaponExotic,
   );
 }
@@ -163,4 +166,12 @@ String? _trimmedString(Object? value) {
   if (value is! String) return null;
   final trimmed = value.trim();
   return trimmed.isEmpty ? null : trimmed;
+}
+
+List<String> _stringList(Object? value) {
+  if (value is! List) return const [];
+  return [
+    for (final n in value)
+      if (n.toString().trim().isNotEmpty) n.toString().trim(),
+  ];
 }

@@ -180,6 +180,9 @@ class MockBuild {
     this.does,
     this.note,
     this.usesWeaponNames = const [],
+    this.aspectNames = const [],
+    this.fragmentNames = const [],
+    this.modNames = const [],
     this.isOptimized = false,
   });
 
@@ -227,6 +230,15 @@ class MockBuild {
   /// Non-exotic weapon names parsed from Uses: notes (read-only corpus).
   final List<String> usesWeaponNames;
 
+  /// Aspect display names from DIM subclass plugs (read-only corpus).
+  final List<String> aspectNames;
+
+  /// Fragment display names from DIM subclass plugs (read-only corpus).
+  final List<String> fragmentNames;
+
+  /// Armor mod display names from DIM loadout mods (read-only corpus).
+  final List<String> modNames;
+
   /// Optimize readiness hook — set when a confirmed Optimize result is applied.
   final bool isOptimized;
 
@@ -264,6 +276,9 @@ class MockBuild {
     String? does,
     String? note,
     List<String>? usesWeaponNames,
+    List<String>? aspectNames,
+    List<String>? fragmentNames,
+    List<String>? modNames,
     bool? isOptimized,
   }) {
     return MockBuild(
@@ -290,6 +305,9 @@ class MockBuild {
       does: does ?? this.does,
       note: note ?? this.note,
       usesWeaponNames: usesWeaponNames ?? this.usesWeaponNames,
+      aspectNames: aspectNames ?? this.aspectNames,
+      fragmentNames: fragmentNames ?? this.fragmentNames,
+      modNames: modNames ?? this.modNames,
       isOptimized: isOptimized ?? this.isOptimized,
     );
   }

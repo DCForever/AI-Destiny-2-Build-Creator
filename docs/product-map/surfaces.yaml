@@ -2246,6 +2246,19 @@ surfaces:
       flutter-windows:
         status: partial
         route: /builds
+  - id: builds.optimize.plug-synergy-recs
+    title: Builds Optimize — synergy aspect/fragment/mod picks
+    kind: panel
+    area: build
+    parent: builds.optimize.rank-by-synergy
+    notes: "DBD-44: up to 2 aspects + top-3 fragments/mods with one-line reason; peer plugs then keyword; read-only."
+    rules:
+      - BR-OPT-005
+    status: active
+    platforms:
+      flutter-windows:
+        status: partial
+        route: /builds
   - id: synergy.signed-out
     title: Synergy — signed-out gate
     kind: gate

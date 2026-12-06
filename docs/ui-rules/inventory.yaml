@@ -878,6 +878,12 @@ pages:
         rules:
           - BR-OPT-005
         children:
+          - id: builds.optimize.plug-synergy-recs
+            kind: panel
+            title: Builds Optimize — synergy aspect/fragment/mod picks
+            notes: "DBD-44: up to 2 aspects + top-3 fragments/mods with one-line reason; peer plugs then keyword; read-only."
+            rules:
+              - BR-OPT-005
           - id: builds.optimize.weapon-synergy-recs
             kind: panel
             title: Builds Optimize — synergy weapon top-3 picks

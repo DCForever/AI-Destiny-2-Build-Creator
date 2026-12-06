@@ -235,7 +235,7 @@ test cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor
     </mxGraphModel>
   </diagram>
   <diagram id="build" name="Build">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="20977" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="21233" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -2067,7 +2067,7 @@ Kinetic/Energy/Power slots MAY show up to
 **top-3 owned non-exotic** recommendations per
 slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="20365" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="631" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="629" target="630"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="632" value="Builds Optimize — synergy weapon top-3 picks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="20621" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="632" value="Builds Optimize — synergy aspect/fragment/mod picks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="20621" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="633" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
 Optimize MAY expose a session-only **Rank by
 synergy** toggle (default **OFF**, not
@@ -2089,12 +2089,34 @@ Kinetic/Energy/Power slots MAY show up to
 **top-3 owned non-exotic** recommendations per
 slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="20621" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="634" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="632" target="633"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="635" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="606" target="17"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="636" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="614" target="278"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="637" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="20897" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="638" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="20897" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="639" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="20897" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="640" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="20897" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="635" value="Builds Optimize — synergy weapon top-3 picks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="20877" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="636" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
+Optimize MAY expose a session-only **Rank by
+synergy** toggle (default **OFF**, not
+persisted unless an existing settings store
+can hold it with no migration). When OFF,
+synergy assets are not parsed and ranking is
+exactly the current stat/soft-score order.
+When ON for armor, ranking is **set-first**:
+prefer kits that complete a derived or
+proposed armor set target (primary or alt),
+then loop-fit stat priorities, then
+[BuildSynergyProfile](../flutter/packages/domain/lib/src/synergy_profile/synergy_profile.dart)
+tag weights; set targets may be derived from a
+partial spec (exotic + subclass + keyword) via
+Mario matrix / creator corpus without
+requiring a pre-stored `armor_set_proposal`.
+When ON for weapons, empty
+Kinetic/Energy/Power slots MAY show up to
+**top-3 owned non-exotic** recommendations per
+slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="20877" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="637" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="635" target="636"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="638" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="606" target="17"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="639" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="614" target="278"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="640" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="21153" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="641" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="21153" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="642" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="21153" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="643" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="21153" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

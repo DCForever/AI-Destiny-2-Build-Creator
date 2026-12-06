@@ -14,6 +14,9 @@ class WarlockMatrixBuild {
     this.does,
     this.note,
     this.youtubeUrl,
+    this.aspectNames = const [],
+    this.fragmentNames = const [],
+    this.modNames = const [],
     this.isWeaponExotic = false,
   });
 
@@ -49,6 +52,15 @@ class WarlockMatrixBuild {
 
   /// Optional YouTube source URL from the matrix `youtube` field.
   final String? youtubeUrl;
+
+  /// Optional aspect names when present on the matrix / enriched row.
+  final List<String> aspectNames;
+
+  /// Optional fragment names when present on the matrix / enriched row.
+  final List<String> fragmentNames;
+
+  /// Optional armor mod names when present on the matrix / enriched row.
+  final List<String> modNames;
 
   /// True when the row came from `weapons.cells` (exotic weapon filing).
   final bool isWeaponExotic;
