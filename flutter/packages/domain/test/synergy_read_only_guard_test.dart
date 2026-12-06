@@ -125,7 +125,10 @@ void open() {}
     final script = File(
       '${repoRoot.path}/scripts/synergy/project-build-loops.mjs',
     );
-    expect(script.existsSync(), isTrue);
+    expect(
+      script.readAsStringSync(),
+      contains('assertAllowedOutPath'),
+    );
 
     final tmp = Directory.systemTemp.createTempSync('synergy-out-parent-');
     final outsideDir = Directory('${tmp.path}/outside')..createSync();

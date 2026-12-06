@@ -322,12 +322,18 @@ void main() {
         const ArmorOptimizeRequest(candidates: []),
       );
       expect(response.combinations, isEmpty);
-      expect(response.emptyReason, isNotNull);
+      expect(
+        response.emptyReason?.code,
+        ArmorOptimizeEmptyReasonCode.noClassArmor,
+      );
       final encoded = response.toString().toLowerCase();
       expect(encoded.contains('applytocharacter'), isFalse);
       expect(encoded.contains('bungiewrite'), isFalse);
       // Negative: empty optimize must not look like a confirmed apply.
-      expect(response.emptyReason?.code == null, isFalse);
+      expect(
+        response.emptyReason?.code == ArmorOptimizeEmptyReasonCode.noValidKits,
+        isFalse,
+      );
     });
   });
 }
