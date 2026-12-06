@@ -1503,7 +1503,7 @@ void main() {
         optimizeRunner: fakeResponse,
         fillInStore: fiStore,
       );
-      expect(c.rankBySynergy == false, isTrue);
+      expect(!c.rankBySynergy, isTrue);
       expect(c.plugRecommendations?.byKind.length ?? -1, -1);
 
       c.setPlugPeerCorpus(const [
