@@ -35,7 +35,9 @@ const List<String> kFillInBannedPatterns = <String>[
 /// (pure hard-filter + perk/synergy scoring; still no IO / no writes).
 /// Domain 14 → 15 when Bulk Fill In added `fill_in_bulk.dart` (complete-fill
 /// classify + dry-run assemble; still no IO / no writes).
-const int kDomainFillInSourceFileCount = 15;
+/// Domain 15 → 16 when DBD-43 added `recommend_weapons_from_spec.dart`
+/// (peer Uses + element/verb top-3; still no IO / no writes).
+const int kDomainFillInSourceFileCount = 16;
 /// Was 4 → 5 when `fill_in_saved_plan_card.dart` was added (detail-card
 /// Armor/Weapons saved-plan UI; still read-only / no IO / no writes).
 /// Was 5 → 6 when Optimize Fill In added `fill_in_weapon_apply.dart`

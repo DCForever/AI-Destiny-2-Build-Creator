@@ -40,9 +40,20 @@ MockBuild mockBuildFromWarlockMatrix(
   );
   // Catalog-backed goals land later via proposedSetBonusesFor; note only for
   // no-strong-fit / unparseable so the detail pane can show a reason.
-  final note = resolved.noStrongFit || resolved.unparseable
+  final unresolved = resolved.noStrongFit || resolved.unparseable
       ? resolved.unresolvedNote
       : null;
+  // Display loop stays name · creator (OFF-path card copy unchanged). Mario
+  // `loop` text is kept on [MockBuild.does]/[MockBuild.note] / Uses parse —
+  // never overwrite the subtitle with synergy-only gameplay loop prose.
+  final displayLoop = creator == null || creator.isEmpty
+      ? row.name
+      : '${row.name} · $creator';
+  final uses = <String>{
+    ...parseWeaponUsesFromNotes(row.note),
+    ...parseWeaponUsesFromNotes(row.loop),
+    ...parseWeaponUsesFromNotes(row.does),
+  };
   return MockBuild(
     id: 'matrix_$index',
     name: row.name,
@@ -50,16 +61,17 @@ MockBuild mockBuildFromWarlockMatrix(
     exoticArmor: row.isWeaponExotic ? '' : row.exoticName,
     exoticWeapon: row.isWeaponExotic ? row.exoticName : '',
     slots: const [],
-    loop: creator == null || creator.isEmpty
-        ? row.name
-        : '${row.name} · $creator',
+    loop: displayLoop,
     artifact: const MockArtifact(name: '—', season: '—'),
     setBonuses: const [],
     stats: const [],
     creator: creator,
     dimLink: row.dimLink,
     armorSetProposal: row.armorSetProposal,
-    setBonusUnresolvedNote: note,
+    setBonusUnresolvedNote: unresolved,
+    does: row.does,
+    note: row.note,
+    usesWeaponNames: uses.toList(growable: false),
   );
 }
 

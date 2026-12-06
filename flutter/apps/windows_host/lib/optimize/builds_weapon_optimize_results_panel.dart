@@ -52,12 +52,29 @@ class BuildsWeaponOptimizeResultsPanel extends StatelessWidget {
               title: const Text('Rank by synergy'),
               subtitle: Text(
                 controller.synergyUnavailableNote ??
-                    'Session only — default off',
+                    controller.weaponRecommendations?.reason ??
+                    'Session only — default off; peer Uses then element/verb',
               ),
               value: controller.rankBySynergy,
               onChanged: controller.setRankBySynergy,
             ),
-            const SizedBox(height: 8),
+            if (controller.rankBySynergy) ...[
+              TextField(
+                key: const Key('builds_weapon_optimize_synergy_keyword'),
+                decoration: const InputDecoration(
+                  labelText: 'Keyword / verb (optional; else uses build name)',
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: controller.setSynergyKeyword,
+              ),
+              const SizedBox(height: 8),
+              if (controller.weaponRecommendations != null)
+                _SynergyWeaponRecs(
+                  result: controller.weaponRecommendations!,
+                ),
+              const SizedBox(height: 8),
+            ],
             SegmentedButton<int>(
               key: const Key('builds_weapon_optimize_result_tabs'),
               segments: [
@@ -189,6 +206,80 @@ class BuildsWeaponOptimizeResultsPanel extends StatelessWidget {
   }
 
   String _slotLabel(EquipmentSlot slot) {
+    switch (slot) {
+      case EquipmentSlot.primary:
+        return 'Kinetic';
+      case EquipmentSlot.special:
+        return 'Energy';
+      case EquipmentSlot.heavy:
+        return 'Power';
+      default:
+        return slot.wireName;
+    }
+  }
+}
+
+/// Top-3 peer / element-verb recommendations (read-only; no equip).
+class _SynergyWeaponRecs extends StatelessWidget {
+  const _SynergyWeaponRecs({required this.result});
+
+  final WeaponRecommendResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    if (result.bySlot.isEmpty || result.rule == 'none') {
+      return Text(
+        result.reason,
+        key: const Key('builds_weapon_synergy_recs_empty'),
+        style: neonMono(
+          color: FlapPalette.of(context).muted,
+          fontSize: 11,
+        ),
+      );
+    }
+    return Column(
+      key: const Key('builds_weapon_synergy_recs'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Synergy picks (owned, non-exotic) — ${result.reason}',
+          style: neonMono(
+            color: FlapPalette.of(context).muted,
+            fontSize: 11,
+          ),
+        ),
+        const SizedBox(height: 4),
+        for (final slot in result.bySlot) ...[
+          Text(
+            _slotTitle(slot.slot),
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          if (slot.picks.isEmpty)
+            Text(
+              'No owned match',
+              style: neonMono(
+                color: FlapPalette.of(context).muted,
+                fontSize: 11,
+              ),
+            )
+          else
+            for (var i = 0; i < slot.picks.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: Text(
+                  '#${i + 1} ${slot.picks[i].item.name ?? slot.picks[i].item.itemHash}'
+                  ' — ${slot.picks[i].reason}'
+                  '${slot.picks[i].owned ? ' (owned)' : ' (not owned)'}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+          const SizedBox(height: 4),
+        ],
+      ],
+    );
+  }
+
+  String _slotTitle(EquipmentSlot slot) {
     switch (slot) {
       case EquipmentSlot.primary:
         return 'Kinetic';
