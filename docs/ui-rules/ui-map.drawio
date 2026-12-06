@@ -1669,11 +1669,12 @@ then loop-fit stat priorities, then
 tag weights; set targets may be derived from a
 partial spec (exotic + subclass + keyword) via
 Mario matrix / creator corpus without
-requiring a pre-stored `armor_set_proposal`.
+requiring a pre-stored `armor_set_proposal`,
+including an **exotic + subclass majority**
+`armor_set_proposal` fallback when
+keyword/reason rules miss (hold-out-safe).
 When ON for weapons, empty
-Kinetic/Energy/Power slots MAY show up to
-**top-3 owned non-exotic** recommendations per
-slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="16076" width="300" height="220" as="geometry"/></mxCell>
+Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="16076" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="510" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="508" target="509"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="511" value="Synergy keyword / subclass (optional)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="160" y="16332" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="512" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
@@ -1691,11 +1692,12 @@ then loop-fit stat priorities, then
 tag weights; set targets may be derived from a
 partial spec (exotic + subclass + keyword) via
 Mario matrix / creator corpus without
-requiring a pre-stored `armor_set_proposal`.
+requiring a pre-stored `armor_set_proposal`,
+including an **exotic + subclass majority**
+`armor_set_proposal` fallback when
+keyword/reason rules miss (hold-out-safe).
 When ON for weapons, empty
-Kinetic/Energy/Power slots MAY show up to
-**top-3 owned non-exotic** recommendations per
-slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="16332" width="300" height="220" as="geometry"/></mxCell>
+Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="16332" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="513" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="511" target="512"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="514" value="Character picker (equip)
 📷 build-edit-finish" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="16588" width="220" height="42" as="geometry"/></mxCell>
@@ -2012,11 +2014,12 @@ then loop-fit stat priorities, then
 tag weights; set targets may be derived from a
 partial spec (exotic + subclass + keyword) via
 Mario matrix / creator corpus without
-requiring a pre-stored `armor_set_proposal`.
+requiring a pre-stored `armor_set_proposal`,
+including an **exotic + subclass majority**
+`armor_set_proposal` fallback when
+keyword/reason rules miss (hold-out-safe).
 When ON for weapons, empty
-Kinetic/Energy/Power slots MAY show up to
-**top-3 owned non-exotic** recommendations per
-slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="20365" width="300" height="220" as="geometry"/></mxCell>
+Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="20365" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="631" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="629" target="630"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="632" value="Builds Optimize — synergy aspect/fragment/mod picks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="20621" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="633" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
@@ -2034,11 +2037,12 @@ then loop-fit stat priorities, then
 tag weights; set targets may be derived from a
 partial spec (exotic + subclass + keyword) via
 Mario matrix / creator corpus without
-requiring a pre-stored `armor_set_proposal`.
+requiring a pre-stored `armor_set_proposal`,
+including an **exotic + subclass majority**
+`armor_set_proposal` fallback when
+keyword/reason rules miss (hold-out-safe).
 When ON for weapons, empty
-Kinetic/Energy/Power slots MAY show up to
-**top-3 owned non-exotic** recommendations per
-slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="20621" width="300" height="220" as="geometry"/></mxCell>
+Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="20621" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="634" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="632" target="633"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="635" value="Builds Optimize — synergy weapon top-3 picks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="20877" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="636" value="BR-OPT-005 — BR-OPT-005 Armor and weapon
@@ -2056,11 +2060,12 @@ then loop-fit stat priorities, then
 tag weights; set targets may be derived from a
 partial spec (exotic + subclass + keyword) via
 Mario matrix / creator corpus without
-requiring a pre-stored `armor_set_proposal`.
+requiring a pre-stored `armor_set_proposal`,
+including an **exotic + subclass majority**
+`armor_set_proposal` fallback when
+keyword/reason rules miss (hold-out-safe).
 When ON for weapons, empty
-Kinetic/Energy/Power slots MAY show up to
-**top-3 owned non-exotic** recommendations per
-slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="20877" width="300" height="220" as="geometry"/></mxCell>
+Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="20877" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="637" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="635" target="636"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="638" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="606" target="17"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="639" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#888;endArrow=block;endFill=1;" edge="1" parent="1" source="614" target="278"><mxGeometry relative="1" as="geometry"/></mxCell>
@@ -4015,11 +4020,12 @@ then loop-fit stat priorities, then
 tag weights; set targets may be derived from a
 partial spec (exotic + subclass + keyword) via
 Mario matrix / creator corpus without
-requiring a pre-stored `armor_set_proposal`.
+requiring a pre-stored `armor_set_proposal`,
+including an **exotic + subclass majority**
+`armor_set_proposal` fallback when
+keyword/reason rules miss (hold-out-safe).
 When ON for weapons, empty
-Kinetic/Energy/Power slots MAY show up to
-**top-3 owned non-exotic** recommendations per
-slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6328" width="300" height="220" as="geometry"/></mxCell>
+Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="6328" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="215" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="207" target="214"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="216" value="026:SC-001 — 026-armor-set-optimizer SC-001
 From a Build with a filled armor loadout, a
@@ -7668,11 +7674,12 @@ then loop-fit stat priorities, then
 tag weights; set targets may be derived from a
 partial spec (exotic + subclass + keyword) via
 Mario matrix / creator corpus without
-requiring a pre-stored `armor_set_proposal`.
+requiring a pre-stored `armor_set_proposal`,
+including an **exotic + subclass majority**
+`armor_set_proposal` fallback when
+keyword/reason rules miss (hold-out-safe).
 When ON for weapons, empty
-Kinetic/Energy/Power slots MAY show up to
-**top-3 owned non-exotic** recommendations per
-slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8881" width="300" height="220" as="geometry"/></mxCell>
+Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="8881" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="339" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="331" target="338"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="340" value="026:SC-001 — 026-armor-set-optimizer SC-001
 From a Build with a filled armor loadout, a
@@ -10632,11 +10639,12 @@ then loop-fit stat priorities, then
 tag weights; set targets may be derived from a
 partial spec (exotic + subclass + keyword) via
 Mario matrix / creator corpus without
-requiring a pre-stored `armor_set_proposal`.
+requiring a pre-stored `armor_set_proposal`,
+including an **exotic + subclass majority**
+`armor_set_proposal` fallback when
+keyword/reason rules miss (hold-out-safe).
 When ON for weapons, empty
-Kinetic/Energy/Power slots MAY show up to
-**top-3 owned non-exotic** recommendations per
-slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5181" width="300" height="220" as="geometry"/></mxCell>
+Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="5181" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="233" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="225" target="232"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="234" value="026:SC-001 — 026-armor-set-optimizer SC-001
 From a Build with a filled armor loadout, a
@@ -11252,11 +11260,12 @@ then loop-fit stat priorities, then
 tag weights; set targets may be derived from a
 partial spec (exotic + subclass + keyword) via
 Mario matrix / creator corpus without
-requiring a pre-stored `armor_set_proposal`.
+requiring a pre-stored `armor_set_proposal`,
+including an **exotic + subclass majority**
+`armor_set_proposal` fallback when
+keyword/reason rules miss (hold-out-safe).
 When ON for weapons, empty
-Kinetic/Energy/Power slots MAY show up to
-**top-3 owned non-exotic** recommendations per
-slot from the same partial spec (creator peers…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1014" width="300" height="220" as="geometry"/></mxCell>
+Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1014" width="300" height="220" as="geometry"/></mxCell>
         <mxCell id="38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="30" target="37"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="39" value="026:SC-001 — 026-armor-set-optimizer SC-001
 From a Build with a filled armor loadout, a

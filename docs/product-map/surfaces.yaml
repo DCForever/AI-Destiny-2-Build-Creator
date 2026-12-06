@@ -1143,7 +1143,7 @@ surfaces:
     kind: field
     area: build
     parent: build.finish.armor-optimize.goals
-    notes: "DBD-42: default OFF, session-only; set-first then loop stats then BuildSynergyProfile; optional keyword/subclass when ON."
+    notes: "DBD-42/45: default OFF, session-only; set-first then loop stats then BuildSynergyProfile; partial-spec derive includes exotic+subclass majority fallback when keyword/reason miss; optional keyword/subclass when ON."
     rules:
       - BR-OPT-005
     status: active

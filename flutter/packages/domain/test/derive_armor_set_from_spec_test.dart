@@ -89,32 +89,74 @@ void main() {
       );
     });
 
-    test('rule 2: keyword in armor_set_reason', () {
-      final d = deriveArmorSetFromSpec(
-        exoticName: 'Osmiomancy Gloves',
-        subclassKey: 'stasis',
-        keyword: 'turret',
-        corpus: corpus,
-      );
-      // Name doesn't say turret; reason does → rule 2 after empty rule 1.
-      expect(d.rule, ArmorSetDeriveRule.reasonOrSetText);
-      expect(d.rawProposal, '4pc TechSec');
-      // Negative: must not fall through to none when reason matches.
-      expect(d.rule == ArmorSetDeriveRule.none, isFalse);
-    });
-
-    test('rule 3: no match → none', () {
+    test('rule 2: exotic+subclass majority without keyword', () {
       final d = deriveArmorSetFromSpec(
         exoticName: 'Swarmers',
         subclassKey: 'strand',
         keyword: 'ignitions',
         corpus: corpus,
       );
+      // Keyword misses peer notes → exotic+subclass majority (DBD-45).
+      expect(d.rule, ArmorSetDeriveRule.exoticSubclassMajority);
+      expect(d.rawProposal, '4pc CODA');
+      expect(d.reason.toLowerCase(), contains('no keyword'));
+      // Negative: must not pick solar-subclass Seventh Seraph.
+      expect(d.rawProposal, isNot(equals('4pc Seventh Seraph')));
+    });
+
+    test('rule 2 hold-out still excludes self', () {
+      final d = deriveArmorSetFromSpec(
+        exoticName: 'Osmiomancy Gloves',
+        subclassKey: 'stasis',
+        keyword: 'nomatch',
+        corpus: corpus,
+        excludeIds: {'c1'},
+      );
       expect(
         (d.rule, d.rawProposal),
         (ArmorSetDeriveRule.none, null),
       );
-      // Negative: must not invent CODA from unrelated peers.
+    });
+
+    test('legacy flag skips exotic+subclass majority', () {
+      final d = deriveArmorSetFromSpec(
+        exoticName: 'Swarmers',
+        subclassKey: 'strand',
+        keyword: 'ignitions',
+        corpus: corpus,
+        includeExoticSubclassMajority: false,
+      );
+      // Pre-DBD-45 path: keyword miss + no reason hit → none.
+      expect(
+        (d.rule, d.rawProposal),
+        (ArmorSetDeriveRule.none, null),
+      );
+    });
+
+    test('rule 3: keyword in armor_set_reason when majority disabled', () {
+      final d = deriveArmorSetFromSpec(
+        exoticName: 'Osmiomancy Gloves',
+        subclassKey: 'stasis',
+        keyword: 'turret',
+        corpus: corpus,
+        includeExoticSubclassMajority: false,
+      );
+      // Name doesn't say turret; reason does → rule 3.
+      expect(d.rule, ArmorSetDeriveRule.reasonOrSetText);
+      expect(d.rawProposal, '4pc TechSec');
+    });
+
+    test('rule 4: no peers with proposals → none', () {
+      final d = deriveArmorSetFromSpec(
+        exoticName: 'Missing Exotic',
+        subclassKey: 'strand',
+        keyword: 'threadling',
+        corpus: corpus,
+      );
+      expect(
+        (d.rule, d.rawProposal),
+        (ArmorSetDeriveRule.none, null),
+      );
       expect(d.primaryGoals, isEmpty);
     });
   });

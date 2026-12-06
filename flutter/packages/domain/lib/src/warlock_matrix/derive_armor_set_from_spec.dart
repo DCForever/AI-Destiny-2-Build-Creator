@@ -1,9 +1,10 @@
-/// Derive an armor set target from a partial build spec (DBD-42 set-first).
+/// Derive an armor set target from a partial build spec (DBD-42 / DBD-45).
 ///
 /// Order: (1) most common `armor_set_proposal` among creators with the same
 /// exotic + subclass whose notes/loop mention [keyword] (hold-out safe);
-/// (2) keyword/verb match against `armor_set_reason` or proposal set text;
-/// (3) no target → stats-only. Read-only; never writes Mario files.
+/// (2) most common proposal among same exotic + subclass (no keyword);
+/// (3) keyword/verb match against `armor_set_reason` or proposal set text;
+/// (4) no target → stats-only. Read-only; never writes Mario files.
 library;
 
 import 'parse_armor_set_proposal.dart';
@@ -57,7 +58,11 @@ class ArmorSetCorpusEntry {
 
 /// Which derivation rule produced the set target.
 enum ArmorSetDeriveRule {
+  /// Exotic + subclass + keyword peer majority.
   creatorMajority,
+  /// Exotic + subclass peer majority (no keyword) — DBD-45 coverage.
+  exoticSubclassMajority,
+  /// Keyword hit on armor_set_reason / proposal set text.
   reasonOrSetText,
   none,
 }
@@ -124,12 +129,16 @@ class DerivedArmorSetTarget {
 }
 
 /// Derive set target from partial spec. [excludeIds] enables hold-out.
+///
+/// When [includeExoticSubclassMajority] is false, skips rule 2 (legacy
+/// keyword-only path used for before/after coverage measurement).
 DerivedArmorSetTarget deriveArmorSetFromSpec({
   required String exoticName,
   required String subclassKey,
   required String keyword,
   required List<ArmorSetCorpusEntry> corpus,
   Set<String> excludeIds = const {},
+  bool includeExoticSubclassMajority = true,
 }) {
   final exotic = exoticName.trim().toLowerCase();
   final subclass = subclassKey.trim().toLowerCase();
@@ -148,6 +157,7 @@ DerivedArmorSetTarget deriveArmorSetFromSpec({
         row,
   ];
 
+  // Rule 1: exotic + subclass + keyword peer majority.
   if (key.isNotEmpty) {
     final keyed = <ArmorSetCorpusEntry>[
       for (final row in peers)
@@ -170,7 +180,26 @@ DerivedArmorSetTarget deriveArmorSetFromSpec({
     }
   }
 
-  // Rule 2: keyword against armor_set_reason or proposal set-family text.
+  // Rule 2: exotic + subclass majority (no keyword) — DBD-45 coverage.
+  if (includeExoticSubclassMajority) {
+    final majority = _mostCommonProposal(peers);
+    if (majority != null) {
+      final parsed = parseArmorSetProposalPrimaryAndAlt(majority.proposal);
+      if (parsed.primary.hasGoals) {
+        return DerivedArmorSetTarget(
+          rule: ArmorSetDeriveRule.exoticSubclassMajority,
+          reason:
+              'Most common set among ${majority.count} creators with '
+              '${exoticName.trim()} + ${subclassKey.trim()} (no keyword)',
+          rawProposal: majority.proposal,
+          primaryGoals: parsed.primary.pieces,
+          altGoals: parsed.alt?.pieces ?? const [],
+        );
+      }
+    }
+  }
+
+  // Rule 3: keyword against armor_set_reason or proposal set-family text.
   if (key.isNotEmpty) {
     final reasonHits = <ArmorSetCorpusEntry>[
       for (final row in peers)

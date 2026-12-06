@@ -1181,6 +1181,56 @@ void main() {
   );
 
   test(
+    'Rank by synergy default OFF unchanged with set corpus (DBD-45)',
+    () async {
+      ArmorOptimizeRankingMode? seenMode;
+      String? seenSetReason;
+      Future<ArmorOptimizeResponse> capture(
+        ArmorOptimizeRequest request,
+      ) async {
+        seenMode = request.rankingMode;
+        seenSetReason = request.synergySetReason;
+        return fakeResponse(request);
+      }
+
+      final c = BuildsOptimizeController(
+        loadArmorItems: () async => syntheticArmor(),
+        loadWeaponItems: () async => const [],
+        optimizeRunner: capture,
+      );
+      expect(identical(c.rankBySynergy, false), isTrue);
+
+      // Inject corpus that would unlock exotic+subclass majority if ON.
+      c.setArmorSetCorpus(const [
+        ArmorSetCorpusEntry(
+          id: 'peer',
+          exoticName: 'Osmiomancy Gloves',
+          subclassKey: 'Stasis',
+          name: 'easy pvp twin',
+          armorSetProposal: '4pc TechSec',
+        ),
+      ]);
+      await c.refreshArmorCsv();
+      // Leave armorSetProposal as-is; OFF must ignore corpus derivation entirely.
+      final applied = await c.runOptimize(
+        build: build().copyWith(
+          exoticArmor: 'Osmiomancy Gloves',
+          subclass: 'Stasis',
+          name: 'easy pvp warlock',
+        ),
+        mode: BuildsOptimizeMode.autoApplyFirst,
+      );
+      expect(applied, isNotNull);
+      // OFF path: standard ranking, no derived set reason, no plug/weapon recs.
+      expect(seenMode, ArmorOptimizeRankingMode.standard);
+      expect(seenSetReason, isNull);
+      expect(c.synergySetReason, isNull);
+      expect(c.weaponRecommendations, isNull);
+      expect(c.plugRecommendations, isNull);
+    },
+  );
+
+  test(
     'Rank by synergy default OFF; ON recommends owned peer weapons (DBD-43)',
     () async {
       final temp = await Directory.systemTemp.createTemp('opt_weapon_syn_');
