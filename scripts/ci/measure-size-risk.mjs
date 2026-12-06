@@ -8,14 +8,19 @@ import {
   isTestPath,
   measureSizeRisk,
   resolveBase,
+  resolveMergeBase,
   SMALL,
 } from "./measure-size-risk-lib.mjs";
+import { main as checkBenchmarkOutWriters } from "./check-benchmark-out-writers.mjs";
 
 const preferred = process.argv[2] || process.env.BASE_REF || "origin/main";
-const base = resolveBase(preferred);
+const preferredResolved = resolveBase(preferred);
 // Bundled synergy CSV/JSON diffs exceed Node's default 1 MiB maxBuffer.
 const sh = (c) =>
   execSync(c, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
+// Measure against merge-base so stacked / squash history does not pull in
+// other PRs' production lines.
+const base = resolveMergeBase(preferredResolved, { sh });
 const numstat = sh(`git diff --numstat ${base}...HEAD`);
 const nameStatus = sh(`git diff --name-status ${base}...HEAD`);
 const allPaths = [];
@@ -49,7 +54,7 @@ const labels = [`size/${size.toLowerCase()}`, ...flags.map((f) => `risk/${f}`)];
 const summary = [
   "## Size / risk labels",
   "",
-  `Base: \`${base}\``,
+  `Base: \`${base}\` (merge-base of HEAD and \`${preferredResolved}\`)`,
   "",
   `- Production added lines (exclude tests + docs): **${added}**`,
   `- Production deleted lines: **${deleted}**`,
@@ -77,3 +82,7 @@ if (reviewRequired) {
     `REVIEW_REQUIRED_REASON=size=${size};flags=${flags.length ? flags.join(",") : "none"}`,
   );
 }
+
+// Piggyback (no .github edit): fail closed when bin/scripts writers skip the
+// shared out-path guard.
+checkBenchmarkOutWriters();

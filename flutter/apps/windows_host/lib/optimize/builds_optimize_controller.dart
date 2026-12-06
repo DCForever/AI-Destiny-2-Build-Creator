@@ -747,6 +747,7 @@ class BuildsOptimizeController extends ChangeNotifier {
       _weaponPanelOpen = false;
       _weaponResponse = null;
       _weaponRecommendations = null;
+      _plugRecommendations = null;
       _weaponSelectedIndex = 0;
       _applying = false;
       notifyListeners();
@@ -819,6 +820,7 @@ class BuildsOptimizeController extends ChangeNotifier {
       _weaponPanelOpen = false;
       _weaponResponse = null;
       _weaponRecommendations = null;
+      _plugRecommendations = null;
       _weaponSelectedIndex = 0;
       _armorAppliedBuild = null;
       _planAfterArmor = null;

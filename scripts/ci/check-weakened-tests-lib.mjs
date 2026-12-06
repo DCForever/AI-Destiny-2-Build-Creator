@@ -39,6 +39,12 @@ const PAD_REASON_RE = /\breason\s*:\s*['"]pad[^'"]*['"]/i;
 /** Trivial never-fail pads: expect(1, 1) / expect(x, isNotNull). */
 const TRIVIAL_PAD_RE =
   /\bexpect\s*\(\s*1\s*,\s*1\s*\)|\bexpect\s*\(\s*[A-Za-z_][\w.]*\s*,\s*isNotNull\b/;
+/**
+ * Nullable receiver + isNot(equals(...)) never fails when the left side is null
+ * (null is not equal to the forbidden value). Replaces isNotNull poorly.
+ */
+const NULLABLE_ISNOT_EQUALS_PAD_RE =
+  /\bexpect\s*\(\s*[A-Za-z_][\w.]*\?\.\w[\w.]*\s*,\s*isNot\s*\(\s*equals\s*\(/;
 const REAL_IMPORT_RE =
   /(?:^|[;\n])\s*(?:import|export)\s+['"]([^'"]+)['"]/gm;
 
@@ -166,6 +172,13 @@ function detectLoosening(removed, added) {
     if (recvRm === recvAd) {
       tips.push("id-to-field");
     }
+  }
+  // expect(x, isNotNull) → expect(x?.field, isNot(equals(...))) (null-safe pad).
+  if (
+    /\bisNotNull\b/.test(rm) &&
+    NULLABLE_ISNOT_EQUALS_PAD_RE.test(ad)
+  ) {
+    tips.push("isnull-to-nullable-isnot-equals");
   }
   return tips;
 }
@@ -381,7 +394,8 @@ export function analyzeWeakenedDiff(diff, nameStatusLines = [], options = {}) {
       if (
         PAD_REASON_RE.test(clean) ||
         ROOT_EXISTS_PAD_RE.test(clean) ||
-        TRIVIAL_PAD_RE.test(clean)
+        TRIVIAL_PAD_RE.test(clean) ||
+        NULLABLE_ISNOT_EQUALS_PAD_RE.test(clean)
       ) {
         findings.push({
           path,

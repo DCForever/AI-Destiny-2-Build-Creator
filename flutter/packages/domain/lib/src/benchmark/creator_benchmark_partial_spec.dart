@@ -141,6 +141,8 @@ class PartialSpecOffVsOn {
     required this.deltaSetMatchRate,
     required this.derivedTargetRate,
     required this.results,
+    this.derivedTargetRateWithoutExoticSubclassMajority,
+    this.deriveRuleCounts = const {},
   });
 
   final int total;
@@ -151,6 +153,12 @@ class PartialSpecOffVsOn {
   final double derivedTargetRate;
   final List<PartialSpecBuildResult> results;
 
+  /// Derived rate when [includeExoticSubclassMajority] is false (before DBD-45).
+  final double? derivedTargetRateWithoutExoticSubclassMajority;
+
+  /// Counts of [ArmorSetDeriveRule] names among scored builds.
+  final Map<String, int> deriveRuleCounts;
+
   Map<String, Object?> toJson() => {
         'total': total,
         'scored': scored,
@@ -158,6 +166,10 @@ class PartialSpecOffVsOn {
         'onSetMatchRate': onSetMatchRate,
         'deltaSetMatchRate': deltaSetMatchRate,
         'derivedTargetRate': derivedTargetRate,
+        if (derivedTargetRateWithoutExoticSubclassMajority != null)
+          'derivedTargetRateWithoutExoticSubclassMajority':
+              derivedTargetRateWithoutExoticSubclassMajority,
+        if (deriveRuleCounts.isNotEmpty) 'deriveRuleCounts': deriveRuleCounts,
         // Aggregates only in committed reports — omit per-build by default.
       };
 
@@ -186,6 +198,8 @@ PartialSpecOffVsOn runPartialSpecSetMatchBenchmark({
   ExoticIdentityIndex? exoticIdentity,
   Map<String, SynergyRankingContext>? synergyByTarget,
   int maxResults = 25,
+  bool includeExoticSubclassMajority = true,
+  bool measureLegacyDerivedRate = true,
 }) {
   final corpus = [
     for (final t in targets) corpusEntryFromCreatorTarget(t),
@@ -195,6 +209,8 @@ PartialSpecOffVsOn runPartialSpecSetMatchBenchmark({
   var onHits = 0;
   var scored = 0;
   var derived = 0;
+  var derivedLegacy = 0;
+  final ruleCounts = <String, int>{};
 
   for (final target in targets) {
     final exotic = target.exoticArmorName?.trim() ?? '';
@@ -209,8 +225,22 @@ PartialSpecOffVsOn runPartialSpecSetMatchBenchmark({
       keyword: keyword,
       corpus: corpus,
       excludeIds: {target.dimId},
+      includeExoticSubclassMajority: includeExoticSubclassMajority,
     );
     if (derivedTarget.hasTarget) derived += 1;
+    ruleCounts[derivedTarget.rule.name] =
+        (ruleCounts[derivedTarget.rule.name] ?? 0) + 1;
+    if (measureLegacyDerivedRate) {
+      final legacy = deriveArmorSetFromSpec(
+        exoticName: exotic,
+        subclassKey: subclass,
+        keyword: keyword,
+        corpus: corpus,
+        excludeIds: {target.dimId},
+        includeExoticSubclassMajority: false,
+      );
+      if (legacy.hasTarget) derivedLegacy += 1;
+    }
 
     final pool = inventoryCandidates != null
         ? filterPoolForBoundedOracle(
@@ -289,6 +319,9 @@ PartialSpecOffVsOn runPartialSpecSetMatchBenchmark({
     onSetMatchRate: onRate,
     deltaSetMatchRate: onRate - offRate,
     derivedTargetRate: scored == 0 ? 0.0 : derived / scored,
+    derivedTargetRateWithoutExoticSubclassMajority:
+        measureLegacyDerivedRate && scored > 0 ? derivedLegacy / scored : null,
+    deriveRuleCounts: Map<String, int>.unmodifiable(ruleCounts),
     results: results,
   );
 }
@@ -306,8 +339,22 @@ String partialSpecOffVsOnMarkdown(PartialSpecOffVsOn cmp) {
   buf.writeln();
   buf.writeln('- Scored builds: ${cmp.scored} / ${cmp.total}');
   buf.writeln(
-    '- Derived a set target (rules 1–2): ${_pct(cmp.derivedTargetRate)}',
+    '- Derived a set target (rules 1–3): ${_pct(cmp.derivedTargetRate)}',
   );
+  final legacy = cmp.derivedTargetRateWithoutExoticSubclassMajority;
+  if (legacy != null) {
+    buf.writeln(
+      '- Derived without exotic+subclass majority (rules 1+3 only): '
+      '${_pct(legacy)}',
+    );
+    buf.writeln(
+      '- Coverage lift from exotic+subclass majority: '
+      '${_pctDelta(cmp.derivedTargetRate - legacy)}',
+    );
+  }
+  if (cmp.deriveRuleCounts.isNotEmpty) {
+    buf.writeln('- Derive rule counts: ${cmp.deriveRuleCounts}');
+  }
   buf.writeln(
     '- Headline: hold-out partial spec (exotic + subclass + keyword); '
     'self excluded from corpus.',

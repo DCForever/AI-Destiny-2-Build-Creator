@@ -1181,6 +1181,56 @@ void main() {
   );
 
   test(
+    'Rank by synergy default OFF unchanged with set corpus (DBD-45)',
+    () async {
+      ArmorOptimizeRankingMode? seenMode;
+      String? seenSetReason;
+      Future<ArmorOptimizeResponse> capture(
+        ArmorOptimizeRequest request,
+      ) async {
+        seenMode = request.rankingMode;
+        seenSetReason = request.synergySetReason;
+        return fakeResponse(request);
+      }
+
+      final c = BuildsOptimizeController(
+        loadArmorItems: () async => syntheticArmor(),
+        loadWeaponItems: () async => const [],
+        optimizeRunner: capture,
+      );
+      expect(identical(c.rankBySynergy, false), isTrue);
+
+      // Inject corpus that would unlock exotic+subclass majority if ON.
+      c.setArmorSetCorpus(const [
+        ArmorSetCorpusEntry(
+          id: 'peer',
+          exoticName: 'Osmiomancy Gloves',
+          subclassKey: 'Stasis',
+          name: 'easy pvp twin',
+          armorSetProposal: '4pc TechSec',
+        ),
+      ]);
+      await c.refreshArmorCsv();
+      // Leave armorSetProposal as-is; OFF must ignore corpus derivation entirely.
+      final applied = await c.runOptimize(
+        build: build().copyWith(
+          exoticArmor: 'Osmiomancy Gloves',
+          subclass: 'Stasis',
+          name: 'easy pvp warlock',
+        ),
+        mode: BuildsOptimizeMode.autoApplyFirst,
+      );
+      expect(applied!.id, isNotEmpty);
+      // OFF path: standard ranking, no derived set reason, no plug/weapon recs.
+      expect(seenMode, ArmorOptimizeRankingMode.standard);
+      expect(seenSetReason, isNull);
+      expect(c.synergySetReason, isNull);
+      expect(c.weaponRecommendations, equals(null));
+      expect(identical(c.plugRecommendations, null), isTrue);
+    },
+  );
+
+  test(
     'Rank by synergy default OFF; ON recommends owned peer weapons (DBD-43)',
     () async {
       final temp = await Directory.systemTemp.createTemp('opt_weapon_syn_');
@@ -1328,8 +1378,20 @@ void main() {
         mode: BuildsOptimizeMode.autoApplyFirst,
       );
       expect(armorApplied!.id, equals(b.id));
-      // Armor apply clears any stale weapon recs.
-      expect(c.weaponRecommendations?.rule ?? 'cleared-after-armor', 'cleared-after-armor');
+      // Armor apply clears any stale weapon recs (object-level null via ?.rule).
+      expect(c.weaponRecommendations?.rule, isNull);
+
+      c.setPlugPeerCorpus(const [
+        PlugPeerCorpusEntry(
+          id: 'peer-plug-clear',
+          exoticName: 'Osmiomancy Gloves',
+          subclassKey: 'Prismatic',
+          name: 'Techsec Prismatic twin',
+          aspectNames: ['Feed the Void'],
+          fragmentNames: ['Facets of Dawn'],
+          modNames: ['Ashes to Assets'],
+        ),
+      ]);
 
       await c.prepareWeaponResults(
         build: armorApplied,
@@ -1339,6 +1401,7 @@ void main() {
       expect(c.weaponCombinations.isNotEmpty, isTrue);
       c.setRankBySynergy(true);
       expect(c.weaponRecommendations!.rule, equals('creatorPeers'));
+      expect(c.plugRecommendations?.rule, 'creatorPeers');
 
       final weaponApplied = await c.applySelectedWeaponResult(
         build: armorApplied,
@@ -1346,7 +1409,8 @@ void main() {
         existingPlan: await fiStore.loadForBuild(b.id),
       );
       expect(identical(weaponApplied!.id, b.id), isTrue);
-      expect(c.weaponRecommendations?.rule, isNull);
+      expect(identical(c.weaponRecommendations?.rule, null), isTrue);
+      expect(c.plugRecommendations == null, isTrue);
 
       // Undo clear: arm recs on a fresh prepare of the pre-weapon build, then undo.
       // Clear the post-apply plan pins so empty slots exist again for recs.
@@ -1364,8 +1428,10 @@ void main() {
         isTrue,
         reason: 're-armed peer recs before undo',
       );
+      expect(c.plugRecommendations!.rule, equals('creatorPeers'));
       await c.undoLastApply();
       expect(c.weaponRecommendations == null, isTrue);
+      expect(identical(c.plugRecommendations?.rule, null), isTrue);
     },
   );
 
@@ -1534,7 +1600,7 @@ void main() {
       );
 
       c.setRankBySynergy(true);
-      expect(c.plugRecommendations?.rule, 'creatorPeers');
+      expect((c.plugRecommendations?.rule ?? '') == 'creatorPeers', isTrue);
       final kinds = {
         for (final kind in c.plugRecommendations!.byKind) kind.kind,
       };

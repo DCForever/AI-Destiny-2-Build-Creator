@@ -16,18 +16,32 @@ import 'dart:io';
 
 import 'package:destiny2_domain/destiny2_domain.dart';
 
+import 'benchmark_out_guard.dart';
+
 Future<void> main(List<String> args) async {
   final packageRoot = Directory.current;
   final outEnv = Platform.environment['WEAPON_BENCHMARK_OUT'];
   final invPath = Platform.environment['WEAPON_BENCHMARK_INVENTORY'];
   final matrixEnv = Platform.environment['WEAPON_BENCHMARK_MATRIX'];
+  final inventorySet = invPath != null && invPath.trim().isNotEmpty;
 
-  final defaultOut = invPath == null || invPath.trim().isEmpty
+  final defaultOut = !inventorySet
       ? '${packageRoot.path}/build/benchmark'
       : '/cursor/stores/bot/destiny-private/benchmark-out';
-  final outDir = Directory(
-    outEnv == null || outEnv.isEmpty ? defaultOut : outEnv,
-  )..createSync(recursive: true);
+  final outPath = outEnv == null || outEnv.isEmpty ? defaultOut : outEnv;
+  try {
+    assertSafeBenchmarkOutPath(
+      outPath: outPath,
+      packageRoot: packageRoot,
+      inventorySet: inventorySet,
+      envName: 'WEAPON_BENCHMARK_OUT',
+    );
+  } on BenchmarkOutGuardException catch (e) {
+    stderr.writeln('$e');
+    exitCode = 2;
+    return;
+  }
+  final outDir = Directory(outPath)..createSync(recursive: true);
 
   final corpus = _loadCorpus(
     packageRoot: packageRoot,

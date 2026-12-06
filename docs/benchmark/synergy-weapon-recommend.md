@@ -9,10 +9,14 @@ Synthetic aggregates (`test/fixtures/benchmark/weapon_peer_corpus.json` + owned 
 - Scored builds: 8 / 8
 - Oracle owned Uses names: 24
 - Headline: hold-out peer Uses + keyword; self excluded from corpus.
-- Real-inventory aggregates live under `/cursor/stores/bot/destiny-private/benchmark-out/` (never commit CSV / instance ids).
 
-## Coverage note vs Part A set-derive (43.11%)
+## Real-inventory hold-out (DBD-45 / ~613 creator loadouts)
 
-Part B already falls back from keyword-gated peers to exotic+subclass peers when the keyword pool is empty. On this fixture that raises peer-corpus coverage from 37.5% → 100%.
+Aggregates only (private run under `/cursor/stores/bot/destiny-private/benchmark-out/`; never commit CSV / instance ids).
 
-A cheap Part A broaden (exotic+subclass majority without keyword/reason), measured offline without changing PR 104: set-derive would rise from **43.11% → 95.25%** (+52.13 pp) on the 610 eligible creator targets.
+| Metric | Off | On | Delta |
+| --- | ---: | ---: | ---: |
+| Top-3 hit rate (owned Uses names) | 1.88% | 24.42% | +22.54 pp |
+
+- Scored builds: 559 / 604 peer-corpus rows (613 total creators; enrichment lacked Uses names for the rest)
+- Oracle owned Uses names: 859
