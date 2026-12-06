@@ -2,6 +2,7 @@
 library;
 
 import '../evaluators/optimizer_pipeline.dart';
+import '../evaluators/optimizer_synergy.dart';
 import '../fill_in/candidates_from_dim_armor.dart';
 import '../fill_in/fill_in_inventory.dart';
 import '../models/equipment.dart';
@@ -12,6 +13,7 @@ import 'creator_benchmark_oracle.dart';
 import 'creator_benchmark_pool.dart';
 import 'creator_benchmark_types.dart';
 
+export 'creator_benchmark_comparison.dart';
 export 'creator_benchmark_identity.dart';
 export 'creator_benchmark_oracle.dart';
 export 'creator_benchmark_parse.dart';
@@ -118,6 +120,7 @@ CreatorBenchmarkReport runCreatorBenchmark({
   bool weakenReversedPriorities = false,
   bool includeSynergyColumn = true,
   ExoticIdentityIndex? exoticIdentity,
+  Map<String, SynergyRankingContext>? synergyByTarget,
 }) {
   final scores = <CreatorBenchmarkBuildScore>[];
   var oracleSkipped = 0;
@@ -141,6 +144,13 @@ CreatorBenchmarkReport runCreatorBenchmark({
     final thresholds =
         target.hasStatConstraints ? target.statConstraints : null;
 
+    SynergyRankingContext? synergy;
+    if (rankingMode == ArmorOptimizeRankingMode.synergy) {
+      synergy = synergyByTarget == null
+          ? null
+          : synergyByTarget[target.dimId];
+    }
+
     final response = optimizeArmorCore(
       ArmorOptimizeRequest(
         candidates: pool,
@@ -152,6 +162,8 @@ CreatorBenchmarkReport runCreatorBenchmark({
         statThresholds: thresholds,
         requireThresholds: target.hasStatConstraints,
         rankingMode: rankingMode,
+        synergyTagWeights: synergy?.tagWeights ?? const {},
+        synergyItemTagsByHash: synergy?.itemTagsByHash ?? const {},
         maxResults: maxResults,
         classType: GuardianClass.warlock.wireName,
       ),
@@ -181,8 +193,17 @@ CreatorBenchmarkReport runCreatorBenchmark({
       rankingMode == ArmorOptimizeRankingMode.standard &&
       !weakenReversedPriorities &&
       inventoryCandidates == null) {
-    // Until PR C, synergy ranking == standard; report same mean for the column.
-    synergyMean = _mean(scores.map((s) => s.gradedScore));
+    // PR C: run synergy column for the same targets (empty context → = off).
+    final synergyReport = runCreatorBenchmark(
+      targets: targets,
+      rankingMode: ArmorOptimizeRankingMode.synergy,
+      baselineFloor: baselineFloor,
+      maxResults: maxResults,
+      includeSynergyColumn: false,
+      synergyByTarget: synergyByTarget,
+      exoticIdentity: exoticIdentity,
+    );
+    synergyMean = synergyReport.meanScore;
   }
 
   return _aggregate(

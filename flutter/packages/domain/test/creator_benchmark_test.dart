@@ -26,7 +26,9 @@ void main() {
   });
 
   group('ranking mode seam', () {
-    test('synergy mode currently matches standard ordering', () {
+    // Changed (DBD-42): without a synergy context, synergy mode still fails
+    // closed to standard ordering (toggle ON + unavailable data).
+    test('synergy mode without context matches standard ordering', () {
       final target = const CreatorBenchmarkTarget(
         dimId: 'seam',
         name: 'Seam',
@@ -129,6 +131,24 @@ void main() {
       );
       // Negative: weakened must not match or beat standard.
       expect(weakened.meanScore >= standard.meanScore, isFalse);
+    });
+  });
+
+  group('synergy off vs on', () {
+    test('synthetic off equals PR96 baseline; on fails closed without tags', () {
+      final doc =
+          jsonDecode(fixture.readAsStringSync()) as Map<String, Object?>;
+      final targets = parseCreatorBenchmarkTargets(doc);
+      final cmp = runCreatorBenchmarkOffVsOn(targets: targets);
+      expect(cmp.offEqualsPr96Baseline, isTrue);
+      expect(cmp.off.top1Rate, equals(1.0));
+      expect(cmp.off.meanGradedCloseness, equals(1.0));
+      // Empty synergy context → on == off (fail-closed).
+      expect(cmp.on.top1Rate, equals(cmp.off.top1Rate));
+      expect(cmp.on.meanGradedCloseness, equals(cmp.off.meanGradedCloseness));
+      expect(cmp.deltaTop1Rate, equals(0.0));
+      // Negative: off must not regress below the floor shape.
+      expect(cmp.off.meanGradedCloseness < kCreatorBenchmarkMeanScoreFloor, isFalse);
     });
   });
 

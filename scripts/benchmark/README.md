@@ -30,7 +30,16 @@ closeness = obj(optTop) / obj(oracleBest)   # priority-weighted
 rankComponent = (N - r + 1) / N if oracle-best at rank r in top-N else 0
 ```
 
-`ArmorOptimizeRankingMode.synergy` is wired for PR C (currently = standard).
+`ArmorOptimizeRankingMode.synergy` implements DBD-42 Rank-by-synergy (fail-closed
+to standard when no profile/tags). Synthetic off-vs-on report (committed):
+
+```bash
+cd flutter/packages/domain
+CREATOR_BENCHMARK_OUT=../../docs/benchmark \
+  dart run bin/creator_optimizer_benchmark.dart --compare-synergy
+```
+
+Writes `docs/benchmark/synergy-off-vs-on.{json,md}` (aggregates only).
 
 ## Optional real inventory (never CI, never commit)
 

@@ -1,0 +1,1 @@
+{"off":{"rankingMode":"standard","top1Rate":1.0,"top5Rate":1.0,"meanGradedCloseness":1.0,"meanOracleRank":1.0,"total":613},"on":{"rankingMode":"synergy","top1Rate":1.0,"top5Rate":1.0,"meanGradedCloseness":1.0,"meanOracleRank":1.0,"total":613},"delta":{"top1Rate":0.0,"top5Rate":0.0,"meanGradedCloseness":0.0,"meanOracleRank":0.0},"offEqualsPr96Baseline":true}

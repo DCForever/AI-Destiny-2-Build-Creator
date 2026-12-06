@@ -62,6 +62,23 @@ Future<void> main(List<String> args) async {
     outEnv == null || outEnv.isEmpty ? defaultOut : outEnv,
   )..createSync(recursive: true);
 
+  final compare = args.contains('--compare-synergy') ||
+      args.contains('--off-vs-on') ||
+      inventory != null;
+
+  SynergyTagIndex? tagIndex;
+  final coveragePath = Platform.environment['CREATOR_BENCHMARK_COVERAGE'] ??
+      packageRoot.uri
+          .resolve(
+            '../../../apps/windows_host/assets/synergy/coverage-table.csv',
+          )
+          .toFilePath();
+  final coverageFile = File(coveragePath);
+  if (coverageFile.existsSync()) {
+    final coverage = parseSynergyCoverageTable(coverageFile.readAsStringSync());
+    if (coverage.isOk) tagIndex = SynergyTagIndex(coverage.table!);
+  }
+
   if (inventory != null) {
     final analysis = analyzeRealInventory(
       targets: targets,
@@ -76,6 +93,48 @@ Future<void> main(List<String> args) async {
     stdout.writeln(const JsonEncoder.withIndent('  ').convert(analysis));
     stdout.writeln('Wrote $jsonPath');
     stdout.writeln('Wrote $mdPath');
+
+    final synergyByTarget = synergyContextsForTargets(
+      targets: targets,
+      tagIndex: tagIndex,
+      inventoryCandidates: inventory,
+    );
+    final offVsOn = runCreatorBenchmarkOffVsOn(
+      targets: targets,
+      inventoryCandidates: inventory,
+      exoticIdentity: exoticIdentity,
+      synergyByTarget: synergyByTarget,
+    );
+    final cmpJson = '${outDir.path}/synergy-off-vs-on.json';
+    final cmpMd = '${outDir.path}/synergy-off-vs-on.md';
+    File(cmpJson).writeAsStringSync('${jsonEncode(offVsOn.toJson())}\n');
+    File(cmpMd).writeAsStringSync(creatorBenchmarkOffVsOnMarkdown(offVsOn));
+    stdout.writeln(creatorBenchmarkOffVsOnMarkdown(offVsOn));
+    stdout.writeln('Wrote $cmpJson');
+    stdout.writeln('Wrote $cmpMd');
+    return;
+  }
+
+  if (compare) {
+    final synergyByTarget = synergyContextsForTargets(
+      targets: targets,
+      tagIndex: tagIndex,
+    );
+    final offVsOn = runCreatorBenchmarkOffVsOn(
+      targets: targets,
+      synergyByTarget: synergyByTarget,
+    );
+    final cmpJson = '${outDir.path}/synergy-off-vs-on.json';
+    final cmpMd = '${outDir.path}/synergy-off-vs-on.md';
+    File(cmpJson).writeAsStringSync('${jsonEncode(offVsOn.toJson())}\n');
+    File(cmpMd).writeAsStringSync(creatorBenchmarkOffVsOnMarkdown(offVsOn));
+    stdout.writeln(creatorBenchmarkOffVsOnMarkdown(offVsOn));
+    stdout.writeln('Wrote $cmpJson');
+    stdout.writeln('Wrote $cmpMd');
+    if (!offVsOn.offEqualsPr96Baseline) {
+      stderr.writeln('FAIL: off-mode does not match PR 96 baseline shape');
+      exitCode = 1;
+    }
     return;
   }
 
