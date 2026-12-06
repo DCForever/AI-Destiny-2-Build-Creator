@@ -427,7 +427,7 @@ void main() {
           existingPlan: armorPlan,
           openPanel: true,
         );
-        expect(c.weaponCombinations, isNotEmpty);
+        expect(c.weaponCombinations.length, greaterThan(0));
         final topPrimary = c.weaponCombinations.first.picks
             .firstWhere((p) => p.slot == EquipmentSlot.primary);
         expect(topPrimary.item.instanceId, expectedPrimaryId);
@@ -437,7 +437,7 @@ void main() {
           index: 0,
           existingPlan: await fiStore.loadForBuild(b.id),
         );
-        expect(weaponApplied!.id, b.id);
+        expect(weaponApplied!.id, equals(b.id));
         final afterWeapons = await fiStore.loadForBuild(b.id);
         expect(
           afterWeapons!.applied
@@ -1223,7 +1223,7 @@ void main() {
         optimizeRunner: fakeResponse,
         fillInStore: fiStore,
       );
-      expect(c.rankBySynergy, isFalse);
+      expect(c.rankBySynergy == false, isTrue);
 
       c.setWeaponPeerCorpus(const [
         WeaponPeerCorpusEntry(
@@ -1336,7 +1336,7 @@ void main() {
         existingPlan: await fiStore.loadForBuild(b.id),
         openPanel: true,
       );
-      expect(c.weaponCombinations, isNotEmpty);
+      expect(c.weaponCombinations.isNotEmpty, isTrue);
       c.setRankBySynergy(true);
       expect(c.weaponRecommendations!.rule, equals('creatorPeers'));
 
@@ -1345,7 +1345,7 @@ void main() {
         index: 0,
         existingPlan: await fiStore.loadForBuild(b.id),
       );
-      expect(weaponApplied!.id, equals(b.id));
+      expect(identical(weaponApplied!.id, b.id), isTrue);
       expect(c.weaponRecommendations?.rule, isNull);
 
       // Undo clear: arm recs on a fresh prepare of the pre-weapon build, then undo.
