@@ -4,6 +4,15 @@ import 'package:flutter/material.dart';
 import '../flap_palette.dart';
 import '../neon_fonts.dart';
 
+/// Kill-switch for Catalog saved filter collections (DBD-41).
+///
+/// Default ON — feature already shipped (FEAT-20260807-004). Set to `false` to
+/// hide Saved chrome without removing Drift/use-case stack. Host
+/// `savedFilterCollectionsEnabled` defaults to this constant (same pattern as
+/// DBD-39/40 `kCatalogShowEntityDescriptionPopovers` /
+/// `kCatalogShowWeaponRollTargets`).
+const bool kCatalogShowSavedFilterCollections = true;
+
 /// Soft max named collections per browse mode (presentation mirror of domain).
 const int kCatalogFilterCollectionsCapUi = 20;
 

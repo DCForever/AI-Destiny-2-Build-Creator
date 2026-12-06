@@ -1,1 +1,0 @@
-Inter-SemiBold.ttf is a byte-identical alias of Inter-Medium.ttf so offline google_fonts can resolve FontWeight.w600 without fetching fonts.gstatic. Same OFL license as Inter-Medium.

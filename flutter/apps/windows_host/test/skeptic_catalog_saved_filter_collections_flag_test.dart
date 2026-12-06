@@ -4,11 +4,11 @@ import 'package:destiny2_bungie/destiny2_bungie.dart';
 import 'package:destiny2_db/destiny2_db.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
+import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:destiny2_windows_host/auth/browser_launcher.dart';
 import 'package:destiny2_windows_host/auth/token_store.dart';
 import 'package:destiny2_windows_host/catalog/catalog_page.dart';
 import 'package:destiny2_windows_host/host_bootstrap.dart';
-import 'package:destiny2_windows_host/settings/catalog_saved_filter_collections_enabled_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -106,6 +106,10 @@ void main() {
     }
   });
 
+  test('DBD-41 compile-time kill-switch defaults ON', () {
+    expect(kCatalogShowSavedFilterCollections, isTrue);
+  });
+
   testWidgets(
     'flag off hides Saved filter collections; flag on shows it (negative)',
     (tester) async {
@@ -152,39 +156,11 @@ void main() {
         find.byKey(const Key('catalog_filter_collections_saved')),
         findsOneWidget,
       );
+      // Negative: Settings gate chrome must not exist (compile-time flag only).
+      expect(
+        find.byKey(const Key('settings_catalog_saved_filter_collections_toggle')),
+        findsNothing,
+      );
     },
   );
-
-  test('Settings gate controller persists ON and leaves Bulk Fill In OFF',
-      () async {
-    final root = services.storageRoot;
-    final store = CatalogSavedFilterCollectionsEnabledSetting(root: root);
-    expect(await store.load(), isFalse);
-
-    final controller = CatalogSavedFilterCollectionsEnabledController(
-      storageRoot: root,
-      store: store,
-    );
-    // Injected store is sync-ready after first load microtask.
-    await Future<void>.delayed(Duration.zero);
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-    expect(controller.loading, isFalse);
-    expect(controller.enabled, isFalse);
-
-    await controller.setEnabled(true);
-    expect(controller.enabled, isTrue);
-    expect(await store.load(), isTrue);
-    expect(
-      File(root.catalogSavedFilterCollectionsEnabledSettingPath)
-          .readAsStringSync(),
-      '1',
-    );
-
-    // Negative: Bulk Fill In gate file must stay untouched / OFF.
-    final bulk = BulkFillInEnabledSetting(root: root);
-    expect(await bulk.load(), isFalse);
-    expect(File(root.bulkFillInEnabledSettingPath).existsSync(), isFalse);
-
-    controller.dispose();
-  });
 }

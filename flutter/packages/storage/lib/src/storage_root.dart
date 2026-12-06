@@ -26,7 +26,6 @@ import 'version_dir.dart';
 /// fill_in/bulk_undo_snapshot/
 /// settings/warlock_matrix_path.txt
 /// settings/bulk_fill_in_enabled.txt
-/// settings/catalog_saved_filter_collections_enabled.txt
 /// ```
 class StorageRoot {
   /// Absolute or root-relative base directory for all app storage.
@@ -136,15 +135,6 @@ class StorageRoot {
   /// Written via `.tmp` + rename; does not store builds or credentials.
   String get bulkFillInEnabledSettingPath =>
       p.join(settingsDir, 'bulk_fill_in_enabled.txt');
-
-  /// Catalog saved filter collections feature gate (`1` / `0`, default OFF).
-  ///
-  /// Exact path:
-  /// `{basePath}/settings/catalog_saved_filter_collections_enabled.txt`
-  /// Written via `.tmp` + rename. Gates Catalog filter-band Saved chrome only —
-  /// does not migrate Drift `catalog_filter_collections` or touch credentials.
-  String get catalogSavedFilterCollectionsEnabledSettingPath =>
-      p.join(settingsDir, 'catalog_saved_filter_collections_enabled.txt');
 
   /// Pre-bulk Fill In undo snapshot directory.
   ///

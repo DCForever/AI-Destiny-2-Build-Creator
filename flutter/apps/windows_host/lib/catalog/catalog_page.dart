@@ -4,7 +4,6 @@ import 'package:destiny2_app/destiny2_app.dart';
 import 'package:destiny2_db/destiny2_db.dart';
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
-import 'package:destiny2_storage/destiny2_storage.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:destiny2_ui_tokens/destiny2_ui_tokens.dart';
 import 'package:flutter/material.dart';
@@ -38,8 +37,7 @@ class CatalogPage extends StatefulWidget {
     this.bridge,
     this.reloadToken = 0,
     this.onOpenSettings,
-    this.savedFilterCollectionsEnabled =
-        kCatalogSavedFilterCollectionsEnabledDefault,
+    this.savedFilterCollectionsEnabled = kCatalogShowSavedFilterCollections,
   });
 
   final AppServices services;
@@ -56,8 +54,8 @@ class CatalogPage extends StatefulWidget {
 
   /// DBD-41 kill-switch: when false, hide Saved filter collections chrome.
   ///
-  /// Default OFF (`kCatalogSavedFilterCollectionsEnabledDefault`). Production
-  /// hosts pass the Settings gate value.
+  /// Defaults to [kCatalogShowSavedFilterCollections] (compile-time, default
+  /// ON). Tests inject `false` to assert the control is hidden.
   final bool savedFilterCollectionsEnabled;
 
   @override

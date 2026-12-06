@@ -4120,11 +4120,6 @@
           "kind": "step"
         },
         {
-          "screenId": "settings-catalog-saved-filter-collections",
-          "label": "Catalog saved filter collections gate",
-          "kind": "step"
-        },
-        {
           "screenId": "settings-manifest",
           "label": "Manifest card",
           "kind": "step"
@@ -4158,13 +4153,6 @@
           "kind": "step",
           "surfaceId": "settings.bulk-fill-in",
           "screenId": "settings-bulk-fill-in"
-        },
-        {
-          "id": "catalog-saved-filter-collections-gate",
-          "title": "Catalog saved filter collections gate",
-          "kind": "step",
-          "surfaceId": "settings.catalog-saved-filter-collections",
-          "screenId": "settings-catalog-saved-filter-collections"
         },
         {
           "id": "manifest",
