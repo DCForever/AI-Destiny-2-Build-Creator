@@ -358,6 +358,16 @@ Feature specs under `specs/00N-*/` remain the place for implementation slices; t
 **And** exotic pieces do not count toward the tier  
 **Refs**: DBR-SETB-003–006
 
+### DAC-GAP-001 — Per-build armor inventory gap report
+
+**Given** a build with ideal exotic lock and/or set-bonus goals and/or hard stat targets  
+**When** owned inventory cannot fully satisfy those requirements  
+**Then** a per-build gap report lists typed gaps (`missingExotic`, `missingSetPieces`, `statShortfall`) with concrete names/slots/numbers  
+**And** missing exotics note Collections pullability without reading Collections  
+**And** the report includes the best owned loadout (softened unmet locks) and remaining shortfalls  
+**And** a fully satisfiable owned pool produces no gaps  
+**Refs**: DBR-GAP-001–003
+
 ### DAC-DST-013 — Required armor_set_bonus link tier
 
 **Given** a library Synergy with a required `armor_set_bonus` link at target tier 4  

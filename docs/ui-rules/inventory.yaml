@@ -78,6 +78,17 @@ pages:
                     notes: |
                       AppBar-only entry gated by Settings Bulk Fill In (default OFF). Dry-run → Confirm → progress/Cancel → Undo. Reuses Fill In engine; complete-fill only; app store only; never Bungie. Daniel approved 2026-12-04 3:52 PM PT.
                     rules: []
+                  - id: shell.nav.builds.gap-report
+                    kind: surface
+                    title: Per-build armor gap report
+                    notes: |
+                      Build detail section when owned armor cannot fully satisfy exotic / set-bonus / hard stat targets. Ideal requirements, named gaps, best owned loadout. Collections note only — no Collections API. Daniel 2026-12-05 12:29 PM PT.
+                    rules:
+                      - DBR-GAP-001
+                      - DBR-GAP-002
+                      - DBR-GAP-003
+                      - DAC-GAP-001
+                      - BR-GAP-001
               - id: shell.nav.catalog
                 kind: field
                 title: Nav → Catalog
@@ -753,6 +764,8 @@ pages:
           - id: build.finish.gaps
             kind: surface
             title: Gap list / missing reasons
+            notes: |
+              Finish walkthrough completeness gaps (armor/weapon/mod categories). Distinct from shell.nav.builds.gap-report (owned-inventory shortfall).
             rules:
               - DBR-CMPL-001
               - DBR-CMPL-002
@@ -1188,6 +1201,14 @@ pages:
                 title: Archetype / frame facet
                 notes: Weapons primary-line iconOnly official type silhouettes (GAP-CAT-BROWSE-004); not text under More for weapons.
                 rules: []
+              - id: catalog.weapons.filter.collections
+                kind: field
+                title: Saved filter collections
+                notes: |
+                  Named presets for Catalog filter criteria (save / apply / rename / delete). Soft apply only — never invents results, never Bungie equip/move. Compile-time kill-switch kCatalogShowSavedFilterCollections (default ON). Persist: Drift catalog_filter_collections (existing). No Settings gate / new save path. DBD-41 / FEAT-20260807-004.
+                rules:
+                  - BR-CAT-006
+                  - DAC-NME-003
               - id: catalog.weapons.filter.element
                 kind: field
                 title: Element facet (OR within)
@@ -4654,6 +4675,14 @@ pages:
         rules: []
         atlas:
           - catalog-filters-open
+      - id: flow.catalog.weapons.saved-filter-collections
+        kind: surface
+        title: Saved filter collections
+        rules:
+          - BR-CAT-006
+          - DAC-NME-003
+        atlas:
+          - catalog-weapons-filter-collections
       - id: flow.catalog.weapons.detail
         kind: surface
         title: Weapon detail
