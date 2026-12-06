@@ -112,6 +112,20 @@ Future<void> main(List<String> args) async {
     stdout.writeln(creatorBenchmarkOffVsOnMarkdown(offVsOn));
     stdout.writeln('Wrote $cmpJson');
     stdout.writeln('Wrote $cmpMd');
+
+    final partial = runPartialSpecSetMatchBenchmark(
+      targets: targets,
+      inventoryCandidates: inventory,
+      exoticIdentity: exoticIdentity,
+      synergyByTarget: synergyByTarget,
+    );
+    final pJson = '${outDir.path}/synergy-partial-spec.json';
+    final pMd = '${outDir.path}/synergy-partial-spec.md';
+    File(pJson).writeAsStringSync('${jsonEncode(partial.toPrivateJson())}\n');
+    File(pMd).writeAsStringSync(partialSpecOffVsOnMarkdown(partial));
+    stdout.writeln(partialSpecOffVsOnMarkdown(partial));
+    stdout.writeln('Wrote $pJson');
+    stdout.writeln('Wrote $pMd');
     return;
   }
 
@@ -131,6 +145,19 @@ Future<void> main(List<String> args) async {
     stdout.writeln(creatorBenchmarkOffVsOnMarkdown(offVsOn));
     stdout.writeln('Wrote $cmpJson');
     stdout.writeln('Wrote $cmpMd');
+
+    final partial = runPartialSpecSetMatchBenchmark(
+      targets: targets,
+      synergyByTarget: synergyByTarget,
+    );
+    final pJson = '${outDir.path}/synergy-partial-spec.json';
+    final pMd = '${outDir.path}/synergy-partial-spec.md';
+    // Synthetic / committed: aggregates only (no per-build ids).
+    File(pJson).writeAsStringSync('${jsonEncode(partial.toJson())}\n');
+    File(pMd).writeAsStringSync(partialSpecOffVsOnMarkdown(partial));
+    stdout.writeln(partialSpecOffVsOnMarkdown(partial));
+    stdout.writeln('Wrote $pJson');
+    stdout.writeln('Wrote $pMd');
     if (!offVsOn.offEqualsPr96Baseline) {
       stderr.writeln('FAIL: off-mode does not match PR 96 baseline shape');
       exitCode = 1;

@@ -1143,7 +1143,20 @@ surfaces:
     kind: field
     area: build
     parent: build.finish.armor-optimize.goals
-    notes: "DBD-42: default OFF, session-only; re-ranks kits via BuildSynergyProfile. Fail-closed when assets missing."
+    notes: "DBD-42: default OFF, session-only; set-first then loop stats then BuildSynergyProfile; optional keyword/subclass when ON."
+    rules:
+      - BR-OPT-005
+    status: active
+    platforms:
+      flutter-windows:
+        status: partial
+        route: /build
+  - id: build.finish.armor-optimize.goals.synergy-keyword
+    title: Synergy keyword / subclass (optional)
+    kind: field
+    area: build
+    parent: build.finish.armor-optimize.goals
+    notes: "Shown only when Rank by synergy is ON; drives partial-spec set derivation."
     rules:
       - BR-OPT-005
     status: active

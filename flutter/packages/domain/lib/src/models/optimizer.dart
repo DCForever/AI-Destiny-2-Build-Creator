@@ -376,6 +376,9 @@ class ArmorOptimizeRequest {
     this.rankingMode = ArmorOptimizeRankingMode.standard,
     this.synergyTagWeights = const <String, int>{},
     this.synergyItemTagsByHash = const <int, List<String>>{},
+    this.synergyPreferredSetGoals = const <SetBonusCoverageGoal>[],
+    this.synergyPreferredAltSetGoals = const <SetBonusCoverageGoal>[],
+    this.synergySetReason,
     this.maxResults = 25,
     this.maxCombinations,
     this.classType,
@@ -399,6 +402,15 @@ class ArmorOptimizeRequest {
   /// Candidate itemHash → coverage tags. Filled by the host only when the
   /// synergy toggle is ON (lazy asset parse).
   final Map<int, List<String>> synergyItemTagsByHash;
+
+  /// Soft set-first preference (synergy ON). Not a hard [KitConstraints] filter.
+  final List<SetBonusCoverageGoal> synergyPreferredSetGoals;
+
+  /// Optional alt set goals that also count as a match (e.g. `(alt: 4pc CODA)`).
+  final List<SetBonusCoverageGoal> synergyPreferredAltSetGoals;
+
+  /// One-line reason for the preferred set (UI / benchmark).
+  final String? synergySetReason;
 
   /// Cap on returned combinations (product clamps 1..50).
   final int maxResults;

@@ -44,6 +44,13 @@ Map<String, Object?> encodeArmorOptimizeRequest(ArmorOptimizeRequest r) {
       for (final e in r.synergyItemTagsByHash.entries)
         '${e.key}': e.value.toList(),
     },
+    'synergyPreferredSetGoals': r.synergyPreferredSetGoals
+        .map((g) => {'setBonusKey': g.setBonusKey, 'minPieces': g.minPieces})
+        .toList(),
+    'synergyPreferredAltSetGoals': r.synergyPreferredAltSetGoals
+        .map((g) => {'setBonusKey': g.setBonusKey, 'minPieces': g.minPieces})
+        .toList(),
+    'synergySetReason': r.synergySetReason,
     'maxResults': r.maxResults,
     'maxCombinations': r.maxCombinations,
     'classType': r.classType,
@@ -114,6 +121,19 @@ ArmorOptimizeRequest decodeArmorOptimizeRequest(Map<String, Object?> m) {
     }
   }
 
+  List<SetBonusCoverageGoal> decodeGoals(Object? raw) {
+    if (raw is! List) return const [];
+    final out = <SetBonusCoverageGoal>[];
+    for (final g in raw) {
+      if (g is! Map) continue;
+      final key = g['setBonusKey']?.toString().trim() ?? '';
+      final min = g['minPieces'];
+      if (key.isEmpty || min is! int) continue;
+      out.add(SetBonusCoverageGoal(setBonusKey: key, minPieces: min));
+    }
+    return out;
+  }
+
   return ArmorOptimizeRequest(
     candidates: candidates,
     constraints: constraints,
@@ -124,6 +144,9 @@ ArmorOptimizeRequest decodeArmorOptimizeRequest(Map<String, Object?> m) {
     rankingMode: rankingMode,
     synergyTagWeights: tagWeights,
     synergyItemTagsByHash: itemTags,
+    synergyPreferredSetGoals: decodeGoals(m['synergyPreferredSetGoals']),
+    synergyPreferredAltSetGoals: decodeGoals(m['synergyPreferredAltSetGoals']),
+    synergySetReason: m['synergySetReason'] as String?,
     maxResults: (m['maxResults'] as int?) ?? 25,
     maxCombinations: m['maxCombinations'] as int?,
     classType: m['classType'] as String?,

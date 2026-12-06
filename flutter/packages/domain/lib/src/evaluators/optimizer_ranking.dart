@@ -9,9 +9,11 @@ import 'optimizer_synergy.dart';
 /// Sort [combinations] under [rankingMode].
 ///
 /// [ArmorOptimizeRankingMode.standard]: [compareCombinations] only.
-/// [ArmorOptimizeRankingMode.synergy]: existing stat order, then synergy
-/// bonus from [synergyContext], then piece hash/instance identity. When
-/// [synergyContext] is null/empty, falls back to standard (fail-closed).
+/// [ArmorOptimizeRankingMode.synergy]: set-first (prefer kits that complete
+/// [SynergyRankingContext.preferredSet], primary or alt), then loop-fit
+/// stats via [priorities], then synergy tag bonus, then identity. When
+/// [synergyContext] is null/empty or no candidates match the set target,
+/// falls back to standard stat order for that step (fail-closed).
 List<ArmorCombination> rankArmorOptimizeCombinations({
   required List<ArmorCombination> combinations,
   required ArmorOptimizeRankingMode rankingMode,
@@ -46,7 +48,16 @@ List<ArmorCombination> rankArmorOptimizeCombinations({
         );
         return copy;
       }
+      final preferred = ctx.preferredSet;
+      final anySetMatch = preferred != null &&
+          preferred.hasGoals &&
+          copy.any((c) => combinationMatchesPreferredSet(c, preferred));
       copy.sort((a, b) {
+        if (anySetMatch) {
+          final aMatch = combinationMatchesPreferredSet(a, preferred);
+          final bMatch = combinationMatchesPreferredSet(b, preferred);
+          if (aMatch != bMatch) return aMatch ? -1 : 1;
+        }
         final byStats = compareCombinations(
           a.asRankable,
           b.asRankable,

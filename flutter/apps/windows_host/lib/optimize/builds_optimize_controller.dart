@@ -92,6 +92,9 @@ class BuildsOptimizeController extends ChangeNotifier {
   /// Session-only Rank by synergy (armor + weapons). Default OFF.
   bool _rankBySynergy = false;
   String? _synergyUnavailableNote;
+  String? _synergySetReason;
+  /// Optional override keyword; when empty, uses build name token.
+  String _synergyKeyword = '';
 
   bool get running => _running;
   bool get applying => _applying;
@@ -122,12 +125,28 @@ class BuildsOptimizeController extends ChangeNotifier {
   MockBuild? get armorAppliedBuild => _armorAppliedBuild;
   bool get rankBySynergy => _rankBySynergy;
   String? get synergyUnavailableNote => _synergyUnavailableNote;
+  String? get synergySetReason => _synergySetReason;
+  String get synergyKeyword => _synergyKeyword;
 
   void setRankBySynergy(bool value) {
     if (_rankBySynergy == value) return;
     _rankBySynergy = value;
-    if (!_rankBySynergy) _synergyUnavailableNote = null;
+    if (!_rankBySynergy) {
+      _synergyUnavailableNote = null;
+      _synergySetReason = null;
+    }
     notifyListeners();
+  }
+
+  void setSynergyKeyword(String value) {
+    if (_synergyKeyword == value) return;
+    _synergyKeyword = value;
+    notifyListeners();
+  }
+
+  /// Inject read-only matrix/mock corpus for set derivation.
+  void setArmorSetCorpus(List<ArmorSetCorpusEntry> corpus) {
+    _synergyHost.setArmorSetCorpus(corpus);
   }
 
   ArmorPoolCoverageReport? coverageForClass(GuardianClass cls) {
@@ -300,7 +319,10 @@ class BuildsOptimizeController extends ChangeNotifier {
       var rankingMode = ArmorOptimizeRankingMode.standard;
       var synergyTagWeights = const <String, int>{};
       var synergyItemTagsByHash = const <int, List<String>>{};
+      var synergyPreferred = const <SetBonusCoverageGoal>[];
+      var synergyPreferredAlt = const <SetBonusCoverageGoal>[];
       _synergyUnavailableNote = null;
+      _synergySetReason = null;
       if (_rankBySynergy) {
         rankingMode = ArmorOptimizeRankingMode.synergy;
         final loaded = await _synergyHost.ensureLoaded();
@@ -322,6 +344,55 @@ class BuildsOptimizeController extends ChangeNotifier {
             synergyItemTagsByHash = ctx.itemTagsByHash;
           }
         }
+        // Soft set-first: existing goals / proposal, else derive from partial spec.
+        if (setGoals.isNotEmpty) {
+          synergyPreferred = List<SetBonusCoverageGoal>.from(setGoals);
+          _synergySetReason = 'Using proposed set goals';
+        } else {
+          final proposal = build.armorSetProposal?.trim();
+          if (proposal != null && proposal.isNotEmpty) {
+            final parsed = parseArmorSetProposalPrimaryAndAlt(proposal);
+            synergyPreferred = [
+              for (final p in parsed.primary.pieces)
+                SetBonusCoverageGoal(
+                  setBonusKey: p.familyName,
+                  minPieces: p.pieces,
+                ),
+            ];
+            synergyPreferredAlt = [
+              for (final p in parsed.alt?.pieces ?? const <ParsedArmorSetPiece>[])
+                SetBonusCoverageGoal(
+                  setBonusKey: p.familyName,
+                  minPieces: p.pieces,
+                ),
+            ];
+            _synergySetReason = 'From build armor_set_proposal';
+          } else {
+            final keyword = _synergyKeyword.trim().isNotEmpty
+                ? _synergyKeyword.trim()
+                : keywordFromCreatorName(build.name);
+            final derived = _synergyHost.deriveSetTarget(
+              exoticName: build.exoticArmor,
+              subclassKey: build.subclass,
+              keyword: keyword,
+            );
+            synergyPreferred = [
+              for (final p in derived.primaryGoals)
+                SetBonusCoverageGoal(
+                  setBonusKey: p.familyName,
+                  minPieces: p.pieces,
+                ),
+            ];
+            synergyPreferredAlt = [
+              for (final p in derived.altGoals)
+                SetBonusCoverageGoal(
+                  setBonusKey: p.familyName,
+                  minPieces: p.pieces,
+                ),
+            ];
+            _synergySetReason = derived.reason;
+          }
+        }
       }
       final request = ArmorOptimizeRequest(
         candidates: candidates,
@@ -337,6 +408,9 @@ class BuildsOptimizeController extends ChangeNotifier {
         rankingMode: rankingMode,
         synergyTagWeights: synergyTagWeights,
         synergyItemTagsByHash: synergyItemTagsByHash,
+        synergyPreferredSetGoals: synergyPreferred,
+        synergyPreferredAltSetGoals: synergyPreferredAlt,
+        synergySetReason: _synergySetReason,
         maxResults: kOptimizerDefaultMaxResults,
         classType: guardianClass.wireName,
         hasInventory: candidates.isNotEmpty,

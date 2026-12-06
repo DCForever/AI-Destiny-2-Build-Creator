@@ -52,11 +52,24 @@ class BuildsOptimizeResultsPanel extends StatelessWidget {
               title: const Text('Rank by synergy'),
               subtitle: Text(
                 controller.synergyUnavailableNote ??
-                    'Session only — default off',
+                    controller.synergySetReason ??
+                    'Session only — default off; set-first fill-in',
               ),
               value: controller.rankBySynergy,
               onChanged: controller.setRankBySynergy,
             ),
+            if (controller.rankBySynergy) ...[
+              TextField(
+                key: const Key('builds_optimize_synergy_keyword'),
+                decoration: const InputDecoration(
+                  labelText: 'Keyword / verb (optional; else uses build name)',
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: controller.setSynergyKeyword,
+              ),
+              const SizedBox(height: 8),
+            ],
             const SizedBox(height: 8),
             SegmentedButton<int>(
               key: const Key('builds_optimize_result_tabs'),

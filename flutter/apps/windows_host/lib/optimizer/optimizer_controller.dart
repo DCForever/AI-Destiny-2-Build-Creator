@@ -74,6 +74,11 @@ class OptimizerController extends ChangeNotifier {
   /// Session-only Rank by synergy toggle (DBD-42). Default OFF; not persisted.
   bool _rankBySynergy = false;
   String? _synergyUnavailableNote;
+  /// Optional keyword/verb for partial-spec set derivation (session-only).
+  String _synergyKeyword = '';
+  /// Optional subclass key for partial-spec set derivation (session-only).
+  String _synergySubclass = '';
+  String? _synergySetReason;
   List<SetBonusCoverageGoal> _setBonusGoals = const [];
   List<ArmorStatName> _statPriorities = const [];
   final Map<ArmorStatName, String> _thresholdFields = {
@@ -96,6 +101,9 @@ class OptimizerController extends ChangeNotifier {
   bool get requireThresholds => _requireThresholds;
   bool get rankBySynergy => _rankBySynergy;
   String? get synergyUnavailableNote => _synergyUnavailableNote;
+  String get synergyKeyword => _synergyKeyword;
+  String get synergySubclass => _synergySubclass;
+  String? get synergySetReason => _synergySetReason;
   List<SetBonusCoverageGoal> get setBonusGoals =>
       List<SetBonusCoverageGoal>.unmodifiable(_setBonusGoals);
   Map<ArmorStatName, String> get thresholdFields =>
@@ -190,7 +198,22 @@ class OptimizerController extends ChangeNotifier {
     _rankBySynergy = value;
     if (!_rankBySynergy) {
       _synergyUnavailableNote = null;
+      _synergySetReason = null;
     }
+    notifyListeners();
+  }
+
+  /// Session-only keyword/verb for set derivation when Rank by synergy is ON.
+  void setSynergyKeyword(String value) {
+    if (_synergyKeyword == value) return;
+    _synergyKeyword = value;
+    notifyListeners();
+  }
+
+  /// Session-only subclass key (`strand`, `solar`, …) for set derivation.
+  void setSynergySubclass(String value) {
+    if (_synergySubclass == value) return;
+    _synergySubclass = value;
     notifyListeners();
   }
 
@@ -329,6 +352,52 @@ class OptimizerController extends ChangeNotifier {
       return base;
     }
     _synergyUnavailableNote = null;
+
+    var preferred = const <SetBonusCoverageGoal>[];
+    var preferredAlt = const <SetBonusCoverageGoal>[];
+    _synergySetReason = null;
+    if (_setBonusGoals.isNotEmpty) {
+      preferred = List<SetBonusCoverageGoal>.from(_setBonusGoals);
+      _synergySetReason = 'Using current set goals';
+    } else {
+      var exotic = _lockedExoticText.trim();
+      final lockedHash = int.tryParse(exotic);
+      if (lockedHash != null) {
+        for (final c in candidates) {
+          if (c.itemHash == lockedHash &&
+              c.itemName != null &&
+              c.itemName!.trim().isNotEmpty) {
+            exotic = c.itemName!.trim();
+            break;
+          }
+        }
+      }
+      final subclass = _synergySubclass.trim();
+      final keyword = _synergyKeyword.trim();
+      if (exotic.isNotEmpty && subclass.isNotEmpty && keyword.isNotEmpty) {
+        final derived = _synergyHost.deriveSetTarget(
+          exoticName: exotic,
+          subclassKey: subclass,
+          keyword: keyword,
+        );
+        preferred = [
+          for (final p in derived.primaryGoals)
+            SetBonusCoverageGoal(
+              setBonusKey: p.familyName,
+              minPieces: p.pieces,
+            ),
+        ];
+        preferredAlt = [
+          for (final p in derived.altGoals)
+            SetBonusCoverageGoal(
+              setBonusKey: p.familyName,
+              minPieces: p.pieces,
+            ),
+        ];
+        _synergySetReason = derived.reason;
+      }
+    }
+
     return ArmorOptimizeRequest(
       candidates: base.candidates,
       constraints: base.constraints,
@@ -339,6 +408,9 @@ class OptimizerController extends ChangeNotifier {
       rankingMode: ArmorOptimizeRankingMode.synergy,
       synergyTagWeights: ctx.tagWeights,
       synergyItemTagsByHash: ctx.itemTagsByHash,
+      synergyPreferredSetGoals: preferred,
+      synergyPreferredAltSetGoals: preferredAlt,
+      synergySetReason: _synergySetReason,
       maxResults: base.maxResults,
       maxCombinations: base.maxCombinations,
       classType: base.classType,

@@ -287,6 +287,74 @@ void main() {
     });
   });
 
+  group('set-first when synergy ON', () {
+    test('set-matching kit outranks higher-stat non-match; OFF unchanged', () {
+      final match = _kitWithSet(
+        suffix: 'match',
+        helmHash: 11,
+        setKey: 'CODA',
+        setCount: 4,
+        grenade: 10,
+      );
+      final higherStats = _kitWithSet(
+        suffix: 'hi',
+        helmHash: 21,
+        setKey: 'Other',
+        setCount: 4,
+        grenade: 40,
+      );
+      final preferred = const SynergyPreferredSetTarget(
+        primaryGoals: [
+          SetBonusCoverageGoal(setBonusKey: 'CODA', minPieces: 4),
+        ],
+        reason: 'test set-first',
+      );
+      final ctx = SynergyRankingContext(
+        tagWeights: const {'strand': 5},
+        itemTagsByHash: const {},
+        preferredSet: preferred,
+      );
+      final on = rankArmorOptimizeCombinations(
+        combinations: [higherStats, match],
+        rankingMode: ArmorOptimizeRankingMode.synergy,
+        priorities: const [ArmorStatName.grenade],
+        synergyContext: ctx,
+      );
+      expect(on.first.pieces.any((p) => p.instanceId == 'h-match'), isTrue);
+      // Negative: high-stat non-match must not win under set-first.
+      expect(on.first.pieces.any((p) => p.instanceId == 'h-hi'), isFalse);
+
+      final off = rankArmorOptimizeCombinations(
+        combinations: [higherStats, match],
+        rankingMode: ArmorOptimizeRankingMode.standard,
+        priorities: const [ArmorStatName.grenade],
+      );
+      expect(off.first.pieces.any((p) => p.instanceId == 'h-hi'), isTrue);
+    });
+
+    test('alt set goals count as a match', () {
+      final alt4 = _kitWithSet(
+        suffix: 'alt',
+        helmHash: 30,
+        setKey: 'CODA',
+        setCount: 4,
+        grenade: 5,
+      );
+      final preferred = const SynergyPreferredSetTarget(
+        primaryGoals: [
+          SetBonusCoverageGoal(setBonusKey: 'Legacy', minPieces: 2),
+          SetBonusCoverageGoal(setBonusKey: 'CODA', minPieces: 2),
+        ],
+        altGoals: [
+          SetBonusCoverageGoal(setBonusKey: 'CODA', minPieces: 4),
+        ],
+      );
+      expect(combinationMatchesPreferredSet(alt4, preferred), isTrue);
+      // Negative: empty preferred must not match.
+      expect(combinationMatchesPreferredSet(alt4, null), isFalse);
+    });
+  });
+
   group('synergy re-rank when stats tie', () {
     test('higher-origin shared tags sort ahead after equal stats', () {
       final pool = _tiedStatPool();
@@ -437,6 +505,68 @@ List<CandidatePiece> _armorPoolFor({
       setBonusKey: setKey,
     ),
   ];
+}
+
+ArmorCombination _kitWithSet({
+  required String suffix,
+  required int helmHash,
+  required String setKey,
+  required int setCount,
+  required int grenade,
+}) {
+  final stats = <ArmorStatName, int>{
+    for (final s in ArmorStatName.all) s: grenade,
+  };
+  final armorSlots = [
+    EquipmentSlot.helmet,
+    EquipmentSlot.arms,
+    EquipmentSlot.chest,
+    EquipmentSlot.legs,
+  ];
+  final pieces = <ArmorOptimizePiece>[
+    for (var i = 0; i < armorSlots.length; i++)
+      ArmorOptimizePiece(
+        slot: armorSlots[i],
+        itemHash: helmHash + i,
+        instanceId: '${armorSlots[i] == EquipmentSlot.helmet ? 'h' : 'p$i'}-$suffix',
+        isExotic: false,
+        setBonusKey: i < setCount ? setKey : 'Other',
+        statValues: stats,
+      ),
+    ArmorOptimizePiece(
+      slot: EquipmentSlot.classItem,
+      itemHash: helmHash + 50,
+      instanceId: 'ci-$suffix',
+      isExotic: true,
+      setBonusKey: 'X',
+      statValues: stats,
+    ),
+  ];
+  // Force helm id for assertions.
+  pieces[0] = ArmorOptimizePiece(
+    slot: EquipmentSlot.helmet,
+    itemHash: helmHash,
+    instanceId: 'h-$suffix',
+    isExotic: false,
+    setBonusKey: setCount > 0 ? setKey : 'Other',
+    statValues: stats,
+  );
+  return ArmorCombination(
+    pieces: pieces,
+    estimatedStats: stats,
+    incompleteEstimate: false,
+    setBonusSummary: [
+      SetBonusSummaryEntry(
+        setBonusKey: setKey,
+        pieceCount: setCount,
+        active2pc: setCount >= 2,
+        active4pc: setCount >= 4,
+      ),
+    ],
+    reusePieceCount: 0,
+    score: sumAllStats(stats),
+    meetsSoftThresholds: true,
+  );
 }
 
 List<ArmorCombination> _tiedStatPool() {

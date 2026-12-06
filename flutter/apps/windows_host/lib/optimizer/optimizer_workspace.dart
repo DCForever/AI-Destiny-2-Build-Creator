@@ -297,11 +297,34 @@ class _OptimizerWorkspaceState extends State<OptimizerWorkspace> {
           title: const Text('Rank by synergy'),
           subtitle: Text(
             _c.synergyUnavailableNote ??
-                'Session only — default off; uses bundled synergy table',
+                _c.synergySetReason ??
+                'Session only — default off; set-first then loop stats',
           ),
           value: _c.rankBySynergy,
           onChanged: _c.setRankBySynergy,
         ),
+        if (_c.rankBySynergy) ...[
+          const SizedBox(height: 4),
+          TextField(
+            key: const Key('optimizer_synergy_subclass'),
+            decoration: const InputDecoration(
+              labelText: 'Subclass (e.g. strand) — optional',
+              isDense: true,
+              border: OutlineInputBorder(),
+            ),
+            onChanged: _c.setSynergySubclass,
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('optimizer_synergy_keyword'),
+            decoration: const InputDecoration(
+              labelText: 'Keyword / verb (e.g. threadlings) — optional',
+              isDense: true,
+              border: OutlineInputBorder(),
+            ),
+            onChanged: _c.setSynergyKeyword,
+          ),
+        ],
         const SizedBox(height: 4),
         Text(
           'Soft stat thresholds (optional)',

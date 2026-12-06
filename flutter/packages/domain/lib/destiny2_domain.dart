@@ -88,6 +88,7 @@ export 'src/evaluators/optimizer_pipeline.dart';
 
 // Creator-loadout optimizer benchmark (pure score + synthetic pool; DBD-35)
 export 'src/benchmark/creator_benchmark.dart';
+export 'src/benchmark/creator_benchmark_partial_spec.dart';
 export 'src/benchmark/creator_benchmark_pool.dart';
 export 'src/benchmark/creator_benchmark_real_inventory.dart';
 export 'src/benchmark/creator_benchmark_types.dart';
@@ -100,6 +101,7 @@ export 'src/evaluators/dim_builders.dart';
 export 'src/evaluators/roll_target_score.dart';
 
 // Read-only Warlock community matrix (parse, exotic filter, Solipsism flag)
+export 'src/warlock_matrix/derive_armor_set_from_spec.dart';
 export 'src/warlock_matrix/filter_warlock_builds.dart';
 export 'src/warlock_matrix/parse_armor_set_proposal.dart';
 export 'src/warlock_matrix/parse_warlock_matrix.dart';

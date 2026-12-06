@@ -65,6 +65,10 @@ class CreatorBenchmarkOffVsOn {
     required this.deltaMeanGradedCloseness,
     required this.deltaMeanOracleRank,
     required this.offEqualsPr96Baseline,
+    this.offSetMatchTop1Rate,
+    this.onSetMatchTop1Rate,
+    this.deltaSetMatchTop1Rate,
+    this.poolKind = 'synthetic',
   });
 
   final CreatorBenchmarkModeMetrics off;
@@ -74,11 +78,20 @@ class CreatorBenchmarkOffVsOn {
   final double deltaMeanGradedCloseness;
   final double? deltaMeanOracleRank;
 
-  /// True when off-mode metrics match the PR 96 synthetic baseline shape
-  /// (mean graded == 1.0 and top-1 == 100% for synthetic pools).
+  /// True only for synthetic pools when off-mode matches PR 96 shape
+  /// (mean graded ≥ floor and top-1 == 100%). Always false for real inventory.
   final bool offEqualsPr96Baseline;
 
+  /// Share of builds whose optimizer top-1 completes the creator set bonus.
+  final double? offSetMatchTop1Rate;
+  final double? onSetMatchTop1Rate;
+  final double? deltaSetMatchTop1Rate;
+
+  /// `synthetic` or `real_inventory` — clarifies baseline claim scope.
+  final String poolKind;
+
   Map<String, Object?> toJson() => {
+        'poolKind': poolKind,
         'off': off.toJson(),
         'on': on.toJson(),
         'delta': {
@@ -86,8 +99,13 @@ class CreatorBenchmarkOffVsOn {
           'top5Rate': deltaTop5Rate,
           'meanGradedCloseness': deltaMeanGradedCloseness,
           'meanOracleRank': deltaMeanOracleRank,
+          'setMatchTop1Rate': deltaSetMatchTop1Rate,
         },
+        'offSetMatchTop1Rate': offSetMatchTop1Rate,
+        'onSetMatchTop1Rate': onSetMatchTop1Rate,
         'offEqualsPr96Baseline': offEqualsPr96Baseline,
+        'offEqualsPr96BaselineNote':
+            'Synthetic-pool only; real inventory is expected false.',
       };
 }
 
@@ -125,9 +143,18 @@ CreatorBenchmarkOffVsOn runCreatorBenchmarkOffVsOn({
 
   final off = CreatorBenchmarkModeMetrics.fromReport(offReport);
   final on = CreatorBenchmarkModeMetrics.fromReport(onReport);
-  final offBaseline = inventoryCandidates == null &&
+  final isSynthetic = inventoryCandidates == null;
+  final offBaseline = isSynthetic &&
       off.meanGradedCloseness >= baselineFloor &&
       off.top1Rate == 1.0;
+  final offSet = offReport.scores.isEmpty
+      ? null
+      : offReport.scores.where((s) => s.setBonusMet).length /
+          offReport.scores.length;
+  final onSet = onReport.scores.isEmpty
+      ? null
+      : onReport.scores.where((s) => s.setBonusMet).length /
+          onReport.scores.length;
 
   return CreatorBenchmarkOffVsOn(
     off: off,
@@ -140,6 +167,11 @@ CreatorBenchmarkOffVsOn runCreatorBenchmarkOffVsOn({
         ? null
         : on.meanOracleRank! - off.meanOracleRank!,
     offEqualsPr96Baseline: offBaseline,
+    offSetMatchTop1Rate: offSet,
+    onSetMatchTop1Rate: onSet,
+    deltaSetMatchTop1Rate:
+        (offSet == null || onSet == null) ? null : onSet - offSet,
+    poolKind: isSynthetic ? 'synthetic' : 'real_inventory',
   );
 }
 
@@ -224,10 +256,19 @@ String creatorBenchmarkOffVsOnMarkdown(CreatorBenchmarkOffVsOn cmp) {
     '${_rank(cmp.on.meanOracleRank)} | '
     '${_rankDelta(cmp.deltaMeanOracleRank)} |',
   );
+  if (cmp.offSetMatchTop1Rate != null && cmp.onSetMatchTop1Rate != null) {
+    buf.writeln(
+      '| Top-1 set-match rate | ${_pct(cmp.offSetMatchTop1Rate!)} | '
+      '${_pct(cmp.onSetMatchTop1Rate!)} | '
+      '${_pctDelta(cmp.deltaSetMatchTop1Rate ?? 0)} |',
+    );
+  }
   buf.writeln();
+  buf.writeln('- Pool: `${cmp.poolKind}`');
   buf.writeln(
     '- Off equals PR 96 synthetic baseline shape: '
-    '${cmp.offEqualsPr96Baseline}',
+    '${cmp.offEqualsPr96Baseline}'
+    '${cmp.poolKind == 'real_inventory' ? ' (expected false for real inventory)' : ''}',
   );
   buf.writeln('- Builds: ${cmp.off.total}');
   return buf.toString();

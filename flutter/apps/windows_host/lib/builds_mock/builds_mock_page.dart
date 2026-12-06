@@ -485,6 +485,18 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     _optimize.knownSetKeys = {
       for (final s in _controller.fixture.sets) s.id,
     };
+    // Read-only corpus for Rank-by-synergy set derivation (never writes Mario).
+    _optimize.setArmorSetCorpus([
+      for (final b in _controller.builds)
+        ArmorSetCorpusEntry(
+          id: b.id,
+          exoticName: b.exoticArmor,
+          subclassKey: b.subclass,
+          name: b.name,
+          loop: b.loop,
+          armorSetProposal: b.armorSetProposal,
+        ),
+    ]);
     if (mounted) setState(() {});
   }
 

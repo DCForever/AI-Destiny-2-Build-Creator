@@ -10,26 +10,48 @@ import '../synergy_profile/synergy_profile.dart';
 /// User-visible note when synergy ranking was requested but data is missing.
 const String kSynergyDataUnavailableNote = 'synergy data unavailable';
 
+/// Soft set-bonus preference for synergy ranking (primary or alt).
+class SynergyPreferredSetTarget {
+  const SynergyPreferredSetTarget({
+    required this.primaryGoals,
+    this.altGoals = const [],
+    this.reason,
+  });
+
+  final List<SetBonusCoverageGoal> primaryGoals;
+  final List<SetBonusCoverageGoal> altGoals;
+  final String? reason;
+
+  bool get hasGoals => primaryGoals.isNotEmpty;
+}
+
 /// Serializable ranking context for synergy-aware sort (isolate-safe maps).
 ///
 /// [tagWeights] keys are lowercased profile tags → origin weight.
 /// [itemTagsByHash] maps candidate itemHash → tags from the coverage table.
+/// [preferredSet] soft-ranks set-completing kits first when present.
 class SynergyRankingContext {
   const SynergyRankingContext({
     required this.tagWeights,
     required this.itemTagsByHash,
+    this.preferredSet,
   });
 
   /// Empty context → fail-closed (stat-only order).
   const SynergyRankingContext.empty()
       : tagWeights = const <String, int>{},
-        itemTagsByHash = const <int, List<String>>{};
+        itemTagsByHash = const <int, List<String>>{},
+        preferredSet = null;
 
   factory SynergyRankingContext.fromProfile({
     required BuildSynergyProfile profile,
     required Map<int, Set<String>> itemTagsByHash,
+    SynergyPreferredSetTarget? preferredSet,
   }) {
-    if (profile.isEmpty) return const SynergyRankingContext.empty();
+    if (profile.isEmpty &&
+        (preferredSet == null || !preferredSet.hasGoals)) {
+      return const SynergyRankingContext.empty();
+    }
     return SynergyRankingContext(
       tagWeights: {
         for (final t in profile.tags) t.tag.toLowerCase(): t.weight,
@@ -38,14 +60,54 @@ class SynergyRankingContext {
         for (final e in itemTagsByHash.entries)
           if (e.value.isNotEmpty) e.key: e.value.toList(growable: false),
       },
+      preferredSet: preferredSet,
     );
   }
 
   final Map<String, int> tagWeights;
   final Map<int, List<String>> itemTagsByHash;
+  final SynergyPreferredSetTarget? preferredSet;
 
-  bool get isEmpty => tagWeights.isEmpty;
-  bool get isNotEmpty => tagWeights.isNotEmpty;
+  bool get isEmpty =>
+      tagWeights.isEmpty &&
+      (preferredSet == null || !preferredSet!.hasGoals);
+  bool get isNotEmpty => !isEmpty;
+}
+
+/// True when [summary] meets [goals] (case-insensitive family keys).
+bool setBonusSummaryMeetsGoals(
+  List<SetBonusSummaryEntry> summary,
+  List<SetBonusCoverageGoal> goals,
+) {
+  if (goals.isEmpty) return true;
+  for (final goal in goals) {
+    final want = goal.setBonusKey.trim().toLowerCase();
+    if (want.isEmpty) return false;
+    var count = 0;
+    for (final e in summary) {
+      if (e.setBonusKey.trim().toLowerCase() == want) {
+        count = e.pieceCount;
+        break;
+      }
+    }
+    if (count < goal.minPieces) return false;
+  }
+  return true;
+}
+
+/// Prefer kits that complete primary or alt set target.
+bool combinationMatchesPreferredSet(
+  ArmorCombination combination,
+  SynergyPreferredSetTarget? preferred,
+) {
+  if (preferred == null || !preferred.hasGoals) return false;
+  final summary = combination.setBonusSummary;
+  if (setBonusSummaryMeetsGoals(summary, preferred.primaryGoals)) return true;
+  if (preferred.altGoals.isNotEmpty &&
+      setBonusSummaryMeetsGoals(summary, preferred.altGoals)) {
+    return true;
+  }
+  return false;
 }
 
 /// Sum of profile weights for unique tags shared with [candidateTags].

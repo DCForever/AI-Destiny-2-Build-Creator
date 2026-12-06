@@ -14,6 +14,7 @@ class SynergyRankingHost {
   BuildLoopsLoadResult? _loops;
   SynergyTagIndex? _tagIndex;
   bool _loadFailed = false;
+  List<ArmorSetCorpusEntry> _setCorpus = const [];
 
   bool get loadFailed => _loadFailed;
   bool get isReady =>
@@ -22,6 +23,27 @@ class SynergyRankingHost {
       _coverage!.isOk &&
       _loops != null &&
       _loops!.isOk;
+
+  /// Read-only Mario / mock corpus for set derivation (never writes).
+  void setArmorSetCorpus(List<ArmorSetCorpusEntry> corpus) {
+    _setCorpus = List<ArmorSetCorpusEntry>.unmodifiable(corpus);
+  }
+
+  /// Derive preferred set from partial spec (exotic + subclass + keyword).
+  DerivedArmorSetTarget deriveSetTarget({
+    required String exoticName,
+    required String subclassKey,
+    required String keyword,
+    Set<String> excludeIds = const {},
+  }) {
+    return deriveArmorSetFromSpec(
+      exoticName: exoticName,
+      subclassKey: subclassKey,
+      keyword: keyword,
+      corpus: _setCorpus,
+      excludeIds: excludeIds,
+    );
+  }
 
   /// Lazy-parse coverage + loops once per session when the toggle turns on.
   Future<bool> ensureLoaded() async {

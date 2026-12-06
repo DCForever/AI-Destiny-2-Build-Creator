@@ -101,6 +101,13 @@ ArmorOptimizeResponse optimizeArmorCore(ArmorOptimizeRequest request) {
       ? SynergyRankingContext(
           tagWeights: request.synergyTagWeights,
           itemTagsByHash: request.synergyItemTagsByHash,
+          preferredSet: request.synergyPreferredSetGoals.isEmpty
+              ? null
+              : SynergyPreferredSetTarget(
+                  primaryGoals: request.synergyPreferredSetGoals,
+                  altGoals: request.synergyPreferredAltSetGoals,
+                  reason: request.synergySetReason,
+                ),
         )
       : null;
 

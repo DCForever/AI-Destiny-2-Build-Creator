@@ -704,7 +704,13 @@ pages:
                   - id: build.finish.armor-optimize.goals.rank-by-synergy
                     kind: field
                     title: Rank by synergy (session toggle)
-                    notes: "DBD-42: default OFF, session-only; re-ranks kits via BuildSynergyProfile. Fail-closed when assets missing."
+                    notes: "DBD-42: default OFF, session-only; set-first then loop stats then BuildSynergyProfile; optional keyword/subclass when ON."
+                    rules:
+                      - BR-OPT-005
+                  - id: build.finish.armor-optimize.goals.synergy-keyword
+                    kind: field
+                    title: Synergy keyword / subclass (optional)
+                    notes: Shown only when Rank by synergy is ON; drives partial-spec set derivation.
                     rules:
                       - BR-OPT-005
           - id: build.finish.character
