@@ -40,9 +40,9 @@ List<CandidatePiece> prunePiecesForSlot(
 
   retain(_topK(pieces, options.priorities, k));
 
-  final locked = options.lockedExoticItemHash;
-  if (locked != null) {
-    retain(pieces.where((p) => p.itemHash == locked).toList());
+  final locked = options.effectiveLockedExoticHashes;
+  if (locked.isNotEmpty) {
+    retain(pieces.where((p) => locked.contains(p.itemHash)).toList());
   }
 
   for (final goal in options.setBonusGoals ?? const <SetBonusCoverageGoal>[]) {
@@ -68,18 +68,18 @@ Map<EquipmentSlot, List<CandidatePiece>> prunePiecesBySlot(
   return result;
 }
 
-/// After prune: for [lockedHash], replace that piece's slot list with only
-/// matching copies so enumeration always includes the lock.
+/// After prune: pin the locked exotic's slot to matching copies only.
 ///
-/// Mutates [bySlot] in place. No-op when hash is null or not present.
+/// Mutates [bySlot] in place. [lockedHashes] empty → no-op. Accepts reissue
+/// hashes so a different Manifest definition of the same exotic still pins.
 void pinLockedExoticSlot(
   Map<EquipmentSlot, List<CandidatePiece>> bySlot,
-  int? lockedHash,
+  Set<int> lockedHashes,
 ) {
-  if (lockedHash == null) return;
+  if (lockedHashes.isEmpty) return;
   for (final slot in armorOptimizerSlots) {
     final list = bySlot[slot] ?? const <CandidatePiece>[];
-    final hits = list.where((p) => p.itemHash == lockedHash).toList();
+    final hits = list.where((p) => lockedHashes.contains(p.itemHash)).toList();
     if (hits.isEmpty) continue;
     bySlot[slot] = hits;
     return;

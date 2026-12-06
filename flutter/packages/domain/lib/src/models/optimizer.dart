@@ -116,13 +116,38 @@ class SetBonusCoverageGoal {
 class KitConstraints {
   const KitConstraints({
     this.lockedExoticItemHash,
+    this.lockedExoticEquivalentHashes,
     this.requireExotic,
     this.setBonusGoals,
   });
 
   final int? lockedExoticItemHash;
+
+  /// Reissue / tier hashes that count as the same locked exotic.
+  ///
+  /// When null/empty, only [lockedExoticItemHash] matches (legacy exact-hash).
+  /// When set, any hash in the set satisfies the lock (includes the primary).
+  final Set<int>? lockedExoticEquivalentHashes;
+
   final bool? requireExotic;
   final List<SetBonusCoverageGoal>? setBonusGoals;
+
+  /// Hashes that satisfy the locked-exotic constraint (empty = no lock).
+  Set<int> get effectiveLockedExoticHashes {
+    if (lockedExoticEquivalentHashes != null &&
+        lockedExoticEquivalentHashes!.isNotEmpty) {
+      return lockedExoticEquivalentHashes!;
+    }
+    final primary = lockedExoticItemHash;
+    if (primary != null) return {primary};
+    return const {};
+  }
+
+  bool matchesLockedExotic(int itemHash) {
+    final allowed = effectiveLockedExoticHashes;
+    if (allowed.isEmpty) return true;
+    return allowed.contains(itemHash);
+  }
 }
 
 /// Options for [enumerateKits] (TS `EnumerateOptions`).
@@ -155,13 +180,25 @@ class PruneOptions {
     this.priorities,
     this.k,
     this.lockedExoticItemHash,
+    this.lockedExoticEquivalentHashes,
     this.setBonusGoals,
   });
 
   final List<ArmorStatName>? priorities;
   final int? k;
   final int? lockedExoticItemHash;
+  final Set<int>? lockedExoticEquivalentHashes;
   final List<SetBonusCoverageGoal>? setBonusGoals;
+
+  Set<int> get effectiveLockedExoticHashes {
+    if (lockedExoticEquivalentHashes != null &&
+        lockedExoticEquivalentHashes!.isNotEmpty) {
+      return lockedExoticEquivalentHashes!;
+    }
+    final primary = lockedExoticItemHash;
+    if (primary != null) return {primary};
+    return const {};
+  }
 }
 
 /// A kit reduced to the fields needed for ranking (TS `RankableCombination`).
@@ -315,6 +352,17 @@ class ArmorOptimizeSeed {
   final bool? preferReuse;
 }
 
+/// Post-optimize combination ranking mode.
+///
+/// [standard] is today's product order (stat priorities + preferReuse) —
+/// the synergy-ranking toggle OFF path. [synergy] is reserved for PR C
+/// (toggle ON); until that lands, callers that pass [synergy] still get
+/// [standard] ordering so benchmarks can wire the seam without score drift.
+enum ArmorOptimizeRankingMode {
+  standard,
+  synergy,
+}
+
 /// Input for pure [optimizeArmorCore] (candidates injected; no inventory IO).
 class ArmorOptimizeRequest {
   const ArmorOptimizeRequest({
@@ -324,6 +372,7 @@ class ArmorOptimizeRequest {
     this.statThresholds,
     this.requireThresholds = false,
     this.preferReuse = false,
+    this.rankingMode = ArmorOptimizeRankingMode.standard,
     this.maxResults = 25,
     this.maxCombinations,
     this.classType,
@@ -336,6 +385,10 @@ class ArmorOptimizeRequest {
   final Map<ArmorStatName, int>? statThresholds;
   final bool requireThresholds;
   final bool preferReuse;
+
+  /// Ranking seam for the future synergy toggle (PR C). Only [standard]
+  /// behavior is implemented today.
+  final ArmorOptimizeRankingMode rankingMode;
 
   /// Cap on returned combinations (product clamps 1..50).
   final int maxResults;

@@ -108,6 +108,26 @@ void main() {
       );
     });
 
+    test('skeptic_locked_exotic_accepts_equivalent_reissue_hash', () {
+      final kit = fullKit(
+        overrides: {
+          EquipmentSlot.helmet: (b) =>
+              piece(b.slot, 777, isExotic: true),
+        },
+      );
+      // Creator lock is 555; inventory has reissue 777 of the same exotic.
+      final withEquiv = KitConstraints(
+        lockedExoticItemHash: 555,
+        lockedExoticEquivalentHashes: const {555, 777},
+      );
+      expect(isKitValid(kit, withEquiv), isTrue);
+      // Negative: exact-hash-only lock rejects the reissue.
+      expect(
+        isKitValid(kit, const KitConstraints(lockedExoticItemHash: 555)),
+        isFalse,
+      );
+    });
+
     test('honors requireExotic', () {
       final kit = fullKit();
       expect(

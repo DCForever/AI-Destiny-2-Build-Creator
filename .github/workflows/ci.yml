@@ -192,6 +192,26 @@ jobs:
             (cd "$pkg" && dart test)
           done
 
+      # Offline creator-loadout optimizer benchmark (DBD-35). Snapshot is
+      # checked in; no network. Report is merge-ask proof.
+      - name: Creator optimizer benchmark report
+        working-directory: flutter/packages/domain
+        run: |
+          set -euo pipefail
+          mkdir -p build/benchmark
+          CREATOR_BENCHMARK_OUT="$PWD/build/benchmark" \
+            dart run bin/creator_optimizer_benchmark.dart
+
+      - name: Upload creator benchmark report
+        # actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: creator-optimizer-benchmark
+          path: |
+            flutter/packages/domain/build/benchmark/creator_benchmark_report.md
+            flutter/packages/domain/build/benchmark/creator_benchmark_report.json
+          if-no-files-found: error
+
       - name: Flutter ui_flutter tests
         working-directory: flutter/packages/ui_flutter
         run: |
