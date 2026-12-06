@@ -167,5 +167,32 @@ String realInventoryReportMarkdown(Map<String, Object?> analysis) {
     }
   }
   buf.writeln();
+  buf.writeln('## Per-build gap reports (owned inventory shortfalls)');
+  buf.writeln('- Builds with gaps: ${analysis['gapReportCount'] ?? 0}');
+  final gapRows = analysis['perBuildGapReports'];
+  if (gapRows is! List || gapRows.isEmpty) {
+    buf.writeln('_None_');
+  } else {
+    for (final row in gapRows) {
+      if (row is! Map) continue;
+      final gr = row['gapReport'];
+      final summaries = <String>[];
+      if (gr is Map) {
+        final gaps = gr['gaps'];
+        if (gaps is List) {
+          for (final g in gaps) {
+            if (g is Map && g['summary'] != null) {
+              summaries.add('${g['summary']}');
+            }
+          }
+        }
+      }
+      buf.writeln(
+        '- `${row['dimId']}` ${row['name']}: '
+        '${summaries.isEmpty ? "(see JSON)" : summaries.join("; ")}',
+      );
+    }
+  }
+  buf.writeln();
   return buf.toString();
 }

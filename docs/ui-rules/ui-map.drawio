@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" agent="d2bc-ui-rules" version="22.1.0" type="device" compressed="false">
   <diagram id="overview" name="Overview">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="2444" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="2672" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -124,26 +124,75 @@ start Bungie OAuth." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;f
 Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="1243" width="300" height="36" as="geometry"/></mxCell>
         <mxCell id="41" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="39" target="40"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="42" value="Bulk Fill In" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="160" y="1315" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="43" value="Nav → Catalog
-/catalog" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1379" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="44" value="Nav → In-Game Loadouts
-/loadouts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1449" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="45" value="Nav → Sets
-/sets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1519" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="46" value="Nav → Settings
-/settings" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1589" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="47" value="Nav → Synergy
-/synergy" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1659" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="48" value="Nav → Warlock builds" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1729" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="49" value="DBR-SUB-011 — DBR-SUB-011 The Warlock exotic
+        <mxCell id="43" value="Per-build armor gap report" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="160" y="1379" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="44" value="DBR-GAP-001 — DBR-GAP-001 When owned armor
+**cannot fully satisfy** a build&apos;s ideal
+exotic lock, set-bonus piece goals, and/or
+hard stat targets, the product attaches a
+**per-build gap report** to that build: (1)
+ideal requirements, (2) which requirements are
+met vs missing (named exotic / set slots /
+stat numbers), (3) the **best loadout
+achievable from owned inventory** (optimizer
+result under softened unmet locks) and how far
+it falls short." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="1379" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="43" target="44"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="46" value="DBR-GAP-002 — DBR-GAP-002 Missing exotics are
+labeled **not in inventory, may be pullable
+from Collections**. The product does **not**
+read Bungie Collections for this report until
+a later scoped change; no new OAuth scope is
+implied." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="1522" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="43" target="46"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="48" value="DBR-GAP-003 — DBR-GAP-003 Gap kinds are typed:
+`missingExotic`, `missingSetPieces`,
+`statShortfall`. A fully satisfiable owned
+pool produces **no gaps** (report omitted or
+empty)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="1610" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="43" target="48"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="50" value="DAC-GAP-001 — Per-build armor inventory gap
+report **Given** a build with ideal exotic
+lock and/or set-bonus goals and/or hard stat
+targets **When** owned inventory cannot fully
+satisfy those requirements **Then** a
+per-build gap report lists typed gaps
+(`missingExotic`, `missingSetPieces`,
+`statShortfall`) with concrete
+names/slots/numbers **And** missing exotics
+note Collections pullability without reading
+Collections **And** the report includes the
+best owned loadout (softened unmet locks) and
+remaining shortfalls **And** a fully
+satisfiable owned pool produces no gaps" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="1687" width="300" height="168" as="geometry"/></mxCell>
+        <mxCell id="51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="43" target="50"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="52" value="BR-GAP-001 — BR-GAP-001 When owned armor
+cannot fully satisfy a build, attach a
+**per-build gap report** (ideal requirements,
+named missing exotic/set slots/stat
+shortfalls, best owned loadout). Missing
+exotics may note Collections without reading
+it." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="726" y="1379" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="53" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="43" target="52"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="54" value="Nav → Catalog
+/catalog" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1607" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="55" value="Nav → In-Game Loadouts
+/loadouts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1677" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="56" value="Nav → Sets
+/sets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1747" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="57" value="Nav → Settings
+/settings" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1817" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="58" value="Nav → Synergy
+/synergy" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1887" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="59" value="Nav → Warlock builds" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1957" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="60" value="DBR-SUB-011 — DBR-SUB-011 The Warlock exotic
 class item **Solipsism** works only on the
 **Prismatic** subclass. A read-only
 community-matrix build that pairs Solipsism
 with any other subclass is **flagged** in the
 list. The flag does not rewrite the source
-file, change inventory, or equip gear." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="1729" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="50" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="48" target="49"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="51" value="DAC-DST-016 — Solipsism requires Prismatic
+file, change inventory, or equip gear." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="1957" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="61" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="59" target="60"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="62" value="DAC-DST-016 — Solipsism requires Prismatic
 **Given** a read-only Warlock community build
 whose exotic is Solipsism and whose subclass
 is not Prismatic **When** the build appears in
@@ -151,9 +200,9 @@ the matrix list **Then** the row is flagged
 that Solipsism only works with Prismatic
 **And** a Prismatic Solipsism build is not
 flagged **And** loading the matrix does not
-modify the source file" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="1828" width="300" height="113" as="geometry"/></mxCell>
-        <mxCell id="52" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="48" target="51"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="53" value="BR-WXM-001 — BR-WXM-001 The Warlock community
+modify the source file" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="2056" width="300" height="113" as="geometry"/></mxCell>
+        <mxCell id="63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="59" target="62"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="64" value="BR-WXM-001 — BR-WXM-001 The Warlock community
 matrix is a read-only list loaded from a local
 file path. Rows are exotic-armor builds
 (including overflow), weapon-cell builds, and
@@ -163,25 +212,25 @@ exotic names present in that file. Builds that
 use Solipsism on a subclass other than
 Prismatic are flagged. The list does not
 equip, move, or delete items and does not
-start Bungie OAuth." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="1949" width="300" height="135" as="geometry"/></mxCell>
-        <mxCell id="54" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="48" target="53"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="55" value="SignedOutGate (shared)
-[signed-out]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="2120" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="56" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
-Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="2120" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="57" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="55" target="56"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="58" value="003:SC-005 — 003-owned-inventory-instances
+start Bungie OAuth." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="2177" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="65" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="59" target="64"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="66" value="SignedOutGate (shared)
+[signed-out]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="2348" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="67" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
+Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="2348" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="68" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="66" target="67"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="69" value="003:SC-005 — 003-owned-inventory-instances
 SC-005 Unauthenticated or never-synced users
 receive a clear, actionable response (auth
 error or sync prompt) with zero instance data
 leaked in 100% of unauthorized or empty-state
-test cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="2164" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="55" target="58"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="60" value="Theme toggle" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="2280" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="61" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="2364" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="62" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="2364" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="63" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="2364" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="64" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="2364" width="140" height="32" as="geometry"/></mxCell>
+test cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="2392" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="66" target="69"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="71" value="Theme toggle" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="2508" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="72" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="2592" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="73" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="2592" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="74" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="2592" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="75" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="2592" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -2077,7 +2126,7 @@ Kinetic/Energ…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;font
     </mxGraphModel>
   </diagram>
   <diagram id="catalog" name="Catalog">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="11307" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="11566" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -3182,10 +3231,30 @@ manifest with not-owned indication." style="rounded=0;whiteSpace=wrap;html=1;fil
         <mxCell id="325" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="317" target="324"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="326" value="Ammo type facet" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9286" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="327" value="Archetype / frame facet" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9350" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="328" value="Element facet (OR within)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9414" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="329" value="Exclude drops" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9478" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="330" value="Group-by dimension" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9542" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="331" value="DBR-ROLL-010 — DBR-ROLL-010 Catalog **browse**
+        <mxCell id="328" value="Saved filter collections" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9414" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="329" value="BR-CAT-006 — BR-CAT-006 Multi-value facets
+support **include OR within dimension**, **AND
+across dimensions**, and **exclude** (any
+exclude match drops). Free-text further ANDs.
+Affirmed by
+[DBR-ROLL-010](./domain-business-rules.md)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9414" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="330" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="328" target="329"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="331" value="DAC-NME-003 — Catalog multi-facet browse
+**Given** a user browsing weapons or armor in
+Catalog (including set-fill constrained pick)
+**When** they combine free-text with
+multi-value facets (e.g. element, ammo,
+archetype) including include and exclude
+**Then** results respect OR-within-facet,
+AND-across-facets, and exclude-drop semantics
+**And** optional group-by dimensions partition
+the result list without changing filter
+semantics" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9502" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="332" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="328" target="331"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="333" value="Element facet (OR within)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9673" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="334" value="Exclude drops" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9737" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="335" value="Group-by dimension" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9801" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="336" value="DBR-ROLL-010 — DBR-ROLL-010 Catalog **browse**
 for composition supports multi-dimension
 filtering (e.g. element, ammo,
 archetype/frame, slot, class, exotic
@@ -3195,98 +3264,98 @@ facet**, **AND across facets**, and
 **exclude** drops; optional **group-by** one
 or more dimensions for browse. Catalog is a
 composition aid, not a separate product job
-(see DBR-PUR-002)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9542" width="300" height="135" as="geometry"/></mxCell>
-        <mxCell id="332" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="330" target="331"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="333" value="BR-CAT-007 — BR-CAT-007 Catalog results may
+(see DBR-PUR-002)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9801" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="337" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="335" target="336"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="338" value="BR-CAT-007 — BR-CAT-007 Catalog results may
 **group by** one or more dimensions (element,
 ammo, archetype, frame, slot, class) for
 browse; group-by does not replace filter
-semantics." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9685" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="334" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="330" target="333"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="335" value="Slot facet" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9790" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="336" value="Free-text search" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="9854" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="337" value="BR-CAT-005 — BR-CAT-005 Filter/search
-completes in &lt;5 seconds." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9854" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="338" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="336" target="337"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="339" value="009:SC-001 — 009-description-search SC-001
+semantics." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9944" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="339" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="335" target="338"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="340" value="Slot facet" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="10049" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="341" value="Free-text search" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="10113" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="342" value="BR-CAT-005 — BR-CAT-005 Filter/search
+completes in &lt;5 seconds." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="10113" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="343" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="341" target="342"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="344" value="009:SC-001 — 009-description-search SC-001
 Users can find a perk by an effect keyword
 that appears only in its description (not its
 name) in under 30 seconds using picker search
-alone." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="9898" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="340" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="336" target="339"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="341" value="Result list / instance cards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="10003" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="342" value="003:SC-001 — 003-owned-inventory-instances
+alone." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="10157" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="345" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="341" target="344"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="346" value="Result list / instance cards" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="10262" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="347" value="003:SC-001 — 003-owned-inventory-instances
 SC-001 When a signed-in user with synced
 inventory searches for a weapon they own in
 multiple copies **via owned catalog by name**,
 they can view each copy as a separate entry
 with power, location, and perk names within
 one interaction flow (catalog search → select
-row → auto-fetched instance list)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="10003" width="300" height="102" as="geometry"/></mxCell>
-        <mxCell id="343" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="341" target="342"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="344" value="003:SC-004 — 003-owned-inventory-instances
+row → auto-fetched instance list)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="10262" width="300" height="102" as="geometry"/></mxCell>
+        <mxCell id="348" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="346" target="347"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="349" value="003:SC-004 — 003-owned-inventory-instances
 SC-004 A user can identify which owned copy
 has two specified perks (for example, by name)
 without using an external inventory manager,
 in under 30 seconds for items with fewer than
-10 copies." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="10113" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="345" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="341" target="344"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="346" value="010:SC-001 — 010-instance-disambiguation
+10 copies." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="10372" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="350" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="346" target="349"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="351" value="010:SC-001 — 010-instance-disambiguation
 SC-001 Given several owned copies of the same
 item (e.g. five copies), a user can identify
 and select the correct copy for a set in under
-60 seconds without an external inventory tool." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="10201" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="347" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="341" target="346"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="348" value="GAP-CAT-BROWSE-001
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="350" y="10278" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="349" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="341" target="348"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="350" value="Owned instance card" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="120" y="10350" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="351" value="BR-CAT-006 — BR-CAT-006 Multi-value facets
+60 seconds without an external inventory tool." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="10460" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="352" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="346" target="351"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="353" value="GAP-CAT-BROWSE-001
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="350" y="10537" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="354" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="346" target="353"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="355" value="Owned instance card" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="120" y="10609" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="356" value="BR-CAT-006 — BR-CAT-006 Multi-value facets
 support **include OR within dimension**, **AND
 across dimensions**, and **exclude** (any
 exclude match drops). Free-text further ANDs.
 Affirmed by
-[DBR-ROLL-010](./domain-business-rules.md)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="10350" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="352" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="350" target="351"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="353" value="010:SC-001 — 010-instance-disambiguation
+[DBR-ROLL-010](./domain-business-rules.md)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="10609" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="357" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="355" target="356"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="358" value="010:SC-001 — 010-instance-disambiguation
 SC-001 Given several owned copies of the same
 item (e.g. five copies), a user can identify
 and select the correct copy for a set in under
-60 seconds without an external inventory tool." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="10438" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="354" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="350" target="353"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="355" value="011:SC-001 — 011-per-copy-perk-grid SC-001 For
+60 seconds without an external inventory tool." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="10697" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="359" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="355" target="358"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="360" value="011:SC-001 — 011-per-copy-perk-grid SC-001 For
 a selected weapon copy, 100% of the copy&apos;s
 perk columns display the perks that copy can
 actually slot (equipped plus alternates),
 verified against both a crafted/multi-perk
-example and a static-roll example." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="10515" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="356" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="350" target="355"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="357" value="Per-copy perk grid" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="160" y="10631" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="358" value="011:SC-001 — 011-per-copy-perk-grid SC-001 For
+example and a static-roll example." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="10774" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="361" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="355" target="360"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="362" value="Per-copy perk grid" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="160" y="10890" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="363" value="011:SC-001 — 011-per-copy-perk-grid SC-001 For
 a selected weapon copy, 100% of the copy&apos;s
 perk columns display the perks that copy can
 actually slot (equipped plus alternates),
 verified against both a crafted/multi-perk
-example and a static-roll example." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="10631" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="359" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="357" target="358"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="360" value="011:SC-002 — 011-per-copy-perk-grid SC-002 Two
+example and a static-roll example." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="10890" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="364" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="362" target="363"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="365" value="011:SC-002 — 011-per-copy-perk-grid SC-002 Two
 copies of the same weapon with different rolls
 produce visibly different grids in 100% of
-verification cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="10719" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="361" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="357" target="360"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="362" value="BR-ROLL-002 — BR-ROLL-002 Removed SetItems
-retain roll history for display (soft-remove)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="10785" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="363" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="357" target="362"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="364" value="DBR-UI-001 — DBR-UI-001 **Destiny Item Manager
+verification cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="10978" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="366" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="362" target="365"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="367" value="BR-ROLL-002 — BR-ROLL-002 Removed SetItems
+retain roll history for display (soft-remove)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="11044" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="368" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="362" target="367"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="369" value="DBR-UI-001 — DBR-UI-001 **Destiny Item Manager
 (DIM)** is the **North Star** for presenting
 Destiny data in general: item/armor/weapon
 detail, perk grids, stat bars, mod placement
 chrome, loadout readouts, and similar
 inventory-like surfaces. Prefer DIM-familiar
 density, labeling, and affordances unless a
-product rule explicitly diverges." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="10829" width="300" height="102" as="geometry"/></mxCell>
-        <mxCell id="365" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="357" target="364"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="366" value="DBR-UI-005 — DBR-UI-005 **Icon-first
+product rule explicitly diverges." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="11088" width="300" height="102" as="geometry"/></mxCell>
+        <mxCell id="370" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="362" target="369"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="371" value="DBR-UI-005 — DBR-UI-005 **Icon-first
 presentation.** Destiny entities should
 surface primarily via **icons and assets**
 (item/perk/mod icons,
@@ -3296,17 +3365,17 @@ labels. Text is secondary: tooltips/hotspots,
 accessible names, search results, and fallback
 when art is missing. Prefer dense icon
 grids/strips over text-heavy tables for
-inventory-like readouts." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="10939" width="300" height="135" as="geometry"/></mxCell>
-        <mxCell id="367" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="357" target="366"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="368" value="DBR-UI-006 — DBR-UI-006 **No bare hashes in
+inventory-like readouts." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="11198" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="372" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="362" target="371"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="373" value="DBR-UI-006 — DBR-UI-006 **No bare hashes in
 primary UI.** Item/plug hashes are never row
 labels, perk titles, or main detail headlines.
 Readable name + icon first. Hashes only as a
 **footer addendum** on detail (support/debug).
 Search may match hash; result row still shows
-name." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="11082" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="369" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="357" target="368"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="370" value="DBR-UI-007 — DBR-UI-007 Weapon **detail**
+name." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="410" y="11341" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="374" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="362" target="373"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="375" value="DBR-UI-007 — DBR-UI-007 Weapon **detail**
 shows selected plugs, **can-roll** pool, and
 **possible crafted options** when craftable
 (when data exists)—**including craftable
@@ -3315,22 +3384,22 @@ Exotic catalyst (DBR-ROLL-007) remains
 independent when both craft and catalyst
 exist. Do not invent pool/craft options. Set
 **slot rows** stay icon-only (no full perk
-grid)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="726" y="10631" width="300" height="124" as="geometry"/></mxCell>
-        <mxCell id="371" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="357" target="370"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="372" value="FEAT-UI-ENTITY-DESC
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="726" y="10763" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="373" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="357" target="372"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="374" value="Entity description popover" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="200" y="10979" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="375" value="DBR-UI-001 — DBR-UI-001 **Destiny Item Manager
+grid)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="726" y="10890" width="300" height="124" as="geometry"/></mxCell>
+        <mxCell id="376" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="362" target="375"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="377" value="FEAT-UI-ENTITY-DESC
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="726" y="11022" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="378" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="362" target="377"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="379" value="Entity description popover" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="200" y="11238" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="380" value="DBR-UI-001 — DBR-UI-001 **Destiny Item Manager
 (DIM)** is the **North Star** for presenting
 Destiny data in general: item/armor/weapon
 detail, perk grids, stat bars, mod placement
 chrome, loadout readouts, and similar
 inventory-like surfaces. Prefer DIM-familiar
 density, labeling, and affordances unless a
-product rule explicitly diverges." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="10979" width="300" height="102" as="geometry"/></mxCell>
-        <mxCell id="376" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="374" target="375"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="377" value="DBR-UI-005 — DBR-UI-005 **Icon-first
+product rule explicitly diverges." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="11238" width="300" height="102" as="geometry"/></mxCell>
+        <mxCell id="381" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="379" target="380"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="382" value="DBR-UI-005 — DBR-UI-005 **Icon-first
 presentation.** Destiny entities should
 surface primarily via **icons and assets**
 (item/perk/mod icons,
@@ -3340,31 +3409,31 @@ labels. Text is secondary: tooltips/hotspots,
 accessible names, search results, and fallback
 when art is missing. Prefer dense icon
 grids/strips over text-heavy tables for
-inventory-like readouts." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="11089" width="300" height="135" as="geometry"/></mxCell>
-        <mxCell id="378" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="374" target="377"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="379" value="DBR-UI-006 — DBR-UI-006 **No bare hashes in
+inventory-like readouts." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="11348" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="383" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="379" target="382"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="384" value="DBR-UI-006 — DBR-UI-006 **No bare hashes in
 primary UI.** Item/plug hashes are never row
 labels, perk titles, or main detail headlines.
 Readable name + icon first. Hashes only as a
 **footer addendum** on detail (support/debug).
 Search may match hash; result row still shows
-name." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="11232" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="380" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="374" target="379"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="381" value="FEAT-UI-ENTITY-DESC
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="450" y="11331" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="382" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="374" target="381"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="383" value="DAC-DST-015 — No bare hashes in primary UI
+name." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="11491" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="385" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="379" target="384"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="386" value="FEAT-UI-ENTITY-DESC
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="450" y="11590" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="387" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="379" target="386"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="388" value="DAC-DST-015 — No bare hashes in primary UI
 **Given** a perk, mod, or item on a row or
 detail headline **When** the user views
 primary UI **Then** they see readable name +
 icon, not a bare hash as the label **And**
 hashes may appear only in a detail footer
-addendum" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="11375" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="384" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="374" target="383"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="385" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="11227" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="386" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="11227" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="387" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="11227" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="388" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="11227" width="140" height="32" as="geometry"/></mxCell>
+addendum" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="11634" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="389" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="379" target="388"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="390" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="11486" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="391" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="11486" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="392" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="11486" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="393" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="11486" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -11859,7 +11928,7 @@ synergy." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#2
     </mxGraphModel>
   </diagram>
   <diagram id="flow-flow-catalog-weapons" name="Catalog — weapons browse + detail">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="2323" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="2582" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -11987,10 +12056,7 @@ full weapon catalog (manifest)." style="rounded=0;whiteSpace=wrap;html=1;fillCol
         <mxCell id="34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="26" target="33"><mxGeometry relative="1" as="geometry"/></mxCell>
         <mxCell id="35" value="Filters expanded
 📷 catalog-filters-open" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="1205" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="36" value="Weapon detail
-[signed-in]
-/catalog
-📷 catalog-weapon-detail" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="1275" width="220" height="68" as="geometry"/></mxCell>
+        <mxCell id="36" value="Saved filter collections" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="1275" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="37" value="BR-CAT-006 — BR-CAT-006 Multi-value facets
 support **include OR within dimension**, **AND
 across dimensions**, and **exclude** (any
@@ -11998,13 +12064,36 @@ exclude match drops). Free-text further ANDs.
 Affirmed by
 [DBR-ROLL-010](./domain-business-rules.md)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1275" width="300" height="80" as="geometry"/></mxCell>
         <mxCell id="38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="37"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="39" value="BR-CAT-007 — BR-CAT-007 Catalog results may
+        <mxCell id="39" value="DAC-NME-003 — Catalog multi-facet browse
+**Given** a user browsing weapons or armor in
+Catalog (including set-fill constrained pick)
+**When** they combine free-text with
+multi-value facets (e.g. element, ammo,
+archetype) including include and exclude
+**Then** results respect OR-within-facet,
+AND-across-facets, and exclude-drop semantics
+**And** optional group-by dimensions partition
+the result list without changing filter
+semantics" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1363" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="40" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="39"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="41" value="Weapon detail
+[signed-in]
+/catalog
+📷 catalog-weapon-detail" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="1534" width="220" height="68" as="geometry"/></mxCell>
+        <mxCell id="42" value="BR-CAT-006 — BR-CAT-006 Multi-value facets
+support **include OR within dimension**, **AND
+across dimensions**, and **exclude** (any
+exclude match drops). Free-text further ANDs.
+Affirmed by
+[DBR-ROLL-010](./domain-business-rules.md)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1534" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="43" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="42"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="44" value="BR-CAT-007 — BR-CAT-007 Catalog results may
 **group by** one or more dimensions (element,
 ammo, archetype, frame, slot, class) for
 browse; group-by does not replace filter
-semantics." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1363" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="40" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="39"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="41" value="DAC-DST-008 — Catalyst / deepsight display
+semantics." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1622" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="44"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="46" value="DAC-DST-008 — Catalyst / deepsight display
 **Given** an exotic weapon with a catalyst in
 data (and/or an instance with catalyst socket)
 **When** viewed on Catalog/Set **detail** or a
@@ -12017,9 +12106,9 @@ column when the socket exists **And**
 incomplete/missing catalyst does **not** block
 Set save, variant save, or equip **And**
 deepsight/pattern remain display-only and do
-not gate save/equip" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1440" width="300" height="168" as="geometry"/></mxCell>
-        <mxCell id="42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="41"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="43" value="DBR-ROLL-007 — DBR-ROLL-007 **Exotic
+not gate save/equip" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1699" width="300" height="168" as="geometry"/></mxCell>
+        <mxCell id="47" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="46"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="48" value="DBR-ROLL-007 — DBR-ROLL-007 **Exotic
 catalysts**: first-class on weapon detail when
 the exotic has a catalyst in data. Display
 status — equipped/inserted;
@@ -12028,17 +12117,17 @@ complete-but-unequipped (warn); unfinished
 on the instance perk grid when present. Soft
 only — **do not** gate Set save, variant save,
 or equip. Do not invent progress/sources. See
-vault [[Destiny Weapon]] DO-WPN-040–051." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1616" width="300" height="124" as="geometry"/></mxCell>
-        <mxCell id="44" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="43"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="45" value="BR-CAT-016 — BR-CAT-016 Weapon detail perk
+vault [[Destiny Weapon]] DO-WPN-040–051." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1875" width="300" height="124" as="geometry"/></mxCell>
+        <mxCell id="49" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="48"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="50" value="BR-CAT-016 — BR-CAT-016 Weapon detail perk
 tiers: **①** selected on this owned instance,
 **②** other plugs on this instance, **③**
 definition possible-roll pool. Owned default
 shows ①+② only with **Possible rolls OFF**;
 unowned shows ③-only (no fake selected). Never
-invent plugs." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1748" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="45"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="47" value="BR-CAT-016a — BR-CAT-016a **Enhanced** chrome
+invent plugs." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="2007" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="51" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="50"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="52" value="BR-CAT-016a — BR-CAT-016a **Enhanced** chrome
 (gold border + **E**) only on **①/②** when
 this copy’s plug is enhanced
 (`plugEnhancedByHash` / host map; name
@@ -12046,9 +12135,9 @@ heuristic fallback). **③ / unowned / Possible
 crafted** show **one cell per perk identity**
 and a **“Can be enhanced”** note when the pool
 supports Enhanced — never base+enhanced as two
-cells, never E on pool cells." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="1275" width="300" height="113" as="geometry"/></mxCell>
-        <mxCell id="48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="47"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="49" value="BR-CAT-016b — BR-CAT-016b Weapon detail chrome
+cells, never E on pool cells." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="1534" width="300" height="113" as="geometry"/></mxCell>
+        <mxCell id="53" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="52"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="54" value="BR-CAT-016b — BR-CAT-016b Weapon detail chrome
 honesty: icon-only meta strip (type silhouette
 or letter last-resort · frame · element · slot
 · ammo + ×N when owned); equal-width perk
@@ -12056,9 +12145,9 @@ columns with header ellipsis+Tooltip+Semantics
 at ~400px detail width (no perk-grid
 H-scroll); Origin column only when data
 exists; soft catalyst omit-when-empty /
-display-only when present." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="1396" width="300" height="113" as="geometry"/></mxCell>
-        <mxCell id="50" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="49"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="51" value="BR-CAT-016c — BR-CAT-016c When craftable
+display-only when present." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="1655" width="300" height="113" as="geometry"/></mxCell>
+        <mxCell id="55" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="54"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="56" value="BR-CAT-016c — BR-CAT-016c When craftable
 (**including craftable exotics**), weapon
 detail offers **possible crafted** options
 when data exists; current craft is selected
@@ -12068,23 +12157,23 @@ independent when both apply. Possible crafted
 uses the same toggle OFF-default + ③-style
 columns as Possible rolls; hide until craft
 data exists. Same enhance rules as ③ (note
-only)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="1517" width="300" height="135" as="geometry"/></mxCell>
-        <mxCell id="52" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="51"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="53" value="DBR-UI-006 — DBR-UI-006 **No bare hashes in
+only)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="1776" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="57" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="56"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="58" value="DBR-UI-006 — DBR-UI-006 **No bare hashes in
 primary UI.** Item/plug hashes are never row
 labels, perk titles, or main detail headlines.
 Readable name + icon first. Hashes only as a
 **footer addendum** on detail (support/debug).
 Search may match hash; result row still shows
-name." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="1660" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="54" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="53"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="55" value="GAP-CAT-BROWSE-001
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="952" y="1275" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="56" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="55"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="57" value="GAP-CAT-PERK-004
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="952" y="1319" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="58" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="57"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="59" value="DBR-UI-007 — DBR-UI-007 Weapon **detail**
+name." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="1919" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="58"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="60" value="GAP-CAT-BROWSE-001
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="952" y="1534" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="61" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="60"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="62" value="GAP-CAT-PERK-004
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="952" y="1578" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="62"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="64" value="DBR-UI-007 — DBR-UI-007 Weapon **detail**
 shows selected plugs, **can-roll** pool, and
 **possible crafted options** when craftable
 (when data exists)—**including craftable
@@ -12093,32 +12182,32 @@ Exotic catalyst (DBR-ROLL-007) remains
 independent when both craft and catalyst
 exist. Do not invent pool/craft options. Set
 **slot rows** stay icon-only (no full perk
-grid)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1363" width="300" height="124" as="geometry"/></mxCell>
-        <mxCell id="60" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="59"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="61" value="DBR-IDL-001 — DBR-IDL-001 A user may define
+grid)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1622" width="300" height="124" as="geometry"/></mxCell>
+        <mxCell id="65" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="64"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="66" value="DBR-IDL-001 — DBR-IDL-001 A user may define
 **named roll targets** per weapon identity
 (e.g. PvE / PvP). Multiple names per weapon
-are allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1495" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="62" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="61"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="63" value="DBR-IDL-002 — DBR-IDL-002 Each target **socket
+are allowed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1754" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="67" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="66"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="68" value="DBR-IDL-002 — DBR-IDL-002 Each target **socket
 column** may list **preferred** plugs as
 Destiny **manifest item hashes**
 (multi-accept: any listed hash on this copy
 matches that socket for ideal score). Columns
 are keyed by **weapon socket index**
-(`socket_N`), not UI labels." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1561" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="63"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="65" value="DBR-IDL-003 — DBR-IDL-003 Each target socket
+(`socket_N`), not UI labels." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1820" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="69" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="68"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="70" value="DBR-IDL-003 — DBR-IDL-003 Each target socket
 column may list **avoid** plugs as **manifest
 item hashes** (multi-reject: any listed hash
 on this copy **hits** anti-ideal for that
-socket)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1660" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="66" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="65"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="67" value="DBR-IDL-004 — DBR-IDL-004 Preferred and avoid
+socket)." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1919" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="71" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="70"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="72" value="DBR-IDL-004 — DBR-IDL-004 Preferred and avoid
 sets on the **same socket column must be
-disjoint**; overlapping writes are rejected." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1737" width="300" height="47" as="geometry"/></mxCell>
-        <mxCell id="68" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="67"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="69" value="DBR-IDL-005 — DBR-IDL-005 **Preferred score
+disjoint**; overlapping writes are rejected." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="952" y="1996" width="300" height="47" as="geometry"/></mxCell>
+        <mxCell id="73" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="72"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="74" value="DBR-IDL-005 — DBR-IDL-005 **Preferred score
 N/M** (roll quality): among plugs **on this
 copy** in sockets that have preferred and/or
 avoid multi-picks (equipped + reusables), N =
@@ -12128,41 +12217,41 @@ siblings / enhanced), M = count of those
 plugs. Example: 6 perks on Trait 1+2 with 3
 ideal → `3/6`. **Perfect / success tint** =
 every preferred multi-pick **column** has a
-hit (multi-accept), not N==M." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1275" width="300" height="135" as="geometry"/></mxCell>
-        <mxCell id="70" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="69"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="71" value="DBR-IDL-006 — DBR-IDL-006 **Avoid score Av
+hit (multi-accept), not N==M." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1534" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="75" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="74"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="76" value="DBR-IDL-006 — DBR-IDL-006 **Avoid score Av
 k**: among the same on-copy plugs, k = plugs
 that match any avoid **manifest hash** (or
-same perk family). Higher hits = worse." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1418" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="72" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="71"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="73" value="DBR-IDL-007 — DBR-IDL-007 Owned-instance
+same perk family). Higher hits = worse." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1677" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="77" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="76"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="78" value="DBR-IDL-007 — DBR-IDL-007 Owned-instance
 **rank** for an active target: preferred ratio
 **desc**, then avoid hits **asc**, then
 power/tier as product tie-break. Soft display
-only." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1484" width="300" height="69" as="geometry"/></mxCell>
-        <mxCell id="74" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="73"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="75" value="DBR-IDL-008 — DBR-IDL-008 Roll-target scores
+only." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1743" width="300" height="69" as="geometry"/></mxCell>
+        <mxCell id="79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="78"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="80" value="DBR-IDL-008 — DBR-IDL-008 Roll-target scores
 **never** hard-block Set/variant save, equip,
 or DIM export. Soft never auto-applies. Do not
-invent can-roll plugs." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1561" width="300" height="58" as="geometry"/></mxCell>
-        <mxCell id="76" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="75"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="77" value="DBR-IDL-009 — DBR-IDL-009 **Exotic weapons**
+invent can-roll plugs." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1820" width="300" height="58" as="geometry"/></mxCell>
+        <mxCell id="81" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="80"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="82" value="DBR-IDL-009 — DBR-IDL-009 **Exotic weapons**
 do **not** support roll targets (ideal/avoid).
 Exotic perk columns are **fixed** identity;
 preferred/avoid multi-pick, dual scores, and
 rank-by-target do not apply. Legendary (and
-other non-exotic) weapons only." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1627" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="78" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="77"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="79" value="FEAT-UI-WEAPON-ROLL-TARGETS
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="1268" y="1715" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="80" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="79"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="81" value="GAP-UI-ROLL-01
-(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="1584" y="1275" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="36" target="81"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="83" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="2243" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="84" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="2243" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="85" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="2243" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="86" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="2243" width="140" height="32" as="geometry"/></mxCell>
+other non-exotic) weapons only." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="1268" y="1886" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="83" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="82"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="84" value="FEAT-UI-WEAPON-ROLL-TARGETS
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="1268" y="1974" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="85" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="84"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="86" value="GAP-UI-ROLL-01
+(missing from docs)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffebee;fontColor=#b71c1c;strokeColor=#c62828;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;dashed=1;" vertex="1" parent="1"><mxGeometry x="1584" y="1534" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="87" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="41" target="86"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="88" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="2502" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="89" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="2502" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="90" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="2502" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="91" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="2502" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

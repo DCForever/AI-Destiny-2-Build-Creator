@@ -23,6 +23,7 @@ import '../optimize/weapon_optimize_apply.dart';
 import '../sets/set_bonus_families.dart';
 import 'apply_sign_in_dialog.dart';
 import 'bulk_fill_in_dialog.dart';
+import 'builds_gap_report_section.dart';
 import 'builds_mock_apply.dart';
 import 'builds_mock_controller.dart';
 import 'builds_mock_derived_name.dart';
@@ -58,6 +59,7 @@ class BuildsMockPage extends StatefulWidget {
     this.optimizeController,
     this.bulkFillInEnabled = false,
     this.bulkFillInEnabledRecheck,
+    this.gapReportsByBuildId,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -79,6 +81,10 @@ class BuildsMockPage extends StatefulWidget {
   ///
   /// Production reads `{StorageRoot}/settings/bulk_fill_in_enabled.txt`.
   final Future<bool> Function()? bulkFillInEnabledRecheck;
+
+  /// Optional per-build gap reports (fixture / benchmark inject). Shown on
+  /// build detail only when the report has gaps — no live Collections read.
+  final Map<String, BuildGapReport>? gapReportsByBuildId;
 
   /// Path source: Settings saved path → `WARLOCK_MATRIX_PATH`.
   /// Ignored when [controller] is injected.

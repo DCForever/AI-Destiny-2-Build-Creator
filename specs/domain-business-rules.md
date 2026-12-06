@@ -262,6 +262,14 @@ User-authored **roll targets** on Catalog weapon identities. **Not** DBR-ROLL wi
 | DBR-SETB-006 | Without a constraint, no family is required on Armor Set save; UI may still show detected 2pc/4pc coverage (soft). |
 | DBR-SETB-007 | Armor Set **constraint** and Synergy `armor_set_bonus` **link** share family+tier vocabulary but are **independent** — setting one does not auto-create the other. |
 
+### Armor inventory gap report (owned vs ideal)
+
+| ID | Rule |
+|----|------|
+| DBR-GAP-001 | When owned armor **cannot fully satisfy** a build's ideal exotic lock, set-bonus piece goals, and/or hard stat targets, the product attaches a **per-build gap report** to that build: (1) ideal requirements, (2) which requirements are met vs missing (named exotic / set slots / stat numbers), (3) the **best loadout achievable from owned inventory** (optimizer result under softened unmet locks) and how far it falls short. |
+| DBR-GAP-002 | Missing exotics are labeled **not in inventory, may be pullable from Collections**. The product does **not** read Bungie Collections for this report until a later scoped change; no new OAuth scope is implied. |
+| DBR-GAP-003 | Gap kinds are typed: `missingExotic`, `missingSetPieces`, `statShortfall`. A fully satisfiable owned pool produces **no gaps** (report omitted or empty). |
+
 ---
 
 ## 13. Artifacts
