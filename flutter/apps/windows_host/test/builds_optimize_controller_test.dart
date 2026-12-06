@@ -7,6 +7,7 @@ import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/optimize/builds_optimize_apply.dart';
 import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
 import 'package:destiny2_windows_host/optimize/weapon_optimize_apply.dart';
+import 'package:destiny2_windows_host/synergy/synergy_ranking_host.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -162,6 +163,64 @@ void main() {
     expect(helmet.setsWithTwoPlus, 1);
   });
 
+  test(
+    'panel mode leaves Fill In and Optimize plan stores untouched (DBD-42)',
+    () async {
+      final temp = await Directory.systemTemp.createTemp('opt_panel_gate_');
+      addTearDown(() async {
+        if (await temp.exists()) await temp.delete(recursive: true);
+      });
+      final root = StorageRoot(basePath: temp.path);
+      final optStore = OptimizeBuildStore(root: root);
+      final fiStore = FillInMissingListStore(root: root);
+      final b = build();
+
+      // Seed prior store bytes so "untouched" is observable.
+      await fiStore.saveBuildPlan(
+        FillInSavedBuildPlan(
+          buildId: b.id,
+          missing: const [],
+          applied: const [
+            FillInAppliedSlot(
+              slotWire: 'helmet',
+              label: 'Prior Helm',
+              originalLabel: '',
+              instanceId: 'h-prior',
+              itemHash: 1,
+            ),
+          ],
+        ),
+      );
+      await optStore.saveBuildRecord(
+        optimizedRecordFromBuild(build: b, resultIndexOneBased: 9),
+      );
+      final fillBefore =
+          await File(root.fillInMissingByBuildPath).readAsBytes();
+      final optBefore = await File(root.optimizeByBuildPath).readAsBytes();
+
+      final c = BuildsOptimizeController(
+        loadArmorItems: () async => syntheticArmor(),
+        optimizeRunner: fakeResponse,
+        optimizeStore: optStore,
+        fillInStore: fiStore,
+      );
+      await c.refreshArmorCsv();
+      final applied = await c.runOptimize(
+        build: b,
+        mode: BuildsOptimizeMode.panel,
+      );
+      expect(applied, isNull);
+      expect(c.panelOpen, isTrue);
+      expect(c.combinations, isNotEmpty);
+
+      expect(
+        await File(root.fillInMissingByBuildPath).readAsBytes(),
+        fillBefore,
+      );
+      expect(await File(root.optimizeByBuildPath).readAsBytes(), optBefore);
+    },
+  );
+
   test('auto-apply Fill In path applies result #1 and supports undo', () async {
     final c = BuildsOptimizeController(
       loadArmorItems: () async => syntheticArmor(),
@@ -186,6 +245,217 @@ void main() {
       before.slots.map((s) => s.pieceName),
     );
   });
+
+  // Daniel (live, 2026-12-05 7:12 PM PT): "Yes, the synergy toggle should drive
+  // what Fill In auto-applies". KEEP: autoApplyFirst uses synergy ranking when
+  // Rank by synergy is ON; OFF stays standard #1 (MF-1 opt-in).
+  test(
+    'MF-1: autoApplyFirst OFF=standard #1, ON=synergy #1 (armor + weapons)',
+    () async {
+      final temp = await Directory.systemTemp.createTemp('opt_mf1_');
+      addTearDown(() async {
+        if (await temp.exists()) await temp.delete(recursive: true);
+      });
+      final root = StorageRoot(basePath: temp.path);
+      final fiStore = FillInMissingListStore(root: root);
+      final optStore = OptimizeBuildStore(root: root);
+      final b = build();
+
+      // Same soft-score shape (Solar Scout); hash 901 wins OFF ties, hash 902
+      // wins ON via Scorch synergy bonus.
+      const stdPrimary = FillInInventoryItem(
+        instanceId: 'wp-std',
+        itemHash: 901,
+        name: 'Std Primary',
+        slot: EquipmentSlot.primary,
+        isExotic: false,
+        weaponType: 'Scout Rifle',
+        damageType: 'Solar',
+      );
+      const synPrimary = FillInInventoryItem(
+        instanceId: 'wp-syn',
+        itemHash: 902,
+        name: 'Syn Primary',
+        slot: EquipmentSlot.primary,
+        isExotic: false,
+        weaponType: 'Scout Rifle',
+        damageType: 'Solar',
+      );
+      final weapons = [
+        stdPrimary,
+        synPrimary,
+        const FillInInventoryItem(
+          instanceId: 'ws1',
+          itemHash: 911,
+          name: 'Energy Fusion',
+          slot: EquipmentSlot.special,
+          isExotic: false,
+          weaponType: 'Fusion Rifle',
+          damageType: 'Solar',
+        ),
+        const FillInInventoryItem(
+          instanceId: 'wh1',
+          itemHash: 921,
+          name: 'Power Rocket',
+          slot: EquipmentSlot.heavy,
+          isExotic: false,
+          weaponType: 'Rocket Launcher',
+          damageType: 'Solar',
+        ),
+      ];
+
+      final host = _CountingSynergyHost(
+        const SynergyRankingContext(
+          tagWeights: {'scorch': 100},
+          itemTagsByHash: {
+            902: ['Scorch'],
+          },
+        ),
+      );
+
+      Future<ArmorOptimizeResponse> modeAwareRunner(
+        ArmorOptimizeRequest request,
+      ) async {
+        final base = await fakeResponse(request);
+        // Identical estimatedStats so preferred-stat closeness keeps runner order.
+        const tiedStats = {
+          ArmorStatName.weapons: 25,
+          ArmorStatName.health: 80,
+          ArmorStatName.classStat: 40,
+          ArmorStatName.grenade: 90,
+          ArmorStatName.superStat: 30,
+          ArmorStatName.melee: 20,
+        };
+        ArmorCombination mark(ArmorCombination c, String prefix) {
+          return ArmorCombination(
+            pieces: [
+              for (final p in c.pieces)
+                ArmorOptimizePiece(
+                  slot: p.slot,
+                  itemHash: p.itemHash,
+                  instanceId: '$prefix-${p.instanceId}',
+                  itemName: p.itemName,
+                  isExotic: p.isExotic,
+                  setBonusKey: p.setBonusKey,
+                  statValues: p.statValues,
+                ),
+            ],
+            estimatedStats: tiedStats,
+            incompleteEstimate: c.incompleteEstimate,
+            setBonusSummary: c.setBonusSummary,
+            reusePieceCount: c.reusePieceCount,
+            score: c.score,
+            meetsSoftThresholds: c.meetsSoftThresholds,
+          );
+        }
+
+        final std = mark(base.combinations[0], 'std');
+        final syn = mark(base.combinations[1], 'syn');
+        final ordered = request.rankingMode == ArmorOptimizeRankingMode.synergy
+            ? [syn, std]
+            : [std, syn];
+        return ArmorOptimizeResponse(
+          combinations: ordered,
+          truncated: false,
+          evaluatedCount: ordered.length,
+        );
+      }
+
+      Future<void> runArmorAndWeapons({
+        required bool synergyOn,
+        required String armorPrefix,
+        required String expectedPrimaryId,
+      }) async {
+        host.ensureLoadedCalls = 0;
+        final c = BuildsOptimizeController(
+          loadArmorItems: () async => syntheticArmor(),
+          loadWeaponItems: () async => weapons,
+          optimizeRunner: modeAwareRunner,
+          fillInStore: fiStore,
+          optimizeStore: optStore,
+          synergyRankingHost: host,
+        );
+        expect(c.rankBySynergy, isFalse);
+        if (synergyOn) c.setRankBySynergy(true);
+
+        await c.refreshArmorCsv();
+        await c.refreshWeaponsCsv();
+        final applied = await c.runOptimize(
+          build: b,
+          mode: BuildsOptimizeMode.autoApplyFirst,
+        );
+        expect(applied, isNotNull);
+
+        final armorPlan = await fiStore.loadForBuild(b.id);
+        expect(armorPlan, isNotNull);
+        final armorIds = [
+          for (final a in armorPlan!.applied)
+            if (a.instanceId != null) a.instanceId!,
+        ];
+        expect(
+          armorIds.any((id) => id.startsWith('$armorPrefix-')),
+          isTrue,
+          reason: 'armor Fill In plan should pin $armorPrefix #1',
+        );
+        expect(
+          armorIds.any(
+            (id) => id.startsWith(
+              synergyOn ? 'std-' : 'syn-',
+            ),
+          ),
+          isFalse,
+          reason: 'must not pin the other ranking mode’s #1',
+        );
+
+        if (!synergyOn) {
+          expect(
+            host.ensureLoadedCalls,
+            0,
+            reason: 'OFF must never call ensureLoaded',
+          );
+        } else {
+          expect(host.ensureLoadedCalls, greaterThan(0));
+        }
+
+        await c.prepareWeaponResults(
+          build: applied!,
+          existingPlan: armorPlan,
+          openPanel: true,
+        );
+        expect(c.weaponCombinations, isNotEmpty);
+        final topPrimary = c.weaponCombinations.first.picks
+            .firstWhere((p) => p.slot == EquipmentSlot.primary);
+        expect(topPrimary.item.instanceId, expectedPrimaryId);
+
+        final weaponApplied = await c.applySelectedWeaponResult(
+          build: applied,
+          index: 0,
+          existingPlan: await fiStore.loadForBuild(b.id),
+        );
+        expect(weaponApplied, isNotNull);
+        final afterWeapons = await fiStore.loadForBuild(b.id);
+        expect(
+          afterWeapons!.applied
+              .any((a) => a.instanceId == expectedPrimaryId),
+          isTrue,
+          reason: 'saved plan primary should be $expectedPrimaryId',
+        );
+
+        await c.undoLastApply();
+      }
+
+      await runArmorAndWeapons(
+        synergyOn: false,
+        armorPrefix: 'std',
+        expectedPrimaryId: 'wp-std',
+      );
+      await runArmorAndWeapons(
+        synergyOn: true,
+        armorPrefix: 'syn',
+        expectedPrimaryId: 'wp-syn',
+      );
+    },
+  );
 
   test(
     'Apply then Undo restores Fill In + optimize store files (absent and present)',
@@ -925,5 +1195,28 @@ class _FailOnNthOptimizeLoadStore extends OptimizeBuildStore {
       );
     }
     return super.loadForBuild(buildId);
+  }
+}
+
+/// Fake host: fixed ranking context + [ensureLoaded] call counter (MF-1).
+class _CountingSynergyHost extends SynergyRankingHost {
+  _CountingSynergyHost(this._context);
+
+  final SynergyRankingContext _context;
+  int ensureLoadedCalls = 0;
+
+  @override
+  Future<bool> ensureLoaded() async {
+    ensureLoadedCalls += 1;
+    return true;
+  }
+
+  @override
+  SynergyRankingContext? contextForBuild({
+    required MockBuild build,
+    required Iterable<int> itemHashes,
+    Map<int, String?> itemNamesByHash = const {},
+  }) {
+    return _context;
   }
 }

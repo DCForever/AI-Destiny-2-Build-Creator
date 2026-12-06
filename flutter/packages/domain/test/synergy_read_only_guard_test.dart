@@ -34,6 +34,8 @@ const List<String> kSynergyReadOnlyBannedPatterns = <String>[
 const int kWarlockMatrixSourceCount = 6;
 const int kSynergyAssetsSourceCount = 6;
 const int kSynergyProfileSourceCount = 4;
+const int kOptimizerSynergySourceCount = 1;
+const int kWindowsHostSynergySourceCount = 2;
 
 void main() {
   test('warlock_matrix, synergy_assets, and synergy_profile stay read-only', () {
@@ -46,6 +48,12 @@ void main() {
     );
     final profileFiles = _dartFilesUnder(
       '${flutterRoot.path}/packages/domain/lib/src/synergy_profile',
+    );
+    final optimizerSynergy = File(
+      '${flutterRoot.path}/packages/domain/lib/src/evaluators/optimizer_synergy.dart',
+    );
+    final hostSynergyFiles = _dartFilesUnder(
+      '${flutterRoot.path}/apps/windows_host/lib/synergy',
     );
 
     expect(
@@ -63,11 +71,24 @@ void main() {
       hasLength(kSynergyProfileSourceCount),
       reason: 'synergy_profile source count mismatch',
     );
+    expect(
+      optimizerSynergy.existsSync(),
+      isTrue,
+      reason: 'missing evaluators/optimizer_synergy.dart',
+    );
+    expect(
+      hostSynergyFiles,
+      hasLength(kWindowsHostSynergySourceCount),
+      reason: 'windows_host/lib/synergy source count mismatch '
+          '(expected $kWindowsHostSynergySourceCount host files)',
+    );
 
     final allFiles = <File>[
       ...warlockFiles,
       ...assetFiles,
       ...profileFiles,
+      optimizerSynergy,
+      ...hostSynergyFiles,
     ];
     final violations = <String>[];
     for (final file in allFiles) {

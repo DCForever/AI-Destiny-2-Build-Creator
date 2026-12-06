@@ -58,9 +58,16 @@ Future<void> main(List<String> args) async {
   final defaultOut = inventory == null
       ? '${packageRoot.path}/build/benchmark'
       : '/cursor/stores/bot/destiny-private/benchmark-out';
-  final outDir = Directory(
-    outEnv == null || outEnv.isEmpty ? defaultOut : outEnv,
-  )..createSync(recursive: true);
+  final outPath = outEnv == null || outEnv.isEmpty ? defaultOut : outEnv;
+  if (inventory != null && _isPathInsideRepo(outPath, packageRoot)) {
+    stderr.writeln(
+      'Refusing in-repo CREATOR_BENCHMARK_OUT while '
+      'CREATOR_BENCHMARK_INVENTORY is set: $outPath',
+    );
+    exitCode = 2;
+    return;
+  }
+  final outDir = Directory(outPath)..createSync(recursive: true);
 
   final compare = args.contains('--compare-synergy') ||
       args.contains('--off-vs-on') ||
@@ -298,4 +305,25 @@ _ManifestIdentity _loadManifestIdentity() {
     ),
     exoticIdentity: ExoticIdentityIndex.fromEntries(exoticEntries),
   );
+}
+
+/// True when [path] resolves inside the monorepo that contains [packageRoot].
+bool _isPathInsideRepo(String path, Directory packageRoot) {
+  final repoRoot = packageRoot.uri.resolve('../../..').toFilePath();
+  final repo = Directory(repoRoot).resolveSymbolicLinksSync();
+  String resolved;
+  try {
+    resolved = Directory(path).resolveSymbolicLinksSync();
+  } catch (_) {
+    // Path may not exist yet — resolve parent + basename.
+    final abs = File(path).absolute.path;
+    resolved = abs;
+  }
+  final normRepo = repo.endsWith(Platform.pathSeparator)
+      ? repo
+      : '$repo${Platform.pathSeparator}';
+  final normOut = resolved.endsWith(Platform.pathSeparator)
+      ? resolved
+      : '$resolved${Platform.pathSeparator}';
+  return normOut == normRepo || normOut.startsWith(normRepo);
 }

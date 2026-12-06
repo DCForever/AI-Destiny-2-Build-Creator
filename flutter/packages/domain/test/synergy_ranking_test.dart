@@ -85,6 +85,15 @@ void main() {
         ),
       ];
 
+      // Literal pre-PR OFF order (DBD-35 / 442531e pools) — freeze against
+      // future ranking drift when the toggle is OFF.
+      const frozenOffArmorKeys = <String>[
+        'helmet:h1|arms:a1|chest:c1|legs:l1|class_item:ci1',
+        'helmet:h1|arms:a2|chest:c1|legs:l1|class_item:ci1',
+        'helmet:h2|arms:a1|chest:c1|legs:l1|class_item:ci1',
+        'helmet:h2|arms:a2|chest:c1|legs:l1|class_item:ci1',
+      ];
+
       for (final b in builds) {
         final off = optimizeArmorCore(
           ArmorOptimizeRequest(
@@ -111,6 +120,11 @@ void main() {
           ),
         );
         expect(off.combinations, isNotEmpty, reason: b.id);
+        expect(
+          _armorOrderKeys(off),
+          equals(frozenOffArmorKeys),
+          reason: '${b.id} frozen OFF armor order',
+        );
         expect(
           _armorOrderKeys(onWithoutContext),
           equals(_armorOrderKeys(off)),
@@ -161,6 +175,15 @@ void main() {
         ),
       );
       expect(wOff.combinations, isNotEmpty);
+      const frozenOffWeaponKeys = <String>[
+        'primary:wp1|special:ws1|heavy:wh1',
+        'primary:wp2|special:ws2|heavy:wh2',
+      ];
+      expect(
+        _weaponOrderKeys(wOff),
+        equals(frozenOffWeaponKeys),
+        reason: 'frozen OFF weapon order',
+      );
       expect(_weaponOrderKeys(wOnEmpty), equals(_weaponOrderKeys(wOff)));
     });
   });
@@ -384,8 +407,11 @@ void main() {
     });
   });
 
+  // Behavioral "panel leaves stores untouched" lives in windows_host
+  // builds_optimize_controller_test (DBD-42 should-fix). Domain keeps a
+  // fail-closed empty-kit smoke here.
   group('apply gate', () {
-    test('optimizeArmorCore has no applyToCharacter surface', () {
+    test('empty optimizeArmorCore fails closed without kits', () {
       final response = optimizeArmorCore(
         const ArmorOptimizeRequest(candidates: []),
       );
@@ -394,10 +420,7 @@ void main() {
         response.emptyReason?.code,
         ArmorOptimizeEmptyReasonCode.noClassArmor,
       );
-      final encoded = response.toString().toLowerCase();
-      expect(encoded.contains('applytocharacter'), isFalse);
-      expect(encoded.contains('bungiewrite'), isFalse);
-      // Negative: empty optimize must not look like a confirmed apply.
+      // Negative: empty optimize must not look like a confirmed apply kit.
       expect(
         response.emptyReason?.code == ArmorOptimizeEmptyReasonCode.noValidKits,
         isFalse,
