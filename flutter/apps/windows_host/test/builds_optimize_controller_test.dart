@@ -384,12 +384,17 @@ void main() {
           build: b,
           mode: BuildsOptimizeMode.autoApplyFirst,
         );
-        expect(applied, isNotNull);
+        expect(applied!.id, b.id);
+        expect(applied.isOptimized, isTrue);
 
         final armorPlan = await fiStore.loadForBuild(b.id);
-        expect(armorPlan, isNotNull);
+        expect(
+          armorPlan!.applied,
+          isNotEmpty,
+          reason: 'autoApplyFirst must persist Fill In armor pins',
+        );
         final armorIds = [
-          for (final a in armorPlan!.applied)
+          for (final a in armorPlan.applied)
             if (a.instanceId != null) a.instanceId!,
         ];
         expect(
@@ -418,7 +423,7 @@ void main() {
         }
 
         await c.prepareWeaponResults(
-          build: applied!,
+          build: applied,
           existingPlan: armorPlan,
           openPanel: true,
         );
@@ -432,7 +437,7 @@ void main() {
           index: 0,
           existingPlan: await fiStore.loadForBuild(b.id),
         );
-        expect(weaponApplied, isNotNull);
+        expect(weaponApplied!.id, b.id);
         final afterWeapons = await fiStore.loadForBuild(b.id);
         expect(
           afterWeapons!.applied
