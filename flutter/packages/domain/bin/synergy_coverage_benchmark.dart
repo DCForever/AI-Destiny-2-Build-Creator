@@ -20,8 +20,13 @@ import 'benchmark_out_guard.dart';
 Future<void> main(List<String> args) async {
   final packageRoot = Directory.current;
   final armorPath = Platform.environment['CREATOR_BENCHMARK_INVENTORY'];
-  final inventorySet =
+  final weaponInvPath = Platform.environment['WEAPON_BENCHMARK_INVENTORY'];
+  final armorInventorySet =
       armorPath != null && armorPath.trim().isNotEmpty;
+  final weaponInventorySet =
+      weaponInvPath != null && weaponInvPath.trim().isNotEmpty;
+  // Either armor or weapon DIM CSV counts as inventory mode (private out).
+  final inventorySet = armorInventorySet || weaponInventorySet;
   final outEnv = Platform.environment['CREATOR_BENCHMARK_OUT'];
   final defaultOut = inventorySet
       ? '/cursor/stores/bot/destiny-private/benchmark-out'
@@ -49,7 +54,7 @@ Future<void> main(List<String> args) async {
 
   List<CandidatePiece>? armorInventory;
   ExoticIdentityIndex? exoticIdentity;
-  if (inventorySet) {
+  if (armorInventorySet) {
     final loaded = _loadArmor(armorPath!.trim());
     if (loaded != null) {
       armorInventory = loaded.candidates;
@@ -156,9 +161,9 @@ Future<void> main(List<String> args) async {
   }
 
   List<FillInInventoryItem> weaponInventory = const [];
-  final wPath = Platform.environment['WEAPON_BENCHMARK_INVENTORY'];
-  if (wPath != null && wPath.trim().isNotEmpty) {
-    final parsed = parseDimWeaponsCsv(File(wPath.trim()).readAsStringSync());
+  if (weaponInventorySet) {
+    final parsed =
+        parseDimWeaponsCsv(File(weaponInvPath!.trim()).readAsStringSync());
     if (parsed.isOk && parsed.items != null) {
       weaponInventory = [
         for (final i in parsed.items!)

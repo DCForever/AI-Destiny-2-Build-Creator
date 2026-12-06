@@ -40,6 +40,25 @@ export function resolveMergeBase(preferred, opts = {}) {
 }
 
 /**
+ * Fail closed when merge-base collapses to HEAD while the PR still has a
+ * non-empty name-status diff (misconfigured BASE_REF / preferred base).
+ * Empty PRs (merge-base == HEAD and empty diff) are allowed.
+ *
+ * @param {{ mergeBase: string, headSha: string, nameStatus: string }} input
+ */
+export function refuseIfMergeBaseEqualsHeadUnlessEmpty(input) {
+  const mergeBase = String(input.mergeBase || "").trim();
+  const headSha = String(input.headSha || "").trim();
+  if (!mergeBase || !headSha || mergeBase !== headSha) return;
+  const empty = !String(input.nameStatus || "").trim();
+  if (empty) return;
+  throw new Error(
+    `Refusing size/risk measurement: merge-base equals HEAD (${headSha}) ` +
+      `but PR diff is not empty. Check BASE_REF / preferred base.`,
+  );
+}
+
+/**
  * Gate / CI paths — always set ci-runner; pattern source allowlisted.
  * Includes test/ci/ so gutting detector self-tests still flags review.
  */

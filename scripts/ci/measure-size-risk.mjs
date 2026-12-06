@@ -7,6 +7,7 @@ import {
   isMarkdownProsePath,
   isTestPath,
   measureSizeRisk,
+  refuseIfMergeBaseEqualsHeadUnlessEmpty,
   resolveBase,
   resolveMergeBase,
   SMALL,
@@ -20,9 +21,20 @@ const sh = (c) =>
   execSync(c, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
 // Measure against merge-base so stacked / squash history does not pull in
 // other PRs' production lines.
+const headSha = sh("git rev-parse HEAD");
 const base = resolveMergeBase(preferredResolved, { sh });
 const numstat = sh(`git diff --numstat ${base}...HEAD`);
 const nameStatus = sh(`git diff --name-status ${base}...HEAD`);
+try {
+  refuseIfMergeBaseEqualsHeadUnlessEmpty({
+    mergeBase: base,
+    headSha,
+    nameStatus,
+  });
+} catch (err) {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+}
 const allPaths = [];
 for (const line of nameStatus.split("\n")) {
   if (!line.trim()) continue;

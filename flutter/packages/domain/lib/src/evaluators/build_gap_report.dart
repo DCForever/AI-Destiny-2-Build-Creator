@@ -151,13 +151,13 @@ class BuildGapReport {
                   for (final e in bestOwned!.statShortfalls.entries)
                     e.key.wireName: e.value,
                 },
+                // Privacy: omit itemName (and instance ids) from serialized pieces.
                 'pieces': [
                   for (final p in bestOwned!.combination?.pieces ??
                       const <ArmorOptimizePiece>[])
                     {
                       'slot': p.slot.wireName,
                       'itemHash': p.itemHash,
-                      if (p.itemName != null) 'itemName': p.itemName,
                       'isExotic': p.isExotic,
                       if (p.setBonusKey != null) 'setBonusKey': p.setBonusKey,
                     },

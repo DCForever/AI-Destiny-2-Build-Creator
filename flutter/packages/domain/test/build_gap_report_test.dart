@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:test/test.dart';
 
@@ -258,10 +260,20 @@ void main() {
     });
 
     test('skeptic_toJson_omits_instance_ids_even_when_best_owned_present', () {
-      final candidates = _fillerLegendaries(
-        setKey: 'Techsec',
-        slots: EquipmentSlot.armorSlots,
-      );
+      final candidates = [
+        for (final p in _fillerLegendaries(
+          setKey: 'Techsec',
+          slots: EquipmentSlot.armorSlots,
+        ))
+          _piece(
+            slot: p.slot,
+            itemHash: p.itemHash,
+            instanceId: p.instanceId,
+            itemName: 'Named ${p.slot.wireName}',
+            setBonusKey: p.setBonusKey,
+            stats: p.statValues,
+          ),
+      ];
       final report = analyzeBuildGaps(
         BuildGapAnalysisInput(
           candidates: candidates,
@@ -273,16 +285,25 @@ void main() {
       );
       expect(report.gaps.single.kind, BuildGapKind.missingExotic);
       final json = report.toJson();
-      final encoded = json.toString();
+      final encoded = jsonEncode(json);
       expect(encoded.contains('instanceId'), isFalse);
       expect(encoded.contains('leg-helmet'), isFalse);
+      // Privacy: itemName must not appear in bestOwned.pieces JSON.
+      expect(encoded.contains('itemName'), isFalse);
+      expect(encoded.contains('Named helmet'), isFalse);
       final best = json['bestOwned'] as Map<String, Object?>;
       final pieces = best['pieces'] as List<Object?>;
       expect(pieces.length, 5);
       final first = pieces.first! as Map<String, Object?>;
       expect(first.containsKey('instanceId'), isFalse);
+      expect(first.containsKey('itemName'), isFalse);
       expect(first['slot'], 'helmet');
       expect(first['itemHash'], isA<int>());
+      // Negative: in-memory model still carries the display name.
+      expect(
+        report.bestOwned?.combination?.pieces.first.itemName,
+        'Named helmet',
+      );
     });
   });
 }
