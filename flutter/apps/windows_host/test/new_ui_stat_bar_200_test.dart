@@ -66,12 +66,18 @@ void main() {
     expect(find.byKey(const Key('stat_bar_200_text_melee')), findsOneWidget);
     expect(find.byKey(const Key('stat_bar_200_text_grenade')), findsOneWidget);
     expect(find.byKey(const Key('stat_bar_200_text_weapons')), findsOneWidget);
-    expect(find.text('+30 secondary'), findsOneWidget);
+    expect(
+      find.byKey(const Key('stat_bar_200_secondary_grenade')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('stat_bar_200_secondary_weapons')),
+      findsOneWidget,
+    );
     expect(find.text('+100 secondary'), findsOneWidget);
     // Negative: value under 100 has no secondary line.
     expect(find.byKey(const Key('stat_bar_200_secondary_health')), findsNothing);
     expect(find.byKey(const Key('stat_bar_200_secondary_melee')), findsNothing);
-    expect(find.byKey(const Key('stat_bar_200_secondary_grenade')), findsOneWidget);
   });
 
   testWidgets('no target renders / 200, not / 100', (tester) async {
@@ -97,15 +103,23 @@ void main() {
     );
     expect(find.textContaining('/ 100'), findsOneWidget);
     expect(find.textContaining('/ 120'), findsOneWidget);
-    expect(find.text('short by 10'), findsOneWidget);
+    expect(
+      find.byKey(const Key('stat_bar_200_short_weapons')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('stat_bar_200_secondary_melee')),
+      findsOneWidget,
+    );
     expect(find.text('+30 secondary'), findsOneWidget);
   });
 
   testWidgets('short of target shows short by N', (tester) async {
     await tester.pumpWidget(
-      wrap(const StatBar200(label: 'Weapons', value: 90, target: 100)),
+      wrap(const StatBar200(label: 'Class', value: 40, target: 55)),
     );
-    expect(find.text('short by 10'), findsOneWidget);
-    expect(find.byKey(const Key('stat_bar_200_short_weapons')), findsOneWidget);
+    expect(find.text('short by 15'), findsOneWidget);
+    expect(find.byKey(const Key('stat_bar_200_short_class')), findsOneWidget);
+    expect(find.textContaining('/ 55'), findsOneWidget);
   });
 }
