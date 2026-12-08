@@ -104,9 +104,13 @@ checkBenchmarkOutWriters();
 
 // Piggyback (no .github edit): new-UI boundary / golden lock / credential ban.
 // Self-tests run here so required CI stays green without a .github edit.
+// SKIP_NEW_UI_GUARD_SELF_TEST avoids recursion when the self-test spawns this
+// script end-to-end with NEW_UI_GUARDS_SEED_FAIL.
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-execSync("node test/ci/check-new-ui-guards.self-test.mjs", {
-  cwd: repoRoot,
-  stdio: "inherit",
-});
+if (!process.env.SKIP_NEW_UI_GUARD_SELF_TEST) {
+  execSync("node test/ci/check-new-ui-guards.self-test.mjs", {
+    cwd: repoRoot,
+    stdio: "inherit",
+  });
+}
 checkNewUiGuards();

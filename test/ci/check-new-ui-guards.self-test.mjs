@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 /** Seeded-failure fixtures for scripts/ci/check-new-ui-guards*.mjs */
+import { spawnSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { runNewUiGuards } from "../../scripts/ci/check-new-ui-guards.mjs";
 import {
   findBoundaryViolations,
@@ -8,8 +11,11 @@ import {
   hasLabel,
   isAllowedOutsideNewUi,
   parseNameStatus,
-  shouldEnforceNewUiGuards,
+  resolvePrLabels,
+  shouldEnforceBoundary,
 } from "../../scripts/ci/check-new-ui-guards-lib.mjs";
+
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 function ok(name, fn) {
   fn();
@@ -46,7 +52,7 @@ ok("golden lock fails when existing PNG modified without label", () => {
   const entries = parseNameStatus(
     "M\tflutter/apps/windows_host/test/goldens/ui_polish/shell_builds_desktop.png\n",
   );
-  const v = findGoldenLockViolations(entries, ["new-ui"]);
+  const v = findGoldenLockViolations(entries, []);
   if (!v.length) throw new Error("expected golden lock violation");
 });
 
@@ -54,7 +60,7 @@ ok("golden lock allows modification with golden-change label", () => {
   const entries = parseNameStatus(
     "M\tflutter/apps/windows_host/test/goldens/ui_polish/shell_settings_desktop.png\n",
   );
-  const v = findGoldenLockViolations(entries, ["new-ui", "golden-change"]);
+  const v = findGoldenLockViolations(entries, ["golden-change"]);
   if (v.length) throw new Error(`unexpected ${JSON.stringify(v)}`);
 });
 
@@ -62,7 +68,7 @@ ok("golden lock allows new new-UI goldens without golden-change", () => {
   const entries = parseNameStatus(
     "A\tflutter/apps/windows_host/test/goldens/new_ui/shell_rail_desktop.png\n",
   );
-  const v = findGoldenLockViolations(entries, ["new-ui"]);
+  const v = findGoldenLockViolations(entries, []);
   if (v.length) {
     throw new Error(`new new-ui golden blocked: ${JSON.stringify(v)}`);
   }
@@ -82,28 +88,115 @@ ok("credential ban fails for packages/bungie path", () => {
   if (!v.length) throw new Error("expected bungie ban");
 });
 
-ok("enforce when new-ui label present", () => {
-  if (!shouldEnforceNewUiGuards(["new-ui"], [])) {
-    throw new Error("label must enforce");
+ok("boundary enforce when new-ui label present", () => {
+  if (!shouldEnforceBoundary(["new-ui"], [])) {
+    throw new Error("label must enforce boundary");
   }
   if (!hasLabel(["new-ui"], "new-ui")) throw new Error("hasLabel");
 });
 
-ok("enforce when lib/new_ui path touched without label", () => {
+ok("boundary enforce when lib/new_ui path touched without label", () => {
   if (
-    !shouldEnforceNewUiGuards(
+    !shouldEnforceBoundary(
       [],
       ["flutter/apps/windows_host/lib/new_ui/theme/new_ui_tokens.dart"],
     )
   ) {
-    throw new Error("new_ui path must enforce");
+    throw new Error("new_ui path must enforce boundary");
   }
 });
 
-ok("runNewUiGuards fails closed on seeded outside-allowlist file", () => {
+ok("boundary not enforced without label or new_ui path", () => {
+  if (shouldEnforceBoundary([], ["flutter/apps/windows_host/lib/app.dart"])) {
+    throw new Error("boundary must stay off without new-ui signal");
+  }
+});
+
+ok("parseNameStatus emits both rename paths", () => {
+  const entries = parseNameStatus(
+    "R100\tflutter/apps/windows_host/test/goldens/ui_polish/old.png\tflutter/apps/windows_host/test/goldens/ui_polish/new.png\n",
+  );
+  const paths = entries.map((e) => e.path);
+  if (!paths.includes("flutter/apps/windows_host/test/goldens/ui_polish/old.png")) {
+    throw new Error(`missing old path: ${JSON.stringify(paths)}`);
+  }
+  if (!paths.includes("flutter/apps/windows_host/test/goldens/ui_polish/new.png")) {
+    throw new Error(`missing new path: ${JSON.stringify(paths)}`);
+  }
+});
+
+ok("commit subject [golden-change] does not invent golden-change label", () => {
+  const labels = resolvePrLabels({
+    env: {},
+    readFile: () => {
+      throw new Error("no event");
+    },
+    sh: (cmd) => {
+      if (cmd.includes("git log")) {
+        return "fix: pixels [golden-change]\nfeat: something [new-ui]";
+      }
+      if (cmd.includes("gh pr view")) return "";
+      return "";
+    },
+  });
+  if (hasLabel(labels, "golden-change")) {
+    throw new Error("commit subject must not grant golden-change");
+  }
+  if (!hasLabel(labels, "new-ui")) {
+    throw new Error("[new-ui] subject marker should still bootstrap new-ui");
+  }
+});
+
+ok("runNewUiGuards always runs golden+credential; boundary only when enforced", () => {
+  const idle = runNewUiGuards({
+    labels: [],
+    enforceBoundary: false,
+    paths: ["docs/README.md"],
+    entries: [{ status: "M", path: "docs/README.md" }],
+  });
+  if (idle.skipped) throw new Error("guards must not fully skip");
+  if (idle.report.enforceBoundary) throw new Error("boundary should be off");
+  if (!idle.ok) throw new Error("idle PR should pass");
+
+  const goldenHit = runNewUiGuards({
+    labels: [],
+    enforceBoundary: false,
+    paths: [
+      "flutter/apps/windows_host/test/goldens/ui_polish/shell_catalog_desktop.png",
+    ],
+    entries: [
+      {
+        status: "M",
+        path: "flutter/apps/windows_host/test/goldens/ui_polish/shell_catalog_desktop.png",
+      },
+    ],
+  });
+  if (goldenHit.ok) throw new Error("golden lock must fail on every PR");
+  if (!goldenHit.report.goldenLock.length) throw new Error("missing golden");
+
+  const oauthHit = runNewUiGuards({
+    labels: [],
+    enforceBoundary: false,
+    paths: [
+      "flutter/apps/windows_host/lib/settings/oauth_account_card.dart",
+    ],
+    entries: [
+      {
+        status: "M",
+        path: "flutter/apps/windows_host/lib/settings/oauth_account_card.dart",
+      },
+    ],
+  });
+  if (oauthHit.ok) throw new Error("credential ban must fail on every PR");
+  if (!oauthHit.report.credentialBan.length) {
+    throw new Error("missing credential ban");
+  }
+});
+
+ok("runNewUiGuards fails closed on seeded outside-allowlist when boundary on", () => {
   const result = runNewUiGuards({
     labels: ["new-ui"],
-    enforce: true,
+    enforceBoundary: true,
     paths: [
       "flutter/apps/windows_host/lib/new_ui/shell/new_ui_shell.dart",
       "flutter/apps/windows_host/lib/widgets/some_helper.dart",
@@ -123,41 +216,32 @@ ok("runNewUiGuards fails closed on seeded outside-allowlist file", () => {
   if (!result.report.boundary.length) throw new Error("missing boundary");
 });
 
-ok("runNewUiGuards fails closed on touched golden without label", () => {
-  const result = runNewUiGuards({
-    labels: ["new-ui"],
-    enforce: true,
-    paths: [
-      "flutter/apps/windows_host/test/goldens/ui_polish/shell_catalog_desktop.png",
-    ],
-    entries: [
-      {
-        status: "M",
-        path: "flutter/apps/windows_host/test/goldens/ui_polish/shell_catalog_desktop.png",
+ok("measure-size-risk e2e exits non-zero when a guard fails", () => {
+  const r = spawnSync(
+    process.execPath,
+    ["scripts/ci/measure-size-risk.mjs"],
+    {
+      cwd: REPO_ROOT,
+      env: {
+        ...process.env,
+        BASE_REF: process.env.BASE_REF || "origin/main",
+        // Avoid nested self-test recursion; force a credential violation.
+        SKIP_NEW_UI_GUARD_SELF_TEST: "1",
+        NEW_UI_GUARDS_SEED_FAIL: "credential",
       },
-    ],
-  });
-  if (result.ok) throw new Error("seeded golden must fail");
-  if (!result.report.goldenLock.length) throw new Error("missing golden");
-});
-
-ok("runNewUiGuards fails closed on touched oauth file", () => {
-  const result = runNewUiGuards({
-    labels: ["new-ui"],
-    enforce: true,
-    paths: [
-      "flutter/apps/windows_host/lib/settings/oauth_account_card.dart",
-    ],
-    entries: [
-      {
-        status: "M",
-        path: "flutter/apps/windows_host/lib/settings/oauth_account_card.dart",
-      },
-    ],
-  });
-  if (result.ok) throw new Error("seeded oauth must fail");
-  if (!result.report.credentialBan.length) {
-    throw new Error("missing credential ban");
+      encoding: "utf8",
+    },
+  );
+  if (r.status === 0) {
+    throw new Error(
+      `measure-size-risk exited 0 with SEED_FAIL; stdout=\n${r.stdout}\nstderr=\n${r.stderr}`,
+    );
+  }
+  const combined = `${r.stdout || ""}\n${r.stderr || ""}`;
+  if (!/NEW_UI_GUARDS=fail/.test(combined)) {
+    throw new Error(
+      `expected NEW_UI_GUARDS=fail in output; status=${r.status}\n${combined}`,
+    );
   }
 });
 

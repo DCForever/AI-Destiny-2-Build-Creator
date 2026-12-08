@@ -58,7 +58,9 @@ export function isFlutterProductionPath(path) {
 
 /**
  * Resolve PR labels from env, GitHub event payload, optional gh, or
- * commit-subject markers `[new-ui]` / `[golden-change]` (label bootstrap).
+ * commit-subject marker `[new-ui]` (boundary bootstrap only).
+ * `golden-change` is trusted only from real PR labels / PR_LABELS / event /
+ * gh — never from a commit subject.
  * @param {{ env?: NodeJS.ProcessEnv, readFile?: typeof readFileSync, sh?: (cmd: string) => string }} [opts]
  */
 export function resolvePrLabels(opts = {}) {
@@ -98,11 +100,10 @@ export function resolvePrLabels(opts = {}) {
   } catch {
     // gh unavailable
   }
-  // Commit-subject markers so the first CI push can pass before labels exist.
+  // `[new-ui]` subject marker bootstraps boundary only — never golden-change.
   try {
     const log = sh("git log --format=%s origin/main..HEAD");
     if (/\[new-ui\]/i.test(log)) labels.add("new-ui");
-    if (/\[golden-change\]/i.test(log)) labels.add("golden-change");
   } catch {
     // offline / shallow
   }
@@ -122,8 +123,13 @@ export function parseNameStatus(nameStatus) {
   for (const line of (nameStatus || "").split("\n")) {
     if (!line.trim()) continue;
     const parts = line.split("\t");
-    const status = parts[0];
-    // Renames: R100\told\tnew — check the new path (last).
+    const status = parts[0] || "";
+    // Renames: R100\told\tnew — check both paths.
+    if (status.startsWith("R") && parts.length >= 3) {
+      out.push({ status, path: normalizePath(parts[1]) });
+      out.push({ status, path: normalizePath(parts[2]) });
+      continue;
+    }
     const path = parts[parts.length - 1];
     if (path) out.push({ status, path: normalizePath(path) });
   }
@@ -142,16 +148,23 @@ export function resolveChangedPaths({
     base = preferredBase;
   }
   const nameStatus = sh(`git diff --name-status ${base}...HEAD`);
+  const entries = parseNameStatus(nameStatus);
   return {
     base,
-    entries: parseNameStatus(nameStatus),
-    paths: parseNameStatus(nameStatus).map((e) => e.path),
+    entries,
+    paths: [...new Set(entries.map((e) => e.path))],
   };
 }
 
-export function shouldEnforceNewUiGuards(labels, paths) {
+/** Boundary allowlist is new-ui-scoped; golden lock + credential ban always run. */
+export function shouldEnforceBoundary(labels, paths) {
   if (hasLabel(labels, "new-ui")) return true;
   return (paths || []).some((p) => normalizePath(p).startsWith(NEW_UI_LIB_PREFIX));
+}
+
+/** @deprecated use shouldEnforceBoundary — golden/credential always run. */
+export function shouldEnforceNewUiGuards(labels, paths) {
+  return shouldEnforceBoundary(labels, paths);
 }
 
 export function findBoundaryViolations(paths) {
