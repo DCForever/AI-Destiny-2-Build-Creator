@@ -25,22 +25,6 @@ void main() {
       expect(at60.join(' '), isNot(contains('grenade ability damage')));
     });
 
-    test('computeEnhancedBenefitsAt returns enhanced lines only', () {
-      expect(
-        computeEnhancedBenefitsAt(ArmorStatName.melee, 130),
-        ['+9% melee ability damage'],
-      );
-      expect(
-        computeEnhancedBenefitsAt(ArmorStatName.superStat, 110),
-        ['+5% Super ability damage'],
-      );
-      expect(computeEnhancedBenefitsAt(ArmorStatName.melee, 100), isEmpty);
-      expect(
-        computeEnhancedBenefitsAt(ArmorStatName.health, 200),
-        hasLength(3),
-      );
-    });
-
     test('scales base benefits across 0-100', () {
       final at50 = computeBenefitsAt(ArmorStatName.health, 50);
       expect(

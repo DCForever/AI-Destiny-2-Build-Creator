@@ -23,8 +23,10 @@ String formatStatBar200Text({
   return '$clamped / $denom';
 }
 
-/// Named enhanced (101–200) benefit lines from sandbox [stat_benefits].
+/// Named enhanced (101–200) benefit lines from sandbox [statBenefits].
 ///
+/// Uses public [sandbox.computeBenefitsAt] only (no sandbox edits): lines at
+/// [value] that are not present at 100, minus [StatBenefitDefinition.enhancedNotes].
 /// Empty at or under 100. Never returns the generic word "secondary".
 List<String> formatStatBar200EnhancedBenefits({
   required MockStatId statId,
@@ -32,7 +34,22 @@ List<String> formatStatBar200EnhancedBenefits({
 }) {
   final sandboxStat = _sandboxStatFor(statId);
   if (sandboxStat == null) return const [];
-  return sandbox.computeEnhancedBenefitsAt(sandboxStat, value);
+  if (value <= kNewUiStatSecondaryFloor) return const [];
+  final atValue = sandbox.computeBenefitsAt(sandboxStat, value);
+  final atFloor = sandbox.computeBenefitsAt(
+    sandboxStat,
+    kNewUiStatSecondaryFloor,
+  );
+  final notes = {
+    for (final n in sandbox.statBenefits[sandboxStat]?.enhancedNotes ??
+        const <String>[])
+      n,
+  };
+  final base = atFloor.toSet();
+  return [
+    for (final line in atValue)
+      if (!base.contains(line) && !notes.contains(line)) line,
+  ];
 }
 
 sandbox.ArmorStatName? _sandboxStatFor(MockStatId id) {
@@ -74,7 +91,7 @@ class StatBar200 extends StatelessWidget {
   /// Preferred soft target. Null = no target (denominator 200, no shortfall).
   final int? target;
 
-  /// When set, enhanced lines come from sandbox [computeEnhancedBenefitsAt].
+  /// When set, enhanced lines come from sandbox [computeBenefitsAt] diff.
   final MockStatId? statId;
 
   /// Override benefit lines (tests). Null → derive from [statId] + [value].

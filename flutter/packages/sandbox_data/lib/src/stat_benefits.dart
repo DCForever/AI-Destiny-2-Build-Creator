@@ -178,23 +178,11 @@ List<String> computeBenefitsAt(ArmorStatName stat, num value) {
     );
   }
   if (value <= enhancedThreshold) return lines;
-  lines.addAll(computeEnhancedBenefitsAt(stat, value));
+  for (final benefit in definition.enhancedScaling) {
+    lines.add(
+      _renderBenefit(benefit, _interpolate(value, 100, benefit.max)),
+    );
+  }
   lines.addAll(definition.enhancedNotes);
   return lines;
-}
-
-/// Enhanced (101–200) scaling lines only — empty at or below 100.
-///
-/// Uses the same interpolation as [computeBenefitsAt]. Does not include
-/// [StatBenefitDefinition.enhancedNotes].
-List<String> computeEnhancedBenefitsAt(ArmorStatName stat, num value) {
-  if (value <= enhancedThreshold) return const [];
-  final definition = statBenefits[stat]!;
-  return [
-    for (final benefit in definition.enhancedScaling)
-      _renderBenefit(
-        benefit,
-        _interpolate(value, enhancedThreshold, benefit.max),
-      ),
-  ];
 }
