@@ -7,7 +7,7 @@ import '../../builds_mock/builds_mock_models.dart';
 import '../theme/new_ui_tokens.dart';
 import 'new_ui_build_card.dart';
 
-/// New-UI builds browse pane: compact Grid/List toolbar + card grid.
+/// New-UI builds browse pane: compact toolbar + full-width card grid.
 class NewUiBuildsBrowse extends StatelessWidget {
   const NewUiBuildsBrowse({
     super.key,
@@ -34,8 +34,14 @@ class NewUiBuildsBrowse extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(
+            NewUiTokens.spaceMd,
+            NewUiTokens.spaceMd,
+            NewUiTokens.spaceMd,
+            0,
+          ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Column(
@@ -45,14 +51,19 @@ class NewUiBuildsBrowse extends StatelessWidget {
                       'Builds',
                       style: TextStyle(
                         color: tokens.foreground,
-                        fontSize: 18,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
+                        height: 1.2,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Open a build to see its armor pool and run Optimize or Fill In.',
-                      style: TextStyle(color: tokens.muted, fontSize: 12),
+                      style: TextStyle(
+                        color: tokens.muted,
+                        fontSize: 11,
+                        height: 1.25,
+                      ),
                     ),
                   ],
                 ),
@@ -62,19 +73,19 @@ class NewUiBuildsBrowse extends StatelessWidget {
                 onChanged: onCardLayoutChanged,
               ),
               if (bulkFillInAction != null) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: NewUiTokens.spaceSm),
                 bulkFillInAction!,
               ],
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        Expanded(child: _body(context)),
+        const SizedBox(height: NewUiTokens.spaceSm),
+        Expanded(child: _body()),
       ],
     );
   }
 
-  Widget _body(BuildContext context) {
+  Widget _body() {
     switch (cardLayout) {
       case BuildsMockCardLayout.grid:
         return LayoutBuilder(
@@ -83,12 +94,12 @@ class NewUiBuildsBrowse extends StatelessWidget {
                 constraints.maxWidth < _kGridTwoColBreakpoint ? 2 : 3;
             return GridView.builder(
               key: Key('new_ui_builds_grid_$cols'),
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(NewUiTokens.spaceMd),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: cols,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                mainAxisExtent: 320,
+                mainAxisSpacing: NewUiTokens.spaceMd,
+                crossAxisSpacing: NewUiTokens.spaceMd,
+                mainAxisExtent: NewUiTokens.cardGridExtent,
               ),
               itemCount: builds.length,
               itemBuilder: (context, i) {
@@ -100,13 +111,13 @@ class NewUiBuildsBrowse extends StatelessWidget {
       case BuildsMockCardLayout.list:
         return ListView.builder(
           key: const Key('new_ui_builds_list'),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(NewUiTokens.spaceMd),
           itemCount: builds.length,
           itemBuilder: (context, i) {
             return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: NewUiTokens.spaceMd),
               child: SizedBox(
-                height: 220,
+                height: NewUiTokens.cardGridExtent - 28,
                 child: cardBuilder(builds[i], compact: true),
               ),
             );
@@ -147,7 +158,7 @@ class _LayoutSeg extends StatelessWidget {
             ),
             ColoredBox(
               color: tokens.hairlineStrong,
-              child: const SizedBox(width: 1, height: 30),
+              child: const SizedBox(width: 1, height: 28),
             ),
             _SegBtn(
               label: 'List',
@@ -183,22 +194,22 @@ class _SegBtn extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         child: SizedBox(
-          height: 30,
+          height: 28,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: NewUiTokens.spaceMd),
             child: Row(
               children: [
                 Icon(
                   icon,
-                  size: 16,
+                  size: 14,
                   color: selected ? tokens.foreground : tokens.muted,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: NewUiTokens.spaceXs),
                 Text(
                   label,
                   style: TextStyle(
                     color: selected ? tokens.foreground : tokens.muted,
-                    fontSize: 12,
+                    fontSize: 11.5,
                   ),
                 ),
               ],

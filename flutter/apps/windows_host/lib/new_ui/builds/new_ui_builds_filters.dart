@@ -8,7 +8,7 @@ Widget newUiFilterRow({required Widget left, required Widget right}) {
   return Row(
     children: [
       Expanded(child: left),
-      const SizedBox(width: 6),
+      const SizedBox(width: NewUiTokens.spaceXs),
       Expanded(child: right),
     ],
   );
@@ -17,9 +17,12 @@ Widget newUiFilterRow({required Widget left, required Widget right}) {
 InputDecoration newUiFilterDecoration(NewUiTokens tokens, String label) {
   return InputDecoration(
     labelText: label,
-    labelStyle: TextStyle(color: tokens.muted, fontSize: 11),
+    labelStyle: TextStyle(color: tokens.muted, fontSize: 10),
     isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    contentPadding: const EdgeInsets.symmetric(
+      horizontal: NewUiTokens.spaceSm,
+      vertical: NewUiTokens.spaceXs,
+    ),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(2),
       borderSide: BorderSide(color: tokens.hairline),
@@ -46,7 +49,7 @@ Widget newUiStringFilterDropdown({
     isExpanded: true,
     isDense: true,
     dropdownColor: tokens.panelRaised,
-    style: TextStyle(color: tokens.foreground, fontSize: 12),
+    style: TextStyle(color: tokens.foreground, fontSize: 11),
     decoration: newUiFilterDecoration(tokens, label),
     items: [
       const DropdownMenuItem(value: '', child: Text('Any')),
@@ -67,7 +70,7 @@ Widget newUiSetFilterDropdown({
     isExpanded: true,
     isDense: true,
     dropdownColor: tokens.panelRaised,
-    style: TextStyle(color: tokens.foreground, fontSize: 12),
+    style: TextStyle(color: tokens.foreground, fontSize: 11),
     decoration: newUiFilterDecoration(tokens, 'Set'),
     items: [
       const DropdownMenuItem(value: '', child: Text('Any')),
@@ -119,7 +122,7 @@ Widget newUiReadinessFilterDropdown({
     isExpanded: true,
     isDense: true,
     dropdownColor: tokens.panelRaised,
-    style: TextStyle(color: tokens.foreground, fontSize: 12),
+    style: TextStyle(color: tokens.foreground, fontSize: 11),
     decoration: newUiFilterDecoration(tokens, 'Readiness'),
     items: const [
       DropdownMenuItem(value: '', child: Text('Any')),

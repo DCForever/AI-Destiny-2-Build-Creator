@@ -37,6 +37,7 @@ import 'builds_mock_presentation.dart';
 import 'builds_mock_stats_from_armor.dart';
 import '../new_ui/builds/new_ui_builds_browse.dart';
 import '../new_ui/builds/new_ui_builds_rail.dart';
+import '../new_ui/builds/new_ui_builds_workspace.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
 part 'builds_mock_page_build_detail.dart';
@@ -625,20 +626,23 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
 
   @override
   Widget build(BuildContext context) {
+    final newUi = widget.newUiEnabled;
     return Scaffold(
       key: const Key('builds_mock_page'),
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Builds'),
+        toolbarHeight: newUi ? 40 : kToolbarHeight,
         actions: [
-          if (widget.bulkFillInEnabled) _bulkFillInAction(context),
+          // Bulk Fill In lives on the new-UI browse toolbar when gated on.
+          if (widget.bulkFillInEnabled && !newUi) _bulkFillInAction(context),
           _CapControl(controller: _controller),
         ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_controller.showMockBanner) const _MockBanner(),
+          if (_controller.showMockBanner && !newUi) const _MockBanner(),
           Expanded(child: _body(context)),
         ],
       ),
@@ -668,6 +672,12 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
     if (_controller.showingBuildDetail) {
       return _buildBuildDetail(context);
+    }
+    if (widget.newUiEnabled) {
+      return NewUiBuildsWorkspace(
+        rail: _buildRail(context),
+        detail: _buildBrowse(context),
+      );
     }
     return LibraryWorkspace(
       rail: _buildRail(context),

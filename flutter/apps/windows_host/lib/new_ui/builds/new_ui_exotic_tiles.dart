@@ -28,7 +28,7 @@ class NewUiExoticRow extends StatelessWidget {
             iconPath: armorIcon,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: NewUiTokens.spaceSm),
         Expanded(
           child: NewUiExoticTile(
             label: 'EXOTIC WEAPON',
@@ -59,12 +59,15 @@ class NewUiExoticTile extends StatelessWidget {
     final trimmed = name.trim();
     final empty = trimmed.isEmpty;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+      padding: const EdgeInsets.symmetric(
+        horizontal: NewUiTokens.spaceSm,
+        vertical: NewUiTokens.spaceXs,
+      ),
       decoration: BoxDecoration(
         color: tokens.panel,
         border: Border(
           left: BorderSide(
-            color: const Color(0xFFCEAE33).withValues(alpha: empty ? 0.3 : 0.9),
+            color: const Color(0xFFCEAE33).withValues(alpha: empty ? 0.25 : 0.85),
             width: 2,
           ),
           top: BorderSide(color: tokens.hairline),
@@ -79,20 +82,20 @@ class NewUiExoticTile extends StatelessWidget {
             label,
             style: TextStyle(
               color: tokens.muted,
-              fontSize: 9.5,
-              letterSpacing: 0.6,
+              fontSize: 9,
+              letterSpacing: 0.5,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 1),
           Row(
             children: [
               if (iconPath != null && iconPath!.isNotEmpty) ...[
                 BungieContentIcon(
                   pathOrUrl: iconPath!,
-                  size: 14,
+                  size: 12,
                   fallback: const SizedBox.shrink(),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: NewUiTokens.spaceXs),
               ],
               Expanded(
                 child: Text(
@@ -101,7 +104,7 @@ class NewUiExoticTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: empty ? tokens.muted : tokens.foreground,
-                    fontSize: 12.5,
+                    fontSize: 11.5,
                     fontWeight: empty ? FontWeight.w400 : FontWeight.w600,
                   ),
                 ),
@@ -123,7 +126,10 @@ class NewUiSetChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: NewUiTokens.spaceSm,
+        vertical: 1,
+      ),
       decoration: BoxDecoration(
         color: tokens.panel,
         border: Border.all(color: tokens.hairline),
@@ -131,7 +137,7 @@ class NewUiSetChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: tokens.muted, fontSize: 11.5),
+        style: TextStyle(color: tokens.muted, fontSize: 10.5),
       ),
     );
   }

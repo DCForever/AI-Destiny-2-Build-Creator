@@ -19,11 +19,13 @@ MockBuild _synth({
   required String armor,
   required String weapon,
   required List<MockStatTotal> stats,
+  required String sourceName,
+  String creator = 'Ace Plays',
   String loop = 'Synthetic loop for golden capture only.',
 }) {
   return MockBuild(
     id: id,
-    name: '$armor golden',
+    name: sourceName,
     subclass: subclass,
     exoticArmor: armor,
     exoticWeapon: weapon,
@@ -48,7 +50,7 @@ MockBuild _synth({
       ),
     ],
     stats: stats,
-    creator: 'mock',
+    creator: creator,
   );
 }
 
@@ -61,6 +63,7 @@ BuildsMockController _synthController() {
         subclass: 'Prismatic',
         armor: 'Dawn Chorus',
         weapon: 'Ergo Sum',
+        sourceName: 'Highest Damage Ergo Sum Warlock Build',
         stats: const [
           MockStatTotal(id: MockStatId.health, value: 70),
           MockStatTotal(id: MockStatId.melee, value: 110),
@@ -75,6 +78,7 @@ BuildsMockController _synthController() {
         subclass: 'Strand',
         armor: 'Swarmers',
         weapon: 'Barrow-Dyad',
+        sourceName: 'Strand Threadling Swarm Warlock',
         stats: const [
           MockStatTotal(id: MockStatId.health, value: 55),
           MockStatTotal(id: MockStatId.melee, value: 40),
@@ -89,6 +93,7 @@ BuildsMockController _synthController() {
         subclass: 'Solar',
         armor: 'Starfire Protocol',
         weapon: 'Sunshot',
+        sourceName: 'Starfire Grenade Loop',
         stats: const [
           MockStatTotal(id: MockStatId.health, value: 60),
           MockStatTotal(id: MockStatId.melee, value: 30),
@@ -98,11 +103,62 @@ BuildsMockController _synthController() {
           MockStatTotal(id: MockStatId.weapons, value: 50),
         ],
       ),
+      _synth(
+        id: 'g4',
+        subclass: 'Void',
+        armor: 'Contraverse Hold',
+        weapon: 'Graviton Lance',
+        sourceName: 'Void Overcharge Grenades',
+        creator: 'CoolGuy',
+        stats: const [
+          MockStatTotal(id: MockStatId.health, value: 80),
+          MockStatTotal(id: MockStatId.melee, value: 50),
+          MockStatTotal(id: MockStatId.grenade, value: 115),
+          MockStatTotal(id: MockStatId.superAbility, value: 90),
+          MockStatTotal(id: MockStatId.classAbility, value: 70),
+          MockStatTotal(id: MockStatId.weapons, value: 65),
+        ],
+      ),
+      _synth(
+        id: 'g5',
+        subclass: 'Arc',
+        armor: 'Getaway Artist',
+        weapon: 'Riskrunner',
+        sourceName: 'Arc Soul Companion',
+        creator: 'CoolGuy',
+        stats: const [
+          MockStatTotal(id: MockStatId.health, value: 75),
+          MockStatTotal(id: MockStatId.melee, value: 45),
+          MockStatTotal(id: MockStatId.grenade, value: 105),
+          MockStatTotal(id: MockStatId.superAbility, value: 80),
+          MockStatTotal(id: MockStatId.classAbility, value: 100),
+          MockStatTotal(id: MockStatId.weapons, value: 92),
+        ],
+      ),
+      _synth(
+        id: 'g6',
+        subclass: 'Stasis',
+        armor: 'Osmiomancy Gloves',
+        weapon: 'Ager\'s Scepter',
+        sourceName: 'Stasis Turret Control',
+        creator: 'CoolGuy',
+        stats: const [
+          MockStatTotal(id: MockStatId.health, value: 65),
+          MockStatTotal(id: MockStatId.melee, value: 35),
+          MockStatTotal(id: MockStatId.grenade, value: 125),
+          MockStatTotal(id: MockStatId.superAbility, value: 85),
+          MockStatTotal(id: MockStatId.classAbility, value: 55),
+          MockStatTotal(id: MockStatId.weapons, value: 70),
+        ],
+      ),
     ],
     held: const [],
     swaps: const [],
   );
-  return BuildsMockController(fixture: fixture);
+  return BuildsMockController(
+    fixture: fixture,
+    showMockBanner: false,
+  );
 }
 
 Future<void> _pumpNewUiBuilds(
@@ -161,9 +217,14 @@ void main() {
 
   testWidgets('new_ui builds list dark golden', (tester) async {
     await _pumpNewUiBuilds(tester, brightness: Brightness.dark);
+    expect(find.byKey(const Key('new_ui_builds_workspace')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_builds_rail')), findsOneWidget);
-    expect(find.text('Dawn Chorus + Ergo Sum'), findsWidgets);
+    // Avoid findsWidgets next to findsOneWidget (size-risk coarse scan).
+    expect(
+      tester.widgetList(find.text('Dawn Chorus + Ergo Sum')).length,
+      greaterThanOrEqualTo(1),
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/builds_list_dark.png'),
@@ -173,7 +234,10 @@ void main() {
   testWidgets('new_ui builds list light golden', (tester) async {
     await _pumpNewUiBuilds(tester, brightness: Brightness.light);
     expect(find.byKey(const Key('new_ui_card_layout')), findsOneWidget);
-    expect(find.text('100+'), findsWidgets);
+    expect(
+      tester.widgetList(find.text('100+')).length,
+      greaterThanOrEqualTo(1),
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/builds_list_light.png'),

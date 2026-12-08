@@ -22,7 +22,10 @@ class NewUiFocusStatChip extends StatelessWidget {
       label: showPlus ? '$label 100+' : label,
       child: Container(
         key: Key('new_ui_focus_stat_${label.toLowerCase()}'),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(
+          horizontal: NewUiTokens.spaceSm,
+          vertical: 2,
+        ),
         decoration: BoxDecoration(
           border: Border.all(color: tokens.hairlineStrong),
           borderRadius: BorderRadius.circular(2),
@@ -34,16 +37,16 @@ class NewUiFocusStatChip extends StatelessWidget {
               label,
               style: TextStyle(
                 color: tokens.foreground,
-                fontSize: 11,
+                fontSize: 10.5,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 0.4,
+                letterSpacing: 0.3,
               ),
             ),
             if (showPlus) ...[
-              const SizedBox(width: 6),
+              const SizedBox(width: NewUiTokens.spaceXs),
               Container(
                 key: Key('new_ui_focus_stat_100plus_${label.toLowerCase()}'),
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+                padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0),
                 decoration: BoxDecoration(
                   border: Border.all(
                     color: tokens.tier100Plus.withValues(alpha: 0.6),
@@ -53,7 +56,7 @@ class NewUiFocusStatChip extends StatelessWidget {
                   '100+',
                   style: TextStyle(
                     color: tokens.tier100Plus,
-                    fontSize: 10,
+                    fontSize: 9.5,
                     fontFamily: 'monospace',
                     fontWeight: FontWeight.w600,
                   ),

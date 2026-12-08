@@ -46,6 +46,28 @@ class NewUiTokens extends ThemeExtension<NewUiTokens> {
   /// Strong hairline — white @ ~22%.
   static const int kHairlineStrongDark = 0x38FFFFFF;
 
+  // --- Spacing scale (mockup density: 4 / 6 / 8 / 12) ---
+  /// Tiny gap between stacked text / chip rows.
+  static const double spaceXs = 4;
+
+  /// Compact row gap (card sections, filter rows).
+  static const double spaceSm = 6;
+
+  /// Default padding / gutters (card pad, grid gutter, rail inset).
+  static const double spaceMd = 8;
+
+  /// Section / toolbar spacing.
+  static const double spaceLg = 12;
+
+  /// Builds library filter rail width (mockup ~25% on desktop).
+  static const double buildsRailWidth = 280;
+
+  /// Sidebar build row target height.
+  static const double sidebarRowHeight = 28;
+
+  /// Browse card grid fixed extent (dense mockup pack, no mid-card Spacer).
+  static const double cardGridExtent = 204;
+
   final Color signal;
   final Color signalStrong;
   final Color signalDim;

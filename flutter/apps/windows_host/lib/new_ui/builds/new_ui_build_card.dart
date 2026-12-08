@@ -13,8 +13,10 @@ import 'new_ui_focus_stats.dart';
 import 'new_ui_status_badge.dart';
 import 'new_ui_subclass_chip.dart';
 
-/// New-UI browse card: exotic tiles + loop + set chips + focus-stat chips.
-/// Replaces ARMOR / WEAPONS / STATS tables on the legacy loadout card.
+/// New-UI browse card: dense mockup pack (pad 8, row gaps 4–6).
+///
+/// Content order: title+status → source line → exotic tiles → loop → set chips
+/// → focus chips → footer (creator · subclass). No date field on [MockBuild].
 class NewUiBuildCard extends StatelessWidget {
   const NewUiBuildCard({
     super.key,
@@ -79,8 +81,9 @@ class NewUiBuildCard extends StatelessWidget {
               border: Border.all(color: border),
               borderRadius: BorderRadius.circular(2),
             ),
-            padding: EdgeInsets.all(compact ? 10 : 14),
+            padding: const EdgeInsets.all(NewUiTokens.spaceMd),
             child: Column(
+              mainAxisSize: MainAxisSize.max,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Header(
@@ -90,7 +93,7 @@ class NewUiBuildCard extends StatelessWidget {
                   status: status,
                   compact: compact,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: NewUiTokens.spaceXs),
                 NewUiExoticRow(
                   armor: loadout.exoticArmor,
                   weapon: loadout.exoticWeapon,
@@ -98,7 +101,7 @@ class NewUiBuildCard extends StatelessWidget {
                   weaponIcon: exoticWeaponIconPath,
                 ),
                 if (loop.isNotEmpty) ...[
-                  const SizedBox(height: 10),
+                  const SizedBox(height: NewUiTokens.spaceXs),
                   Text(
                     loop,
                     key: Key('new_ui_loop_${loadout.id}'),
@@ -106,16 +109,16 @@ class NewUiBuildCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: tokens.muted,
-                      fontSize: 12,
-                      height: 1.35,
+                      fontSize: 11,
+                      height: 1.25,
                     ),
                   ),
                 ],
                 if (bonuses.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: NewUiTokens.spaceXs),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: NewUiTokens.spaceXs,
+                    runSpacing: NewUiTokens.spaceXs,
                     children: [
                       for (final b in bonuses)
                         NewUiSetChip(label: '${b.pieces}pc ${b.setName}'),
@@ -123,11 +126,11 @@ class NewUiBuildCard extends StatelessWidget {
                   ),
                 ],
                 if (focus.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: NewUiTokens.spaceXs),
                   Wrap(
                     key: Key('new_ui_focus_row_${loadout.id}'),
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: NewUiTokens.spaceXs,
+                    runSpacing: NewUiTokens.spaceXs,
                     children: [
                       for (final s in focus)
                         NewUiFocusStatChip(
@@ -137,18 +140,18 @@ class NewUiBuildCard extends StatelessWidget {
                     ],
                   ),
                 ],
-                const Spacer(),
-                const SizedBox(height: 8),
+                const SizedBox(height: NewUiTokens.spaceXs),
                 Row(
                   children: [
                     Expanded(
                       child: Text(
+                        // MockBuild has creator but no date field — omit date.
                         creator.isEmpty ? derivedName.sourceName : creator,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: tokens.muted,
-                          fontSize: 11,
+                          fontSize: 10.5,
                           fontFamily: 'monospace',
                         ),
                       ),
@@ -158,6 +161,7 @@ class NewUiBuildCard extends StatelessWidget {
                 ),
               ],
             ),
+
           ),
         ),
       ),
@@ -196,38 +200,31 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     final visual = officialElementVisual(loadout.subclass);
+    final iconSize = compact ? 14.0 : 16.0;
+    // Mockup uses a solid element square (not the official SVG glyph).
+    final swatch = visual?.color ?? tokens.hairlineStrong;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (visual != null)
-          Padding(
-            padding: const EdgeInsets.only(right: 8, top: 2),
-            child: DestinyOfficialIcon(
-              visual: visual,
-              size: compact ? 16 : 18,
-              semanticLabel: loadout.subclass,
-            ),
-          )
-        else
-          Container(
-            width: compact ? 16 : 18,
-            height: compact ? 16 : 18,
-            margin: const EdgeInsets.only(right: 8, top: 2),
-            color: tokens.hairlineStrong,
-          ),
+        Container(
+          width: iconSize,
+          height: iconSize,
+          margin: const EdgeInsets.only(right: NewUiTokens.spaceSm, top: 1),
+          color: swatch,
+        ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 title,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: tokens.foreground,
-                  fontSize: compact ? 13 : 14,
+                  fontSize: compact ? 12.5 : 13.5,
                   fontWeight: FontWeight.w600,
-                  height: 1.25,
+                  height: 1.2,
                 ),
               ),
               const SizedBox(height: 2),
@@ -237,14 +234,14 @@ class _Header extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: tokens.muted,
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontFamily: 'monospace',
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: NewUiTokens.spaceSm),
         NewUiStatusBadge(status: status),
       ],
     );

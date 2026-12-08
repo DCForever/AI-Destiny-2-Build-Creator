@@ -79,7 +79,7 @@ class NewUiStatusBadge extends StatelessWidget {
     };
     return Container(
       key: Key('new_ui_status_${status.label.toLowerCase().replaceAll(' ', '_')}'),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
       decoration: BoxDecoration(
         border: Border.all(color: line.withValues(alpha: 0.55)),
         borderRadius: BorderRadius.circular(2),
@@ -88,7 +88,7 @@ class NewUiStatusBadge extends StatelessWidget {
         '${status.leading} ${status.label}',
         style: TextStyle(
           color: fg,
-          fontSize: 10.5,
+          fontSize: 10,
           fontWeight: FontWeight.w600,
         ),
       ),

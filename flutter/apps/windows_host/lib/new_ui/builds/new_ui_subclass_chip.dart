@@ -19,7 +19,10 @@ class NewUiSubclassChip extends StatelessWidget {
     final ink = visual?.color ?? tokens.muted;
     return Container(
       key: Key('new_ui_subclass_chip_${subclass.toLowerCase()}'),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: NewUiTokens.spaceSm,
+        vertical: 1,
+      ),
       decoration: BoxDecoration(
         border: Border.all(color: ink.withValues(alpha: 0.7)),
         borderRadius: BorderRadius.circular(2),
@@ -28,7 +31,7 @@ class NewUiSubclassChip extends StatelessWidget {
         subclass,
         style: TextStyle(
           color: ink,
-          fontSize: 11,
+          fontSize: 10.5,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -36,7 +39,7 @@ class NewUiSubclassChip extends StatelessWidget {
   }
 }
 
-/// One-tap subclass filter chip with element ink (rail).
+/// Compact labeled subclass filter chip (mockup: icon square + label).
 class NewUiSubclassFilterChip extends StatelessWidget {
   const NewUiSubclassFilterChip({
     super.key,
@@ -59,31 +62,48 @@ class NewUiSubclassFilterChip extends StatelessWidget {
       selected: selected,
       label: '$label subclass filter',
       child: Material(
-        color: selected ? ink.withValues(alpha: 0.18) : Colors.transparent,
+        type: MaterialType.transparency,
         child: InkWell(
           key: Key('new_ui_subclass_filter_${label.toLowerCase()}'),
           onTap: onPressed,
-          child: Container(
-            width: 28,
-            height: 28,
-            alignment: Alignment.center,
+          child: Ink(
             decoration: BoxDecoration(
+              color: selected ? ink.withValues(alpha: 0.18) : Colors.transparent,
               border: Border.all(
                 color: selected ? ink : tokens.hairlineStrong,
                 width: selected ? 1.5 : 1,
               ),
               borderRadius: BorderRadius.circular(2),
             ),
-            child: visual == null
-                ? Text(
-                    label[0],
-                    style: TextStyle(color: ink, fontSize: 11),
-                  )
-                : DestinyOfficialIcon(
-                    visual: visual,
-                    size: 14,
-                    semanticLabel: label,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                children: [
+                  if (visual != null)
+                    DestinyOfficialIcon(
+                      visual: visual,
+                      size: 10,
+                      semanticLabel: label,
+                    )
+                  else
+                    Container(width: 8, height: 8, color: ink),
+                  const SizedBox(width: 3),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: selected ? tokens.foreground : tokens.muted,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        height: 1,
+                      ),
+                    ),
                   ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
