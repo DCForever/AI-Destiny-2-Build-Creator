@@ -35,6 +35,8 @@ import 'builds_mock_matrix_loader.dart';
 import 'builds_mock_models.dart';
 import 'builds_mock_presentation.dart';
 import 'builds_mock_stats_from_armor.dart';
+import '../new_ui/builds/new_ui_builds_browse.dart';
+import '../new_ui/builds/new_ui_builds_rail.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
 part 'builds_mock_page_build_detail.dart';
@@ -60,6 +62,7 @@ class BuildsMockPage extends StatefulWidget {
     this.bulkFillInEnabled = false,
     this.bulkFillInEnabledRecheck,
     this.gapReportsByBuildId,
+    this.newUiEnabled = false,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -105,6 +108,10 @@ class BuildsMockPage extends StatefulWidget {
 
   /// Test inject: overrides [services] for Apply to character ports.
   final BuildsMockApplyPorts? applyPorts;
+
+  /// Settings New UI (preview) gate — default OFF. When true, browse/rail use
+  /// widgets under `lib/new_ui/builds/` (presentation only).
+  final bool newUiEnabled;
 
   @override
   State<BuildsMockPage> createState() => _BuildsMockPageState();

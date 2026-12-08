@@ -4181,6 +4181,43 @@
       ]
     },
     {
+      "id": "flow-builds-new-ui-list",
+      "title": "Builds list New UI preview",
+      "priority": "P2",
+      "type": "path",
+      "description": "",
+      "steps": [
+        {
+          "screenId": "settings-new-ui-preview",
+          "label": "New UI preview gate",
+          "kind": "step"
+        },
+        {
+          "screenId": "shell-nav-builds-new-ui-list",
+          "label": "Builds list (New UI)",
+          "kind": "step"
+        }
+      ],
+      "phases": [
+        {
+          "id": "gate",
+          "title": "New UI preview gate",
+          "kind": "step",
+          "surfaceId": "settings.new-ui-preview",
+          "screenId": "settings-new-ui-preview"
+        },
+        {
+          "id": "browse",
+          "title": "Builds list (New UI)",
+          "kind": "step",
+          "surfaceId": "shell.nav.builds.new-ui-list",
+          "screenId": "shell-nav-builds-new-ui-list"
+        }
+      ],
+      "surfaceFlowId": "flow.builds.new-ui-list",
+      "rules": []
+    },
+    {
       "id": "flow-builds-bulk-fill-in",
       "title": "Bulk Fill In",
       "priority": "P2",

@@ -701,6 +701,21 @@ flows:
         title: Manifest card
         surface: settings.manifest
 
+  - id: flow.builds.new-ui-list
+    title: Builds list New UI preview
+    type: path
+    priority: P2
+    notes: >
+      Settings New UI ON → Builds browse uses new_ui cards (focus-stat chips).
+      Toggle OFF keeps legacy loadout cards byte-identical.
+    phases:
+      - id: gate
+        title: New UI preview gate
+        surface: settings.new-ui-preview
+      - id: browse
+        title: Builds list (New UI)
+        surface: shell.nav.builds.new-ui-list
+
   - id: flow.builds.bulk-fill-in
     title: Bulk Fill In
     type: path
