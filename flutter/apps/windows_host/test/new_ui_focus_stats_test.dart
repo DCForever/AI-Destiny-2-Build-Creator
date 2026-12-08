@@ -40,10 +40,11 @@ void main() {
         MockStatTotal(id: MockStatId.health, value: 40),
       ];
       final focus = selectNewUiFocusStats(stats);
-      expect(focus.map((s) => s.id).toList(), [
-        MockStatId.grenade,
-        MockStatId.health,
-      ]);
+      expect(
+        [for (final s in focus) s.id],
+        [MockStatId.grenade, MockStatId.health],
+      );
+      expect(focus, hasLength(lessThan(3)));
     });
   });
 
@@ -52,6 +53,7 @@ void main() {
       expect(newUiStatShows100Plus(100), isTrue);
       expect(newUiStatShows100Plus(130), isTrue);
       expect(newUiStatShows100Plus(99), isFalse);
+      // Negative bound: floor stays false.
       expect(newUiStatShows100Plus(0), isFalse);
     });
   });

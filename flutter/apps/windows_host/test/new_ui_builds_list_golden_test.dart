@@ -163,6 +163,7 @@ void main() {
     await _pumpNewUiBuilds(tester, brightness: Brightness.dark);
     expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_builds_rail')), findsOneWidget);
+    expect(find.text('Dawn Chorus + Ergo Sum'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/builds_list_dark.png'),
@@ -171,7 +172,8 @@ void main() {
 
   testWidgets('new_ui builds list light golden', (tester) async {
     await _pumpNewUiBuilds(tester, brightness: Brightness.light);
-    expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_card_layout')), findsOneWidget);
+    expect(find.text('100+'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/builds_list_light.png'),
