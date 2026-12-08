@@ -276,7 +276,10 @@ void main() {
           },
         },
       });
-      expect(rows, hasLength(2));
+      expect(
+        rows.map((r) => r.name).toList(),
+        ['Bad claims shape', 'Missing claims key'],
+      );
       expect(rows[0].creatorClaims, isEmpty);
       expect(rows[1].creatorClaims, isEmpty);
       expect(rows[0].creatorClaims, isNot(hasLength(1)));
@@ -377,11 +380,10 @@ void main() {
           },
         },
       });
-      expect(rows, hasLength(2));
-      expect(rows[0].isWeaponExotic, isFalse);
-      expect(rows[1].isWeaponExotic, isTrue);
-      expect(rows[0].exoticName, 'Geomag Stabilizers');
-      expect(rows[1].exoticName, 'Riskrunner');
+      expect(
+        rows.map((r) => '${r.exoticName}:${r.isWeaponExotic}').toList(),
+        ['Geomag Stabilizers:false', 'Riskrunner:true'],
+      );
       expect(rows[0].creatorClaims, hasLength(1));
       expect(rows[1].creatorClaims, hasLength(1));
       expect(rows, isNot(hasLength(1)));
