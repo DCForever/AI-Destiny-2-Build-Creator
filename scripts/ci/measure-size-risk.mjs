@@ -2,6 +2,8 @@
 /** CI entry: size/risk labels. */
 import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   isExcludedFromProduction,
   isMarkdownProsePath,
@@ -13,6 +15,7 @@ import {
   SMALL,
 } from "./measure-size-risk-lib.mjs";
 import { main as checkBenchmarkOutWriters } from "./check-benchmark-out-writers.mjs";
+import { main as checkNewUiGuards } from "./check-new-ui-guards.mjs";
 
 const preferred = process.argv[2] || process.env.BASE_REF || "origin/main";
 const preferredResolved = resolveBase(preferred);
@@ -98,3 +101,12 @@ if (reviewRequired) {
 // Piggyback (no .github edit): fail closed when bin/scripts writers skip the
 // shared out-path guard.
 checkBenchmarkOutWriters();
+
+// Piggyback (no .github edit): new-UI boundary / golden lock / credential ban.
+// Self-tests run here so required CI stays green without a .github edit.
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+execSync("node test/ci/check-new-ui-guards.self-test.mjs", {
+  cwd: repoRoot,
+  stdio: "inherit",
+});
+checkNewUiGuards();

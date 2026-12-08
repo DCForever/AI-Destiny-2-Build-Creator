@@ -694,6 +694,9 @@ flows:
       - id: bulk-fill-in-gate
         title: Bulk Fill In gate
         surface: settings.bulk-fill-in
+      - id: new-ui-preview-gate
+        title: New UI (preview) gate
+        surface: settings.new-ui-preview
       - id: manifest
         title: Manifest card
         surface: settings.manifest
