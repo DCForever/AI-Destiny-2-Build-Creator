@@ -242,10 +242,13 @@ void main() {
       findsOneWidget,
     );
     expect(
+      find.byKey(const Key('builds_mock_apply_character_detail-g1')),
+      findsOneWidget,
+    );
+    expect(
       find.byKey(const Key('new_ui_creator_claim_video_0')),
       findsOneWidget,
     );
-    expect(find.text('Apply to character'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/build_detail_light.png'),
