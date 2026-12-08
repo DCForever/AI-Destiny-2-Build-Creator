@@ -151,6 +151,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   final BuildsMockEnrichmentCache _enrichmentCache = BuildsMockEnrichmentCache();
   Map<String, FillInSavedBuildPlan> _savedFillInPlans =
       const <String, FillInSavedBuildPlan>{};
+  /// Pre-Apply build snapshots for drawer Undo (dialog-style exact restore).
+  final Map<String, MockBuild> _fillInUndoBaselines = <String, MockBuild>{};
   final Map<String, ApplyToCharacterProgress> _applyProgressByBuild =
       <String, ApplyToCharacterProgress>{};
   final Map<String, String> _applyErrorByBuild = <String, String>{};

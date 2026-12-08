@@ -78,6 +78,9 @@ class _CatalogPageState extends State<CatalogPage> {
 
   bool _loading = true;
   String? _error;
+
+  /// Last Gap-seeded query applied to the field (for selective clear).
+  String? _lastAppliedSeed;
   CatalogEmptyReason _emptyReason = CatalogEmptyReason.none;
   String? _version;
   List<CatalogItem> _results = const [];
@@ -232,6 +235,7 @@ class _CatalogPageState extends State<CatalogPage> {
     final seed = (widget.seedQuery ?? '').trim();
     if (seed.isNotEmpty) {
       _queryController.text = seed;
+      _lastAppliedSeed = seed;
     }
     _load();
   }
@@ -256,14 +260,28 @@ class _CatalogPageState extends State<CatalogPage> {
     }
   }
 
-  /// Apply or clear free-text from Gap "Find in Catalog" / shell nav.
+  /// Apply Gap seed, or clear only a prior Gap seed.
+  ///
+  /// A null/blank seed (normal Catalog nav) clears the field only when it still
+  /// equals the last Gap seed — user-typed Catalog searches are kept.
   void _applySeedQuery(String? seed) {
     final q = (seed ?? '').trim();
+    if (q.isEmpty) {
+      final last = (_lastAppliedSeed ?? '').trim();
+      if (last.isNotEmpty && _queryController.text.trim() == last) {
+        _queryController.clear();
+        _lastAppliedSeed = null;
+        _refilter();
+      }
+      return;
+    }
     if (_queryController.text == q) {
       // Still refilter so a re-seed of the same string refreshes results.
+      _lastAppliedSeed = q;
       _refilter();
       return;
     }
+    _lastAppliedSeed = q;
     _queryController.value = TextEditingValue(
       text: q,
       selection: TextSelection.collapsed(offset: q.length),

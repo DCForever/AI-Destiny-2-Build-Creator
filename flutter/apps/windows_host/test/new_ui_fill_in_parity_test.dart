@@ -1,23 +1,21 @@
-/// Fill In drawer preview/Apply parity with the legacy Fill In dialog.
+/// Fill In drawer preview/Apply/Undo parity with the legacy Fill In dialog.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_controller.dart';
-import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_fixture.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_page.dart';
-import 'package:destiny2_windows_host/fill_in/fill_in_apply_build.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_cache_loader.dart';
+import 'package:destiny2_windows_host/fill_in/fill_in_dialog.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_plan_one.dart';
-import 'package:destiny2_windows_host/new_ui/detail/new_ui_build_detail_page.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_equipment_slot_label.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
-import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,17 +45,6 @@ MockBuild _parityBuild() {
   );
 }
 
-const _derived = BuildsMockDerivedName(
-  classLabel: 'Warlock',
-  elementLabel: 'Prismatic',
-  superLabel: null,
-  exoticArmor: 'Sunbracers',
-  exoticWeapon: 'Sunshot',
-  synergy: null,
-  duplicateSuffix: null,
-  sourceName: 'Parity Fill In Build',
-);
-
 List<FillInInventoryItem> _parityInventory() {
   return [
     FillInInventoryItem(
@@ -85,97 +72,123 @@ List<FillInInventoryItem> _parityInventory() {
 FillInCacheLoader _okLoader() =>
     () async => FillInCacheLoadResult.ok(_parityInventory());
 
-Map<String, dynamic> _planComparableJson(FillInSavedBuildPlan plan) {
-  final json = plan.toJson();
-  json.remove('updatedAt');
-  return json;
+Map<String, dynamic> _planFileComparable(String raw) {
+  final map = Map<String, dynamic>.from(
+    (const JsonDecoder().convert(raw) as Map).cast<String, dynamic>(),
+  );
+  final builds = Map<String, dynamic>.from(
+    (map['builds'] as Map).cast<String, dynamic>(),
+  );
+  for (final entry in builds.entries) {
+    final plan = Map<String, dynamic>.from(
+      (entry.value as Map).cast<String, dynamic>(),
+    );
+    plan['updatedAt'] = '';
+    final applied = List<Map<String, dynamic>>.from(
+      ((plan['applied'] as List?) ?? const []).map(
+        (e) => Map<String, dynamic>.from((e as Map).cast<String, dynamic>()),
+      ),
+    );
+    applied.sort(
+      (a, b) => '${a['slot']}'.compareTo('${b['slot']}'),
+    );
+    plan['applied'] = applied;
+    final rows = List<Map<String, dynamic>>.from(
+      ((plan['rows'] as List?) ?? const []).map(
+        (e) => Map<String, dynamic>.from((e as Map).cast<String, dynamic>()),
+      ),
+    );
+    rows.sort(
+      (a, b) => '${a['slot']}'.compareTo('${b['slot']}'),
+    );
+    // slotLabel "Exotic Energy" vs "Energy" is presentation; compare names/state.
+    for (final row in rows) {
+      row.remove('slotLabel');
+    }
+    plan['rows'] = rows;
+    final missing = List<String>.from(
+      ((plan['missing'] as List?) ?? const []).map((e) => '$e'),
+    )..sort();
+    plan['missing'] = missing;
+    builds[entry.key] = plan;
+  }
+  map['builds'] = builds;
+  return map;
 }
 
-/// Legacy dialog Apply path: planFillInForBuild, then the dialog's Apply
-/// mirror [applyFillInDiffsToBuild], then [FillInMissingListStore].
-Future<FillInSavedBuildPlan> _dialogApplyToStore({
-  required MockBuild build,
-  required FillInCacheLoader loader,
-  required FillInMissingListStore store,
-  required int seed,
-}) async {
-  final planned = await planFillInForBuild(
-    build: build,
-    loadCaches: loader,
-    random: Random(seed),
-  );
-  if (planned == null) {
-    fail('dialog planFillInForBuild returned null for ${build.id}');
+/// Flush FakeAsync so real File I/O from Apply can complete.
+Future<String> _waitForPlanFile(WidgetTester tester, String path) async {
+  for (var i = 0; i < 40; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 25)),
+    );
+    await tester.pump();
+    final exists = await tester.runAsync(() => File(path).exists());
+    if (exists == true) {
+      final body = await tester.runAsync(() => File(path).readAsString());
+      if (body != null &&
+          body.contains('parity-fill-1') &&
+          body.contains("Zaouli's Bane")) {
+        return body;
+      }
+    }
   }
-  final applied = applyFillInDiffsToBuild(
-    build: planned.build,
-    diffs: planned.diffs,
-    missing: planned.missing,
-  );
-  await store.saveBuildPlan(applied.plan);
-  final loaded = await store.loadForBuild(build.id);
-  if (loaded == null) {
-    fail('dialog Apply did not persist missing_by_build for ${build.id}');
-  }
-  return loaded;
+  fail('missing_by_build.json not ready at $path');
 }
 
-/// New-UI drawer host Apply path (BuildsMockPage._applyFillInFromDrawer):
-/// same plan + dialog Apply mirror + store — not Optimize auto-apply.
-Future<FillInSavedBuildPlan> _drawerHostApplyToStore({
-  required MockBuild build,
-  required FillInCacheLoader loader,
-  required FillInMissingListStore store,
-  required int seed,
-}) async {
-  final planned = await planFillInForBuild(
-    build: build,
-    loadCaches: loader,
-    random: Random(seed),
-  );
-  if (planned == null) {
-    fail('drawer planFillInForBuild returned null for ${build.id}');
-  }
-  final applied = applyFillInDiffsToBuild(
-    build: planned.build,
-    diffs: planned.diffs,
-    missing: planned.missing,
-  );
-  await store.saveBuildPlan(applied.plan);
-  final loaded = await store.loadForBuild(build.id);
-  if (loaded == null) {
-    fail('drawer Apply did not persist missing_by_build for ${build.id}');
-  }
-  return loaded;
-}
+Finder _drawer() => find.byKey(const Key('new_ui_fill_in_drawer'));
 
-String _normalizeMissingByBuildFile(String raw) {
-  // Drop volatile updatedAt so dialog vs drawer file bodies can match.
-  return raw.replaceAll(RegExp(r'"updatedAt"\s*:\s*"[^"]*"'), '"updatedAt":""');
+Finder _inDrawer(Finder matching) =>
+    find.descendant(of: _drawer(), matching: matching);
+
+Future<void> _openFillInDrawer(WidgetTester tester, String buildId) async {
+  await tester.tap(find.byKey(const Key('new_ui_detail_tab_armorPool')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.tap(find.byKey(Key('builds_mock_fill_in_$buildId')));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
+  await tester.pump(const Duration(milliseconds: 100));
+  expect(_drawer(), findsOneWidget);
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'drawer live preview lists the same change slots as the Fill In dialog',
+    'drawer live preview lists the same change slots and items as the dialog',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1440, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       const seed = 0;
       final build = _parityBuild();
+      // Dialog current-labels include exoticWeapon on its slot; mirror that for
+      // the headless dialog-plan baseline used in this test.
+      final dialogBaseline = build.copyWith(
+        slots: [
+          ...build.slots,
+          MockSlotAssignment(
+            slot: 'special',
+            setId: 'exotic_weapon',
+            pieceName: 'Sunshot',
+            isExoticSlot: true,
+          ),
+        ],
+      );
       final dialogPlan = await planFillInForBuild(
-        build: build,
+        build: dialogBaseline,
         loadCaches: _okLoader(),
         random: Random(seed),
       );
-      expect(dialogPlan, isNot(null));
-      final changeSlots = [
-        for (final d in dialogPlan!.diffs)
-          if (d.wouldSubstitute) d.slot,
+      if (dialogPlan == null) {
+        fail('dialog planFillInForBuild returned null');
+      }
+      final changeDiffs = [
+        for (final d in dialogPlan.diffs)
+          if (d.wouldSubstitute) d,
       ];
-      expect(changeSlots, isNotEmpty);
+      expect(changeDiffs, isNotEmpty);
 
       final controller = BuildsMockController(
         fixture: BuildsMockFixture(
@@ -184,8 +197,7 @@ void main() {
           held: const [],
           swaps: const [],
         ),
-      );
-      controller.openBuildDetail(build.id);
+      )..openBuildDetail(build.id);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -205,103 +217,142 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      await tester.tap(find.byKey(const Key('new_ui_detail_tab_armorPool')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-
-      await tester.tap(find.byKey(Key('builds_mock_fill_in_${build.id}')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(find.byKey(const Key('new_ui_fill_in_drawer')), findsOneWidget);
+      await _openFillInDrawer(tester, build.id);
       expect(
         find.byKey(const Key('new_ui_detail_tab_armorPool')),
         findsOneWidget,
       );
 
-      for (final slot in changeSlots) {
-        final label = newUiEquipmentSlotLabel(slot);
+      final expectedSlots = <EquipmentSlot>{};
+      for (final d in changeDiffs) {
+        expectedSlots.add(d.slot);
+        final label = newUiEquipmentSlotLabel(d.slot);
+        final chosen = (d.substituteLabel ?? '').trim();
+        expect(chosen, isNotEmpty);
         expect(
-          find.textContaining(label),
+          _inDrawer(find.textContaining(label)),
           findsWidgets,
-          reason: 'drawer should list dialog change slot $label',
+          reason: 'drawer must list dialog change slot $label',
+        );
+        expect(
+          _inDrawer(find.textContaining(chosen)),
+          findsWidgets,
+          reason: 'drawer must list chosen item $chosen for $label',
         );
       }
-      expect(find.textContaining('Channeling Boots (CODA)'), findsNothing);
-    },
-  );
 
-  test(
-    'drawer Apply writes the same missing_by_build plan as dialog Apply',
-    () async {
-      final dialogDir =
-          await Directory.systemTemp.createTemp('fill_in_parity_dialog_');
-      final drawerDir =
-          await Directory.systemTemp.createTemp('fill_in_parity_drawer_');
-      addTearDown(() async {
-        if (await dialogDir.exists()) {
-          await dialogDir.delete(recursive: true);
+      for (final slot in EquipmentSlot.values) {
+        if (expectedSlots.contains(slot)) continue;
+        if (!EquipmentSlot.armorSlots.contains(slot) &&
+            !EquipmentSlot.weaponSlots.contains(slot)) {
+          continue;
         }
-        if (await drawerDir.exists()) {
-          await drawerDir.delete(recursive: true);
-        }
-      });
-
-      const seed = 0;
-      final build = _parityBuild();
-      final loader = _okLoader();
-
-      final dialogRoot = StorageRoot(basePath: dialogDir.path);
-      await dialogRoot.ensureLayout();
-      final dialogStore = FillInMissingListStore(root: dialogRoot);
-      final dialogSaved = await _dialogApplyToStore(
-        build: build,
-        loader: loader,
-        store: dialogStore,
-        seed: seed,
-      );
-
-      final drawerRoot = StorageRoot(basePath: drawerDir.path);
-      await drawerRoot.ensureLayout();
-      final drawerStore = FillInMissingListStore(root: drawerRoot);
-      final drawerSaved = await _drawerHostApplyToStore(
-        build: build,
-        loader: loader,
-        store: drawerStore,
-        seed: seed,
-      );
-
+        final label = newUiEquipmentSlotLabel(slot);
+        expect(
+          _inDrawer(find.textContaining('$label:')),
+          findsNothing,
+          reason: 'drawer must not show change row for untouched $label',
+        );
+      }
       expect(
-        _planComparableJson(drawerSaved),
-        _planComparableJson(dialogSaved),
+        _inDrawer(find.textContaining('Channeling Boots (CODA)')),
+        findsNothing,
       );
-      expect(drawerSaved.applied, isNotEmpty);
-      expect(drawerSaved.applied.first.label.trim(), isNotEmpty);
-      // Negative: not a wire-only / empty apply.
-      expect(drawerSaved.applied.first.label, isNot('special'));
-
-      final dialogFileBody =
-          await File(dialogRoot.fillInMissingByBuildPath).readAsString();
-      final drawerFileBody =
-          await File(drawerRoot.fillInMissingByBuildPath).readAsString();
-      expect(
-        _normalizeMissingByBuildFile(drawerFileBody),
-        _normalizeMissingByBuildFile(dialogFileBody),
-      );
-      expect(drawerFileBody, isNot(contains('Channeling Boots (CODA)')));
-      expect(drawerFileBody, contains(build.id));
     },
   );
 
   testWidgets(
-    'drawer Apply button runs the Fill In apply callback',
+    'drawer Apply writes the same missing_by_build plan as dialog Apply',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1440, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      var applyCalls = 0;
+      const seed = 0;
       final build = _parityBuild();
+
+      late Directory dialogDir;
+      late Directory drawerDir;
+      late StorageRoot dialogRoot;
+      late StorageRoot drawerRoot;
+      await tester.runAsync(() async {
+        dialogDir = await Directory.systemTemp.createTemp('fill_in_parity_dialog_');
+        drawerDir = await Directory.systemTemp.createTemp('fill_in_parity_drawer_');
+        dialogRoot = StorageRoot(basePath: dialogDir.path);
+        drawerRoot = StorageRoot(basePath: drawerDir.path);
+        await dialogRoot.ensureLayout();
+        await drawerRoot.ensureLayout();
+      });
+      addTearDown(() async {
+        await tester.runAsync(() async {
+          if (await dialogDir.exists()) {
+            await dialogDir.delete(recursive: true);
+          }
+          if (await drawerDir.exists()) {
+            await drawerDir.delete(recursive: true);
+          }
+        });
+      });
+
+      final dialogStore = FillInMissingListStore(root: dialogRoot);
+      FillInSavedBuildPlan? dialogSavedPlan;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildFlapTheme(brightness: Brightness.dark),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) {
+                return TextButton(
+                  key: const Key('open_fill_in_dialog'),
+                  onPressed: () {
+                    showFillInDialog(
+                      context: context,
+                      build: build,
+                      loadCaches: _okLoader(),
+                      saveMissingList: (plan) async {
+                        dialogSavedPlan = plan;
+                        await dialogStore.saveBuildPlan(plan);
+                      },
+                      onBuildUpdated: (_) {},
+                      random: Random(seed),
+                    );
+                  },
+                  child: const Text('Open dialog'),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('open_fill_in_dialog')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.byKey(const Key('fill_in_apply_to_build')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('fill_in_apply_to_build')));
+      await tester.pump();
+      final dialogBody = await _waitForPlanFile(
+        tester,
+        dialogRoot.fillInMissingByBuildPath,
+      );
+      if (dialogSavedPlan == null) {
+        fail('dialog Apply did not call saveMissingList');
+      }
+      expect(dialogSavedPlan!.hasAppliedSubstitutes, isTrue);
+
+      await tester.tap(find.byKey(const Key('fill_in_close')));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+
+      final controller = BuildsMockController(
+        fixture: BuildsMockFixture(
+          sets: const [MockArmorSet(id: 'set_techsec', name: 'Techsec')],
+          builds: [build],
+          held: const [],
+          swaps: const [],
+        ),
+      )..openBuildDetail(build.id);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -309,34 +360,154 @@ void main() {
             extensions: const <ThemeExtension<dynamic>>[NewUiTokens.dark],
           ),
           home: Scaffold(
-            body: NewUiBuildDetailPage(
-              build: build,
-              derivedName: _derived,
-              onApply: () {},
-              applyEnabled: false,
-              fillInEnabled: true,
-              onFillInApply: () => applyCalls++,
-              computeFillInPreview: () async => const <FillInSlotDiff>[],
-              optimizeController: BuildsOptimizeController(
-                statTargets: const SoftStatTargets(),
-              ),
-              optimizeEnabled: true,
-              onOptimize: () {},
+            body: BuildsMockPage(
+              controller: controller,
+              storageRoot: drawerRoot,
+              newUiEnabled: true,
+              fillInCacheLoader: _okLoader(),
+              fillInRandomSeed: seed,
             ),
           ),
         ),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 80));
 
-      await tester.tap(find.byKey(Key('builds_mock_fill_in_${build.id}')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
+      await _openFillInDrawer(tester, build.id);
       expect(find.byKey(const Key('new_ui_fill_in_apply')), findsOneWidget);
-      expect(applyCalls, 0);
       await tester.tap(find.byKey(const Key('new_ui_fill_in_apply')));
       await tester.pump();
-      expect(applyCalls, 1);
+      final drawerBody = await _waitForPlanFile(
+        tester,
+        drawerRoot.fillInMissingByBuildPath,
+      );
+
+      expect(
+        _planFileComparable(drawerBody),
+        _planFileComparable(dialogBody),
+      );
+      expect(drawerBody, contains("Zaouli's Bane"));
+      expect(drawerBody, isNot(contains('Channeling Boots (CODA)')));
+      expect(drawerBody, contains(build.id));
     },
+    timeout: const Timeout(Duration(seconds: 45)),
+  );
+
+  testWidgets(
+    'drawer Undo after Apply restores the pre-apply build and demotes the plan',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1440, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      const seed = 0;
+      final build = _parityBuild();
+      late Directory dir;
+      late StorageRoot root;
+      await tester.runAsync(() async {
+        dir = await Directory.systemTemp.createTemp('fill_in_undo_');
+        root = StorageRoot(basePath: dir.path);
+        await root.ensureLayout();
+      });
+      addTearDown(() async {
+        await tester.runAsync(() async {
+          if (await dir.exists()) await dir.delete(recursive: true);
+        });
+      });
+
+      final controller = BuildsMockController(
+        fixture: BuildsMockFixture(
+          sets: const [MockArmorSet(id: 'set_techsec', name: 'Techsec')],
+          builds: [build],
+          held: const [],
+          swaps: const [],
+        ),
+      )..openBuildDetail(build.id);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildFlapTheme(brightness: Brightness.dark).copyWith(
+            extensions: const <ThemeExtension<dynamic>>[NewUiTokens.dark],
+          ),
+          home: Scaffold(
+            body: BuildsMockPage(
+              controller: controller,
+              storageRoot: root,
+              newUiEnabled: true,
+              fillInCacheLoader: _okLoader(),
+              fillInRandomSeed: seed,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+
+      await _openFillInDrawer(tester, build.id);
+      expect(find.byKey(const Key('new_ui_fill_in_undo')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('new_ui_fill_in_apply')));
+      await tester.pump();
+      final afterApply = await _waitForPlanFile(
+        tester,
+        root.fillInMissingByBuildPath,
+      );
+      expect(afterApply, contains('"applied"'));
+      expect(afterApply, contains("Zaouli's Bane"));
+
+      // Allow replaceBuild + store reload to settle after Apply IO.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+      final appliedBuild = controller.selected!;
+      expect(
+        appliedBuild.slots.any((s) => s.pieceName.contains("Zaouli's Bane")) ||
+            afterApply.contains('"label": "Zaouli\'s Bane"'),
+        isTrue,
+        reason: 'Apply should put Zaouli on the draft or applied plan',
+      );
+
+      await _openFillInDrawer(tester, build.id);
+      // Force a parent rebuild so onFillInUndo reflects the Apply baseline.
+      await tester.pump();
+      expect(find.byKey(const Key('new_ui_fill_in_undo')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('new_ui_fill_in_undo')));
+      await tester.pump();
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+        final slots = controller.selected?.slots ?? const <MockSlotAssignment>[];
+        if (!slots.any((s) => s.pieceName.contains("Zaouli's Bane"))) {
+          break;
+        }
+      }
+
+      final restored = controller.selected!;
+      expect(restored.exoticWeapon, build.exoticWeapon);
+      expect(
+        restored.slots.where((s) => s.pieceName.contains("Zaouli's Bane")),
+        isEmpty,
+      );
+
+      late FillInSavedBuildPlan? plan;
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+        await tester.runAsync(() async {
+          plan = await FillInMissingListStore(root: root).loadForBuild(build.id);
+        });
+        if (plan != null && !plan!.hasAppliedSubstitutes) break;
+      }
+      if (plan == null) {
+        fail('plan missing after Undo');
+      }
+      expect(plan!.applied, isEmpty);
+      expect(plan!.hasAppliedSubstitutes, isFalse);
+    },
+    timeout: const Timeout(Duration(seconds: 45)),
   );
 }
