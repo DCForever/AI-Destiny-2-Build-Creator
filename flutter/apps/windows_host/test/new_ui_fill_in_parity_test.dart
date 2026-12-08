@@ -459,12 +459,23 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pump();
+      for (var i = 0; i < 40; i++) {
+        final slots = controller.selected?.slots ?? const <MockSlotAssignment>[];
+        if (slots.any((s) => s.pieceName.contains("Zaouli's Bane"))) break;
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+      }
       final appliedBuild = controller.selected!;
       expect(
-        appliedBuild.slots.any((s) => s.pieceName.contains("Zaouli's Bane")) ||
-            afterApply.contains('"label": "Zaouli\'s Bane"'),
-        isTrue,
-        reason: 'Apply should put Zaouli on the draft or applied plan',
+        appliedBuild.slots.where((s) => s.pieceName.contains("Zaouli's Bane")),
+        isNotEmpty,
+        reason: 'Apply must change the draft to include Zaouli\'s Bane',
+      );
+      expect(
+        appliedBuild.slots.map((s) => s.pieceName).toList(),
+        isNot(equals(build.slots.map((s) => s.pieceName).toList())),
       );
 
       await _openFillInDrawer(tester, build.id);
@@ -507,6 +518,105 @@ void main() {
       }
       expect(plan!.applied, isEmpty);
       expect(plan!.hasAppliedSubstitutes, isFalse);
+    },
+    timeout: const Timeout(Duration(seconds: 45)),
+  );
+
+  testWidgets(
+    'drawer Apply leaves the draft unchanged when missing-list save fails',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1440, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      const seed = 0;
+      final build = _parityBuild();
+      late Directory dir;
+      late StorageRoot root;
+      await tester.runAsync(() async {
+        dir = await Directory.systemTemp.createTemp('fill_in_save_fail_');
+        root = StorageRoot(basePath: dir.path);
+        await root.ensureLayout();
+        await Directory(root.fillInCacheDir).create(recursive: true);
+        // Corrupt JSON → saveBuildPlan throws FillInMissingListStoreException.
+        await File(root.fillInMissingByBuildPath).writeAsString('{not-json');
+      });
+      addTearDown(() async {
+        await tester.runAsync(() async {
+          if (await dir.exists()) await dir.delete(recursive: true);
+        });
+      });
+
+      final controller = BuildsMockController(
+        fixture: BuildsMockFixture(
+          sets: const [MockArmorSet(id: 'set_techsec', name: 'Techsec')],
+          builds: [build],
+          held: const [],
+          swaps: const [],
+        ),
+      )..openBuildDetail(build.id);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildFlapTheme(brightness: Brightness.dark).copyWith(
+            extensions: const <ThemeExtension<dynamic>>[NewUiTokens.dark],
+          ),
+          home: Scaffold(
+            body: BuildsMockPage(
+              controller: controller,
+              storageRoot: root,
+              newUiEnabled: true,
+              fillInCacheLoader: _okLoader(),
+              fillInRandomSeed: seed,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+
+      final before = controller.selected!;
+      final beforeExotic = before.exoticWeapon;
+      final beforeSlots = [
+        for (final s in before.slots) '${s.slot}:${s.pieceName}:${s.filledIn}',
+      ];
+
+      await _openFillInDrawer(tester, build.id);
+      expect(find.byKey(const Key('new_ui_fill_in_undo')), findsNothing);
+      await tester.tap(find.byKey(const Key('new_ui_fill_in_apply')));
+      await tester.pump();
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+      }
+
+      final after = controller.selected!;
+      expect(after.exoticWeapon, beforeExotic);
+      expect(
+        [
+          for (final s in after.slots) '${s.slot}:${s.pieceName}:${s.filledIn}',
+        ],
+        beforeSlots,
+      );
+      expect(
+        after.slots.where((s) => s.pieceName.contains("Zaouli's Bane")),
+        isEmpty,
+        reason: 'failed Apply must not put Zaouli on the draft',
+      );
+
+      // Corrupt file must stay corrupt (save never overwrote it).
+      late String body;
+      await tester.runAsync(() async {
+        body = await File(root.fillInMissingByBuildPath).readAsString();
+      });
+      expect(body, '{not-json');
+      expect(body, isNot(contains("Zaouli's Bane")));
+
+      await _openFillInDrawer(tester, build.id);
+      await tester.pump();
+      expect(find.byKey(const Key('new_ui_fill_in_undo')), findsNothing);
+      expect(find.byKey(const Key('new_ui_fill_in_apply')), findsOneWidget);
     },
     timeout: const Timeout(Duration(seconds: 45)),
   );

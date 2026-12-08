@@ -926,22 +926,19 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
     );
     final nextBuild = _preserveExoticWeaponMeta(build, applied.build);
 
-    // Undo restores the pre-Apply draft the user had (not the planning enrich).
-    _fillInUndoBaselines[build.id] = snapshotMockBuildForFillIn(build);
-    _controller.replaceBuild(nextBuild);
-
+    // Dialog order: save plan first. On store failure leave the draft unchanged
+    // and do not record an Undo baseline for an Apply that did not finish.
     if (root != null) {
       try {
         await FillInMissingListStore(root: root).saveBuildPlan(applied.plan);
-        if (!mounted) return;
-        _clearFillInStoreError();
-        await _loadFillInPlans(root);
       } on FillInMissingListStoreException catch (e) {
         if (!mounted) return;
-        _fillInUndoBaselines.remove(build.id);
         _reportFillInStoreError(e.message);
         return;
       }
+      if (!mounted) return;
+      _clearFillInStoreError();
+      await _loadFillInPlans(root);
     } else {
       setState(() {
         _savedFillInPlans = {
@@ -951,6 +948,8 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
       });
     }
     if (!mounted) return;
+    _fillInUndoBaselines[build.id] = snapshotMockBuildForFillIn(build);
+    _controller.replaceBuild(nextBuild);
     setState(() {});
   }
 
