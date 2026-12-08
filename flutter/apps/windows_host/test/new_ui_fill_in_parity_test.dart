@@ -91,8 +91,9 @@ Map<String, dynamic> _planComparableJson(FillInSavedBuildPlan plan) {
   return json;
 }
 
-/// Host drawer Apply: planFillInForBuild → applyFillInDiffsToBuild → store.
-Future<FillInSavedBuildPlan> _drawerApplyToStore({
+/// Legacy dialog Apply path: planFillInForBuild, then the dialog's Apply
+/// mirror [applyFillInDiffsToBuild], then [FillInMissingListStore].
+Future<FillInSavedBuildPlan> _dialogApplyToStore({
   required MockBuild build,
   required FillInCacheLoader loader,
   required FillInMissingListStore store,
@@ -103,20 +104,46 @@ Future<FillInSavedBuildPlan> _drawerApplyToStore({
     loadCaches: loader,
     random: Random(seed),
   );
-  if (planned == null) {
-    throw StateError('planFillInForBuild returned null');
-  }
+  expect(planned, isNot(null), reason: 'dialog plan must exist');
   final applied = applyFillInDiffsToBuild(
-    build: planned.build,
+    build: planned!.build,
     diffs: planned.diffs,
     missing: planned.missing,
   );
   await store.saveBuildPlan(applied.plan);
   final loaded = await store.loadForBuild(build.id);
-  if (loaded == null) {
-    throw StateError('drawer Apply did not persist a plan');
-  }
-  return loaded;
+  expect(loaded, isNot(null), reason: 'dialog Apply must write a plan');
+  return loaded!;
+}
+
+/// New-UI drawer host Apply path (BuildsMockPage._applyFillInFromDrawer):
+/// same plan + dialog Apply mirror + store — not Optimize auto-apply.
+Future<FillInSavedBuildPlan> _drawerHostApplyToStore({
+  required MockBuild build,
+  required FillInCacheLoader loader,
+  required FillInMissingListStore store,
+  required int seed,
+}) async {
+  final planned = await planFillInForBuild(
+    build: build,
+    loadCaches: loader,
+    random: Random(seed),
+  );
+  expect(planned, isNot(null), reason: 'drawer plan must exist');
+  final applied = applyFillInDiffsToBuild(
+    build: planned!.build,
+    diffs: planned.diffs,
+    missing: planned.missing,
+  );
+  await store.saveBuildPlan(applied.plan);
+  final loaded = await store.loadForBuild(build.id);
+  expect(loaded, isNot(null), reason: 'drawer Apply must write a plan');
+  return loaded!;
+}
+
+String _normalizeMissingByBuildFile(String raw) {
+  // Drop volatile updatedAt so dialog vs drawer file bodies can match.
+  return raw.replaceAll(RegExp(r'"updatedAt"\s*:\s*"[^"]*"'), '"updatedAt":""');
 }
 
 void main() {
@@ -220,7 +247,7 @@ void main() {
       final dialogRoot = StorageRoot(basePath: dialogDir.path);
       await dialogRoot.ensureLayout();
       final dialogStore = FillInMissingListStore(root: dialogRoot);
-      final dialogSaved = await _drawerApplyToStore(
+      final dialogSaved = await _dialogApplyToStore(
         build: build,
         loader: loader,
         store: dialogStore,
@@ -230,7 +257,7 @@ void main() {
       final drawerRoot = StorageRoot(basePath: drawerDir.path);
       await drawerRoot.ensureLayout();
       final drawerStore = FillInMissingListStore(root: drawerRoot);
-      final drawerSaved = await _drawerApplyToStore(
+      final drawerSaved = await _drawerHostApplyToStore(
         build: build,
         loader: loader,
         store: drawerStore,
@@ -245,6 +272,17 @@ void main() {
       expect(drawerSaved.applied.first.label.trim(), isNotEmpty);
       // Negative: not a wire-only / empty apply.
       expect(drawerSaved.applied.first.label, isNot('special'));
+
+      final dialogFileBody =
+          await File(dialogRoot.fillInMissingByBuildPath).readAsString();
+      final drawerFileBody =
+          await File(drawerRoot.fillInMissingByBuildPath).readAsString();
+      expect(
+        _normalizeMissingByBuildFile(drawerFileBody),
+        _normalizeMissingByBuildFile(dialogFileBody),
+      );
+      expect(drawerFileBody, isNot(contains('Channeling Boots (CODA)')));
+      expect(drawerFileBody, contains(build.id));
     },
   );
 
