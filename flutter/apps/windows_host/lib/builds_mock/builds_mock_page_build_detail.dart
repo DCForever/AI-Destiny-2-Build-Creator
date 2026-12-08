@@ -96,7 +96,7 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         fillInEnabled: !_optimize.running && !_optimize.applying,
         optimizeEnabled:
             optimizeEnabled && !_optimize.running && !_optimize.applying,
-        onFillInApply: () => _runFillInOptimize(context, build),
+        onFillInApply: () => _applyFillInFromDrawer(build),
         onFillInSaveMissing: () => _saveFillInMissingList(build),
         onFillInUndo: _optimize.canUndo
             ? () => _undoFillInOptimize(build)
@@ -829,27 +829,74 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
     );
   }
 
-  /// Same preview as the legacy Fill In dialog — never writes build/plan/inventory.
-  Future<List<FillInSlotDiff>?> _computeFillInPreviewDiffs(
-    MockBuild build,
-  ) async {
+  Random _newFillInRandom() => Random(widget.fillInRandomSeed);
+
+  FillInCacheLoader _fillInLoader() {
     final root = widget.storageRoot;
-    final FillInCacheLoader loader = widget.fillInCacheLoader ??
+    return widget.fillInCacheLoader ??
         (root != null
             ? defaultFillInCacheLoader(root)
             : () async => FillInCacheLoadResult.missing(
                   'DIM Armor/Weapons inventory cache is missing or unreadable.',
                 ));
+  }
+
+  /// Same preview as the legacy Fill In dialog — never writes build/plan/inventory.
+  Future<List<FillInSlotDiff>?> _computeFillInPreviewDiffs(
+    MockBuild build,
+  ) async {
     final result = await planFillInForBuild(
       build: build,
-      loadCaches: loader,
+      loadCaches: _fillInLoader(),
       existingPlan: _savedFillInPlans[build.id],
       dimLoadout: _controller.dimLoadoutFor(build),
-      // Fixed seed so the drawer preview stays stable across opens when there
-      // is no saved plan (dialog uses Random(); Apply path unchanged).
-      random: Random(0),
+      // Same seed as drawer Apply so preview matches what Apply will save.
+      // (Legacy dialog uses Random() unless tests inject one.)
+      random: _newFillInRandom(),
     );
     return result?.diffs;
+  }
+
+  /// Drawer "Apply to build": same plan as the legacy Fill In dialog Apply
+  /// (planFillInForBuild → applyFillInDiffsToBuild → store). Never runs the
+  /// Optimize auto-apply path; never writes Bungie inventory.
+  Future<void> _applyFillInFromDrawer(MockBuild build) async {
+    final root = widget.storageRoot;
+    final planned = await planFillInForBuild(
+      build: build,
+      loadCaches: _fillInLoader(),
+      existingPlan: _savedFillInPlans[build.id],
+      dimLoadout: _controller.dimLoadoutFor(build),
+      random: _newFillInRandom(),
+    );
+    if (!mounted || planned == null) return;
+
+    final applied = applyFillInDiffsToBuild(
+      build: planned.build,
+      diffs: planned.diffs,
+      missing: planned.missing,
+    );
+
+    if (root != null) {
+      try {
+        await FillInMissingListStore(root: root).saveBuildPlan(applied.plan);
+        _clearFillInStoreError();
+        await _loadFillInPlans(root);
+      } on FillInMissingListStoreException catch (e) {
+        if (!mounted) return;
+        _reportFillInStoreError(e.message);
+        return;
+      }
+    } else {
+      setState(() {
+        _savedFillInPlans = {
+          ..._savedFillInPlans,
+          build.id: applied.plan,
+        };
+      });
+    }
+    if (!mounted) return;
+    _controller.replaceBuild(applied.build);
   }
 }
 

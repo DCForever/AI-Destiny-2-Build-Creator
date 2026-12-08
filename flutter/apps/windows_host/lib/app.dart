@@ -57,6 +57,12 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
   /// Bumped when Catalog is re-selected so IndexedStack reloads after Settings sync.
   int _catalogReloadToken = 0;
 
+  /// Gap "Find in Catalog" free-text seed (null = clear / normal Catalog visit).
+  String? _catalogSeedQuery;
+
+  /// Bumped whenever [_catalogSeedQuery] should be applied to the alive Catalog.
+  int _catalogSeedQueryToken = 0;
+
   /// Bumped when the Warlock matrix path is saved so Builds remounts.
   int _matrixReloadToken = 0;
 
@@ -138,11 +144,28 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
 
   void _onDestinationSelected(int i) {
     setState(() {
-      if (i == Destiny2WindowsApp.catalogNavIndex &&
-          _index != Destiny2WindowsApp.catalogNavIndex) {
-        _catalogReloadToken++;
+      if (i == Destiny2WindowsApp.catalogNavIndex) {
+        if (_index != Destiny2WindowsApp.catalogNavIndex) {
+          _catalogReloadToken++;
+        }
+        // Normal Catalog visits must not keep a prior Gap set-name query.
+        _catalogSeedQuery = null;
+        _catalogSeedQueryToken++;
       }
       _index = i;
+    });
+  }
+
+  /// Gap "Find in Catalog": open Catalog with [setBonusKey] in the search field.
+  void _openCatalogWithSetQuery(String setBonusKey) {
+    final q = setBonusKey.trim();
+    setState(() {
+      _catalogSeedQuery = q.isEmpty ? null : q;
+      _catalogSeedQueryToken++;
+      if (_index != Destiny2WindowsApp.catalogNavIndex) {
+        _catalogReloadToken++;
+      }
+      _index = Destiny2WindowsApp.catalogNavIndex;
     });
   }
 
@@ -161,6 +184,8 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
           key: const Key('catalog_page'),
           services: widget.services,
           reloadToken: _catalogReloadToken,
+          seedQuery: _catalogSeedQuery,
+          seedQueryToken: _catalogSeedQueryToken,
           onOpenSettings: () => _onDestinationSelected(
             Destiny2WindowsApp.settingsNavIndex,
           ),
@@ -181,9 +206,7 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
             services: widget.services,
             bulkFillInEnabled: _bulkFillInEnabled.enabled,
             newUiEnabled: _newUiEnabled.enabled,
-            onOpenCatalog: (_) => _onDestinationSelected(
-              Destiny2WindowsApp.catalogNavIndex,
-            ),
+            onOpenCatalog: _openCatalogWithSetQuery,
           ),
         ),
         SettingsPage(

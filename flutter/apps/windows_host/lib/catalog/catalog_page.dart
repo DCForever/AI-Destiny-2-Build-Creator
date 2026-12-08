@@ -38,6 +38,8 @@ class CatalogPage extends StatefulWidget {
     this.reloadToken = 0,
     this.onOpenSettings,
     this.savedFilterCollectionsEnabled = kCatalogShowSavedFilterCollections,
+    this.seedQuery,
+    this.seedQueryToken = 0,
   });
 
   final AppServices services;
@@ -57,6 +59,15 @@ class CatalogPage extends StatefulWidget {
   /// Defaults to [kCatalogShowSavedFilterCollections] (compile-time, default
   /// ON). Tests inject `false` to assert the control is hidden.
   final bool savedFilterCollectionsEnabled;
+
+  /// Optional free-text query from Gap "Find in Catalog" (set name).
+  ///
+  /// Applied when [seedQueryToken] changes so IndexedStack-alive Catalog still
+  /// updates. Null/blank clears the query (normal Catalog nav).
+  final String? seedQuery;
+
+  /// Bumped by the shell whenever [seedQuery] should be applied or cleared.
+  final int seedQueryToken;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -218,6 +229,10 @@ class _CatalogPageState extends State<CatalogPage> {
     _bridge = _createBridge();
     // Rebind Owned when OAuth signs in without leaving Catalog / hot restart.
     widget.services.oauthSession.addListener(_onOAuthSessionChanged);
+    final seed = (widget.seedQuery ?? '').trim();
+    if (seed.isNotEmpty) {
+      _queryController.text = seed;
+    }
     _load();
   }
 
@@ -236,6 +251,24 @@ class _CatalogPageState extends State<CatalogPage> {
     if (servicesChanged || oldWidget.reloadToken != widget.reloadToken) {
       _load();
     }
+    if (oldWidget.seedQueryToken != widget.seedQueryToken) {
+      _applySeedQuery(widget.seedQuery);
+    }
+  }
+
+  /// Apply or clear free-text from Gap "Find in Catalog" / shell nav.
+  void _applySeedQuery(String? seed) {
+    final q = (seed ?? '').trim();
+    if (_queryController.text == q) {
+      // Still refilter so a re-seed of the same string refreshes results.
+      _refilter();
+      return;
+    }
+    _queryController.value = TextEditingValue(
+      text: q,
+      selection: TextSelection.collapsed(offset: q.length),
+    );
+    _refilter();
   }
 
   @override

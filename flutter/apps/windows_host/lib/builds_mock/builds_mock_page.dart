@@ -11,8 +11,10 @@ import 'package:flutter/material.dart';
 import '../dim_loadouts/dim_loadout_details_panel.dart'
     show DimLoadoutsPanelStatus;
 import '../fill_in/bulk_fill_in_engine.dart';
+import '../fill_in/fill_in_apply_build.dart';
 import '../fill_in/fill_in_cache_loader.dart';
 import '../fill_in/fill_in_dialog.dart';
+import '../fill_in/fill_in_plan_one.dart';
 import '../fill_in/fill_in_saved_plan_card.dart';
 import '../fill_in/fill_in_weapon_apply.dart';
 import '../host_bootstrap.dart';
@@ -44,7 +46,6 @@ import '../new_ui/detail/new_ui_build_detail_page.dart';
 import '../new_ui/detail/new_ui_weapons_tab.dart';
 import '../new_ui/detail/new_ui_set_bonus_descriptions.dart';
 import '../new_ui/detail/new_ui_set_bonus_perk_line.dart';
-import '../fill_in/fill_in_plan_one.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
 part 'builds_mock_page_build_detail.dart';
@@ -73,6 +74,7 @@ class BuildsMockPage extends StatefulWidget {
     this.newUiEnabled = false,
     this.setBonusDescriptionsBySetAndPieces,
     this.onOpenCatalog,
+    this.fillInRandomSeed = 0,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -83,6 +85,11 @@ class BuildsMockPage extends StatefulWidget {
 
   /// Test inject: overrides DIM Armor/Weapons cache load for Fill In.
   final FillInCacheLoader? fillInCacheLoader;
+
+  /// Seed for drawer preview + Apply ([Random] rebuilt each call). Default 0
+  /// so preview and Apply stay aligned; legacy dialog still uses fresh Random
+  /// unless tests inject one.
+  final int fillInRandomSeed;
 
   /// Test inject: Builds Optimize controller (CSV pool + results).
   final BuildsOptimizeController? optimizeController;
