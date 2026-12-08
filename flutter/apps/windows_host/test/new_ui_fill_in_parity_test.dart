@@ -581,7 +581,11 @@ void main() {
       ];
 
       await _openFillInDrawer(tester, build.id);
-      expect(find.byKey(const Key('new_ui_fill_in_undo')), findsNothing);
+      expect(
+        tester.widgetList(find.byKey(const Key('new_ui_fill_in_undo'))).length,
+        0,
+        reason: 'Undo must be absent before a failed Apply',
+      );
       await tester.tap(find.byKey(const Key('new_ui_fill_in_apply')));
       await tester.pump();
       for (var i = 0; i < 40; i++) {
@@ -615,8 +619,16 @@ void main() {
 
       await _openFillInDrawer(tester, build.id);
       await tester.pump();
-      expect(find.byKey(const Key('new_ui_fill_in_undo')), findsNothing);
-      expect(find.byKey(const Key('new_ui_fill_in_apply')), findsOneWidget);
+      expect(
+        tester.widgetList(find.byKey(const Key('new_ui_fill_in_undo'))),
+        isEmpty,
+        reason: 'failed Apply must not offer Undo',
+      );
+      expect(
+        tester.widgetList(find.byKey(const Key('new_ui_fill_in_apply'))).length,
+        1,
+        reason: 'Apply remains available after store failure',
+      );
     },
     timeout: const Timeout(Duration(seconds: 45)),
   );
