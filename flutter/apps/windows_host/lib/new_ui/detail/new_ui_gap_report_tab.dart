@@ -107,28 +107,45 @@ class _IdealPanel extends StatelessWidget {
       final label = exoName.isNotEmpty
           ? 'Exotic · $exoName'
           : 'Exotic · hash:${ideal.lockedExoticItemHash}';
+      final met = !_hasGapKind(BuildGapKind.missingExotic);
       rows.add(
         _IdealRow(
           label: label,
-          met: !_hasGapKind(BuildGapKind.missingExotic),
+          detail: met ? 'Owned' : 'Missing from inventory',
+          met: met,
         ),
       );
     }
     for (final g in ideal.setBonusGoals) {
       final key = g.setBonusKey.trim();
       if (key.isEmpty) continue;
+      final gap = _setGap(key);
+      final met = gap == null;
+      final owned = met
+          ? g.minPieces
+          : gap.ownedSlots.length.clamp(0, g.minPieces);
       rows.add(
         _IdealRow(
           label: '${g.minPieces}pc $key',
-          met: _setGoalMet(key),
+          detail: '$owned of ${g.minPieces} pieces owned',
+          met: met,
         ),
       );
     }
     for (final e in ideal.statTargets.entries) {
+      final gap = _statGap(e.key);
+      final met = gap == null;
+      final best = gap?.bestReachable;
+      final detail = met
+          ? 'Best kit reaches ${e.value}'
+          : (best == null
+              ? 'Short of ${e.value}'
+              : 'Best kit reaches $best · short by ${e.value - best}');
       rows.add(
         _IdealRow(
           label: '${e.key.wireName} ${e.value}',
-          met: _statTargetMet(e.key),
+          detail: detail,
+          met: met,
         ),
       );
     }
@@ -158,20 +175,32 @@ class _IdealPanel extends StatelessWidget {
   bool _hasGapKind(BuildGapKind kind) =>
       report.gaps.any((g) => g.kind == kind);
 
-  bool _setGoalMet(String setBonusKey) => !report.gaps.any(
-        (g) =>
-            g.kind == BuildGapKind.missingSetPieces &&
-            (g.setBonusKey ?? '').trim() == setBonusKey.trim(),
-      );
+  BuildGap? _setGap(String setBonusKey) {
+    for (final g in report.gaps) {
+      if (g.kind == BuildGapKind.missingSetPieces &&
+          (g.setBonusKey ?? '').trim() == setBonusKey.trim()) {
+        return g;
+      }
+    }
+    return null;
+  }
 
-  bool _statTargetMet(ArmorStatName stat) => !report.gaps.any(
-        (g) => g.kind == BuildGapKind.statShortfall && g.stat == stat,
-      );
+  BuildGap? _statGap(ArmorStatName stat) {
+    for (final g in report.gaps) {
+      if (g.kind == BuildGapKind.statShortfall && g.stat == stat) return g;
+    }
+    return null;
+  }
 }
 
 class _IdealRow {
-  const _IdealRow({required this.label, required this.met});
+  const _IdealRow({
+    required this.label,
+    required this.detail,
+    required this.met,
+  });
   final String label;
+  final String detail;
   final bool met;
 }
 
@@ -183,26 +212,39 @@ class _IdealRowLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     final statusColor = row.met ? tokens.signal : tokens.tier100Plus;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: 52,
-          child: Text(
-            row.met ? 'Met' : 'Missing',
-            style: TextStyle(
-              color: statusColor,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                row.label,
+                style: TextStyle(
+                  color: tokens.foreground,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
-          ),
+            Text(
+              row.met ? 'Met' : 'Missing',
+              style: TextStyle(
+                color: statusColor,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
-        Expanded(
-          child: Text(
-            row.label,
-            style: TextStyle(color: tokens.foreground, fontSize: 11.5),
+        if (row.detail.trim().isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            row.detail,
+            style: TextStyle(color: tokens.muted, fontSize: 10.5, height: 1.25),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -246,7 +288,7 @@ class _MissingPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    report.gaps[i].summary,
+                    _gapDetail(report.gaps[i]),
                     style: TextStyle(
                       color: tokens.muted,
                       fontSize: 10.5,
@@ -334,8 +376,36 @@ String _gapTitle(BuildGap gap) {
       if (short > 0) return '$name short by $short';
       return '$name short of target';
     case BuildGapKind.missingExotic:
-      final name = (gap.summary).trim();
-      return name.isEmpty ? 'Missing exotic' : name;
+      final name = (gap.exoticName ?? '').trim();
+      return name.isEmpty ? 'Missing exotic' : 'Exotic · $name';
+  }
+}
+
+/// Readable detail from typed gap fields (not the raw summary dump).
+String _gapDetail(BuildGap gap) {
+  switch (gap.kind) {
+    case BuildGapKind.missingSetPieces:
+      final needed = gap.minPieces ?? 0;
+      final owned = gap.ownedSlots.length;
+      final missing = [
+        for (final s in gap.missingSlots) s.wireName,
+      ].join(', ');
+      final base = needed > 0
+          ? 'You own $owned of the $needed pieces needed'
+          : 'Missing set pieces';
+      if (missing.isEmpty) return base;
+      return '$base; missing $missing';
+    case BuildGapKind.statShortfall:
+      final target = gap.targetValue;
+      final best = gap.bestReachable;
+      if (target != null && best != null) {
+        return 'Best owned kit totals $best against a target of $target';
+      }
+      if (target != null) return 'Short of target $target';
+      return 'Short of target';
+    case BuildGapKind.missingExotic:
+      final name = (gap.exoticName ?? '').trim();
+      return name.isEmpty ? 'Exotic not owned' : '$name not owned';
   }
 }
 

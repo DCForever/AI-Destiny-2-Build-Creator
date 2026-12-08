@@ -188,6 +188,23 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
           if (armorStatFromMockStatId(e.key) case final name?) name: e.value,
       });
 
+  /// Short perk titles from [MockSetBonus.text] (name before ·), keyed lower.
+  Map<String, String> get _setBonusPerkTitlesByKey {
+    final out = <String, String>{};
+    for (final b in widget.build.setBonuses) {
+      final key = b.setName.trim().toLowerCase();
+      if (key.isEmpty) continue;
+      final raw = b.text.trim();
+      if (raw.isEmpty) continue;
+      final title = raw.contains('·')
+          ? raw.split('·').first.trim()
+          : raw;
+      if (title.isEmpty) continue;
+      out.putIfAbsent(key, () => title);
+    }
+    return out;
+  }
+
   bool get _setsOk =>
       widget.build.setBonuses.isNotEmpty ||
       (widget.build.armorSetProposal ?? '').trim().isNotEmpty;
@@ -396,6 +413,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
           guardianClass: GuardianClass.warlock,
           statTargets: _armorPoolStatTargets,
           setBonusKeyByItemHash: widget.setBonusKeyByItemHash,
+          setBonusPerkTitlesByKey: _setBonusPerkTitlesByKey,
           onUseResult:
               widget.onUseOptimizeResult ?? (int index) async {},
           onCancel: widget.onCancelOptimize ?? () {},

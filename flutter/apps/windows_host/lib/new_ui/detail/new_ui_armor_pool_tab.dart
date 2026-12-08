@@ -15,6 +15,7 @@ class NewUiArmorPoolTab extends StatelessWidget {
     required this.onUseResult,
     required this.onCancel,
     this.setBonusKeyByItemHash = const {},
+    this.setBonusPerkTitlesByKey = const {},
   });
 
   final BuildsOptimizeController controller;
@@ -23,6 +24,10 @@ class NewUiArmorPoolTab extends StatelessWidget {
   final Future<void> Function(int index) onUseResult;
   final VoidCallback onCancel;
   final Map<int, String> setBonusKeyByItemHash;
+
+  /// Short perk titles from existing build/catalog set-bonus text (lowercased
+  /// set key → title). Empty → result cards omit the perk line.
+  final Map<String, String> setBonusPerkTitlesByKey;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +44,7 @@ class NewUiArmorPoolTab extends StatelessWidget {
               statTargets: statTargets,
               onUseResult: onUseResult,
               onCancel: onCancel,
+              setBonusPerkTitlesByKey: setBonusPerkTitlesByKey,
             ),
           ],
         );
@@ -159,12 +165,14 @@ class _ResultsPanel extends StatelessWidget {
     required this.statTargets,
     required this.onUseResult,
     required this.onCancel,
+    this.setBonusPerkTitlesByKey = const {},
   });
 
   final BuildsOptimizeController controller;
   final SoftStatTargets statTargets;
   final Future<void> Function(int index) onUseResult;
   final VoidCallback onCancel;
+  final Map<String, String> setBonusPerkTitlesByKey;
 
   @override
   Widget build(BuildContext context) {
@@ -206,6 +214,10 @@ class _ResultsPanel extends StatelessWidget {
                 selected: i == selected,
                 statTargets: statTargets,
                 onSelect: () => controller.selectResult(i),
+                perkLine: _perkLineForCombo(
+                  combos[i],
+                  setBonusPerkTitlesByKey,
+                ),
               ),
             ),
           Row(
@@ -266,6 +278,7 @@ class _ResultCard extends StatelessWidget {
     required this.selected,
     required this.statTargets,
     required this.onSelect,
+    this.perkLine = '',
   });
 
   final int index;
@@ -273,6 +286,7 @@ class _ResultCard extends StatelessWidget {
   final bool selected;
   final SoftStatTargets statTargets;
   final VoidCallback onSelect;
+  final String perkLine;
 
   @override
   Widget build(BuildContext context) {
@@ -325,6 +339,13 @@ class _ResultCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (perkLine.trim().isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  perkLine.trim(),
+                  style: TextStyle(color: tokens.muted, fontSize: 10.5),
+                ),
+              ],
               const SizedBox(height: NewUiTokens.spaceSm),
               _CompactStatStrip(combo: combo, statTargets: statTargets),
             ],
@@ -333,6 +354,22 @@ class _ResultCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _perkLineForCombo(
+  ArmorCombination combo,
+  Map<String, String> titlesByKey,
+) {
+  if (titlesByKey.isEmpty || combo.setBonusSummary.isEmpty) return '';
+  final parts = <String>[];
+  for (final e in combo.setBonusSummary) {
+    final key = e.setBonusKey.trim().toLowerCase();
+    if (key.isEmpty) continue;
+    final title = (titlesByKey[key] ?? '').trim();
+    if (title.isEmpty) continue;
+    if (!parts.contains(title)) parts.add(title);
+  }
+  return parts.join(' + ');
 }
 
 /// Mockup 03-optimize: six abbreviated 0–200 bars in one row.

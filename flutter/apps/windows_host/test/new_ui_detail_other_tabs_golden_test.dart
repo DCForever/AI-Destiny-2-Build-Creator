@@ -155,40 +155,31 @@ MockBuild _detailSynth() {
   );
 }
 
+/// Gap proof matches the synth build's 2pc CODA + 2pc Seventh Seraph goals
+/// (mockup 06-gap), not a hardcoded 4pc ideal.
 BuildGapReport _synthGapReport() {
   return const BuildGapReport(
     ideal: BuildGapIdealRequirements(
       lockedExoticItemHash: 900001,
       lockedExoticName: 'Dawn Chorus',
       setBonusGoals: [
-        SetBonusCoverageGoal(setBonusKey: 'CODA', minPieces: 4),
-        SetBonusCoverageGoal(setBonusKey: 'Seventh Seraph', minPieces: 4),
+        SetBonusCoverageGoal(setBonusKey: 'CODA', minPieces: 2),
+        SetBonusCoverageGoal(setBonusKey: 'Seventh Seraph', minPieces: 2),
       ],
-      statTargets: {ArmorStatName.weapons: 100},
+      statTargets: {
+        ArmorStatName.grenade: 100,
+        ArmorStatName.weapons: 100,
+      },
     ),
     gaps: [
       BuildGap(
         kind: BuildGapKind.missingSetPieces,
-        setBonusKey: 'CODA',
-        minPieces: 4,
-        ownedSlots: [EquipmentSlot.arms, EquipmentSlot.chest],
-        missingSlots: [EquipmentSlot.legs, EquipmentSlot.classItem],
-        summary:
-            'need 2 more CODA pieces; have arms+chest, missing legs+class item',
-      ),
-      BuildGap(
-        kind: BuildGapKind.missingSetPieces,
         setBonusKey: 'Seventh Seraph',
-        minPieces: 4,
-        ownedSlots: [EquipmentSlot.legs, EquipmentSlot.classItem],
-        missingSlots: [
-          EquipmentSlot.helmet,
-          EquipmentSlot.arms,
-          EquipmentSlot.chest,
-        ],
+        minPieces: 2,
+        ownedSlots: [EquipmentSlot.legs],
+        missingSlots: [EquipmentSlot.classItem],
         summary:
-            'need 2 more Seventh Seraph pieces; have legs+bond, missing '
-            'helmet+arms+chest',
+            'need 1 more Seventh Seraph piece; have legs, missing class item',
       ),
       BuildGap(
         kind: BuildGapKind.statShortfall,
@@ -199,7 +190,10 @@ BuildGapReport _synthGapReport() {
       ),
     ],
     bestOwned: BuildGapBestOwned(
-      estimatedStats: {ArmorStatName.weapons: 90},
+      estimatedStats: {
+        ArmorStatName.grenade: 100,
+        ArmorStatName.weapons: 90,
+      },
       statShortfalls: {ArmorStatName.weapons: 10},
       note: 'Best owned kit from synthetic DIM armor pool.',
       combination: ArmorCombination(
@@ -244,7 +238,10 @@ BuildGapReport _synthGapReport() {
             setBonusKey: 'Seventh Seraph',
           ),
         ],
-        estimatedStats: {ArmorStatName.weapons: 90},
+        estimatedStats: {
+          ArmorStatName.grenade: 100,
+          ArmorStatName.weapons: 90,
+        },
         incompleteEstimate: false,
         setBonusSummary: [],
         reusePieceCount: 0,
@@ -430,6 +427,7 @@ Future<void> _pumpDetail(
   VoidCallback? onFillInSaveMissing,
   VoidCallback? onFillInUndo,
   bool seedArmorPool = false,
+  bool rankBySynergy = false,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   final binding = tester.binding;
@@ -464,6 +462,9 @@ Future<void> _pumpDetail(
               statTargets:
                   const SoftStatTargets({ArmorStatName.weapons: 100}),
             ));
+  if (rankBySynergy) {
+    optimize.setRankBySynergy(true);
+  }
 
   await tester.pumpWidget(
     MaterialApp(
@@ -482,6 +483,8 @@ Future<void> _pumpDetail(
           onFillInApply: onFillInApply ?? () {},
           onFillInSaveMissing: onFillInSaveMissing ?? () {},
           onFillInUndo: onFillInUndo ?? () {},
+          onOptimize: () {},
+          optimizeEnabled: true,
           optimizeController: optimize,
           initialTab: initialTab,
           gapReport: gapReport,
@@ -489,7 +492,10 @@ Future<void> _pumpDetail(
           weaponRecommendations: weaponRecommendations,
           onAddWeaponToBuild: (_) {},
           setBonusKeyByItemHash: optimize.setBonusKeyByItemHash,
-          statTargets: const {MockStatId.weapons: 100},
+          statTargets: const {
+            MockStatId.grenade: 100,
+            MockStatId.weapons: 100,
+          },
           setBonusDescriptionsBySetAndPieces: {
             setBonusDescriptionKey('CODA', 2): _kCoda2PcDescription,
             setBonusDescriptionKey('Seventh Seraph', 2):
@@ -532,7 +538,7 @@ void main() {
     expect(find.byKey(const Key('new_ui_detail_subclass')), findsOneWidget);
     expect(find.text('SUBCLASS · PRISMATIC'), findsOneWidget);
     expect(find.text('Well of Radiance'), findsOneWidget);
-    expect(find.text('Synergy off'), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_subclass_synergy')), findsOneWidget);
     expect(find.text('Open slot'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
@@ -561,12 +567,14 @@ void main() {
       brightness: Brightness.dark,
       initialTab: NewUiDetailTab.weapons,
       weaponRecommendations: _synthWeaponRecs,
+      rankBySynergy: true,
     );
     expect(find.byKey(const Key('new_ui_detail_weapons_tab')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_weapons_current')), findsOneWidget);
     expect(find.text('Seventh Seraph Carbine · Kinetic Auto Rifle'), findsOneWidget);
     expect(find.text('+ Add to build'), findsWidgets);
-    expect(find.text('Synergy off'), findsOneWidget);
+    expect(find.text('Synergy on'), findsOneWidget);
+    expect(find.text('Optimize'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_weapons_dark.png'),
@@ -579,6 +587,7 @@ void main() {
       brightness: Brightness.light,
       initialTab: NewUiDetailTab.weapons,
       weaponRecommendations: _synthWeaponRecs,
+      rankBySynergy: true,
     );
     expect(find.text('CURRENT WEAPONS'), findsOneWidget);
     expect(find.byKey(const Key('new_ui_weapons_rec_table')), findsOneWidget);
@@ -603,7 +612,7 @@ void main() {
     expect(find.byKey(const Key('new_ui_optimize_results')), findsOneWidget);
     expect(find.textContaining('combination'), findsOneWidget);
     expect(find.byKey(const Key('new_ui_armor_pool_sets')), findsOneWidget);
-    expect(find.text('CODA'), findsWidgets);
+    expect(find.text('Between Poles'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_armor_pool_dark.png'),
@@ -635,8 +644,8 @@ void main() {
     );
     expect(find.byKey(const Key('new_ui_detail_gap')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_gap_ideal')), findsOneWidget);
-    expect(find.text('Weapons short by 10'), findsOneWidget);
-    expect(find.text('Find in Catalog →'), findsWidgets);
+    expect(find.text('2pc Seventh Seraph'), findsOneWidget);
+    expect(find.text('Find in Catalog →'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_gap_dark.png'),
@@ -650,9 +659,12 @@ void main() {
       initialTab: NewUiDetailTab.gapReport,
       gapReport: _synthGapReport(),
     );
-    expect(find.text('CODA · 2 more pieces'), findsOneWidget);
-    expect(find.textContaining('3 gaps'), findsOneWidget);
-    expect(find.text('Weapons'), findsWidgets);
+    expect(find.text('Seventh Seraph · one more piece'), findsOneWidget);
+    expect(find.textContaining('2 gaps'), findsOneWidget);
+    expect(
+      find.textContaining('Best owned kit totals 90'),
+      findsOneWidget,
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_gap_light.png'),
@@ -674,8 +686,8 @@ void main() {
     expect(find.byKey(const Key('new_ui_fill_in_drawer')), findsOneWidget);
     expect(find.text('Fill In · dry run'), findsOneWidget);
     expect(find.text('Apply to build'), findsOneWidget);
-    expect(find.text('1. Sets'), findsOneWidget);
-    expect(find.text('3. Weapons'), findsOneWidget);
+    expect(find.textContaining('Sets already on the build'), findsOneWidget);
+    expect(find.text('2pc CODA'), findsOneWidget);
     expect(find.text('Save missing list'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),

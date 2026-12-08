@@ -270,7 +270,7 @@ class _RecommendedHeader extends StatelessWidget {
               Text(
                 rankBySynergy
                     ? 'Ranked by synergy with the chosen sets'
-                    : 'Synergy-ranked swaps when data is available',
+                    : 'Turn synergy on to see ranked swaps',
                 style: TextStyle(color: tokens.muted, fontSize: 9.5),
               ),
             ],
@@ -301,6 +301,13 @@ class _RecommendedTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Mockup 04-weapons: ranked table only while synergy is on.
+    if (!rankBySynergy) {
+      return _emptyHint(
+        context,
+        'Turn synergy on to see ranked swaps.',
+      );
+    }
     final recs = synergyRecommendations;
     if (recs != null && recs.isNotEmpty) {
       return _TableShell(
@@ -321,63 +328,13 @@ class _RecommendedTable extends StatelessWidget {
         ),
       );
     }
-    if (recs != null && recs.isEmpty && rankBySynergy) {
-      return _emptyHint(context, 'No recommendations yet');
-    }
-    if (!rankBySynergy) {
-      final inBuild = [
-        for (final r in rows)
-          if (!r.itemName.startsWith('Not in') && r.itemName.trim().isNotEmpty)
-            r,
-      ];
-      if (inBuild.isEmpty) {
-        return _emptyHint(
-          context,
-          'No weapons in the DIM link yet.',
-        );
-      }
-      return _TableShell(
-        child: Column(
-          children: [
-            for (var i = 0; i < inBuild.length; i++)
-              _RecRow(
-                key: Key('new_ui_weapons_in_build_$i'),
-                slot: inBuild[i].slotLabel,
-                weapon: inBuild[i].itemName,
-                why: 'In build',
-                inventory: _inventoryLabel(inBuild[i].status),
-              ),
-          ],
-        ),
-      );
-    }
-    return _emptyHint(
-      context,
-      rankBySynergy
-          ? 'No recommendations yet'
-          : 'Turn synergy on to see ranked swaps.',
-    );
+    return _emptyHint(context, 'No recommendations yet');
   }
 
   static String _weaponLine(NewUiWeaponRecommendation r) {
     final sub = r.subtype.trim();
     if (sub.isEmpty) return r.name.trim();
     return '${r.name.trim()} · $sub';
-  }
-
-  static String _inventoryLabel(BuildsMockSlotStatus status) {
-    switch (status) {
-      case BuildsMockSlotStatus.held:
-        return 'Equipped';
-      case BuildsMockSlotStatus.filled:
-        return 'Filled in';
-      case BuildsMockSlotStatus.proposed:
-        return 'Proposed';
-      case BuildsMockSlotStatus.missing:
-        return 'Missing';
-      case BuildsMockSlotStatus.none:
-        return '—';
-    }
   }
 
   Widget _emptyHint(BuildContext context, String message) {

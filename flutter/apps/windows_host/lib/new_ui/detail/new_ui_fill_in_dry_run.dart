@@ -41,11 +41,17 @@ List<NewUiFillInDryRunStep> _emptyPlanSteps({
   return [
     NewUiFillInDryRunStep(
       title: 'Sets',
-      why: rankBySynergy
-          ? 'No Fill In plan yet. Synergy on: Fill In picks sets that fit '
-              'the loop when you Apply.'
-          : 'No sets in the link. Synergy off: Fill In needs sets or stat '
-              'targets in the link.',
+      why: hasSets
+          ? (rankBySynergy
+              ? 'Sets already on the build. Synergy on: Fill In may refine '
+                  'them when you Apply.'
+              : 'Sets already on the build. Synergy off: kept as listed '
+                  'until a Fill In plan runs.')
+          : (rankBySynergy
+              ? 'No Fill In plan yet. Synergy on: Fill In picks sets that '
+                  'fit the loop when you Apply.'
+              : 'No sets in the link. Synergy off: Fill In needs sets or '
+                  'stat targets in the link.'),
       items: [
         if (hasSets)
           for (final b in build.setBonuses)
@@ -65,11 +71,16 @@ List<NewUiFillInDryRunStep> _emptyPlanSteps({
     ),
     NewUiFillInDryRunStep(
       title: rankBySynergy ? 'Stats that fit the loop' : 'Stats',
-      why: rankBySynergy
-          ? 'Targets follow the loop when Fill In runs; none planned yet.'
-          : 'No stat targets in the link.',
+      why: hasStats
+          ? (rankBySynergy
+              ? 'Current draft stats. Targets follow the loop when Fill In '
+                  'runs.'
+              : 'Current draft stats. No separate Fill In plan yet.')
+          : (rankBySynergy
+              ? 'Targets follow the loop when Fill In runs; none planned yet.'
+              : 'No stat targets in the link.'),
       items: [
-        if (hasStats && rankBySynergy)
+        if (hasStats)
           for (final s in build.stats)
             NewUiFillInDryRunItem(
               marker: NewUiFillInDryRunMarker.keep,
