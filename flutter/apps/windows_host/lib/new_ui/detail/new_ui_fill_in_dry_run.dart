@@ -2,6 +2,7 @@ import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
 
 import '../../builds_mock/builds_mock_models.dart';
+import 'new_ui_equipment_slot_label.dart';
 import 'new_ui_fill_in_drawer.dart';
 
 /// Build dry-run steps grouped like mockup 03-optimize (Sets → Stats →
@@ -287,7 +288,8 @@ String _rowLabel(FillInSavedSlotRow r) {
   final name = r.itemName.trim().isNotEmpty
       ? r.itemName.trim()
       : r.slotLabel.trim();
-  return '${r.slotWire}: $name';
+  final slot = newUiEquipmentSlotLabelFromWire(r.slotWire);
+  return '$slot: $name';
 }
 
 NewUiFillInDryRunMarker _markerForDiff(FillInSlotDiff d) {
@@ -301,7 +303,7 @@ NewUiFillInDryRunMarker _markerForDiff(FillInSlotDiff d) {
 }
 
 String _diffLabel(FillInSlotDiff d) {
-  final slot = d.slot.wireName;
+  final slot = newUiEquipmentSlotLabel(d.slot);
   final chosen = (d.substituteLabel ?? '').trim();
   final current = d.currentLabel.trim();
   if (d.isHeld && chosen.isEmpty) {

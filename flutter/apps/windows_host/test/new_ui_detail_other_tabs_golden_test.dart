@@ -743,7 +743,6 @@ void main() {
     expect(find.text('2pc Seventh Seraph'), findsOneWidget);
     expect(find.text('Find in Catalog →'), findsOneWidget);
     expect(find.textContaining('missing Class'), findsOneWidget);
-    expect(find.textContaining('class_item'), findsNothing);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_gap_dark.png'),
@@ -791,9 +790,13 @@ void main() {
     expect(find.text('Apply to build'), findsOneWidget);
     expect(find.textContaining('Channeling Boots (CODA)'), findsOneWidget);
     expect(
-      find.textContaining('primary · Seventh Seraph Carbine'),
+      find.textContaining('Kinetic · Seventh Seraph Carbine'),
       findsOneWidget,
     );
+    expect(find.textContaining('Legs:'), findsOneWidget);
+    expect(find.textContaining('Class:'), findsOneWidget);
+    expect(find.textContaining('class_item'), findsNothing);
+    expect(find.textContaining('primary ·'), findsNothing);
     expect(find.text('Save missing list'), findsOneWidget);
     // Opening the drawer must not write / Apply.
     expect(applyCalls, 0);

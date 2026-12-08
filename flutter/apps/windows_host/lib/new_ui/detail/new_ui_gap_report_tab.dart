@@ -5,25 +5,12 @@ import '../../builds_mock/builds_mock_models.dart';
 import '../../optimize/builds_optimize_apply.dart';
 import '../theme/new_ui_tokens.dart';
 import '../widgets/stat_bar_200.dart';
+import 'new_ui_equipment_slot_label.dart';
 import 'new_ui_stats_panel.dart';
 
 /// Display labels for armor slots (same as best-owned table / mockup).
-String gapEquipmentSlotLabel(EquipmentSlot slot) {
-  switch (slot) {
-    case EquipmentSlot.helmet:
-      return 'Helmet';
-    case EquipmentSlot.arms:
-      return 'Arms';
-    case EquipmentSlot.chest:
-      return 'Chest';
-    case EquipmentSlot.legs:
-      return 'Legs';
-    case EquipmentSlot.classItem:
-      return 'Class';
-    default:
-      return slot.wireName;
-  }
-}
+String gapEquipmentSlotLabel(EquipmentSlot slot) =>
+    newUiEquipmentSlotLabel(slot);
 
 /// Gap report detail tab (mockup 06-gap): ideal vs owned shortfall.
 class NewUiGapReportTab extends StatelessWidget {
