@@ -139,7 +139,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('new_ui_detail_tab_armorPool')));
     await tester.pump();
-    expect(find.byKey(const Key('new_ui_optimize_results')), findsOneWidget);
+    expect(
+      find.byKey(const Key('builds_mock_fill_in_tabs-layout-a')),
+      findsOneWidget,
+    );
 
     await tester.tap(
       find.byKey(const Key('builds_mock_fill_in_tabs-layout-a')),
