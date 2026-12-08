@@ -31,7 +31,7 @@ class Destiny2WindowsApp extends StatefulWidget {
     this.buildsController,
     this.gapReportsByBuildId,
     this.fillInCacheLoader,
-    this.fillInRandomSeed = 0,
+    this.fillInRandomSeed,
   });
 
   final AppServices services;
@@ -49,8 +49,9 @@ class Destiny2WindowsApp extends StatefulWidget {
   /// Test inject: Fill In cache loader. Production leaves null.
   final FillInCacheLoader? fillInCacheLoader;
 
-  /// Test inject: Fill In RNG seed (drawer + legacy dialog). Default 0.
-  final int fillInRandomSeed;
+  /// Test inject: Fill In RNG seed. Production leaves null (legacy fresh
+  /// Random; drawer still uses seed `?? 0`).
+  final int? fillInRandomSeed;
 
   /// Primary nav labels (product order subset until full shell returns).
   static const List<String> navLabels = [

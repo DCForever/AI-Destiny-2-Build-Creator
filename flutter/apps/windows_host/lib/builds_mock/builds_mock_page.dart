@@ -74,7 +74,7 @@ class BuildsMockPage extends StatefulWidget {
     this.newUiEnabled = false,
     this.setBonusDescriptionsBySetAndPieces,
     this.onOpenCatalog,
-    this.fillInRandomSeed = 0,
+    this.fillInRandomSeed,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -86,10 +86,12 @@ class BuildsMockPage extends StatefulWidget {
   /// Test inject: overrides DIM Armor/Weapons cache load for Fill In.
   final FillInCacheLoader? fillInCacheLoader;
 
-  /// Seed for drawer preview + Apply ([Random] rebuilt each call). Default 0
-  /// so preview and Apply stay aligned; legacy dialog still uses fresh Random
-  /// unless tests inject one.
-  final int fillInRandomSeed;
+  /// Test inject: Fill In RNG seed. Production leaves null.
+  ///
+  /// Drawer preview/Apply always use [Random] `(seed ?? 0)` so they stay
+  /// aligned. Legacy Fill In dialog gets that seed only when injected; when
+  /// null it passes no Random (fresh re-roll, matching main).
+  final int? fillInRandomSeed;
 
   /// Test inject: Builds Optimize controller (CSV pool + results).
   final BuildsOptimizeController? optimizeController;

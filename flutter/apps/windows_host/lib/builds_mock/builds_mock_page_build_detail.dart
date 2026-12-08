@@ -825,14 +825,23 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
       onMissingListSaved: root == null ? null : () => _loadFillInPlans(root),
       existingPlan: _savedFillInPlans[build.id],
       dimLoadout: dimLoadout,
-      random: _newFillInRandom(),
+      // Null seed → null Random so the dialog uses Random() (main behavior).
+      // Injected seed → deterministic Random for tests.
+      random: _legacyFillInRandomOrNull(),
       onBuildUpdated: (updated) {
         _controller.replaceBuild(updated);
       },
     );
   }
 
-  Random _newFillInRandom() => Random(widget.fillInRandomSeed);
+  /// Drawer preview/Apply: always fixed (injected seed, else 0).
+  Random _drawerFillInRandom() => Random(widget.fillInRandomSeed ?? 0);
+
+  /// Legacy dialog: only seed when a test injects one; else null (fresh).
+  Random? _legacyFillInRandomOrNull() {
+    final seed = widget.fillInRandomSeed;
+    return seed == null ? null : Random(seed);
+  }
 
   FillInCacheLoader _fillInLoader() {
     final root = widget.storageRoot;
@@ -899,8 +908,7 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
       existingPlan: _savedFillInPlans[build.id],
       dimLoadout: _controller.dimLoadoutFor(build),
       // Same seed as drawer Apply so preview matches what Apply will save.
-      // (Legacy dialog uses Random() unless tests inject one.)
-      random: _newFillInRandom(),
+      random: _drawerFillInRandom(),
     );
     return result?.diffs;
   }
@@ -915,7 +923,7 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
       loadCaches: _fillInLoader(),
       existingPlan: _savedFillInPlans[build.id],
       dimLoadout: _controller.dimLoadoutFor(build),
-      random: _newFillInRandom(),
+      random: _drawerFillInRandom(),
     );
     if (!mounted || planned == null) return;
 
