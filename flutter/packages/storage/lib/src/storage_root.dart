@@ -26,6 +26,7 @@ import 'version_dir.dart';
 /// fill_in/bulk_undo_snapshot/
 /// settings/warlock_matrix_path.txt
 /// settings/bulk_fill_in_enabled.txt
+/// settings/new_ui_enabled.txt
 /// ```
 class StorageRoot {
   /// Absolute or root-relative base directory for all app storage.
@@ -135,6 +136,13 @@ class StorageRoot {
   /// Written via `.tmp` + rename; does not store builds or credentials.
   String get bulkFillInEnabledSettingPath =>
       p.join(settingsDir, 'bulk_fill_in_enabled.txt');
+
+  /// New UI (preview) feature gate (`1` / `0`, default OFF when missing).
+  ///
+  /// Exact path: `{basePath}/settings/new_ui_enabled.txt`
+  /// Written via `.tmp` + rename; does not store builds or credentials.
+  String get newUiEnabledSettingPath =>
+      p.join(settingsDir, 'new_ui_enabled.txt');
 
   /// Pre-bulk Fill In undo snapshot directory.
   ///

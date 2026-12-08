@@ -2678,6 +2678,21 @@ surfaces:
         status: done
         route: /settings
         notes: "settings_bulk_fill_in_toggle"
+  - id: settings.new-ui-preview
+    title: New UI (preview) gate
+    kind: field
+    area: settings
+    parent: settings.signed-in
+    notes: >
+      SwitchListTile default OFF. Persists settings/new_ui_enabled.txt (1/0).
+      Gates new-UI shell (left rail) only; page bodies stay legacy until later
+      PRs. Missing/blank/unrecognized file reads OFF.
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /settings
+        notes: "settings_new_ui_toggle"
   - id: settings.manifest
     title: Manifest card
     kind: surface

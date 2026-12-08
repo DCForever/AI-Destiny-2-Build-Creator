@@ -4120,6 +4120,11 @@
           "kind": "step"
         },
         {
+          "screenId": "settings-new-ui-preview",
+          "label": "New UI (preview) gate",
+          "kind": "step"
+        },
+        {
           "screenId": "settings-manifest",
           "label": "Manifest card",
           "kind": "step"
@@ -4153,6 +4158,13 @@
           "kind": "step",
           "surfaceId": "settings.bulk-fill-in",
           "screenId": "settings-bulk-fill-in"
+        },
+        {
+          "id": "new-ui-preview-gate",
+          "title": "New UI (preview) gate",
+          "kind": "step",
+          "surfaceId": "settings.new-ui-preview",
+          "screenId": "settings-new-ui-preview"
         },
         {
           "id": "manifest",

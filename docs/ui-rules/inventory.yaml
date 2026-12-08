@@ -1818,6 +1818,12 @@ pages:
                 kind: field
                 title: Manifest version / status
                 rules: []
+          - id: settings.new-ui-preview
+            kind: field
+            title: New UI (preview) gate
+            notes: |
+              SwitchListTile default OFF. Persists settings/new_ui_enabled.txt (1/0). Gates new-UI shell (left rail) only; page bodies stay legacy until later PRs. Missing/blank/unrecognized file reads OFF.
+            rules: []
           - id: settings.status
             kind: surface
             title: Account / status card
@@ -4934,6 +4940,12 @@ pages:
         rules: []
         atlas:
           - settings-bulk-fill-in
+      - id: flow.settings.new-ui-preview-gate
+        kind: surface
+        title: New UI (preview) gate
+        rules: []
+        atlas:
+          - settings-new-ui-preview
       - id: flow.settings.manifest
         kind: surface
         title: Manifest card

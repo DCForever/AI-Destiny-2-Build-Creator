@@ -12,12 +12,14 @@ import 'inventory_sync_card.dart';
 import 'inventory_sync_controller.dart';
 import 'legacy_db_import_card.dart';
 import 'legacy_db_import_controller.dart';
+import 'new_ui_enabled_controller.dart';
 import 'oauth_account_card.dart';
 import 'warlock_matrix_path_card.dart';
 import 'warlock_matrix_path_controller.dart';
 
 /// Settings: account (OAuth) + inventory sync + DIM CSV / legacy DB import +
-/// Warlock matrix path + Bulk Fill In gate + manifest (DART-019/023/025/048).
+/// Warlock matrix path + Bulk Fill In / New UI gates + manifest
+/// (DART-019/023/025/048).
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
     super.key,
@@ -27,8 +29,10 @@ class SettingsPage extends StatefulWidget {
     this.dimWeaponsImportController,
     this.warlockMatrixPathController,
     this.bulkFillInEnabledController,
+    this.newUiEnabledController,
     this.onWarlockMatrixPathSaved,
     this.onBulkFillInEnabledChanged,
+    this.onNewUiEnabledChanged,
     this.themeMode = ThemeMode.light,
     this.onThemeModeChanged,
   });
@@ -50,11 +54,17 @@ class SettingsPage extends StatefulWidget {
   /// Optional injectable Bulk Fill In gate controller (tests).
   final BulkFillInEnabledController? bulkFillInEnabledController;
 
+  /// Optional injectable New UI (preview) gate controller (tests).
+  final NewUiEnabledController? newUiEnabledController;
+
   /// Invoked after a successful matrix path Save (null when cleared).
   final ValueChanged<String?>? onWarlockMatrixPathSaved;
 
   /// Invoked after the Bulk Fill In Settings toggle changes.
   final ValueChanged<bool>? onBulkFillInEnabledChanged;
+
+  /// Invoked after the New UI (preview) Settings toggle changes.
+  final ValueChanged<bool>? onNewUiEnabledChanged;
 
   /// Appearance preference (Cold Graphite dark / Paper Ledger light).
   final ThemeMode themeMode;
@@ -77,11 +87,13 @@ class _SettingsPageState extends State<SettingsPage> {
   late final DimCsvImportController _dimWeaponsImport;
   late final WarlockMatrixPathController _matrixPath;
   late final BulkFillInEnabledController _bulkFillIn;
+  late final NewUiEnabledController _newUi;
   var _ownsLegacyImport = false;
   var _ownsDimArmorImport = false;
   var _ownsDimWeaponsImport = false;
   var _ownsMatrixPath = false;
   var _ownsBulkFillIn = false;
+  var _ownsNewUi = false;
 
   @override
   void initState() {
@@ -126,7 +138,16 @@ class _SettingsPageState extends State<SettingsPage> {
       );
       _ownsBulkFillIn = true;
     }
+    if (widget.newUiEnabledController != null) {
+      _newUi = widget.newUiEnabledController!;
+    } else {
+      _newUi = NewUiEnabledController(
+        storageRoot: widget.services.storageRoot,
+      );
+      _ownsNewUi = true;
+    }
     _bulkFillIn.addListener(_onBulkFillIn);
+    _newUi.addListener(_onNewUi);
     _loadStatus();
   }
 
@@ -134,9 +155,14 @@ class _SettingsPageState extends State<SettingsPage> {
     if (mounted) setState(() {});
   }
 
+  void _onNewUi() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _bulkFillIn.removeListener(_onBulkFillIn);
+    _newUi.removeListener(_onNewUi);
     if (_ownsLegacyImport) {
       _legacyImport.dispose();
     }
@@ -151,6 +177,9 @@ class _SettingsPageState extends State<SettingsPage> {
     }
     if (_ownsBulkFillIn) {
       _bulkFillIn.dispose();
+    }
+    if (_ownsNewUi) {
+      _newUi.dispose();
     }
     super.dispose();
   }
@@ -316,24 +345,44 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SizedBox(height: 24),
           Text(
-            'Builds',
+            // Old UI keeps "Builds"; new-UI preview uses "Features".
+            _newUi.enabled ? 'Features' : 'Builds',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
           Card(
-            child: SwitchListTile(
-              key: const Key('settings_bulk_fill_in_toggle'),
-              title: const Text('Bulk Fill In'),
-              subtitle: const Text(
-                'Show AppBar action on Builds · no Settings entry button',
-              ),
-              value: _bulkFillIn.enabled,
-              onChanged: _bulkFillIn.loading
-                  ? null
-                  : (value) async {
-                      await _bulkFillIn.setEnabled(value);
-                      widget.onBulkFillInEnabledChanged?.call(value);
-                    },
+            child: Column(
+              children: [
+                SwitchListTile(
+                  key: const Key('settings_bulk_fill_in_toggle'),
+                  title: const Text('Bulk Fill In'),
+                  subtitle: const Text(
+                    'Show AppBar action on Builds · no Settings entry button',
+                  ),
+                  value: _bulkFillIn.enabled,
+                  onChanged: _bulkFillIn.loading
+                      ? null
+                      : (value) async {
+                          await _bulkFillIn.setEnabled(value);
+                          widget.onBulkFillInEnabledChanged?.call(value);
+                        },
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  key: const Key('settings_new_ui_toggle'),
+                  title: const Text('New UI (preview)'),
+                  subtitle: const Text(
+                    'Restyled shell · default off · restart keeps preference',
+                  ),
+                  value: _newUi.enabled,
+                  onChanged: _newUi.loading
+                      ? null
+                      : (value) async {
+                          await _newUi.setEnabled(value);
+                          widget.onNewUiEnabledChanged?.call(value);
+                        },
+                ),
+              ],
             ),
           ),
           if (_bulkFillIn.error != null) ...[
@@ -341,6 +390,14 @@ class _SettingsPageState extends State<SettingsPage> {
             Text(
               _bulkFillIn.error!,
               key: const Key('settings_bulk_fill_in_error'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
+          if (_newUi.error != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _newUi.error!,
+              key: const Key('settings_new_ui_error'),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],

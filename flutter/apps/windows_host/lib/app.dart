@@ -7,8 +7,10 @@ import 'package:flutter/material.dart';
 import 'builds_mock/builds_mock_page.dart';
 import 'catalog/catalog_page.dart';
 import 'host_bootstrap.dart';
+import 'new_ui/shell/new_ui_shell.dart';
 import 'sets/sets_library_page.dart';
 import 'settings/bulk_fill_in_enabled_controller.dart';
+import 'settings/new_ui_enabled_controller.dart';
 import 'settings/settings_page.dart';
 import 'theme/flap_theme.dart';
 
@@ -67,6 +69,9 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
   /// Bulk Fill In Settings gate (default OFF).
   late final BulkFillInEnabledController _bulkFillInEnabled;
 
+  /// New UI (preview) Settings gate (default OFF).
+  late final NewUiEnabledController _newUiEnabled;
+
   @override
   void initState() {
     super.initState();
@@ -74,6 +79,10 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
       storageRoot: widget.services.storageRoot,
     );
     _bulkFillInEnabled.addListener(_onBulkFillInEnabled);
+    _newUiEnabled = NewUiEnabledController(
+      storageRoot: widget.services.storageRoot,
+    );
+    _newUiEnabled.addListener(_onNewUiEnabled);
     if (widget.warlockMatrixPath != null) {
       // Test inject: skip saved-file wait; Builds loads the override immediately.
       _savedMatrixPathResolved = true;
@@ -86,10 +95,16 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
     if (mounted) setState(() {});
   }
 
+  void _onNewUiEnabled() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _bulkFillInEnabled.removeListener(_onBulkFillInEnabled);
     _bulkFillInEnabled.dispose();
+    _newUiEnabled.removeListener(_onNewUiEnabled);
+    _newUiEnabled.dispose();
     super.dispose();
   }
 
@@ -138,6 +153,92 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
         environment: Platform.environment,
       );
 
+  Widget _pageStack() {
+    return IndexedStack(
+      index: _index,
+      children: [
+        CatalogPage(
+          key: const Key('catalog_page'),
+          services: widget.services,
+          reloadToken: _catalogReloadToken,
+          onOpenSettings: () => _onDestinationSelected(
+            Destiny2WindowsApp.settingsNavIndex,
+          ),
+        ),
+        SetsLibraryPage(
+          key: const Key('sets_library_page'),
+          services: widget.services,
+        ),
+        KeyedSubtree(
+          key: ValueKey<String>(
+            'builds_mock_matrix_$_matrixReloadToken',
+          ),
+          child: BuildsMockPage(
+            key: const Key('builds_mock_page_host'),
+            storageRoot: widget.services.storageRoot,
+            warlockMatrixPath: _matrixPath,
+            matrixPathSettingResolved: _savedMatrixPathResolved,
+            services: widget.services,
+            bulkFillInEnabled: _bulkFillInEnabled.enabled,
+          ),
+        ),
+        SettingsPage(
+          key: const Key('settings_page'),
+          services: widget.services,
+          themeMode: _themeMode,
+          onThemeModeChanged: (m) => setState(() => _themeMode = m),
+          onWarlockMatrixPathSaved: _onMatrixPathSaved,
+          bulkFillInEnabledController: _bulkFillInEnabled,
+          onBulkFillInEnabledChanged: (_) {
+            if (mounted) setState(() {});
+          },
+          newUiEnabledController: _newUiEnabled,
+          onNewUiEnabledChanged: (_) {
+            if (mounted) setState(() {});
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _legacyShell() {
+    return Row(
+      children: [
+        NavigationRail(
+          key: const Key('host_nav_rail'),
+          selectedIndex: _index,
+          onDestinationSelected: _onDestinationSelected,
+          labelType: NavigationRailLabelType.all,
+          backgroundColor: Colors.transparent,
+          destinations: const [
+            NavigationRailDestination(
+              icon: Icon(Icons.inventory_2_outlined),
+              selectedIcon: Icon(Icons.inventory_2),
+              label: Text('Catalog'),
+            ),
+            NavigationRailDestination(
+              icon: Icon(Icons.dashboard_customize_outlined),
+              selectedIcon: Icon(Icons.dashboard_customize),
+              label: Text('Sets'),
+            ),
+            NavigationRailDestination(
+              icon: Icon(Icons.construction_outlined),
+              selectedIcon: Icon(Icons.construction),
+              label: Text('Builds'),
+            ),
+            NavigationRailDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: Text('Settings'),
+            ),
+          ],
+        ),
+        const VerticalDivider(thickness: 1, width: 1),
+        Expanded(child: _pageStack()),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -148,83 +249,13 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
       home: Scaffold(
         backgroundColor: Colors.transparent,
         body: NeonShellBackground(
-          child: Row(
-            children: [
-              NavigationRail(
-                key: const Key('host_nav_rail'),
-                selectedIndex: _index,
-                onDestinationSelected: _onDestinationSelected,
-                labelType: NavigationRailLabelType.all,
-                backgroundColor: Colors.transparent,
-                destinations: const [
-                  NavigationRailDestination(
-                    icon: Icon(Icons.inventory_2_outlined),
-                    selectedIcon: Icon(Icons.inventory_2),
-                    label: Text('Catalog'),
-                  ),
-                  NavigationRailDestination(
-                    icon: Icon(Icons.dashboard_customize_outlined),
-                    selectedIcon: Icon(Icons.dashboard_customize),
-                    label: Text('Sets'),
-                  ),
-                  NavigationRailDestination(
-                    icon: Icon(Icons.construction_outlined),
-                    selectedIcon: Icon(Icons.construction),
-                    label: Text('Builds'),
-                  ),
-                  NavigationRailDestination(
-                    icon: Icon(Icons.settings_outlined),
-                    selectedIcon: Icon(Icons.settings),
-                    label: Text('Settings'),
-                  ),
-                ],
-              ),
-              const VerticalDivider(thickness: 1, width: 1),
-              Expanded(
-                child: IndexedStack(
-                  index: _index,
-                  children: [
-                    CatalogPage(
-                      key: const Key('catalog_page'),
-                      services: widget.services,
-                      reloadToken: _catalogReloadToken,
-                      onOpenSettings: () => _onDestinationSelected(
-                        Destiny2WindowsApp.settingsNavIndex,
-                      ),
-                    ),
-                    SetsLibraryPage(
-                      key: const Key('sets_library_page'),
-                      services: widget.services,
-                    ),
-                    KeyedSubtree(
-                      key: ValueKey<String>(
-                        'builds_mock_matrix_$_matrixReloadToken',
-                      ),
-                      child: BuildsMockPage(
-                        key: const Key('builds_mock_page_host'),
-                        storageRoot: widget.services.storageRoot,
-                        warlockMatrixPath: _matrixPath,
-                        matrixPathSettingResolved: _savedMatrixPathResolved,
-                        services: widget.services,
-                        bulkFillInEnabled: _bulkFillInEnabled.enabled,
-                      ),
-                    ),
-                    SettingsPage(
-                      key: const Key('settings_page'),
-                      services: widget.services,
-                      themeMode: _themeMode,
-                      onThemeModeChanged: (m) => setState(() => _themeMode = m),
-                      onWarlockMatrixPathSaved: _onMatrixPathSaved,
-                      bulkFillInEnabledController: _bulkFillInEnabled,
-                      onBulkFillInEnabledChanged: (_) {
-                        if (mounted) setState(() {});
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          child: _newUiEnabled.enabled
+              ? NewUiShell(
+                  selectedIndex: _index,
+                  onDestinationSelected: _onDestinationSelected,
+                  child: _pageStack(),
+                )
+              : _legacyShell(),
         ),
       ),
     );
