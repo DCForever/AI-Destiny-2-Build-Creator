@@ -291,12 +291,38 @@ void main() {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Zoom mockup: no target → / 200; Melee/Super have targets.
-                  StatBar200(label: 'Health', value: 60),
-                  StatBar200(label: 'Melee', value: 130, target: 120),
-                  StatBar200(label: 'Grenade', value: 90),
-                  StatBar200(label: 'Super', value: 110, target: 100),
-                  StatBar200(label: 'Class', value: 40),
-                  StatBar200(label: 'Weapons', value: 30),
+                  StatBar200(
+                    label: 'Health',
+                    value: 60,
+                    statId: MockStatId.health,
+                  ),
+                  StatBar200(
+                    label: 'Melee',
+                    value: 130,
+                    target: 120,
+                    statId: MockStatId.melee,
+                  ),
+                  StatBar200(
+                    label: 'Grenade',
+                    value: 90,
+                    statId: MockStatId.grenade,
+                  ),
+                  StatBar200(
+                    label: 'Super',
+                    value: 110,
+                    target: 100,
+                    statId: MockStatId.superAbility,
+                  ),
+                  StatBar200(
+                    label: 'Class',
+                    value: 40,
+                    statId: MockStatId.classAbility,
+                  ),
+                  StatBar200(
+                    label: 'Weapons',
+                    value: 30,
+                    statId: MockStatId.weapons,
+                  ),
                 ],
               ),
             ),
@@ -305,8 +331,10 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('+30 secondary'), findsOneWidget);
-    expect(find.text('+10 secondary'), findsOneWidget);
+    // Named enhanced benefits (Daniel Dec 8, 2026 ~7:41 AM PT) — not "+N secondary".
+    expect(find.text('+9% melee ability damage'), findsOneWidget);
+    expect(find.text('+5% Super ability damage'), findsOneWidget);
+    expect(find.textContaining('secondary'), findsNothing);
     expect(find.textContaining('/ 200'), findsWidgets);
     expect(find.textContaining('/ 120'), findsOneWidget);
     expect(find.textContaining('/ 100'), findsOneWidget);

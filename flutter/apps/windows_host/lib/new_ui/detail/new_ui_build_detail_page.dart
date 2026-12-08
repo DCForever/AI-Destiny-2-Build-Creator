@@ -693,6 +693,7 @@ class _OverviewTab extends StatelessWidget {
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 720;
             final loopPanel = _Panel(
+              key: const Key('new_ui_detail_loop'),
               title: 'LOOP',
               trailing: creator.isEmpty ? null : 'Source: $creator',
               child: Column(
@@ -734,6 +735,7 @@ class _OverviewTab extends StatelessWidget {
               unavailableReason: statsUnavailableReason,
             );
             final armorPanel = _Panel(
+              key: const Key('new_ui_detail_armor'),
               title: 'ARMOR',
               trailing: 'Pieces chosen for the sets below',
               child: _ArmorTable(rows: armorRows),
@@ -747,21 +749,25 @@ class _OverviewTab extends StatelessWidget {
               claims: loadout.creatorClaims,
             );
 
+            // Mockup stack gap ≈ 16px (2 × spaceMd). Independent columns so
+            // Armor sits under Loop instead of aligning under tall Stats.
+            const stackGap = SizedBox(height: NewUiTokens.spaceMd * 2);
+
             if (!wide) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   loopPanel,
-                  const SizedBox(height: NewUiTokens.spaceMd),
+                  stackGap,
                   statsPanel,
-                  const SizedBox(height: NewUiTokens.spaceMd),
+                  stackGap,
                   armorPanel,
-                  const SizedBox(height: NewUiTokens.spaceMd),
+                  stackGap,
                   setPanel,
-                  const SizedBox(height: NewUiTokens.spaceMd),
+                  stackGap,
                   weaponsPanel,
                   if (loadout.creatorClaims.isNotEmpty) ...[
-                    const SizedBox(height: NewUiTokens.spaceMd),
+                    stackGap,
                     claims,
                   ],
                 ],
@@ -774,24 +780,35 @@ class _OverviewTab extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 3, child: loopPanel),
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          loopPanel,
+                          stackGap,
+                          armorPanel,
+                          stackGap,
+                          weaponsPanel,
+                        ],
+                      ),
+                    ),
                     const SizedBox(width: NewUiTokens.spaceMd),
-                    Expanded(flex: 2, child: statsPanel),
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          statsPanel,
+                          stackGap,
+                          setPanel,
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: NewUiTokens.spaceMd),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(flex: 3, child: armorPanel),
-                    const SizedBox(width: NewUiTokens.spaceMd),
-                    Expanded(flex: 2, child: setPanel),
-                  ],
-                ),
-                const SizedBox(height: NewUiTokens.spaceMd),
-                weaponsPanel,
                 if (loadout.creatorClaims.isNotEmpty) ...[
-                  const SizedBox(height: NewUiTokens.spaceMd),
+                  stackGap,
                   claims,
                 ],
               ],
@@ -805,6 +822,7 @@ class _OverviewTab extends StatelessWidget {
 
 class _Panel extends StatelessWidget {
   const _Panel({
+    super.key,
     required this.title,
     required this.child,
     this.trailing,

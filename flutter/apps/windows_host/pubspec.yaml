@@ -27,6 +27,8 @@ dependencies:
     path: ../../packages/db
   destiny2_domain:
     path: ../../packages/domain
+  destiny2_sandbox_data:
+    path: ../../packages/sandbox_data
   destiny2_manifest:
     path: ../../packages/manifest
   destiny2_storage:

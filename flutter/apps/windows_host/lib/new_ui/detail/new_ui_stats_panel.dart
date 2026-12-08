@@ -78,6 +78,7 @@ class NewUiStatsPanel extends StatelessWidget {
             label: mockStatLabel(id),
             value: byId[id] ?? 0,
             target: targets[id],
+            statId: id,
           ),
         const SizedBox(height: NewUiTokens.spaceXs),
         Divider(height: 1, thickness: 1, color: tokens.hairline),

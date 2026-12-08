@@ -1,5 +1,7 @@
+import 'package:destiny2_sandbox_data/destiny2_sandbox_data.dart' as sandbox;
 import 'package:flutter/material.dart';
 
+import '../../builds_mock/builds_mock_models.dart';
 import '../theme/new_ui_tokens.dart';
 
 /// Hard scale for new-UI armor stats (0–200).
@@ -11,23 +13,48 @@ const int kNewUiStatSecondaryFloor = 100;
 /// Formats the readable value line for [StatBar200] (and widget tests).
 ///
 /// Denominator is [target] when set, otherwise [kNewUiStatBarMax] (200).
-/// Examples: `60 / 200` (no target), `90 / 100` (target 100),
-/// `130 / 200 +30 secondary` (target 200).
+/// Examples: `60 / 200` (no target), `90 / 100` (target 100).
 String formatStatBar200Text({
   required int value,
   int? target,
 }) {
   final clamped = value.clamp(0, kNewUiStatBarMax);
   final denom = target ?? kNewUiStatBarMax;
-  final base = '$clamped / $denom';
-  if (clamped <= kNewUiStatSecondaryFloor) return base;
-  final secondary = clamped - kNewUiStatSecondaryFloor;
-  return '$base +$secondary secondary';
+  return '$clamped / $denom';
+}
+
+/// Named enhanced (101–200) benefit lines from sandbox [stat_benefits].
+///
+/// Empty at or under 100. Never returns the generic word "secondary".
+List<String> formatStatBar200EnhancedBenefits({
+  required MockStatId statId,
+  required int value,
+}) {
+  final sandboxStat = _sandboxStatFor(statId);
+  if (sandboxStat == null) return const [];
+  return sandbox.computeEnhancedBenefitsAt(sandboxStat, value);
+}
+
+sandbox.ArmorStatName? _sandboxStatFor(MockStatId id) {
+  switch (id) {
+    case MockStatId.health:
+      return sandbox.ArmorStatName.health;
+    case MockStatId.melee:
+      return sandbox.ArmorStatName.melee;
+    case MockStatId.grenade:
+      return sandbox.ArmorStatName.grenade;
+    case MockStatId.superAbility:
+      return sandbox.ArmorStatName.superStat;
+    case MockStatId.classAbility:
+      return sandbox.ArmorStatName.classStat;
+    case MockStatId.weapons:
+      return sandbox.ArmorStatName.weapons;
+  }
 }
 
 /// Compact 0–200 stat row: tick at 100, gold hatch 100–200, optional target
-/// marker, dashed shortfall + "short by N". Hatch + secondary text (not color
-/// alone) distinguish the 100+ tier.
+/// marker, dashed shortfall + "short by N". Named enhanced benefits (not the
+/// word "secondary") distinguish the 100+ tier.
 ///
 /// When [target] is null, the value reads `N / 200` and there is no shortfall
 /// cue. When set, the value reads `N / target` and shortfall compares to it.
@@ -37,6 +64,8 @@ class StatBar200 extends StatelessWidget {
     required this.label,
     required this.value,
     this.target,
+    this.statId,
+    this.enhancedBenefits,
   });
 
   final String label;
@@ -44,6 +73,12 @@ class StatBar200 extends StatelessWidget {
 
   /// Preferred soft target. Null = no target (denominator 200, no shortfall).
   final int? target;
+
+  /// When set, enhanced lines come from sandbox [computeEnhancedBenefitsAt].
+  final MockStatId? statId;
+
+  /// Override benefit lines (tests). Null → derive from [statId] + [value].
+  final List<String>? enhancedBenefits;
 
   @override
   Widget build(BuildContext context) {
@@ -53,46 +88,63 @@ class StatBar200 extends StatelessWidget {
         target == null ? null : target!.clamp(0, kNewUiStatBarMax);
     final shortBy =
         safeTarget != null && safeTarget > clamped ? safeTarget - clamped : 0;
-    final secondary =
-        clamped > kNewUiStatSecondaryFloor ? clamped - kNewUiStatSecondaryFloor : 0;
+    final benefits = enhancedBenefits ??
+        (statId == null
+            ? const <String>[]
+            : formatStatBar200EnhancedBenefits(
+                statId: statId!,
+                value: clamped,
+              ));
     final text = formatStatBar200Text(value: clamped, target: safeTarget);
-    final semantics = shortBy > 0 ? '$text, short by $shortBy' : text;
+    final benefitJoined = benefits.join(', ');
+    final semantics = [
+      text,
+      if (benefitJoined.isNotEmpty) benefitJoined,
+      if (shortBy > 0) 'short by $shortBy',
+    ].join(', ');
     final denom = safeTarget ?? kNewUiStatBarMax;
+    final slug = label.toLowerCase();
 
     return Semantics(
       label: '$label $semantics',
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
               width: 64,
-              child: Text(
-                label.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: tokens.foreground,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.4,
-                  height: 1.1,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  label.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: tokens.foreground,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                    height: 1.1,
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: NewUiTokens.spaceSm),
             Expanded(
-              child: _BarTrack(
-                value: clamped,
-                target: safeTarget,
-                shortOfTarget: shortBy > 0,
-                tokens: tokens,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: _BarTrack(
+                  value: clamped,
+                  target: safeTarget,
+                  shortOfTarget: shortBy > 0,
+                  tokens: tokens,
+                ),
               ),
             ),
             const SizedBox(width: NewUiTokens.spaceSm),
-            SizedBox(
-              width: 88,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 108, maxWidth: 168),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -118,30 +170,30 @@ class StatBar200 extends StatelessWidget {
                         ),
                       ],
                     ),
-                    key: Key('stat_bar_200_text_${label.toLowerCase()}'),
+                    key: Key('stat_bar_200_text_$slug'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.right,
                   ),
-                  if (secondary > 0)
+                  for (var i = 0; i < benefits.length; i++)
                     Text(
-                      '+$secondary secondary',
-                      key: Key(
-                        'stat_bar_200_secondary_${label.toLowerCase()}',
-                      ),
+                      benefits[i],
+                      key: i == 0
+                          ? Key('stat_bar_200_secondary_$slug')
+                          : Key('stat_bar_200_secondary_${slug}_$i'),
+                      textAlign: TextAlign.right,
+                      softWrap: true,
                       style: TextStyle(
                         color: tokens.tier100Plus,
                         fontSize: 9.5,
                         fontWeight: FontWeight.w600,
-                        height: 1.1,
+                        height: 1.15,
                       ),
                     ),
                   if (shortBy > 0)
                     Text(
                       'short by $shortBy',
-                      key: Key(
-                        'stat_bar_200_short_${label.toLowerCase()}',
-                      ),
+                      key: Key('stat_bar_200_short_$slug'),
                       style: TextStyle(
                         color: tokens.tier100Plus,
                         fontSize: 9.5,
