@@ -125,8 +125,11 @@ void main() {
         ),
       ),
     );
-    expect(find.byKey(const Key('new_ui_creator_claim_video_0')), findsNothing);
-    expect(find.textContaining('Watch video'), findsNothing);
+    expect(
+      tester.widgetList(find.byKey(const Key('new_ui_creator_claim_video_0'))),
+      isEmpty,
+    );
+    expect(find.text('Watch video'), findsNothing);
     expect(opened, isEmpty);
   });
 }

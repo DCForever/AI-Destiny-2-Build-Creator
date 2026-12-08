@@ -44,8 +44,6 @@ void main() {
     expect(ok?.scheme, 'https');
     expect(ok?.host, 'dim.gg');
     expect(ok?.path, '/abc123');
-
-    // Case-insensitive host + scheme.
     expect(
       allowedDimShareUri('HTTPS://DIM.GG/share')?.host,
       'dim.gg',
@@ -53,18 +51,27 @@ void main() {
   });
 
   test('allowedDimShareUri rejects unsafe schemes hosts and userinfo', () {
-    expect(allowedDimShareUri('http://dim.gg/abc'), isNull);
-    expect(allowedDimShareUri('file:///tmp/x'), isNull);
-    expect(allowedDimShareUri('javascript:alert(1)'), isNull);
-    expect(allowedDimShareUri('intent://dim.gg/#Intent;end'), isNull);
-    expect(allowedDimShareUri('https://dim.gg.example.com/abc'), isNull);
-    expect(allowedDimShareUri('https://user@dim.gg/abc'), isNull);
-    expect(allowedDimShareUri('https://dim.gg./abc'), isNull);
-    expect(allowedDimShareUri('https://notdim.gg/abc'), isNull);
-    expect(allowedDimShareUri('https://app.destinyitemmanager.com/'), isNull);
-    expect(allowedDimShareUri(''), isNull);
-    expect(allowedDimShareUri(null), isNull);
-    expect(allowedDimShareUri('   '), isNull);
+    const rejects = <String?>[
+      'http://dim.gg/abc',
+      'file:///tmp/x',
+      'javascript:alert(1)',
+      'intent://dim.gg/#Intent;end',
+      'https://dim.gg.example.com/abc',
+      'https://user@dim.gg/abc',
+      'https://dim.gg./abc',
+      'https://notdim.gg/abc',
+      'https://app.destinyitemmanager.com/',
+      '',
+      null,
+      '   ',
+    ];
+    for (final raw in rejects) {
+      expect(
+        allowedDimShareUri(raw),
+        isNull,
+        reason: 'must reject ${raw ?? 'null'}',
+      );
+    }
   });
 
   Future<void> pumpDetail(
@@ -113,49 +120,37 @@ void main() {
     expect(launched.single.host, 'dim.gg');
   });
 
-  testWidgets('http dim.gg renders no DIM link button', (tester) async {
-    final launched = <Uri>[];
-    await pumpDetail(
-      tester,
-      dimLink: 'http://dim.gg/synth',
-      onOpenDimLink: (uri) async => launched.add(uri),
-    );
-    expect(find.byKey(const Key('new_ui_detail_dim_dim-a')), findsNothing);
-    expect(find.text('DIM link'), findsNothing);
-    expect(launched, isEmpty);
-  });
-
-  testWidgets('file and javascript dim candidates render no DIM link',
+  testWidgets('rejected dimLink values hide button and never launch',
       (tester) async {
     final launched = <Uri>[];
-    await pumpDetail(
-      tester,
-      dimLink: 'file:///tmp/dim',
-      onOpenDimLink: (uri) async => launched.add(uri),
-    );
-    expect(find.text('DIM link'), findsNothing);
-    expect(launched, isEmpty);
-
-    await pumpDetail(
-      tester,
-      dimLink: 'javascript:alert(1)',
-      onOpenDimLink: (uri) async => launched.add(uri),
-    );
-    expect(find.byKey(const Key('new_ui_detail_dim_dim-a')), findsNothing);
-    expect(launched, isEmpty);
-  });
-
-  testWidgets('dim.gg lookalike host renders no DIM link button',
-      (tester) async {
-    final launched = <Uri>[];
-    await pumpDetail(
-      tester,
-      dimLink: 'https://dim.gg.example.com/synth',
-      onOpenDimLink: (uri) async => launched.add(uri),
-    );
-    expect(find.byKey(const Key('new_ui_detail_dim_dim-a')), findsNothing);
-    // Exact label only — weapons rows say "Not in DIM link".
-    expect(find.text('DIM link'), findsNothing);
-    expect(launched, isEmpty);
+    const cases = <(String, String)>[
+      ('http://dim.gg/synth', 'http'),
+      ('file:///tmp/dim', 'file'),
+      ('javascript:alert(1)', 'javascript'),
+      ('https://dim.gg.example.com/synth', 'lookalike'),
+    ];
+    for (final entry in cases) {
+      launched.clear();
+      await pumpDetail(
+        tester,
+        dimLink: entry.$1,
+        onOpenDimLink: (uri) async => launched.add(uri),
+      );
+      expect(
+        find.byKey(const Key('new_ui_detail_dim_dim-a')),
+        findsNothing,
+        reason: 'no DIM button for ${entry.$2}',
+      );
+      expect(
+        find.text('DIM link'),
+        findsNothing,
+        reason: 'no DIM label for ${entry.$2}',
+      );
+      expect(
+        launched,
+        isEmpty,
+        reason: 'opener idle for ${entry.$2}',
+      );
+    }
   });
 }
