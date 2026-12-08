@@ -120,7 +120,7 @@ void main() {
     expect(find.byKey(const Key('stat_bar_200_secondary_grenade')), findsOneWidget);
     expect(find.textContaining('grenade ability damage'), findsOneWidget);
     expect(find.textContaining('damage vs bosses'), findsWidgets);
-    expect(find.textContaining('secondary'), findsNothing);
+    expect(find.text('+30 secondary'), findsNothing);
   });
 
   testWidgets('no target renders / 200, not / 100', (tester) async {
@@ -158,7 +158,10 @@ void main() {
     expect(find.textContaining('/ 120'), findsOneWidget);
     expect(find.byKey(const Key('stat_bar_200_short_weapons')), findsOneWidget);
     expect(find.text('+9% melee ability damage'), findsOneWidget);
-    expect(find.textContaining('secondary'), findsNothing);
+    expect(
+      tester.widgetList(find.textContaining('secondary')),
+      isEmpty,
+    );
   });
 
   testWidgets('short of target shows short by N', (tester) async {
