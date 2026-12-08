@@ -207,7 +207,9 @@ void main() {
     expect(find.byKey(const Key('oauth_account_card')), findsOneWidget);
     expect(find.byKey(const Key('oauth_sign_in')), findsOneWidget);
     expect(find.byKey(const Key('no_oauth_note')), findsNothing);
-    expect(find.text('Features'), findsOneWidget);
+    // Toggle defaults OFF → old "Builds" header (not "Features").
+    expect(find.text('Builds'), findsOneWidget);
+    expect(find.text('Features'), findsNothing);
     expect(find.byKey(const Key('settings_bulk_fill_in_toggle')), findsOneWidget);
     expect(find.byKey(const Key('settings_new_ui_toggle')), findsOneWidget);
     expect(find.byKey(const Key('inventory_sync_card')), findsOneWidget);

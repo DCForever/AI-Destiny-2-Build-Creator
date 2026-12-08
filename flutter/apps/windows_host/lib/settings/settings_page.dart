@@ -345,7 +345,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SizedBox(height: 24),
           Text(
-            'Features',
+            // Old UI keeps "Builds"; new-UI preview uses "Features".
+            _newUi.enabled ? 'Features' : 'Builds',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
