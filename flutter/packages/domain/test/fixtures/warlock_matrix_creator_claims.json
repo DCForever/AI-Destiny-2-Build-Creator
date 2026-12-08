@@ -1,0 +1,443 @@
+{
+  "_fixture_note": "Synthetic creator_claims shape only. Intentionally 16 entries / 10 unique dim share ids / 13 unique claims (by text|date|quote). Made-up DIM paths (dim.gg/syn-*) and example YouTube URLs; no live inventory or instance IDs. Six builds are filed twice (exotic + weapon cell, or prismatic + combos) so the parser keeps both copies.",
+  "updated": "2026-12-07",
+  "exotics": {
+    "Geomag Stabilizers": {
+      "arc": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Final Geomag Build",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-a/Final-Geomag",
+            "creator_claims": [
+              {
+                "text": "Geomag claim one",
+                "date": "2026-06-22",
+                "activity": "",
+                "metric_type": "kills",
+                "value": "120",
+                "unit": "kills",
+                "quote": "cleared with geomags",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimA1"
+              },
+              {
+                "text": "Geomag claim two",
+                "date": "2026-07-01",
+                "activity": "Nightfall",
+                "metric_type": "score",
+                "value": "980000",
+                "unit": "score",
+                "quote": "high score run",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimA2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Getaway Artist": {
+      "arc": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Super Spam meta",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-b/Super-Spam",
+            "creator_claims": [
+              {
+                "text": "Super spam claim one",
+                "date": "2026-07-15",
+                "activity": "",
+                "metric_type": "supers",
+                "value": "40",
+                "unit": "supers",
+                "quote": "spam the whole encounter",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimB1"
+              },
+              {
+                "text": "Super spam claim two",
+                "date": "2026-08-02",
+                "activity": "Dungeon",
+                "metric_type": "clear_time",
+                "value": "12",
+                "unit": "minutes",
+                "quote": "fast clear",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimB2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Fallen Sunstar": {
+      "arc": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Raid battery",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-c/Raid-battery",
+            "creator_claims": [
+              {
+                "text": "Raid battery claim one",
+                "date": "2026-08-10",
+                "activity": "",
+                "metric_type": "orbs",
+                "value": "80",
+                "unit": "orbs",
+                "quote": "orb factory",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimC1"
+              },
+              {
+                "text": "Raid battery claim two",
+                "date": "2026-08-20",
+                "activity": "Raid",
+                "metric_type": "kills",
+                "value": "200",
+                "unit": "kills",
+                "quote": "add clear machine",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimC2"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Secant Filaments": {
+      "void": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Sliding Surge",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-d/Sliding-Surge",
+            "creator_claims": [
+              {
+                "text": "Sliding Surge claim",
+                "date": "2026-09-01",
+                "activity": "",
+                "metric_type": "kills",
+                "value": "150",
+                "unit": "kills",
+                "quote": "slide forever",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimD1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Eye of Another World": {
+      "void": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Cooldown loop",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-e/Cooldown-loop",
+            "creator_claims": [
+              {
+                "text": "Cooldown claim",
+                "date": "2026-09-12",
+                "activity": "Crucible",
+                "metric_type": "ability_uptime",
+                "value": "90",
+                "unit": "percent",
+                "quote": "abilities always up",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimE1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Solipsism": {
+      "prismatic": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Solipsism combo sample",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-f/Solipsism-combo",
+            "subclass": "prismatic",
+            "creator_claims": [
+              {
+                "text": "Solipsism claim",
+                "date": "2026-09-20",
+                "activity": "Onslaught",
+                "metric_type": "waves",
+                "value": "50",
+                "unit": "waves",
+                "quote": "never stopped casting",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimF1"
+              }
+            ]
+          }
+        ]
+      },
+      "combos": {
+        "combos": {
+          "Inmost Light + Synthoceps": {
+            "status": "filled",
+            "builds": [
+              {
+                "name": "Solipsism combo sample",
+                "creator": "Fixture Creator",
+                "dim": "https://dim.gg/syn-claim-f/Solipsism-combo",
+                "subclass": "prismatic",
+                "creator_claims": [
+                  {
+                    "text": "Solipsism claim",
+                    "date": "2026-09-20",
+                    "activity": "Onslaught",
+                    "metric_type": "waves",
+                    "value": "50",
+                    "unit": "waves",
+                    "quote": "never stopped casting",
+                    "video_url": "https://www.youtube.com/watch?v=exampleClaimF1"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Dawnblade Mantle": {
+      "solar": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Well support",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-g/Well-support",
+            "creator_claims": [
+              {
+                "text": "Well support claim",
+                "date": "2026-10-01",
+                "activity": "Raid",
+                "metric_type": "revives",
+                "value": "15",
+                "unit": "revives",
+                "quote": "kept the fireteam up",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimG1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Necrotic Grip": {
+      "strand": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Poison cascade",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-h/Poison-cascade",
+            "creator_claims": [
+              {
+                "text": "Poison cascade claim",
+                "date": "2026-10-08",
+                "activity": "Strike",
+                "metric_type": "kills",
+                "value": "300",
+                "unit": "kills",
+                "quote": "dot cleared the room",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimH1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Ophidian Aspect": {
+      "solar": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Swap speed",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-i/Swap-speed",
+            "creator_claims": [
+              {
+                "text": "Swap speed claim",
+                "date": "2026-10-15",
+                "activity": "Trials",
+                "metric_type": "kd",
+                "value": "2.4",
+                "unit": "kd",
+                "quote": "swap wins every duel",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimI1"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Apotheosis Veil": {
+      "prismatic": {
+        "status": "builds",
+        "builds": [
+          {
+            "name": "Ability dump",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-j/Ability-dump",
+            "creator_claims": [
+              {
+                "text": "Ability dump claim",
+                "date": "2026-10-24",
+                "activity": "",
+                "metric_type": "ability_kills",
+                "value": "75",
+                "unit": "kills",
+                "quote": "dumped everything at once",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimJ1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "weapons": {
+    "cells": {
+      "Riskrunner": {
+        "arc": [
+          {
+            "name": "Final Geomag Build",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-a/Final-Geomag",
+            "creator_claims": [
+              {
+                "text": "Geomag claim one",
+                "date": "2026-06-22",
+                "activity": "",
+                "metric_type": "kills",
+                "value": "120",
+                "unit": "kills",
+                "quote": "cleared with geomags",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimA1"
+              },
+              {
+                "text": "Geomag claim two",
+                "date": "2026-07-01",
+                "activity": "Nightfall",
+                "metric_type": "score",
+                "value": "980000",
+                "unit": "score",
+                "quote": "high score run",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimA2"
+              }
+            ]
+          }
+        ]
+      },
+      "Trinity Ghoul": {
+        "arc": [
+          {
+            "name": "Super Spam meta",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-b/Super-Spam",
+            "creator_claims": [
+              {
+                "text": "Super spam claim one",
+                "date": "2026-07-15",
+                "activity": "",
+                "metric_type": "supers",
+                "value": "40",
+                "unit": "supers",
+                "quote": "spam the whole encounter",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimB1"
+              },
+              {
+                "text": "Super spam claim two",
+                "date": "2026-08-02",
+                "activity": "Dungeon",
+                "metric_type": "clear_time",
+                "value": "12",
+                "unit": "minutes",
+                "quote": "fast clear",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimB2"
+              }
+            ]
+          }
+        ]
+      },
+      "Coldheart": {
+        "arc": [
+          {
+            "name": "Raid battery",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-c/Raid-battery",
+            "creator_claims": [
+              {
+                "text": "Raid battery claim one",
+                "date": "2026-08-10",
+                "activity": "",
+                "metric_type": "orbs",
+                "value": "80",
+                "unit": "orbs",
+                "quote": "orb factory",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimC1"
+              },
+              {
+                "text": "Raid battery claim two",
+                "date": "2026-08-20",
+                "activity": "Raid",
+                "metric_type": "kills",
+                "value": "200",
+                "unit": "kills",
+                "quote": "add clear machine",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimC2"
+              }
+            ]
+          }
+        ]
+      },
+      "Osteo Striga": {
+        "void": [
+          {
+            "name": "Sliding Surge",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-d/Sliding-Surge",
+            "creator_claims": [
+              {
+                "text": "Sliding Surge claim",
+                "date": "2026-09-01",
+                "activity": "",
+                "metric_type": "kills",
+                "value": "150",
+                "unit": "kills",
+                "quote": "slide forever",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimD1"
+              }
+            ]
+          }
+        ]
+      },
+      "Dead Messenger": {
+        "void": [
+          {
+            "name": "Cooldown loop",
+            "creator": "Fixture Creator",
+            "dim": "https://dim.gg/syn-claim-e/Cooldown-loop",
+            "creator_claims": [
+              {
+                "text": "Cooldown claim",
+                "date": "2026-09-12",
+                "activity": "Crucible",
+                "metric_type": "ability_uptime",
+                "value": "90",
+                "unit": "percent",
+                "quote": "abilities always up",
+                "video_url": "https://www.youtube.com/watch?v=exampleClaimE1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
