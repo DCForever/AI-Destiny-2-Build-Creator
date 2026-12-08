@@ -53,6 +53,45 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
     final optimizeEnabled = buildsOptimizeEnabled(_optimize);
     final optimizeDisabledReason = buildsOptimizeDisabledReason(_optimize);
 
+    if (widget.newUiEnabled) {
+      return NewUiBuildDetailPage(
+        build: displayWithStats,
+        derivedName: derived,
+        fillInPlan: plan,
+        armorItems: _optimize.armorItems,
+        setBonusKeyByItemHash: _optimize.setBonusKeyByItemHash,
+        readinessRows: _controller.readiness,
+        statTargets: _newUiStatTargets(),
+        statsUnavailableReason: statsResolution.unavailableReason,
+        subclassAbilities: plugs.abilities,
+        subclassAspects: plugs.aspects,
+        subclassFragments: plugs.fragments,
+        gapReport: widget.gapReportsByBuildId?[build.id],
+        optimizeController: _optimize,
+        applying: _applyingBuildId == build.id,
+        applyEnabled: _isApplyButtonEnabled,
+        applyTargetLabel: _applyTargetLabel == null
+            ? null
+            : 'Applies to: $_applyTargetLabel',
+        applyDisabledReason: _applyDisabledReason,
+        applyError: _applyErrorByBuild[build.id],
+        applyProgress: applyProgress == null
+            ? null
+            : _ApplyProgressPanel(
+                buildId: build.id,
+                progress: applyProgress,
+              ),
+        optimizeDisabledReason:
+            !optimizeEnabled ? optimizeDisabledReason : null,
+        fillInEnabled: !_optimize.running && !_optimize.applying,
+        optimizeEnabled:
+            optimizeEnabled && !_optimize.running && !_optimize.applying,
+        onFillIn: () => _runFillInOptimize(context, build),
+        onOptimize: () => _runOptimizePanel(context, build),
+        onApply: () => _applyToCharacter(build),
+      );
+    }
+
     return Column(
       key: const Key('builds_mock_build_detail'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -366,6 +405,20 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         ),
       ],
     );
+  }
+
+  /// Soft targets when set; otherwise default each bar target to 100.
+  Map<MockStatId, int> _newUiStatTargets() {
+    final soft = _optimize.statTargets;
+    if (soft.values.isNotEmpty) {
+      return {
+        for (final e in soft.values.entries)
+          if (mockStatIdFromArmorStat(e.key) case final id?) id: e.value,
+      };
+    }
+    return {
+      for (final id in kMockStatOrder) id: 100,
+    };
   }
 
   Future<void> _runOptimizePanel(BuildContext context, MockBuild build) async {

@@ -716,6 +716,21 @@ flows:
         title: Builds list (New UI)
         surface: shell.nav.builds.new-ui-list
 
+  - id: flow.builds.new-ui-detail
+    title: Build detail New UI preview
+    type: path
+    priority: P2
+    notes: >
+      Settings New UI ON → open a build → new_ui detail (header, tabs,
+      0–200 stats, Creator claims). Toggle OFF keeps legacy detail.
+    phases:
+      - id: gate
+        title: New UI preview gate
+        surface: settings.new-ui-preview
+      - id: detail
+        title: Build detail (New UI)
+        surface: shell.nav.builds.new-ui-detail
+
   - id: flow.builds.bulk-fill-in
     title: Bulk Fill In
     type: path

@@ -38,6 +38,7 @@ import 'builds_mock_stats_from_armor.dart';
 import '../new_ui/builds/new_ui_builds_browse.dart';
 import '../new_ui/builds/new_ui_builds_rail.dart';
 import '../new_ui/builds/new_ui_builds_workspace.dart';
+import '../new_ui/detail/new_ui_build_detail_page.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
 part 'builds_mock_page_build_detail.dart';
@@ -671,6 +672,12 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       );
     }
     if (_controller.showingBuildDetail) {
+      if (widget.newUiEnabled) {
+        return NewUiBuildsWorkspace(
+          rail: _buildRail(context),
+          detail: _buildBuildDetail(context),
+        );
+      }
       return _buildBuildDetail(context);
     }
     if (widget.newUiEnabled) {

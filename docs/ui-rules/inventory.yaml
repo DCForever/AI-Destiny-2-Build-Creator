@@ -89,6 +89,12 @@ pages:
                       - DBR-GAP-003
                       - DAC-GAP-001
                       - BR-GAP-001
+                  - id: shell.nav.builds.new-ui-detail
+                    kind: surface
+                    title: Build detail (New UI preview)
+                    notes: |
+                      Behind settings.new-ui-preview. Breadcrumb header, action group (Apply primary), five tabs (Overview laid out; Subclass/Weapons/Armor pool/Gap report reuse or empty). 0–200 stat bars, set bonuses, Creator claims (new UI only). Legacy detail unchanged when toggle OFF.
+                    rules: []
                   - id: shell.nav.builds.new-ui-list
                     kind: surface
                     title: Builds list (New UI preview)
@@ -4975,6 +4981,22 @@ pages:
         rules: []
         atlas:
           - shell-nav-builds-new-ui-list
+  - id: flow-flow-builds-new-ui-detail
+    label: Build detail New UI preview
+    description: Flow flow.builds.new-ui-detail
+    nodes:
+      - id: flow.builds.new-ui-detail.gate
+        kind: surface
+        title: New UI preview gate
+        rules: []
+        atlas:
+          - settings-new-ui-preview
+      - id: flow.builds.new-ui-detail.detail
+        kind: surface
+        title: Build detail (New UI)
+        rules: []
+        atlas:
+          - shell-nav-builds-new-ui-detail
   - id: flow-flow-builds-bulk-fill-in
     label: Bulk Fill In
     description: Flow flow.builds.bulk-fill-in

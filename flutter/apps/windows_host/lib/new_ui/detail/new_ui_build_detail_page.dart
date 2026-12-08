@@ -1,0 +1,1100 @@
+import 'package:destiny2_domain/destiny2_domain.dart';
+import 'package:destiny2_storage/destiny2_storage.dart';
+import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../builds_mock/builds_gap_report_section.dart';
+import '../../builds_mock/builds_mock_derived_name.dart';
+import '../../builds_mock/builds_mock_gear_tables.dart';
+import '../../builds_mock/builds_mock_models.dart';
+import '../../builds_mock/builds_mock_presentation.dart';
+import '../../optimize/builds_armor_pool_panel.dart';
+import '../../optimize/builds_optimize_controller.dart';
+import '../builds/new_ui_build_card.dart';
+import '../builds/new_ui_status_badge.dart';
+import '../builds/new_ui_subclass_chip.dart';
+import '../theme/new_ui_tokens.dart';
+import 'creator_claims_section.dart';
+import 'new_ui_set_bonuses_panel.dart';
+import 'new_ui_stats_panel.dart';
+
+enum NewUiDetailTab {
+  overview,
+  subclass,
+  weapons,
+  armorPool,
+  gapReport,
+}
+
+/// New-UI build detail: breadcrumb header, action group, five tabs.
+///
+/// Overview is fully laid out. Other tabs reuse existing content when present,
+/// else a compact empty state. Tab switches keep [build] selected (parent
+/// owns selection).
+class NewUiBuildDetailPage extends StatefulWidget {
+  const NewUiBuildDetailPage({
+    super.key,
+    required this.build,
+    required this.derivedName,
+    required this.onApply,
+    required this.applyEnabled,
+    this.applyLabel = 'Apply to character',
+    this.onFillIn,
+    this.onOptimize,
+    this.fillInEnabled = false,
+    this.optimizeEnabled = false,
+    this.fillInPlan,
+    this.armorItems = const [],
+    this.setBonusKeyByItemHash = const {},
+    this.readinessRows = const [],
+    this.statTargets = const {},
+    this.statsUnavailableReason,
+    this.subclassAbilities = const [],
+    this.subclassAspects = const [],
+    this.subclassFragments = const [],
+    this.gapReport,
+    this.optimizeController,
+    this.applying = false,
+    this.applyProgress,
+    this.applyError,
+    this.applyTargetLabel,
+    this.applyDisabledReason,
+    this.optimizeDisabledReason,
+    this.initialTab = NewUiDetailTab.overview,
+  });
+
+  final MockBuild build;
+  final BuildsMockDerivedName derivedName;
+  final VoidCallback onApply;
+  final bool applyEnabled;
+  final String applyLabel;
+  final VoidCallback? onFillIn;
+  final VoidCallback? onOptimize;
+  final bool fillInEnabled;
+  final bool optimizeEnabled;
+  final FillInSavedBuildPlan? fillInPlan;
+  final List<FillInInventoryItem> armorItems;
+  final Map<int, String> setBonusKeyByItemHash;
+  final List<MockSetReadiness> readinessRows;
+  final Map<MockStatId, int> statTargets;
+  final String? statsUnavailableReason;
+  final List<String> subclassAbilities;
+  final List<String> subclassAspects;
+  final List<String> subclassFragments;
+  final BuildGapReport? gapReport;
+  final BuildsOptimizeController? optimizeController;
+  final bool applying;
+  final Widget? applyProgress;
+  final String? applyError;
+  final String? applyTargetLabel;
+  final String? applyDisabledReason;
+  final String? optimizeDisabledReason;
+  final NewUiDetailTab initialTab;
+
+  @override
+  State<NewUiBuildDetailPage> createState() => _NewUiBuildDetailPageState();
+}
+
+class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
+  late NewUiDetailTab _tab;
+
+  @override
+  void initState() {
+    super.initState();
+    _tab = widget.initialTab;
+  }
+
+  @override
+  void didUpdateWidget(covariant NewUiBuildDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.build.id != widget.build.id) {
+      _tab = NewUiDetailTab.overview;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    return ColoredBox(
+      color: tokens.panel,
+      child: Column(
+        key: Key('new_ui_build_detail_${widget.build.id}'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              NewUiTokens.spaceLg,
+              NewUiTokens.spaceMd,
+              NewUiTokens.spaceLg,
+              0,
+            ),
+            child: _Header(
+              loadout: widget.build,
+              derivedName: widget.derivedName,
+              fillInPlan: widget.fillInPlan,
+              readinessRows: widget.readinessRows,
+              onApply: widget.onApply,
+              applyEnabled: widget.applyEnabled,
+              applyLabel: widget.applying ? 'Applying…' : widget.applyLabel,
+              onFillIn: widget.onFillIn,
+              onOptimize: widget.onOptimize,
+              fillInEnabled: widget.fillInEnabled,
+              optimizeEnabled: widget.optimizeEnabled,
+            ),
+          ),
+          if (widget.applyTargetLabel != null ||
+              widget.applyDisabledReason != null ||
+              widget.optimizeDisabledReason != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                NewUiTokens.spaceLg,
+                NewUiTokens.spaceXs,
+                NewUiTokens.spaceLg,
+                0,
+              ),
+              child: Text(
+                widget.applyTargetLabel ??
+                    widget.applyDisabledReason ??
+                    widget.optimizeDisabledReason ??
+                    '',
+                style: TextStyle(color: tokens.muted, fontSize: 10.5),
+              ),
+            ),
+          if (widget.applyError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                NewUiTokens.spaceLg,
+                NewUiTokens.spaceXs,
+                NewUiTokens.spaceLg,
+                0,
+              ),
+              child: Text(
+                widget.applyError!,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          if (widget.applyProgress != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                NewUiTokens.spaceLg,
+                NewUiTokens.spaceSm,
+                NewUiTokens.spaceLg,
+                0,
+              ),
+              child: widget.applyProgress!,
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              NewUiTokens.spaceLg,
+              NewUiTokens.spaceSm,
+              NewUiTokens.spaceLg,
+              0,
+            ),
+            child: _TabStrip(
+              tab: _tab,
+              gapCount: widget.gapReport?.gaps.length ?? 0,
+              onChanged: (t) => setState(() => _tab = t),
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                NewUiTokens.spaceLg,
+                NewUiTokens.spaceMd,
+                NewUiTokens.spaceLg,
+                NewUiTokens.spaceMd,
+              ),
+              child: _tabBody(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabBody(BuildContext context) {
+    switch (_tab) {
+      case NewUiDetailTab.overview:
+        return _OverviewTab(
+          loadout: widget.build,
+          fillInPlan: widget.fillInPlan,
+          armorItems: widget.armorItems,
+          setBonusKeyByItemHash: widget.setBonusKeyByItemHash,
+          statTargets: widget.statTargets,
+          statsUnavailableReason: widget.statsUnavailableReason,
+        );
+      case NewUiDetailTab.subclass:
+        return _SubclassTab(
+          abilities: widget.subclassAbilities,
+          aspects: widget.subclassAspects,
+          fragments: widget.subclassFragments,
+          subclass: widget.build.subclass,
+        );
+      case NewUiDetailTab.weapons:
+        return _WeaponsTab(
+          loadout: widget.build,
+          fillInPlan: widget.fillInPlan,
+        );
+      case NewUiDetailTab.armorPool:
+        final c = widget.optimizeController;
+        if (c == null) {
+          return const _EmptyTab(
+            key: Key('new_ui_detail_armor_pool_empty'),
+            message: 'Armor pool unavailable.',
+          );
+        }
+        return BuildsArmorPoolPanel(
+          controller: c,
+          guardianClass: GuardianClass.warlock,
+        );
+      case NewUiDetailTab.gapReport:
+        final report = widget.gapReport;
+        if (report == null || !report.hasGaps) {
+          return const _EmptyTab(
+            key: Key('new_ui_detail_gap_empty'),
+            message: 'No gaps for this build.',
+          );
+        }
+        return ListView(
+          children: [BuildsGapReportSection(report: report)],
+        );
+    }
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.loadout,
+    required this.derivedName,
+    required this.fillInPlan,
+    required this.readinessRows,
+    required this.onApply,
+    required this.applyEnabled,
+    required this.applyLabel,
+    this.onFillIn,
+    this.onOptimize,
+    this.fillInEnabled = false,
+    this.optimizeEnabled = false,
+  });
+
+  final MockBuild loadout;
+  final BuildsMockDerivedName derivedName;
+  final FillInSavedBuildPlan? fillInPlan;
+  final List<MockSetReadiness> readinessRows;
+  final VoidCallback onApply;
+  final bool applyEnabled;
+  final String applyLabel;
+  final VoidCallback? onFillIn;
+  final VoidCallback? onOptimize;
+  final bool fillInEnabled;
+  final bool optimizeEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    final title = newUiBuildCardTitle(loadout, derivedName);
+    final status = resolveNewUiBuildStatus(
+      build: loadout,
+      fillInPlan: fillInPlan,
+      readinessRows: readinessRows,
+    );
+    final classLabel = derivedName.classLabel ?? 'Warlock';
+    final element =
+        loadout.subclass.trim().isEmpty ? '—' : loadout.subclass.trim();
+    final creator = (loadout.creator ?? '').trim();
+    final source = derivedName.sourceName;
+    final meta = [
+      if (source.isNotEmpty) source,
+      if (creator.isNotEmpty) creator,
+    ].join(' · ');
+    final visual = officialElementVisual(loadout.subclass);
+    final seal = visual?.color ?? tokens.hairlineStrong;
+    final dim = (loadout.dimLink ?? '').trim();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Builds / $classLabel / $element',
+          key: const Key('new_ui_detail_breadcrumb'),
+          style: TextStyle(
+            color: tokens.muted,
+            fontSize: 10.5,
+            fontFamily: 'monospace',
+          ),
+        ),
+        const SizedBox(height: NewUiTokens.spaceXs),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              key: const Key('new_ui_detail_element_seal'),
+              width: 28,
+              height: 28,
+              margin: const EdgeInsets.only(right: NewUiTokens.spaceMd),
+              color: seal,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    key: const Key('new_ui_detail_title'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: tokens.foreground,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      height: 1.15,
+                    ),
+                  ),
+                  if (meta.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      meta,
+                      key: const Key('new_ui_detail_source'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: tokens.muted,
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: NewUiTokens.spaceXs),
+                  Wrap(
+                    spacing: NewUiTokens.spaceSm,
+                    runSpacing: NewUiTokens.spaceXs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      NewUiSubclassChip(subclass: loadout.subclass),
+                      NewUiStatusBadge(status: status),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: NewUiTokens.spaceSm),
+        Align(
+          alignment: Alignment.centerRight,
+          child: _ActionGroup(
+            dimLink: dim,
+            onFillIn: onFillIn,
+            onOptimize: onOptimize,
+            onApply: onApply,
+            fillInEnabled: fillInEnabled,
+            optimizeEnabled: optimizeEnabled,
+            applyEnabled: applyEnabled,
+            applyLabel: applyLabel,
+            buildId: loadout.id,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ActionGroup extends StatelessWidget {
+  const _ActionGroup({
+    required this.dimLink,
+    required this.onApply,
+    required this.applyEnabled,
+    required this.applyLabel,
+    required this.buildId,
+    this.onFillIn,
+    this.onOptimize,
+    this.fillInEnabled = false,
+    this.optimizeEnabled = false,
+  });
+
+  final String dimLink;
+  final VoidCallback onApply;
+  final bool applyEnabled;
+  final String applyLabel;
+  final String buildId;
+  final VoidCallback? onFillIn;
+  final VoidCallback? onOptimize;
+  final bool fillInEnabled;
+  final bool optimizeEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    return Wrap(
+      key: const Key('new_ui_detail_actions'),
+      spacing: NewUiTokens.spaceSm,
+      runSpacing: NewUiTokens.spaceXs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      alignment: WrapAlignment.end,
+      children: [
+        if (dimLink.isNotEmpty)
+          TextButton(
+            key: Key('new_ui_detail_dim_$buildId'),
+            style: TextButton.styleFrom(
+              foregroundColor: tokens.muted,
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              minimumSize: const Size(0, 28),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: () async {
+              final uri = Uri.tryParse(dimLink);
+              if (uri == null) return;
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
+            },
+            child: const Text('DIM link'),
+          ),
+        if (onFillIn != null)
+          OutlinedButton(
+            key: Key('builds_mock_fill_in_$buildId'),
+            onPressed: fillInEnabled ? onFillIn : null,
+            style: OutlinedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              minimumSize: const Size(0, 30),
+            ),
+            child: const Text('Fill In'),
+          ),
+        if (onOptimize != null)
+          OutlinedButton(
+            key: Key('builds_mock_optimize_$buildId'),
+            onPressed: optimizeEnabled ? onOptimize : null,
+            style: OutlinedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              minimumSize: const Size(0, 30),
+            ),
+            child: const Text('Optimize'),
+          ),
+        FilledButton(
+          key: Key('builds_mock_apply_character_$buildId'),
+          onPressed: applyEnabled ? onApply : null,
+          style: FilledButton.styleFrom(
+            backgroundColor: tokens.signal,
+            foregroundColor: tokens.panel,
+            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            minimumSize: const Size(0, 30),
+          ),
+          child: Text(applyLabel),
+        ),
+      ],
+    );
+  }
+}
+
+class _TabStrip extends StatelessWidget {
+  const _TabStrip({
+    required this.tab,
+    required this.onChanged,
+    required this.gapCount,
+  });
+
+  final NewUiDetailTab tab;
+  final ValueChanged<NewUiDetailTab> onChanged;
+  final int gapCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    final items = <(NewUiDetailTab, String)>[
+      (NewUiDetailTab.overview, 'Overview'),
+      (NewUiDetailTab.subclass, 'Subclass'),
+      (NewUiDetailTab.weapons, 'Weapons'),
+      (NewUiDetailTab.armorPool, 'Armor pool'),
+      (
+        NewUiDetailTab.gapReport,
+        gapCount > 0 ? 'Gap report [$gapCount]' : 'Gap report',
+      ),
+    ];
+    return Container(
+      key: const Key('new_ui_detail_tabs'),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: tokens.hairline)),
+      ),
+      child: Row(
+        children: [
+          for (final item in items)
+            _Tab(
+              label: item.$2,
+              selected: tab == item.$1,
+              onTap: () => onChanged(item.$1),
+              tabKey: Key('new_ui_detail_tab_${item.$1.name}'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.tabKey,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Key tabKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    return InkWell(
+      key: tabKey,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: NewUiTokens.spaceMd,
+          vertical: NewUiTokens.spaceSm,
+        ),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: selected ? tokens.signal : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? tokens.foreground : tokens.muted,
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OverviewTab extends StatelessWidget {
+  const _OverviewTab({
+    required this.loadout,
+    required this.fillInPlan,
+    required this.armorItems,
+    required this.setBonusKeyByItemHash,
+    required this.statTargets,
+    this.statsUnavailableReason,
+  });
+
+  final MockBuild loadout;
+  final FillInSavedBuildPlan? fillInPlan;
+  final List<FillInInventoryItem> armorItems;
+  final Map<int, String> setBonusKeyByItemHash;
+  final Map<MockStatId, int> statTargets;
+  final String? statsUnavailableReason;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    final bonuses = displaySetBonusesFor(
+      loadout,
+      plan: fillInPlan,
+      armorItems: armorItems,
+      setBonusKeyByItemHash: setBonusKeyByItemHash,
+    );
+    final armorRows = buildsMockArmorRows(build: loadout, plan: fillInPlan);
+    final weaponRows = buildsMockWeaponRows(build: loadout, plan: fillInPlan);
+    final creator = (loadout.creator ?? '').trim();
+    final does = (loadout.does ?? '').trim();
+    final proposal = (loadout.armorSetProposal ?? '').trim();
+    final loop = loadout.loop.trim();
+
+    return ListView(
+      key: const Key('new_ui_detail_overview'),
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 720;
+            final loopPanel = _Panel(
+              title: 'LOOP',
+              trailing: creator.isEmpty ? null : 'Source: $creator',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (loop.isNotEmpty)
+                    Text(
+                      loop,
+                      style: TextStyle(
+                        color: tokens.foreground,
+                        fontSize: 12,
+                        height: 1.3,
+                      ),
+                    ),
+                  const SizedBox(height: NewUiTokens.spaceSm),
+                  _Kv(label: 'Does', value: does.isEmpty ? '—' : does),
+                  _Kv(
+                    label: 'Set proposal',
+                    value: proposal.isEmpty
+                        ? (bonuses.isEmpty
+                            ? '—'
+                            : bonuses
+                                .map((b) => '${b.pieces}pc ${b.setName}')
+                                .join(' + '))
+                        : proposal,
+                  ),
+                  _Kv(
+                    label: 'Subclass',
+                    value: loadout.subclass.trim().isEmpty
+                        ? '—'
+                        : loadout.subclass.trim(),
+                  ),
+                ],
+              ),
+            );
+            final statsPanel = NewUiStatsPanel(
+              stats: loadout.stats,
+              targets: statTargets,
+              unavailableReason: statsUnavailableReason,
+            );
+            final armorPanel = _Panel(
+              title: 'ARMOR',
+              trailing: 'Pieces chosen for the sets below',
+              child: _ArmorTable(rows: armorRows),
+            );
+            final setPanel = NewUiSetBonusesPanel(active: bonuses);
+            final weaponsPanel = _Panel(
+              title: 'WEAPONS',
+              child: _WeaponTable(rows: weaponRows),
+            );
+            final claims = CreatorClaimsSection(
+              claims: loadout.creatorClaims,
+            );
+
+            if (!wide) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  loopPanel,
+                  const SizedBox(height: NewUiTokens.spaceMd),
+                  statsPanel,
+                  const SizedBox(height: NewUiTokens.spaceMd),
+                  armorPanel,
+                  const SizedBox(height: NewUiTokens.spaceMd),
+                  setPanel,
+                  const SizedBox(height: NewUiTokens.spaceMd),
+                  weaponsPanel,
+                  if (loadout.creatorClaims.isNotEmpty) ...[
+                    const SizedBox(height: NewUiTokens.spaceMd),
+                    claims,
+                  ],
+                ],
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: loopPanel),
+                    const SizedBox(width: NewUiTokens.spaceMd),
+                    Expanded(flex: 2, child: statsPanel),
+                  ],
+                ),
+                const SizedBox(height: NewUiTokens.spaceMd),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: armorPanel),
+                    const SizedBox(width: NewUiTokens.spaceMd),
+                    Expanded(flex: 2, child: setPanel),
+                  ],
+                ),
+                const SizedBox(height: NewUiTokens.spaceMd),
+                weaponsPanel,
+                if (loadout.creatorClaims.isNotEmpty) ...[
+                  const SizedBox(height: NewUiTokens.spaceMd),
+                  claims,
+                ],
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _Panel extends StatelessWidget {
+  const _Panel({
+    required this.title,
+    required this.child,
+    this.trailing,
+  });
+
+  final String title;
+  final String? trailing;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.all(NewUiTokens.spaceMd),
+      decoration: BoxDecoration(
+        color: tokens.panelRaised,
+        border: Border.all(color: tokens.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: tokens.foreground,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+              const Spacer(),
+              if ((trailing ?? '').trim().isNotEmpty)
+                Flexible(
+                  child: Text(
+                    trailing!.trim(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 10.5,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: NewUiTokens.spaceSm),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _Kv extends StatelessWidget {
+  const _Kv({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 88,
+            child: Text(
+              label,
+              style: TextStyle(color: tokens.muted, fontSize: 10.5),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(color: tokens.foreground, fontSize: 11),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ArmorTable extends StatelessWidget {
+  const _ArmorTable({required this.rows});
+
+  final List<BuildsMockArmorRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    if (rows.isEmpty) {
+      return Text(
+        'No armor pieces',
+        style: TextStyle(color: tokens.muted, fontSize: 11),
+      );
+    }
+    Text style(String t, {Color? color, FontWeight? weight}) => Text(
+          t,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: color ?? tokens.foreground,
+            fontSize: 10.5,
+            fontWeight: weight ?? FontWeight.w400,
+            fontFamily: 'monospace',
+          ),
+        );
+    return Column(
+      key: const Key('new_ui_detail_armor_table'),
+      children: [
+        Row(
+          children: [
+            Expanded(flex: 2, child: style('SLOT', color: tokens.muted)),
+            Expanded(flex: 4, child: style('PIECE', color: tokens.muted)),
+            Expanded(flex: 3, child: style('SET', color: tokens.muted)),
+            Expanded(flex: 2, child: style('TOP STAT', color: tokens.muted)),
+            Expanded(flex: 2, child: style('WHERE', color: tokens.muted)),
+          ],
+        ),
+        Divider(height: NewUiTokens.spaceMd, color: tokens.hairline),
+        for (final row in rows) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: style(row.slotLabel.toUpperCase(), color: tokens.muted),
+                ),
+                Expanded(
+                  flex: 4,
+                  child: style(
+                    row.itemName,
+                    color: row.isExotic
+                        ? tokens.tier100Plus
+                        : tokens.foreground,
+                    weight: row.isExotic ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: style(
+                    row.isExotic
+                        ? 'Exotic'
+                        : (row.setName.isEmpty ? '—' : row.setName),
+                    color: tokens.muted,
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: style(
+                    row.statTotal == null ? '—' : '${row.statTotal}',
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: style(
+                    _whereLabel(row.status),
+                    color: tokens.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  static String _whereLabel(BuildsMockSlotStatus status) {
+    switch (status) {
+      case BuildsMockSlotStatus.held:
+        return 'Equipped';
+      case BuildsMockSlotStatus.filled:
+        return 'Filled in';
+      case BuildsMockSlotStatus.proposed:
+        return 'Proposed';
+      case BuildsMockSlotStatus.missing:
+        return 'Missing';
+      case BuildsMockSlotStatus.none:
+        return '—';
+    }
+  }
+}
+
+class _WeaponTable extends StatelessWidget {
+  const _WeaponTable({required this.rows});
+
+  final List<BuildsMockWeaponRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    return Column(
+      key: const Key('new_ui_detail_weapons_table'),
+      children: [
+        for (final row in rows)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 72,
+                  child: Text(
+                    row.slotLabel.toUpperCase(),
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 10.5,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    row.itemName,
+                    style: TextStyle(
+                      color: row.itemName.startsWith('Not in')
+                          ? tokens.muted
+                          : tokens.foreground,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+                if (row.note.isNotEmpty)
+                  Text(
+                    row.note,
+                    style: TextStyle(color: tokens.muted, fontSize: 10.5),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _SubclassTab extends StatelessWidget {
+  const _SubclassTab({
+    required this.abilities,
+    required this.aspects,
+    required this.fragments,
+    required this.subclass,
+  });
+
+  final List<String> abilities;
+  final List<String> aspects;
+  final List<String> fragments;
+  final String subclass;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    final empty = abilities.isEmpty && aspects.isEmpty && fragments.isEmpty;
+    if (empty) {
+      return _EmptyTab(
+        key: const Key('new_ui_detail_subclass_empty'),
+        message: subclass.trim().isEmpty
+            ? 'No subclass data for this build.'
+            : 'No subclass plugs loaded for $subclass.',
+      );
+    }
+    Widget block(String title, List<String> items) {
+      if (items.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(bottom: NewUiTokens.spaceMd),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title.toUpperCase(),
+              style: TextStyle(
+                color: tokens.muted,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+              ),
+            ),
+            const SizedBox(height: NewUiTokens.spaceXs),
+            Wrap(
+              spacing: NewUiTokens.spaceSm,
+              runSpacing: NewUiTokens.spaceXs,
+              children: [
+                for (final n in items)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: tokens.hairlineStrong),
+                    ),
+                    child: Text(
+                      n,
+                      style: TextStyle(
+                        color: tokens.foreground,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView(
+      key: const Key('new_ui_detail_subclass'),
+      children: [
+        block('Abilities', abilities),
+        block('Aspects', aspects),
+        block('Fragments', fragments),
+      ],
+    );
+  }
+}
+
+class _WeaponsTab extends StatelessWidget {
+  const _WeaponsTab({
+    required this.loadout,
+    required this.fillInPlan,
+  });
+
+  final MockBuild loadout;
+  final FillInSavedBuildPlan? fillInPlan;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = buildsMockWeaponRows(build: loadout, plan: fillInPlan);
+    return ListView(
+      key: const Key('new_ui_detail_weapons_tab'),
+      children: [
+        _Panel(
+          title: 'WEAPONS',
+          child: _WeaponTable(rows: rows),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyTab extends StatelessWidget {
+  const _EmptyTab({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    return Center(
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: TextStyle(color: tokens.muted, fontSize: 12),
+      ),
+    );
+  }
+}
