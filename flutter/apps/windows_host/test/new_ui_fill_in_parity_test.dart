@@ -104,16 +104,20 @@ Future<FillInSavedBuildPlan> _dialogApplyToStore({
     loadCaches: loader,
     random: Random(seed),
   );
-  expect(planned, isNot(null), reason: 'dialog plan must exist');
+  if (planned == null) {
+    fail('dialog planFillInForBuild returned null for ${build.id}');
+  }
   final applied = applyFillInDiffsToBuild(
-    build: planned!.build,
+    build: planned.build,
     diffs: planned.diffs,
     missing: planned.missing,
   );
   await store.saveBuildPlan(applied.plan);
   final loaded = await store.loadForBuild(build.id);
-  expect(loaded, isNot(null), reason: 'dialog Apply must write a plan');
-  return loaded!;
+  if (loaded == null) {
+    fail('dialog Apply did not persist missing_by_build for ${build.id}');
+  }
+  return loaded;
 }
 
 /// New-UI drawer host Apply path (BuildsMockPage._applyFillInFromDrawer):
@@ -129,16 +133,20 @@ Future<FillInSavedBuildPlan> _drawerHostApplyToStore({
     loadCaches: loader,
     random: Random(seed),
   );
-  expect(planned, isNot(null), reason: 'drawer plan must exist');
+  if (planned == null) {
+    fail('drawer planFillInForBuild returned null for ${build.id}');
+  }
   final applied = applyFillInDiffsToBuild(
-    build: planned!.build,
+    build: planned.build,
     diffs: planned.diffs,
     missing: planned.missing,
   );
   await store.saveBuildPlan(applied.plan);
   final loaded = await store.loadForBuild(build.id);
-  expect(loaded, isNot(null), reason: 'drawer Apply must write a plan');
-  return loaded!;
+  if (loaded == null) {
+    fail('drawer Apply did not persist missing_by_build for ${build.id}');
+  }
+  return loaded;
 }
 
 String _normalizeMissingByBuildFile(String raw) {
