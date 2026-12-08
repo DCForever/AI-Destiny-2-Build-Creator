@@ -106,4 +106,27 @@ void main() {
     expect(find.byKey(const Key('new_ui_creator_claim_video_0')), findsNothing);
     expect(find.text('Watch video'), findsNothing);
   });
+
+  testWidgets('youtube lookalike host hides Watch video and never opens',
+      (tester) async {
+    final opened = <String>[];
+    await tester.pumpWidget(
+      wrap(
+        CreatorClaimsSection(
+          claims: [
+            claim(
+              date: '2026-03-01',
+              activity: 'Onslaught',
+              quote: 'Lookalike must not link',
+              videoUrl: 'https://youtube.com.example.com/watch?v=abc',
+            ),
+          ],
+          onOpenVideo: (url) async => opened.add(url),
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('new_ui_creator_claim_video_0')), findsNothing);
+    expect(find.textContaining('Watch video'), findsNothing);
+    expect(opened, isEmpty);
+  });
 }

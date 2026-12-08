@@ -32,4 +32,26 @@ void main() {
     expect(isAllowedYoutubeVideoUrl(''), isFalse);
     expect(isAllowedYoutubeVideoUrl(null), isFalse);
   });
+
+  test('youtube allowlist rejects userinfo trailing-dot and unsafe schemes',
+      () {
+    expect(
+      isAllowedYoutubeVideoUrl('https://user@youtube.com/watch?v=abc'),
+      isFalse,
+    );
+    expect(
+      isAllowedYoutubeVideoUrl('https://youtube.com./watch?v=abc'),
+      isFalse,
+    );
+    expect(
+      isAllowedYoutubeVideoUrl('https://www.youtube.com./watch?v=abc'),
+      isFalse,
+    );
+    expect(isAllowedYoutubeVideoUrl('javascript:alert(1)'), isFalse);
+    expect(isAllowedYoutubeVideoUrl('file:///tmp/v'), isFalse);
+    expect(
+      isAllowedYoutubeVideoUrl('intent://youtube.com/#Intent;end'),
+      isFalse,
+    );
+  });
 }

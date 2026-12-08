@@ -15,6 +15,7 @@ import '../builds/new_ui_build_card.dart';
 import '../builds/new_ui_status_badge.dart';
 import '../builds/new_ui_subclass_chip.dart';
 import '../theme/new_ui_tokens.dart';
+import '../widgets/dim_share_url.dart';
 import 'creator_claims_section.dart';
 import 'new_ui_set_bonuses_panel.dart';
 import 'new_ui_stats_panel.dart';
@@ -62,6 +63,7 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.applyDisabledReason,
     this.optimizeDisabledReason,
     this.initialTab = NewUiDetailTab.overview,
+    this.onOpenDimLink,
   });
 
   final MockBuild build;
@@ -91,6 +93,9 @@ class NewUiBuildDetailPage extends StatefulWidget {
   final String? applyDisabledReason;
   final String? optimizeDisabledReason;
   final NewUiDetailTab initialTab;
+
+  /// Test inject; defaults to [launchUrl] for [allowedDimShareUri] only.
+  final Future<void> Function(Uri uri)? onOpenDimLink;
 
   @override
   State<NewUiBuildDetailPage> createState() => _NewUiBuildDetailPageState();
@@ -141,6 +146,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
               onOptimize: widget.onOptimize,
               fillInEnabled: widget.fillInEnabled,
               optimizeEnabled: widget.optimizeEnabled,
+              onOpenDimLink: widget.onOpenDimLink,
             ),
           ),
           // Compact host/apply caption — only when Apply is actually disabled
@@ -293,6 +299,7 @@ class _Header extends StatelessWidget {
     this.onOptimize,
     this.fillInEnabled = false,
     this.optimizeEnabled = false,
+    this.onOpenDimLink,
   });
 
   final MockBuild loadout;
@@ -306,6 +313,7 @@ class _Header extends StatelessWidget {
   final VoidCallback? onOptimize;
   final bool fillInEnabled;
   final bool optimizeEnabled;
+  final Future<void> Function(Uri uri)? onOpenDimLink;
 
   @override
   Widget build(BuildContext context) {
@@ -327,7 +335,6 @@ class _Header extends StatelessWidget {
     ].join(' · ');
     final visual = officialElementVisual(loadout.subclass);
     final seal = visual?.color ?? tokens.hairlineStrong;
-    final dim = (loadout.dimLink ?? '').trim();
 
     // 02-detail: actions share the title row (right). Meta + tags stack under
     // the title only. Wrap may reflow actions when the row is too narrow.
@@ -398,7 +405,7 @@ class _Header extends StatelessWidget {
             const SizedBox(width: NewUiTokens.spaceMd),
             Flexible(
               child: _ActionGroup(
-                dimLink: dim,
+                dimLink: loadout.dimLink,
                 onFillIn: onFillIn,
                 onOptimize: onOptimize,
                 onApply: onApply,
@@ -407,6 +414,7 @@ class _Header extends StatelessWidget {
                 applyEnabled: applyEnabled,
                 applyLabel: applyLabel,
                 buildId: loadout.id,
+                onOpenDimLink: onOpenDimLink,
               ),
             ),
           ],
@@ -427,9 +435,10 @@ class _ActionGroup extends StatelessWidget {
     this.onOptimize,
     this.fillInEnabled = false,
     this.optimizeEnabled = false,
+    this.onOpenDimLink,
   });
 
-  final String dimLink;
+  final String? dimLink;
   final VoidCallback onApply;
   final bool applyEnabled;
   final String applyLabel;
@@ -438,6 +447,7 @@ class _ActionGroup extends StatelessWidget {
   final VoidCallback? onOptimize;
   final bool fillInEnabled;
   final bool optimizeEnabled;
+  final Future<void> Function(Uri uri)? onOpenDimLink;
 
   @override
   Widget build(BuildContext context) {
@@ -455,6 +465,7 @@ class _ActionGroup extends StatelessWidget {
           color: color,
           height: 1.1,
         );
+    final dimUri = allowedDimShareUri(dimLink);
     return Wrap(
       key: const Key('new_ui_detail_actions'),
       spacing: NewUiTokens.spaceSm,
@@ -462,7 +473,7 @@ class _ActionGroup extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       alignment: WrapAlignment.end,
       children: [
-        if (dimLink.isNotEmpty)
+        if (dimUri != null)
           TextButton(
             key: Key('new_ui_detail_dim_$buildId'),
             style: TextButton.styleFrom(
@@ -472,9 +483,15 @@ class _ActionGroup extends StatelessWidget {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             onPressed: () async {
-              final uri = Uri.tryParse(dimLink);
-              if (uri == null) return;
-              await launchUrl(uri, mode: LaunchMode.externalApplication);
+              // Re-validate at press time; never launch the raw string.
+              final safe = allowedDimShareUri(dimLink);
+              if (safe == null) return;
+              final open = onOpenDimLink;
+              if (open != null) {
+                await open(safe);
+                return;
+              }
+              await launchUrl(safe, mode: LaunchMode.externalApplication);
             },
             child: Text('DIM link', style: actionLabel(color: tokens.muted)),
           ),
