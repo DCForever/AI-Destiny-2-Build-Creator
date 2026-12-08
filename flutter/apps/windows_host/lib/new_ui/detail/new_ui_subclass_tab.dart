@@ -26,9 +26,9 @@ class NewUiSubclassTab extends StatelessWidget {
   final List<String> artifactPerks;
 
   static const _kSafetyNote =
-      'Draft-only view. Open slots and synergy padding are not stored in the '
-      'DIM share link. Your Guardian is unchanged until you choose Apply to '
-      'character.';
+      'Subclass changes are written to the build draft only. Equipping from '
+      'Apply to character needs no confirmation, except one optional backup of '
+      'what you\'re wearing.';
 
   @override
   Widget build(BuildContext context) {

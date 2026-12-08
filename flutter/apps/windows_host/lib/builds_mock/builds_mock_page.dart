@@ -39,6 +39,7 @@ import '../new_ui/builds/new_ui_builds_browse.dart';
 import '../new_ui/builds/new_ui_builds_rail.dart';
 import '../new_ui/builds/new_ui_builds_workspace.dart';
 import '../new_ui/detail/new_ui_build_detail_page.dart';
+import '../new_ui/detail/new_ui_weapons_tab.dart';
 import '../new_ui/detail/new_ui_set_bonus_descriptions.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';

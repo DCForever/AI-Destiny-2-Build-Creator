@@ -53,6 +53,12 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
     final optimizeEnabled = buildsOptimizeEnabled(_optimize);
     final optimizeDisabledReason = buildsOptimizeDisabledReason(_optimize);
 
+    final armorModNames = <String>[
+      for (final mods in placed.bySlot.values)
+        for (final m in mods)
+          if (m.trim().isNotEmpty) m.trim(),
+    ];
+
     if (widget.newUiEnabled) {
       return NewUiBuildDetailPage(
         build: displayWithStats,
@@ -88,9 +94,16 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         fillInEnabled: !_optimize.running && !_optimize.applying,
         optimizeEnabled:
             optimizeEnabled && !_optimize.running && !_optimize.applying,
-        onFillIn: () => _runFillInOptimize(context, build),
+        onFillInApply: () => _runFillInOptimize(context, build),
         onOptimize: () => _runOptimizePanel(context, build),
         onApply: () => _applyToCharacter(build),
+        onUseOptimizeResult: (index) =>
+            _useOptimizeResult(context, build, index),
+        onCancelOptimize: () => _optimize.closePanel(),
+        artifactPerks: perkNames,
+        armorMods: armorModNames,
+        weaponRecommendations:
+            _newUiWeaponRecommendations(_optimize.weaponRecommendations),
       );
     }
 
@@ -407,6 +420,46 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         ),
       ],
     );
+  }
+
+  List<NewUiWeaponRecommendation>? _newUiWeaponRecommendations(
+    WeaponRecommendResult? result,
+  ) {
+    if (result == null) return null;
+    if (result.bySlot.isEmpty || result.rule == 'none') {
+      return const <NewUiWeaponRecommendation>[];
+    }
+    final out = <NewUiWeaponRecommendation>[];
+    for (final slotRec in result.bySlot) {
+      final slotLabel = _newUiWeaponSlotLabel(slotRec.slot);
+      for (final pick in slotRec.picks) {
+        final item = pick.item;
+        final name = (item.name ?? '').trim();
+        if (name.isEmpty) continue;
+        out.add(
+          NewUiWeaponRecommendation(
+            slot: slotLabel,
+            name: name,
+            why: pick.reason,
+            inventoryLabel: pick.owned ? 'Owned' : 'Not owned',
+          ),
+        );
+      }
+    }
+    return out;
+  }
+
+  String _newUiWeaponSlotLabel(EquipmentSlot slot) {
+    switch (slot) {
+      case EquipmentSlot.primary:
+        return 'Kinetic';
+      case EquipmentSlot.special:
+        return 'Energy';
+      case EquipmentSlot.heavy:
+        return 'Power';
+      default:
+        return slot.wireName;
+    }
   }
 
   /// Soft targets only — missing keys mean no target (value reads `N / 200`).

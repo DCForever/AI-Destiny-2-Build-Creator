@@ -4,12 +4,11 @@ import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../builds_mock/builds_gap_report_section.dart';
 import '../../builds_mock/builds_mock_derived_name.dart';
 import '../../builds_mock/builds_mock_gear_tables.dart';
 import '../../builds_mock/builds_mock_models.dart';
 import '../../builds_mock/builds_mock_presentation.dart';
-import '../../optimize/builds_armor_pool_panel.dart';
+import '../../optimize/builds_optimize_apply.dart';
 import '../../optimize/builds_optimize_controller.dart';
 import '../builds/new_ui_build_card.dart';
 import '../builds/new_ui_status_badge.dart';
@@ -17,8 +16,14 @@ import '../builds/new_ui_subclass_chip.dart';
 import '../theme/new_ui_tokens.dart';
 import '../widgets/dim_share_url.dart';
 import 'creator_claims_section.dart';
+import 'new_ui_armor_pool_tab.dart';
+import 'new_ui_fill_in_drawer.dart';
+import 'new_ui_fill_in_dry_run.dart';
+import 'new_ui_gap_report_tab.dart';
 import 'new_ui_set_bonuses_panel.dart';
 import 'new_ui_stats_panel.dart';
+import 'new_ui_subclass_tab.dart';
+import 'new_ui_weapons_tab.dart';
 
 enum NewUiDetailTab {
   overview,
@@ -65,6 +70,13 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.optimizeDisabledReason,
     this.initialTab = NewUiDetailTab.overview,
     this.onOpenDimLink,
+    this.artifactPerks = const [],
+    this.armorMods = const [],
+    this.onUseOptimizeResult,
+    this.onCancelOptimize,
+    this.onFillInApply,
+    this.weaponRecommendations,
+    this.onAddWeaponToBuild,
   });
 
   final MockBuild build;
@@ -101,6 +113,15 @@ class NewUiBuildDetailPage extends StatefulWidget {
 
   /// Test inject; defaults to [launchUrl] for [allowedDimShareUri] only.
   final Future<void> Function(Uri uri)? onOpenDimLink;
+  final List<String> artifactPerks;
+  final List<String> armorMods;
+  final Future<void> Function(int index)? onUseOptimizeResult;
+  final VoidCallback? onCancelOptimize;
+
+  /// Drawer Apply — falls back to [onFillIn] when null.
+  final VoidCallback? onFillInApply;
+  final List<NewUiWeaponRecommendation>? weaponRecommendations;
+  final void Function(NewUiWeaponRecommendation)? onAddWeaponToBuild;
 
   @override
   State<NewUiBuildDetailPage> createState() => _NewUiBuildDetailPageState();
@@ -108,6 +129,7 @@ class NewUiBuildDetailPage extends StatefulWidget {
 
 class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
   late NewUiDetailTab _tab;
+  bool _fillInDrawerOpen = false;
 
   @override
   void initState() {
@@ -120,7 +142,54 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.build.id != widget.build.id) {
       _tab = NewUiDetailTab.overview;
+      _fillInDrawerOpen = false;
     }
+  }
+
+  bool get _fillInActionAvailable =>
+      widget.onFillInApply != null || widget.onFillIn != null;
+
+  void _openFillInDrawer() {
+    if (!widget.fillInEnabled) return;
+    setState(() => _fillInDrawerOpen = true);
+  }
+
+  void _closeFillInDrawer() {
+    if (!_fillInDrawerOpen) return;
+    setState(() => _fillInDrawerOpen = false);
+  }
+
+  void _onFillInApply() {
+    setState(() => _fillInDrawerOpen = false);
+    (widget.onFillInApply ?? widget.onFillIn)?.call();
+  }
+
+  bool get _rankBySynergy =>
+      widget.optimizeController?.rankBySynergy ?? false;
+
+  void _onSynergyChanged(bool value) {
+    widget.optimizeController?.setRankBySynergy(value);
+    setState(() {});
+  }
+
+  SoftStatTargets get _armorPoolStatTargets => SoftStatTargets({
+        for (final e in widget.statTargets.entries)
+          if (armorStatFromMockStatId(e.key) case final name?) name: e.value,
+      });
+
+  bool get _setsOk =>
+      widget.build.setBonuses.isNotEmpty ||
+      (widget.build.armorSetProposal ?? '').trim().isNotEmpty;
+
+  bool get _weaponsOk {
+    final rows = buildsMockWeaponRows(
+      build: widget.build,
+      plan: widget.fillInPlan,
+    );
+    return rows.any(
+      (r) =>
+          r.itemName.trim().isNotEmpty && !r.itemName.startsWith('Not in'),
+    );
   }
 
   @override
@@ -147,7 +216,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
               onApply: widget.onApply,
               applyEnabled: widget.applyEnabled,
               applyLabel: widget.applying ? 'Applying…' : widget.applyLabel,
-              onFillIn: widget.onFillIn,
+              onFillIn: _fillInActionAvailable ? _openFillInDrawer : null,
               onOptimize: widget.onOptimize,
               fillInEnabled: widget.fillInEnabled,
               optimizeEnabled: widget.optimizeEnabled,
@@ -233,7 +302,34 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
                 NewUiTokens.spaceLg,
                 NewUiTokens.spaceMd,
               ),
-              child: _tabBody(context),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _tabBody(context)),
+                  if (_fillInDrawerOpen)
+                    NewUiFillInDrawer(
+                      buildTitle: newUiBuildCardTitle(
+                        widget.build,
+                        widget.derivedName,
+                      ),
+                      rankBySynergy: _rankBySynergy,
+                      onSynergyChanged: _onSynergyChanged,
+                      exoticOk: widget.build.exoticArmor.trim().isNotEmpty,
+                      subclassOk: widget.build.subclass.trim().isNotEmpty,
+                      setsOk: _setsOk,
+                      statsOk: widget.build.stats.isNotEmpty,
+                      weaponsOk: _weaponsOk,
+                      steps: newUiFillInDryRunSteps(
+                        build: widget.build,
+                        plan: widget.fillInPlan,
+                        rankBySynergy: _rankBySynergy,
+                      ),
+                      onApply: _onFillInApply,
+                      onClose: _closeFillInDrawer,
+                      applying: widget.applying,
+                    ),
+                ],
+              ),
             ),
           ),
         ],
@@ -255,16 +351,24 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
           statsUnavailableReason: widget.statsUnavailableReason,
         );
       case NewUiDetailTab.subclass:
-        return _SubclassTab(
+        return NewUiSubclassTab(
+          subclass: widget.build.subclass,
           abilities: widget.subclassAbilities,
           aspects: widget.subclassAspects,
           fragments: widget.subclassFragments,
-          subclass: widget.build.subclass,
+          rankBySynergy: _rankBySynergy,
+          onSynergyChanged: _onSynergyChanged,
+          armorMods: widget.armorMods,
+          artifactPerks: widget.artifactPerks,
         );
       case NewUiDetailTab.weapons:
-        return _WeaponsTab(
+        return NewUiWeaponsTab(
           loadout: widget.build,
           fillInPlan: widget.fillInPlan,
+          rankBySynergy: _rankBySynergy,
+          onSynergyChanged: _onSynergyChanged,
+          synergyRecommendations: widget.weaponRecommendations,
+          onAddToBuild: widget.onAddWeaponToBuild,
         );
       case NewUiDetailTab.armorPool:
         final c = widget.optimizeController;
@@ -274,20 +378,21 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
             message: 'Armor pool unavailable.',
           );
         }
-        return BuildsArmorPoolPanel(
+        return NewUiArmorPoolTab(
           controller: c,
           guardianClass: GuardianClass.warlock,
+          statTargets: _armorPoolStatTargets,
+          setBonusKeyByItemHash: widget.setBonusKeyByItemHash,
+          onUseResult:
+              widget.onUseOptimizeResult ?? (int index) async {},
+          onCancel: widget.onCancelOptimize ?? () {},
         );
       case NewUiDetailTab.gapReport:
-        final report = widget.gapReport;
-        if (report == null || !report.hasGaps) {
-          return const _EmptyTab(
-            key: Key('new_ui_detail_gap_empty'),
-            message: 'No gaps for this build.',
-          );
-        }
-        return ListView(
-          children: [BuildsGapReportSection(report: report)],
+        return NewUiGapReportTab(
+          report: widget.gapReport,
+          stats: widget.build.stats,
+          targets: widget.statTargets,
+          onOpenWeapons: () => setState(() => _tab = NewUiDetailTab.weapons),
         );
     }
   }
@@ -1070,111 +1175,6 @@ class _WeaponTable extends StatelessWidget {
               ],
             ),
           ),
-      ],
-    );
-  }
-}
-
-class _SubclassTab extends StatelessWidget {
-  const _SubclassTab({
-    required this.abilities,
-    required this.aspects,
-    required this.fragments,
-    required this.subclass,
-  });
-
-  final List<String> abilities;
-  final List<String> aspects;
-  final List<String> fragments;
-  final String subclass;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = NewUiTokens.of(context);
-    final empty = abilities.isEmpty && aspects.isEmpty && fragments.isEmpty;
-    if (empty) {
-      return _EmptyTab(
-        key: const Key('new_ui_detail_subclass_empty'),
-        message: subclass.trim().isEmpty
-            ? 'No subclass data for this build.'
-            : 'No subclass plugs loaded for $subclass.',
-      );
-    }
-    Widget block(String title, List<String> items) {
-      if (items.isEmpty) return const SizedBox.shrink();
-      return Padding(
-        padding: const EdgeInsets.only(bottom: NewUiTokens.spaceMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title.toUpperCase(),
-              style: TextStyle(
-                color: tokens.muted,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-              ),
-            ),
-            const SizedBox(height: NewUiTokens.spaceXs),
-            Wrap(
-              spacing: NewUiTokens.spaceSm,
-              runSpacing: NewUiTokens.spaceXs,
-              children: [
-                for (final n in items)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: tokens.hairlineStrong),
-                    ),
-                    child: Text(
-                      n,
-                      style: TextStyle(
-                        color: tokens.foreground,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
-
-    return ListView(
-      key: const Key('new_ui_detail_subclass'),
-      children: [
-        block('Abilities', abilities),
-        block('Aspects', aspects),
-        block('Fragments', fragments),
-      ],
-    );
-  }
-}
-
-class _WeaponsTab extends StatelessWidget {
-  const _WeaponsTab({
-    required this.loadout,
-    required this.fillInPlan,
-  });
-
-  final MockBuild loadout;
-  final FillInSavedBuildPlan? fillInPlan;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = buildsMockWeaponRows(build: loadout, plan: fillInPlan);
-    return ListView(
-      key: const Key('new_ui_detail_weapons_tab'),
-      children: [
-        _Panel(
-          title: 'WEAPONS',
-          child: _WeaponTable(rows: rows),
-        ),
       ],
     );
   }
