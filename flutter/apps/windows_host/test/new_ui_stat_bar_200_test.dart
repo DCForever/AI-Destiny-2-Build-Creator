@@ -12,7 +12,9 @@ void main() {
         brightness: Brightness.dark,
         extensions: const <ThemeExtension<dynamic>>[NewUiTokens.dark],
       ),
-      home: Scaffold(body: Padding(padding: const EdgeInsets.all(8), child: child)),
+      home: Scaffold(
+        body: Padding(padding: const EdgeInsets.all(8), child: child),
+      ),
     );
   }
 
@@ -28,7 +30,18 @@ void main() {
       '200 / 200 +100 secondary',
     );
     // Negative: under 100 never includes secondary text.
-    expect(formatStatBar200Text(value: 99, target: 200), isNot(contains('secondary')));
+    expect(
+      formatStatBar200Text(value: 99, target: 200),
+      isNot(contains('secondary')),
+    );
+  });
+
+  test('formatStatBar200Text: no target → / 200; set target → / target', () {
+    expect(formatStatBar200Text(value: 70), '70 / 200');
+    expect(formatStatBar200Text(value: 90, target: 100), '90 / 100');
+    expect(formatStatBar200Text(value: 130, target: 120), '130 / 120 +30 secondary');
+    // Negatives for invented default-100 denom.
+    expect(formatStatBar200Text(value: 70), isNot(contains('/ 100')));
   });
 
   testWidgets('stat bars render value/target and secondary only above 100',
@@ -59,6 +72,33 @@ void main() {
     expect(find.byKey(const Key('stat_bar_200_secondary_health')), findsNothing);
     expect(find.byKey(const Key('stat_bar_200_secondary_melee')), findsNothing);
     expect(find.byKey(const Key('stat_bar_200_secondary_grenade')), findsOneWidget);
+  });
+
+  testWidgets('no target renders / 200, not / 100', (tester) async {
+    await tester.pumpWidget(
+      wrap(const StatBar200(label: 'Health', value: 70)),
+    );
+    expect(find.textContaining('/ 200'), findsOneWidget);
+    expect(find.textContaining('/ 100'), findsNothing);
+    expect(find.byKey(const Key('stat_bar_200_short_health')), findsNothing);
+  });
+
+  testWidgets('target 100 renders / 100; target 120 renders / 120',
+      (tester) async {
+    await tester.pumpWidget(
+      wrap(
+        const Column(
+          children: [
+            StatBar200(label: 'Weapons', value: 90, target: 100),
+            StatBar200(label: 'Melee', value: 130, target: 120),
+          ],
+        ),
+      ),
+    );
+    expect(find.textContaining('/ 100'), findsOneWidget);
+    expect(find.textContaining('/ 120'), findsOneWidget);
+    expect(find.text('short by 10'), findsOneWidget);
+    expect(find.text('+30 secondary'), findsOneWidget);
   });
 
   testWidgets('short of target shows short by N', (tester) async {

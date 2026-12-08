@@ -11,9 +11,11 @@ import 'package:destiny2_windows_host/builds_mock/builds_mock_page.dart';
 import 'package:destiny2_windows_host/new_ui/shell/new_ui_shell.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/new_ui/widgets/stat_bar_200.dart';
+import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 MockBuild _detailSynth() {
   return MockBuild(
@@ -38,14 +40,14 @@ MockBuild _detailSynth() {
       ),
       MockSlotAssignment(
         slot: 'chest',
-        setId: 'set_b',
-        pieceName: 'Seventh Seraph Vest',
+        setId: 'set_a',
+        pieceName: 'Channeling Robes (CODA)',
         statTotal: 66,
       ),
       MockSlotAssignment(
         slot: 'legs',
-        setId: 'set_a',
-        pieceName: 'Channeling Boots (CODA)',
+        setId: 'set_b',
+        pieceName: 'Seventh Seraph Boots',
         statTotal: 62,
       ),
       MockSlotAssignment(
@@ -77,13 +79,13 @@ MockBuild _detailSynth() {
         text: 'Rasputin\'s Wrath · Seventh Seraph',
       ),
     ],
-    // Default targets are 100 — only Weapons short (matches 02-detail shortfall cue).
+    // Mockup 02-detail values (Weapons short of target 100).
     stats: const [
-      MockStatTotal(id: MockStatId.health, value: 100),
-      MockStatTotal(id: MockStatId.melee, value: 100),
+      MockStatTotal(id: MockStatId.health, value: 70),
+      MockStatTotal(id: MockStatId.melee, value: 30),
       MockStatTotal(id: MockStatId.grenade, value: 100),
-      MockStatTotal(id: MockStatId.superAbility, value: 100),
-      MockStatTotal(id: MockStatId.classAbility, value: 100),
+      MockStatTotal(id: MockStatId.superAbility, value: 40),
+      MockStatTotal(id: MockStatId.classAbility, value: 60),
       MockStatTotal(id: MockStatId.weapons, value: 90),
     ],
     creator: 'Ace Plays',
@@ -138,6 +140,7 @@ Future<void> _pumpDetail(
   WidgetTester tester, {
   required Brightness brightness,
 }) async {
+  GoogleFonts.config.allowRuntimeFetching = false;
   final binding = tester.binding;
   await binding.setSurfaceSize(const Size(1440, 900));
   binding.platformDispatcher.views.first.devicePixelRatio = 1.0;
@@ -161,6 +164,11 @@ Future<void> _pumpDetail(
     extensions: <ThemeExtension<dynamic>>[flap, tokens],
   );
 
+  // Only Weapons has a real soft target (100) — others render N / 200.
+  final optimize = BuildsOptimizeController(
+    statTargets: const SoftStatTargets({ArmorStatName.weapons: 100}),
+  );
+
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -174,6 +182,7 @@ Future<void> _pumpDetail(
           onDestinationSelected: (_) {},
           child: BuildsMockPage(
             controller: _controller(),
+            optimizeController: optimize,
             newUiEnabled: true,
           ),
         ),
@@ -195,6 +204,11 @@ void main() {
       tester.widgetList(find.text('Dawn Chorus + Ergo Sum')).length,
       greaterThanOrEqualTo(1),
     );
+    expect(
+      tester.widgetList(find.textContaining('/ 200')).length,
+      greaterThanOrEqualTo(4),
+    );
+    expect(find.text('short by 10'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/build_detail_dark.png'),
@@ -215,6 +229,7 @@ void main() {
   });
 
   testWidgets('new_ui stat bars 200 crop golden', (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
     final binding = tester.binding;
     await binding.setSurfaceSize(const Size(420, 360));
     binding.platformDispatcher.views.first.devicePixelRatio = 1.0;
@@ -222,14 +237,24 @@ void main() {
       await binding.setSurfaceSize(null);
     });
 
+    // Same Flap + NewUiTokens fonts as the detail golden (readable faces).
+    final base = buildFlapTheme(brightness: Brightness.dark);
+    final flap = base.extension<FlapPalette>()!;
+    final theme = ThemeData(
+      useMaterial3: base.useMaterial3,
+      brightness: Brightness.dark,
+      colorScheme: base.colorScheme,
+      scaffoldBackgroundColor: const Color(NewUiTokens.kPanelDark),
+      textTheme: base.textTheme,
+      primaryTextTheme: base.primaryTextTheme,
+      splashFactory: NoSplash.splashFactory,
+      extensions: <ThemeExtension<dynamic>>[flap, NewUiTokens.dark],
+    );
+
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          splashFactory: NoSplash.splashFactory,
-          extensions: const <ThemeExtension<dynamic>>[NewUiTokens.dark],
-        ),
+        theme: theme,
         home: const Scaffold(
           body: ColoredBox(
             color: Color(NewUiTokens.kPanelDark),
@@ -238,12 +263,13 @@ void main() {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  StatBar200(label: 'Health', value: 60, target: 200),
+                  // Zoom mockup: no target → / 200; Melee/Super have targets.
+                  StatBar200(label: 'Health', value: 60),
                   StatBar200(label: 'Melee', value: 130, target: 120),
-                  StatBar200(label: 'Grenade', value: 90, target: 200),
+                  StatBar200(label: 'Grenade', value: 90),
                   StatBar200(label: 'Super', value: 110, target: 100),
-                  StatBar200(label: 'Class', value: 40, target: 200),
-                  StatBar200(label: 'Weapons', value: 30, target: 200),
+                  StatBar200(label: 'Class', value: 40),
+                  StatBar200(label: 'Weapons', value: 30),
                 ],
               ),
             ),
@@ -253,6 +279,10 @@ void main() {
     );
     await tester.pump();
     expect(find.text('+30 secondary'), findsOneWidget);
+    expect(find.text('+10 secondary'), findsOneWidget);
+    expect(find.textContaining('/ 200'), findsWidgets);
+    expect(find.textContaining('/ 120'), findsOneWidget);
+    expect(find.textContaining('/ 100'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/stat_bars_200_dark.png'),

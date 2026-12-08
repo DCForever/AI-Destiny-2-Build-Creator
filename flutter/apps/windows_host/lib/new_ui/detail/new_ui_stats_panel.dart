@@ -5,17 +5,20 @@ import '../theme/new_ui_tokens.dart';
 import '../widgets/stat_bar_200.dart';
 
 /// Overview STATS column — one [StatBar200] per [MockStatId] in order.
+///
+/// [targets] only contains stats with a real soft target. Missing keys mean
+/// no target → value reads `N / 200` with no shortfall cue.
 class NewUiStatsPanel extends StatelessWidget {
   const NewUiStatsPanel({
     super.key,
     required this.stats,
-    required this.targets,
+    this.targets = const {},
     this.unavailableReason,
   });
 
   final List<MockStatTotal> stats;
 
-  /// Target per [MockStatId]; missing ids default to 100.
+  /// Soft targets by [MockStatId]. Absent keys = no target.
   final Map<MockStatId, int> targets;
   final String? unavailableReason;
 
@@ -28,8 +31,8 @@ class NewUiStatsPanel extends StatelessWidget {
     var shortCount = 0;
     for (final id in kMockStatOrder) {
       final value = byId[id] ?? 0;
-      final target = targets[id] ?? 100;
-      if (value < target) shortCount++;
+      final target = targets[id];
+      if (target != null && value < target) shortCount++;
     }
     final status = shortCount == 0
         ? 'All targets met'
@@ -74,7 +77,7 @@ class NewUiStatsPanel extends StatelessWidget {
             key: Key('new_ui_stat_bar_${id.name}'),
             label: mockStatLabel(id),
             value: byId[id] ?? 0,
-            target: targets[id] ?? 100,
+            target: targets[id],
           ),
         const SizedBox(height: NewUiTokens.spaceXs),
         Divider(height: 1, thickness: 1, color: tokens.hairline),

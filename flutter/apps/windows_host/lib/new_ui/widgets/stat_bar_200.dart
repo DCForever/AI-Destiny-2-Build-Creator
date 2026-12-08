@@ -10,43 +10,54 @@ const int kNewUiStatSecondaryFloor = 100;
 
 /// Formats the readable value line for [StatBar200] (and widget tests).
 ///
-/// Examples: `60 / 200`, `130 / 200 +30 secondary`.
+/// Denominator is [target] when set, otherwise [kNewUiStatBarMax] (200).
+/// Examples: `60 / 200` (no target), `90 / 100` (target 100),
+/// `130 / 200 +30 secondary` (target 200).
 String formatStatBar200Text({
   required int value,
-  required int target,
+  int? target,
 }) {
   final clamped = value.clamp(0, kNewUiStatBarMax);
-  final base = '$clamped / $target';
+  final denom = target ?? kNewUiStatBarMax;
+  final base = '$clamped / $denom';
   if (clamped <= kNewUiStatSecondaryFloor) return base;
   final secondary = clamped - kNewUiStatSecondaryFloor;
   return '$base +$secondary secondary';
 }
 
-/// Compact 0–200 stat row: tick at 100, gold hatch 100–200, target marker,
-/// dashed shortfall + "short by N". Hatch + secondary text (not color alone)
-/// distinguish the 100+ tier.
+/// Compact 0–200 stat row: tick at 100, gold hatch 100–200, optional target
+/// marker, dashed shortfall + "short by N". Hatch + secondary text (not color
+/// alone) distinguish the 100+ tier.
+///
+/// When [target] is null, the value reads `N / 200` and there is no shortfall
+/// cue. When set, the value reads `N / target` and shortfall compares to it.
 class StatBar200 extends StatelessWidget {
   const StatBar200({
     super.key,
     required this.label,
     required this.value,
-    required this.target,
+    this.target,
   });
 
   final String label;
   final int value;
-  final int target;
+
+  /// Preferred soft target. Null = no target (denominator 200, no shortfall).
+  final int? target;
 
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     final clamped = value.clamp(0, kNewUiStatBarMax);
-    final safeTarget = target.clamp(0, kNewUiStatBarMax);
-    final shortBy = safeTarget > clamped ? safeTarget - clamped : 0;
+    final int? safeTarget =
+        target == null ? null : target!.clamp(0, kNewUiStatBarMax);
+    final shortBy =
+        safeTarget != null && safeTarget > clamped ? safeTarget - clamped : 0;
     final secondary =
         clamped > kNewUiStatSecondaryFloor ? clamped - kNewUiStatSecondaryFloor : 0;
     final text = formatStatBar200Text(value: clamped, target: safeTarget);
     final semantics = shortBy > 0 ? '$text, short by $shortBy' : text;
+    final denom = safeTarget ?? kNewUiStatBarMax;
 
     return Semantics(
       label: '$label $semantics',
@@ -98,7 +109,7 @@ class StatBar200 extends StatelessWidget {
                           ),
                         ),
                         TextSpan(
-                          text: ' / $safeTarget',
+                          text: ' / $denom',
                           style: TextStyle(
                             color: tokens.muted,
                             fontSize: 11,
@@ -157,24 +168,25 @@ class _BarTrack extends StatelessWidget {
   });
 
   final int value;
-  final int target;
+  final int? target;
   final bool shortOfTarget;
   final NewUiTokens tokens;
 
   @override
   Widget build(BuildContext context) {
+    // Thin track matching 12-stats-200 mockup (not a thick block).
     return SizedBox(
-      height: 14,
+      height: 8,
       child: CustomPaint(
         painter: _StatBar200Painter(
           value: value,
           target: target,
           shortOfTarget: shortOfTarget,
-          track: tokens.hairline,
-          fill: tokens.foreground.withValues(alpha: 0.55),
+          track: tokens.hairlineStrong,
+          fill: tokens.foreground.withValues(alpha: 0.62),
           hatchFace: tokens.tier100Plus,
           hatchStroke: tokens.tier100PlusHatch,
-          tick: tokens.muted.withValues(alpha: 0.55),
+          tick: tokens.muted.withValues(alpha: 0.7),
           targetMark: tokens.signal,
         ),
         child: const SizedBox.expand(),
@@ -197,7 +209,7 @@ class _StatBar200Painter extends CustomPainter {
   });
 
   final int value;
-  final int target;
+  final int? target;
   final bool shortOfTarget;
   final Color track;
   final Color fill;
@@ -219,7 +231,7 @@ class _StatBar200Painter extends CustomPainter {
     );
     canvas.drawRRect(
       rrect,
-      Paint()..color = track.withValues(alpha: 0.25),
+      Paint()..color = track.withValues(alpha: 0.18),
     );
 
     final primaryEnd =
@@ -249,11 +261,11 @@ class _StatBar200Painter extends CustomPainter {
       for (double x = hatchRect.left - hatchRect.height;
           x < hatchRect.right + hatchRect.height;
           x += step) {
-        final x0 = x;
-        final y0 = hatchRect.bottom;
-        final x1 = x + hatchRect.height;
-        final y1 = hatchRect.top;
-        canvas.drawLine(Offset(x0, y0), Offset(x1, y1), stroke);
+        canvas.drawLine(
+          Offset(x, hatchRect.bottom),
+          Offset(x + hatchRect.height, hatchRect.top),
+          stroke,
+        );
       }
     }
 
@@ -268,15 +280,17 @@ class _StatBar200Painter extends CustomPainter {
         ..strokeWidth = 1,
     );
 
-    // Target marker.
-    final targetX = (target / kNewUiStatBarMax) * size.width;
-    canvas.drawLine(
-      Offset(targetX, -1),
-      Offset(targetX, size.height + 1),
-      Paint()
-        ..color = targetMark
-        ..strokeWidth = 1.5,
-    );
+    // Target marker only when a real target is set.
+    if (target != null) {
+      final targetX = (target! / kNewUiStatBarMax) * size.width;
+      canvas.drawLine(
+        Offset(targetX, -1),
+        Offset(targetX, size.height + 1),
+        Paint()
+          ..color = targetMark
+          ..strokeWidth = 1.5,
+      );
+    }
 
     if (shortOfTarget) {
       final dash = Paint()

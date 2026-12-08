@@ -407,17 +407,14 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
     );
   }
 
-  /// Soft targets when set; otherwise default each bar target to 100.
+  /// Soft targets only — missing keys mean no target (value reads `N / 200`).
+  /// Never invent a default of 100 for unset stats.
   Map<MockStatId, int> _newUiStatTargets() {
     final soft = _optimize.statTargets;
-    if (soft.values.isNotEmpty) {
-      return {
-        for (final e in soft.values.entries)
-          if (mockStatIdFromArmorStat(e.key) case final id?) id: e.value,
-      };
-    }
+    if (soft.values.isEmpty) return const {};
     return {
-      for (final id in kMockStatOrder) id: 100,
+      for (final e in soft.values.entries)
+        if (mockStatIdFromArmorStat(e.key) case final id?) id: e.value,
     };
   }
 

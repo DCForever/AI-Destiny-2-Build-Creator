@@ -51,7 +51,6 @@ class NewUiSetBonusesPanel extends StatelessWidget {
                   style: TextStyle(
                     color: tokens.muted,
                     fontSize: 10.5,
-                    fontFamily: 'monospace',
                   ),
                 ),
               ),
@@ -121,7 +120,9 @@ class _BonusCard extends StatelessWidget {
                 const SizedBox(width: NewUiTokens.spaceSm),
                 Expanded(
                   child: Text(
-                    '${bonus.tier} ${bonus.setName}'.trim(),
+                    bonus.text.trim().isNotEmpty
+                        ? bonus.text.trim()
+                        : bonus.setName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -133,10 +134,11 @@ class _BonusCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (bonus.text.trim().isNotEmpty) ...[
+            if (bonus.text.trim().isNotEmpty &&
+                bonus.setName.trim().isNotEmpty) ...[
               const SizedBox(height: NewUiTokens.spaceXs),
               Text(
-                bonus.text.trim(),
+                bonus.setName.trim(),
                 style: TextStyle(
                   color: tokens.muted,
                   fontSize: 10.5,

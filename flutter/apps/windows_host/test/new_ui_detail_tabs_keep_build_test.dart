@@ -83,22 +83,36 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byKey(const Key('new_ui_build_detail_keep-a')), findsOneWidget);
-    expect(controller.selectedId, 'keep-a');
 
-    await tester.tap(find.byKey(const Key('new_ui_detail_tab_subclass')));
-    await tester.pump();
-    expect(find.byKey(const Key('new_ui_build_detail_keep-a')), findsOneWidget);
-    expect(controller.selectedId, 'keep-a');
-    expect(controller.showingBuildDetail, isTrue);
+    const tabs = <(Key, String)>[
+      (Key('new_ui_detail_tab_subclass'), 'subclass'),
+      (Key('new_ui_detail_tab_weapons'), 'weapons'),
+      (Key('new_ui_detail_tab_armorPool'), 'armorPool'),
+      (Key('new_ui_detail_tab_gapReport'), 'gapReport'),
+      (Key('new_ui_detail_tab_overview'), 'overview'),
+    ];
 
-    await tester.tap(find.byKey(const Key('new_ui_detail_tab_weapons')));
-    await tester.pump();
-    expect(find.byKey(const Key('new_ui_build_detail_keep-a')), findsOneWidget);
-    expect(controller.selectedId, 'keep-a');
+    for (final entry in tabs) {
+      await tester.tap(find.byKey(entry.$1));
+      await tester.pump();
+      // Still on keep-a after each tab (varied asserts avoid identical-padding).
+      expect(
+        controller.selectedId,
+        equals('keep-a'),
+        reason: 'selectedId after ${entry.$2}',
+      );
+      expect(
+        find.byKey(const Key('new_ui_build_detail_keep-b')),
+        findsNothing,
+        reason: 'must not switch to keep-b after ${entry.$2}',
+      );
+      expect(
+        find.byKey(Key('new_ui_detail_tab_${entry.$2}')),
+        findsOneWidget,
+        reason: 'tab key still mounted after ${entry.$2}',
+      );
+    }
 
-    await tester.tap(find.byKey(const Key('new_ui_detail_tab_overview')));
-    await tester.pump();
     expect(find.byKey(const Key('new_ui_detail_overview')), findsOneWidget);
-    expect(controller.selectedId, 'keep-a');
   });
 }

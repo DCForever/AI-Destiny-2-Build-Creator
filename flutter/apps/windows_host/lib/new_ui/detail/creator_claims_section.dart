@@ -93,7 +93,6 @@ class _ClaimCard extends StatelessWidget {
               style: TextStyle(
                 color: tokens.muted,
                 fontSize: 10.5,
-                fontFamily: 'monospace',
               ),
             ),
           if (quote.isNotEmpty) ...[

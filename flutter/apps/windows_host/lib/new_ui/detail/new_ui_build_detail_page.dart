@@ -324,7 +324,6 @@ class _Header extends StatelessWidget {
           style: TextStyle(
             color: tokens.muted,
             fontSize: 10.5,
-            fontFamily: 'monospace',
           ),
         ),
         const SizedBox(height: NewUiTokens.spaceXs),
@@ -364,7 +363,6 @@ class _Header extends StatelessWidget {
                       style: TextStyle(
                         color: tokens.muted,
                         fontSize: 11,
-                        fontFamily: 'monospace',
                       ),
                     ),
                   ],
@@ -458,8 +456,13 @@ class _ActionGroup extends StatelessWidget {
             onPressed: fillInEnabled ? onFillIn : null,
             style: OutlinedButton.styleFrom(
               visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              minimumSize: const Size(0, 30),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: const Size(0, 28),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(2)),
+              ),
+              side: BorderSide(color: tokens.hairlineStrong),
+              foregroundColor: tokens.foreground,
             ),
             child: const Text('Fill In'),
           ),
@@ -469,8 +472,13 @@ class _ActionGroup extends StatelessWidget {
             onPressed: optimizeEnabled ? onOptimize : null,
             style: OutlinedButton.styleFrom(
               visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              minimumSize: const Size(0, 30),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: const Size(0, 28),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(2)),
+              ),
+              side: BorderSide(color: tokens.hairlineStrong),
+              foregroundColor: tokens.foreground,
             ),
             child: const Text('Optimize'),
           ),
@@ -481,8 +489,11 @@ class _ActionGroup extends StatelessWidget {
             backgroundColor: tokens.signal,
             foregroundColor: tokens.panel,
             visualDensity: VisualDensity.compact,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            minimumSize: const Size(0, 30),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            minimumSize: const Size(0, 28),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(2)),
+            ),
           ),
           child: Text(applyLabel),
         ),
@@ -775,7 +786,6 @@ class _Panel extends StatelessWidget {
                     style: TextStyle(
                       color: tokens.muted,
                       fontSize: 10.5,
-                      fontFamily: 'monospace',
                     ),
                   ),
                 ),
@@ -844,7 +854,6 @@ class _ArmorTable extends StatelessWidget {
             color: color ?? tokens.foreground,
             fontSize: 10.5,
             fontWeight: weight ?? FontWeight.w400,
-            fontFamily: 'monospace',
           ),
         );
     return Column(
@@ -890,9 +899,8 @@ class _ArmorTable extends StatelessWidget {
                 ),
                 Expanded(
                   flex: 2,
-                  child: style(
-                    row.statTotal == null ? '—' : '${row.statTotal}',
-                  ),
+                  // Top-stat abbreviation is not on MockSlotAssignment — omit.
+                  child: style('—'),
                 ),
                 Expanded(
                   flex: 2,
@@ -948,7 +956,6 @@ class _WeaponTable extends StatelessWidget {
                     style: TextStyle(
                       color: tokens.muted,
                       fontSize: 10.5,
-                      fontFamily: 'monospace',
                     ),
                   ),
                 ),
