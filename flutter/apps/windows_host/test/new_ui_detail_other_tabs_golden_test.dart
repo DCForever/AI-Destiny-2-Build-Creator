@@ -764,7 +764,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('You own 1 of the 2'), findsOneWidget);
-    expect(find.textContaining('class_item'), findsNothing);
+    expect(find.text('Class'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_gap_light.png'),
