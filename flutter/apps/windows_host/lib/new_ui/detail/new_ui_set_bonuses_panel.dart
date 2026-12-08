@@ -2,19 +2,28 @@ import 'package:flutter/material.dart';
 
 import '../../builds_mock/builds_mock_models.dart';
 import '../theme/new_ui_tokens.dart';
+import 'new_ui_set_bonus_descriptions.dart';
 
 /// Set bonus cards for Overview. Inactive (unmet) bonuses render muted.
+///
+/// When [descriptionsBySetAndPieces] has a catalog perk description for a
+/// bonus, it renders under the name/set lines (mockup). Missing entries stay
+/// name-only — never invent text.
 class NewUiSetBonusesPanel extends StatelessWidget {
   const NewUiSetBonusesPanel({
     super.key,
     required this.active,
     this.inactive = const [],
     this.summary,
+    this.descriptionsBySetAndPieces = const {},
   });
 
   final List<MockSetBonus> active;
   final List<MockSetBonus> inactive;
   final String? summary;
+
+  /// Catalog perk descriptions keyed by [setBonusDescriptionKey].
+  final Map<String, String> descriptionsBySetAndPieces;
 
   @override
   Widget build(BuildContext context) {
@@ -58,11 +67,25 @@ class NewUiSetBonusesPanel extends StatelessWidget {
         ),
         const SizedBox(height: NewUiTokens.spaceXs),
         for (final b in active) ...[
-          _BonusCard(bonus: b, active: true),
+          _BonusCard(
+            bonus: b,
+            active: true,
+            description: setBonusDescriptionFor(
+              bonus: b,
+              descriptionsBySetAndPieces: descriptionsBySetAndPieces,
+            ),
+          ),
           const SizedBox(height: NewUiTokens.spaceXs),
         ],
         for (final b in inactive) ...[
-          _BonusCard(bonus: b, active: false),
+          _BonusCard(
+            bonus: b,
+            active: false,
+            description: setBonusDescriptionFor(
+              bonus: b,
+              descriptionsBySetAndPieces: descriptionsBySetAndPieces,
+            ),
+          ),
           const SizedBox(height: NewUiTokens.spaceXs),
         ],
       ],
@@ -76,16 +99,22 @@ class NewUiSetBonusesPanel extends StatelessWidget {
 }
 
 class _BonusCard extends StatelessWidget {
-  const _BonusCard({required this.bonus, required this.active});
+  const _BonusCard({
+    required this.bonus,
+    required this.active,
+    this.description,
+  });
 
   final MockSetBonus bonus;
   final bool active;
+  final String? description;
 
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     final fg = active ? tokens.foreground : tokens.muted;
     final badge = active ? const Color(0xFF2EE6A6) : tokens.muted;
+    final desc = (description ?? '').trim();
     return Opacity(
       opacity: active ? 1 : 0.55,
       child: Container(
@@ -143,6 +172,20 @@ class _BonusCard extends StatelessWidget {
                   color: tokens.muted,
                   fontSize: 10.5,
                   height: 1.25,
+                ),
+              ),
+            ],
+            if (desc.isNotEmpty) ...[
+              const SizedBox(height: NewUiTokens.spaceXs),
+              Text(
+                desc,
+                key: Key(
+                  'new_ui_set_bonus_desc_${bonus.setId}_${bonus.tier}',
+                ),
+                style: TextStyle(
+                  color: tokens.muted,
+                  fontSize: 10.5,
+                  height: 1.3,
                 ),
               ),
             ],

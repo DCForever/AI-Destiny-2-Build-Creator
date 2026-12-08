@@ -48,6 +48,7 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.fillInPlan,
     this.armorItems = const [],
     this.setBonusKeyByItemHash = const {},
+    this.setBonusDescriptionsBySetAndPieces = const {},
     this.readinessRows = const [],
     this.statTargets = const {},
     this.statsUnavailableReason,
@@ -78,6 +79,10 @@ class NewUiBuildDetailPage extends StatefulWidget {
   final FillInSavedBuildPlan? fillInPlan;
   final List<FillInInventoryItem> armorItems;
   final Map<int, String> setBonusKeyByItemHash;
+
+  /// Catalog perk descriptions keyed by set name + pieces (see
+  /// [setBonusDescriptionKey]). Empty → name-only set-bonus cards.
+  final Map<String, String> setBonusDescriptionsBySetAndPieces;
   final List<MockSetReadiness> readinessRows;
   final Map<MockStatId, int> statTargets;
   final String? statsUnavailableReason;
@@ -244,6 +249,8 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
           fillInPlan: widget.fillInPlan,
           armorItems: widget.armorItems,
           setBonusKeyByItemHash: widget.setBonusKeyByItemHash,
+          setBonusDescriptionsBySetAndPieces:
+              widget.setBonusDescriptionsBySetAndPieces,
           statTargets: widget.statTargets,
           statsUnavailableReason: widget.statsUnavailableReason,
         );
@@ -659,6 +666,7 @@ class _OverviewTab extends StatelessWidget {
     required this.fillInPlan,
     required this.armorItems,
     required this.setBonusKeyByItemHash,
+    required this.setBonusDescriptionsBySetAndPieces,
     required this.statTargets,
     this.statsUnavailableReason,
   });
@@ -667,6 +675,7 @@ class _OverviewTab extends StatelessWidget {
   final FillInSavedBuildPlan? fillInPlan;
   final List<FillInInventoryItem> armorItems;
   final Map<int, String> setBonusKeyByItemHash;
+  final Map<String, String> setBonusDescriptionsBySetAndPieces;
   final Map<MockStatId, int> statTargets;
   final String? statsUnavailableReason;
 
@@ -740,7 +749,10 @@ class _OverviewTab extends StatelessWidget {
               trailing: 'Pieces chosen for the sets below',
               child: _ArmorTable(rows: armorRows),
             );
-            final setPanel = NewUiSetBonusesPanel(active: bonuses);
+            final setPanel = NewUiSetBonusesPanel(
+              active: bonuses,
+              descriptionsBySetAndPieces: setBonusDescriptionsBySetAndPieces,
+            );
             final weaponsPanel = _Panel(
               title: 'WEAPONS',
               child: _WeaponTable(rows: weaponRows),

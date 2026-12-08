@@ -8,6 +8,7 @@ import 'package:destiny2_windows_host/builds_mock/builds_mock_controller.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_fixture.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_page.dart';
+import 'package:destiny2_windows_host/new_ui/detail/new_ui_set_bonus_descriptions.dart';
 import 'package:destiny2_windows_host/new_ui/shell/new_ui_shell.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/new_ui/widgets/stat_bar_200.dart';
@@ -16,6 +17,12 @@ import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+/// Synthetic catalog description for CODA 2pc (mockup 02-detail).
+const _kCoda2PcDescription =
+    'Final blows with Light weapons grants stacks of Light Polarity, which '
+    'grants Grenade stat. Final blows with Darkness or Kinetic weapons grants '
+    'stacks of Dark Polarity, which grants stacks of Melee stat.';
 
 MockBuild _detailSynth() {
   return MockBuild(
@@ -184,6 +191,9 @@ Future<void> _pumpDetail(
             controller: _controller(),
             optimizeController: optimize,
             newUiEnabled: true,
+            setBonusDescriptionsBySetAndPieces: {
+              setBonusDescriptionKey('CODA', 2): _kCoda2PcDescription,
+            },
           ),
         ),
       ),
@@ -214,6 +224,17 @@ void main() {
     expect(find.text('Optimize'), findsOneWidget);
     expect(find.text('Apply to character'), findsOneWidget);
     expect(find.text('Watch video'), findsOneWidget);
+    // Catalog perk description under set-bonus name (Daniel Dec 8, 2026).
+    expect(find.text(_kCoda2PcDescription), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_set_bonus_desc_set_a_2pc')),
+      findsOneWidget,
+    );
+    // Seventh Seraph has no injected description → name-only card.
+    expect(
+      find.byKey(const Key('new_ui_set_bonus_desc_set_b_2pc')),
+      findsNothing,
+    );
     // Title row: actions share the title's vertical band (not a row below tags).
     final titleTop = tester.getTopLeft(find.byKey(const Key('new_ui_detail_title'))).dy;
     final actionsTop =

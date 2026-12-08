@@ -39,6 +39,7 @@ import '../new_ui/builds/new_ui_builds_browse.dart';
 import '../new_ui/builds/new_ui_builds_rail.dart';
 import '../new_ui/builds/new_ui_builds_workspace.dart';
 import '../new_ui/detail/new_ui_build_detail_page.dart';
+import '../new_ui/detail/new_ui_set_bonus_descriptions.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
 part 'builds_mock_page_build_detail.dart';
@@ -65,6 +66,7 @@ class BuildsMockPage extends StatefulWidget {
     this.bulkFillInEnabledRecheck,
     this.gapReportsByBuildId,
     this.newUiEnabled = false,
+    this.setBonusDescriptionsBySetAndPieces,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -115,6 +117,11 @@ class BuildsMockPage extends StatefulWidget {
   /// widgets under `lib/new_ui/builds/` (presentation only).
   final bool newUiEnabled;
 
+  /// Test inject: catalog perk descriptions keyed by lowercased set name +
+  /// `|` + pieces. Production loads the same map from
+  /// [loadArmorSetBonusCatalogRecords]. Missing entries keep name-only cards.
+  final Map<String, String>? setBonusDescriptionsBySetAndPieces;
+
   @override
   State<BuildsMockPage> createState() => _BuildsMockPageState();
 }
@@ -142,6 +149,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   int _matrixLoadGeneration = 0;
   List<CatalogItem> _catalogItems = const [];
   Map<String, String> _setIconByLowerName = const {};
+  Map<String, String> _setBonusDescriptionsBySetAndPieces = const {};
   /// Mod hash → ModSlotCategory.json (from offline entity store).
   Map<int, String> _modSlotCategoryByHash = const {};
   String _detailTab = 'detail';
@@ -182,6 +190,11 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     _optimize.refreshArmorCsv();
     _optimize.refreshWeaponsCsv();
     _refreshApplyTarget();
+    final injectedDescs = widget.setBonusDescriptionsBySetAndPieces;
+    if (injectedDescs != null) {
+      _setBonusDescriptionsBySetAndPieces =
+          Map<String, String>.unmodifiable(injectedDescs);
+    }
     _ensureCatalogIcons();
     _ensureModSlotCategories();
   }
@@ -260,7 +273,22 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       // proposedSetBonusesFor rematches Mario proposals from this map.
       _optimize.setBonusKeyByItemHash =
           setBonusKeyByItemHashFromCatalog(rows);
-      setState(() => _setIconByLowerName = map);
+      // Keep catalog perk descriptions for new-UI set-bonus cards (mockup).
+      // Test inject wins over live catalog.
+      final descMap = widget.setBonusDescriptionsBySetAndPieces ??
+          setBonusDescriptionsFromFamilyRows(
+            families: mapSetBonusFamiliesFromCatalog(rows).map(
+              (f) => (
+                name: f.name,
+                twoPcDescription: f.twoPcDescription,
+                fourPcDescription: f.fourPcDescription,
+              ),
+            ),
+          );
+      setState(() {
+        _setIconByLowerName = map;
+        _setBonusDescriptionsBySetAndPieces = descMap;
+      });
     } catch (_) {
       // Set filter falls back to text-only (no letter badge).
     }

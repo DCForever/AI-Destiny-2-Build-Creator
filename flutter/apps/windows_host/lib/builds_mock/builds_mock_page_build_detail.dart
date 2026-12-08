@@ -60,6 +60,8 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         fillInPlan: plan,
         armorItems: _optimize.armorItems,
         setBonusKeyByItemHash: _optimize.setBonusKeyByItemHash,
+        setBonusDescriptionsBySetAndPieces:
+            _setBonusDescriptionsBySetAndPieces,
         readinessRows: _controller.readiness,
         statTargets: _newUiStatTargets(),
         statsUnavailableReason: statsResolution.unavailableReason,
