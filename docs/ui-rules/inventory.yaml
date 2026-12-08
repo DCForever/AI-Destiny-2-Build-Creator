@@ -93,7 +93,7 @@ pages:
                     kind: surface
                     title: Build detail (New UI preview)
                     notes: |
-                      Behind settings.new-ui-preview. Breadcrumb header, action group (Apply primary), five tabs (Overview laid out; Subclass/Weapons/Armor pool/Gap report reuse or empty). 0–200 stat bars, set bonuses, Creator claims (new UI only). Legacy detail unchanged when toggle OFF.
+                      Behind settings.new-ui-preview. Breadcrumb header, action group (Apply primary), five tabs with mockup layouts (Overview; Subclass slots; Weapons current+recommended; Armor pool Optimize/Results; Gap report three panels). Fill In opens a right dry-run drawer (legacy dialog when toggle OFF). Shared session rankBySynergy. 0–200 stat bars, set bonuses with catalog perk text, Creator claims (new UI only). Legacy detail unchanged when toggle OFF.
                     rules: []
                   - id: shell.nav.builds.new-ui-list
                     kind: surface

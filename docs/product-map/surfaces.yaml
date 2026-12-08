@@ -2715,15 +2715,18 @@ surfaces:
     parent: shell.nav.builds
     notes: >
       Behind settings.new-ui-preview. Breadcrumb header, action group (Apply
-      primary), five tabs (Overview laid out; Subclass/Weapons/Armor pool/Gap
-      report reuse or empty). 0–200 stat bars, set bonuses, Creator claims
-      (new UI only). Legacy detail unchanged when toggle OFF.
+      primary), five tabs with mockup layouts (Overview; Subclass slots;
+      Weapons current+recommended; Armor pool Optimize/Results; Gap report
+      three panels). Fill In opens a right dry-run drawer (legacy dialog
+      when toggle OFF). Shared session rankBySynergy. 0–200 stat bars, set
+      bonuses with catalog perk text, Creator claims (new UI only). Legacy
+      detail unchanged when toggle OFF.
     status: active
     platforms:
       flutter-windows:
         status: done
         route: /builds
-        notes: "new_ui/detail/* + widgets/stat_bar_200 behind newUiEnabled"
+        notes: "new_ui/detail/* tabs + fill_in_drawer + stat_bar_200 behind newUiEnabled"
   - id: settings.manifest
     title: Manifest card
     kind: surface
