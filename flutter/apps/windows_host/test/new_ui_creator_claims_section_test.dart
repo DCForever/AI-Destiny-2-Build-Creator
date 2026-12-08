@@ -129,7 +129,7 @@ void main() {
       tester.widgetList(find.byKey(const Key('new_ui_creator_claim_video_0'))),
       isEmpty,
     );
-    expect(find.text('Watch video'), findsNothing);
+    expect(tester.widgetList(find.text('Watch video')), isEmpty);
     expect(opened, isEmpty);
   });
 }
