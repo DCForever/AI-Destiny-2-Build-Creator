@@ -89,6 +89,12 @@ pages:
                       - DBR-GAP-003
                       - DAC-GAP-001
                       - BR-GAP-001
+                  - id: shell.nav.builds.new-ui-list
+                    kind: surface
+                    title: Builds list (New UI preview)
+                    notes: |
+                      Behind settings.new-ui-preview. Focus-stat chips (top 3 by value, 100+ marker), subclass chip, signal-rule sidebar selection, subclass filter chip row, compact Grid/List. Legacy cards unchanged when toggle OFF.
+                    rules: []
               - id: shell.nav.catalog
                 kind: field
                 title: Nav → Catalog
@@ -1822,7 +1828,7 @@ pages:
             kind: field
             title: New UI (preview) gate
             notes: |
-              SwitchListTile default OFF. Persists settings/new_ui_enabled.txt (1/0). Gates new-UI shell (left rail) only; page bodies stay legacy until later PRs. Missing/blank/unrecognized file reads OFF.
+              SwitchListTile default OFF. Persists settings/new_ui_enabled.txt (1/0). Gates new-UI shell (left rail) and Builds list/cards (focus-stat chips). Missing/blank/unrecognized file reads OFF. Detail claims stay PR 3+.
             rules: []
           - id: settings.status
             kind: surface
@@ -4953,6 +4959,22 @@ pages:
           - BR-CAT-001
         atlas:
           - settings-manifest
+  - id: flow-flow-builds-new-ui-list
+    label: Builds list New UI preview
+    description: Flow flow.builds.new-ui-list
+    nodes:
+      - id: flow.builds.new-ui-list.gate
+        kind: surface
+        title: New UI preview gate
+        rules: []
+        atlas:
+          - settings-new-ui-preview
+      - id: flow.builds.new-ui-list.browse
+        kind: surface
+        title: Builds list (New UI)
+        rules: []
+        atlas:
+          - shell-nav-builds-new-ui-list
   - id: flow-flow-builds-bulk-fill-in
     label: Bulk Fill In
     description: Flow flow.builds.bulk-fill-in

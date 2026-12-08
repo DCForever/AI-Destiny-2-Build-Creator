@@ -2,6 +2,45 @@ part of 'builds_mock_page.dart';
 
 extension _BuildsMockRail on _BuildsMockPageState {
   Widget _buildRail(BuildContext context) {
+    if (widget.newUiEnabled) {
+      return _buildNewUiRail(context);
+    }
+    return _buildLegacyRail(context);
+  }
+
+  Widget _buildNewUiRail(BuildContext context) {
+    final builds = _controller.visibleBuilds;
+    final dupes = buildsMockDerivedNameDuplicateIndices(
+      builds: builds,
+      enrich: (b) => _enrichmentCache.enrich(b, _controller.dimLoadoutFor(b)),
+      loadoutFor: _controller.dimLoadoutFor,
+    );
+    final items = <NewUiSidebarBuildItem>[
+      for (final build in builds)
+        () {
+          final loadout = _controller.dimLoadoutFor(build);
+          final enriched = _enrichmentCache.enrich(build, loadout);
+          final derived = deriveBuildsMockName(
+            build: enriched,
+            loadout: loadout,
+            duplicateIndexWithinClass: dupes[build.id] ?? 1,
+          );
+          return newUiSidebarItemFor(
+            build: enriched,
+            derived: derived,
+            selected: build.id == _controller.selectedId,
+            onSelect: () => _controller.openBuildDetail(build.id),
+          );
+        }(),
+    ];
+    return NewUiBuildsRail(
+      controller: _controller,
+      searchController: _search,
+      sidebarItems: items,
+    );
+  }
+
+  Widget _buildLegacyRail(BuildContext context) {
     final visible = _controller.visibleBuildCount;
     final total = _controller.totalBuildCount;
     return Column(

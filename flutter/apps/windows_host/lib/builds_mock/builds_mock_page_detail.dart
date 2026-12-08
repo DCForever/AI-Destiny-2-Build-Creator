@@ -4,6 +4,61 @@ extension _BuildsMockDetail on _BuildsMockPageState {
   static const double _kGridTwoColBreakpoint = 900;
 
   Widget _buildBrowse(BuildContext context) {
+    if (widget.newUiEnabled) {
+      return _buildNewUiBrowse(context);
+    }
+    return _buildLegacyBrowse(context);
+  }
+
+  Widget _buildNewUiBrowse(BuildContext context) {
+    final builds = _controller.visibleBuilds;
+    return NewUiBuildsBrowse(
+      builds: builds,
+      cardLayout: _controller.cardLayout,
+      onCardLayoutChanged: _controller.setCardLayout,
+      bulkFillInAction:
+          widget.bulkFillInEnabled ? _bulkFillInAction(context) : null,
+      cardBuilder: (build, {required bool compact}) {
+        return _newUiBrowseCardFor(build, compact: compact);
+      },
+    );
+  }
+
+  Widget _newUiBrowseCardFor(MockBuild build, {required bool compact}) {
+    final loadout = _controller.dimLoadoutFor(build);
+    final enriched = _enrichmentCache.enrich(build, loadout);
+    final plan = _savedFillInPlans[build.id];
+    final statsResolution = resolveBuildsMockStats(
+      build: enriched,
+      armorItems: _optimize.armorItems,
+      fillInPlan: plan,
+    );
+    final withStats = statsResolution.isAvailable
+        ? enriched.copyWith(stats: statsResolution.stats)
+        : enriched;
+    final dupes = _derivedNameDupes(_controller.visibleBuilds);
+    final derived = deriveBuildsMockName(
+      build: withStats,
+      loadout: loadout,
+      duplicateIndexWithinClass: dupes[build.id] ?? 1,
+    );
+    final icons = _segmentIcons(build: withStats, loadout: loadout);
+    return buildNewUiBrowseCard(
+      loadout: withStats,
+      derivedName: derived,
+      selected: build.id == _controller.selectedId,
+      compact: compact,
+      fillInPlan: plan,
+      exoticArmorIconPath: icons.exoticArmorIconPath,
+      exoticWeaponIconPath: icons.exoticWeaponIconPath,
+      armorItemsForProposedSets: _optimize.armorItems,
+      setBonusKeyByItemHash: _optimize.setBonusKeyByItemHash,
+      readinessRows: _controller.readiness,
+      onSelect: () => _controller.openBuildDetail(build.id),
+    );
+  }
+
+  Widget _buildLegacyBrowse(BuildContext context) {
     final builds = _controller.visibleBuilds;
     final palette = FlapPalette.of(context);
     return Column(
