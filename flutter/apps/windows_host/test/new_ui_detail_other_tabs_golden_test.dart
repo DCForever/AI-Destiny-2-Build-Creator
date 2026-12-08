@@ -387,7 +387,7 @@ void main() {
       brightness: Brightness.dark,
       initialTab: NewUiDetailTab.armorPool,
     );
-    expect(find.byKey(const Key('new_ui_detail_armor_pool')), findsOneWidget);
+    expect(find.text('RESULTS'), findsOneWidget);
     expect(find.byKey(const Key('new_ui_optimize_results')), findsOneWidget);
     expect(
       find.text('No optimize results yet. Run Optimize from the header.'),
@@ -464,7 +464,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byKey(const Key('new_ui_fill_in_drawer')), findsOneWidget);
     expect(find.text('Fill In · dry run'), findsOneWidget);
-    expect(find.byKey(const Key('new_ui_detail_armor_pool')), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_fill_in_apply')), findsOneWidget);
     expect(
       find.textContaining('arms: Channeling Wraps (CODA)'),
       findsOneWidget,

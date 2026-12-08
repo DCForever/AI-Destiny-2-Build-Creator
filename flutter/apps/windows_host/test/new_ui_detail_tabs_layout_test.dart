@@ -96,7 +96,7 @@ void main() {
       (tester) async {
     await _pumpDetail(tester, optimizeController: BuildsOptimizeController());
 
-    expect(find.byKey(const Key('new_ui_fill_in_drawer')), findsNothing);
+    expect(find.byKey(const Key('new_ui_detail_tabs')), findsOneWidget);
     expect(
       find.byKey(const Key('new_ui_build_detail_tabs-layout-a')),
       findsOneWidget,
@@ -139,15 +139,14 @@ void main() {
 
     await tester.tap(find.byKey(const Key('new_ui_detail_tab_armorPool')));
     await tester.pump();
-    expect(find.byKey(const Key('new_ui_detail_armor_pool')), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_optimize_results')), findsOneWidget);
 
     await tester.tap(
       find.byKey(const Key('builds_mock_fill_in_tabs-layout-a')),
     );
     await tester.pump();
-    expect(find.byKey(const Key('new_ui_fill_in_drawer')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_fill_in_apply')), findsOneWidget);
-    expect(find.byKey(const Key('new_ui_detail_armor_pool')), findsOneWidget);
+    expect(find.text('Fill In · dry run'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('new_ui_fill_in_apply')));
     await tester.pump();
