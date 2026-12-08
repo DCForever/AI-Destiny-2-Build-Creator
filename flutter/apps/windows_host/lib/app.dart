@@ -1,11 +1,14 @@
 import 'dart:io';
 
+import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 
+import 'builds_mock/builds_mock_controller.dart';
 import 'builds_mock/builds_mock_page.dart';
 import 'catalog/catalog_page.dart';
+import 'fill_in/fill_in_cache_loader.dart';
 import 'host_bootstrap.dart';
 import 'new_ui/shell/new_ui_shell.dart';
 import 'sets/sets_library_page.dart';
@@ -25,6 +28,10 @@ class Destiny2WindowsApp extends StatefulWidget {
     super.key,
     required this.services,
     this.warlockMatrixPath,
+    this.buildsController,
+    this.gapReportsByBuildId,
+    this.fillInCacheLoader,
+    this.fillInRandomSeed,
   });
 
   final AppServices services;
@@ -32,6 +39,19 @@ class Destiny2WindowsApp extends StatefulWidget {
   /// Test inject: when non-null, used as the matrix path (skips saved/env).
   /// Production leaves this null so Settings saved path → env → none applies.
   final String? warlockMatrixPath;
+
+  /// Test inject: Builds controller (skips matrix load). Production leaves null.
+  final BuildsMockController? buildsController;
+
+  /// Test inject: per-build Gap reports for New UI Gap tab. Production null.
+  final Map<String, BuildGapReport>? gapReportsByBuildId;
+
+  /// Test inject: Fill In cache loader. Production leaves null.
+  final FillInCacheLoader? fillInCacheLoader;
+
+  /// Test inject: Fill In RNG seed. Production leaves null (legacy fresh
+  /// Random; drawer still uses seed `?? 0`).
+  final int? fillInRandomSeed;
 
   /// Primary nav labels (product order subset until full shell returns).
   static const List<String> navLabels = [
@@ -56,6 +76,12 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
 
   /// Bumped when Catalog is re-selected so IndexedStack reloads after Settings sync.
   int _catalogReloadToken = 0;
+
+  /// Gap "Find in Catalog" free-text seed (null = clear / normal Catalog visit).
+  String? _catalogSeedQuery;
+
+  /// Bumped whenever [_catalogSeedQuery] should be applied to the alive Catalog.
+  int _catalogSeedQueryToken = 0;
 
   /// Bumped when the Warlock matrix path is saved so Builds remounts.
   int _matrixReloadToken = 0;
@@ -138,11 +164,28 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
 
   void _onDestinationSelected(int i) {
     setState(() {
-      if (i == Destiny2WindowsApp.catalogNavIndex &&
-          _index != Destiny2WindowsApp.catalogNavIndex) {
-        _catalogReloadToken++;
+      if (i == Destiny2WindowsApp.catalogNavIndex) {
+        if (_index != Destiny2WindowsApp.catalogNavIndex) {
+          _catalogReloadToken++;
+        }
+        // Normal Catalog visits must not keep a prior Gap set-name query.
+        _catalogSeedQuery = null;
+        _catalogSeedQueryToken++;
       }
       _index = i;
+    });
+  }
+
+  /// Gap "Find in Catalog": open Catalog with [setBonusKey] in the search field.
+  void _openCatalogWithSetQuery(String setBonusKey) {
+    final q = setBonusKey.trim();
+    setState(() {
+      _catalogSeedQuery = q.isEmpty ? null : q;
+      _catalogSeedQueryToken++;
+      if (_index != Destiny2WindowsApp.catalogNavIndex) {
+        _catalogReloadToken++;
+      }
+      _index = Destiny2WindowsApp.catalogNavIndex;
     });
   }
 
@@ -161,6 +204,8 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
           key: const Key('catalog_page'),
           services: widget.services,
           reloadToken: _catalogReloadToken,
+          seedQuery: _catalogSeedQuery,
+          seedQueryToken: _catalogSeedQueryToken,
           onOpenSettings: () => _onDestinationSelected(
             Destiny2WindowsApp.settingsNavIndex,
           ),
@@ -175,12 +220,17 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
           ),
           child: BuildsMockPage(
             key: const Key('builds_mock_page_host'),
+            controller: widget.buildsController,
             storageRoot: widget.services.storageRoot,
             warlockMatrixPath: _matrixPath,
             matrixPathSettingResolved: _savedMatrixPathResolved,
             services: widget.services,
+            fillInCacheLoader: widget.fillInCacheLoader,
+            fillInRandomSeed: widget.fillInRandomSeed,
+            gapReportsByBuildId: widget.gapReportsByBuildId,
             bulkFillInEnabled: _bulkFillInEnabled.enabled,
             newUiEnabled: _newUiEnabled.enabled,
+            onOpenCatalog: _openCatalogWithSetQuery,
           ),
         ),
         SettingsPage(

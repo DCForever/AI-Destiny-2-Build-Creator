@@ -2708,6 +2708,27 @@ surfaces:
         status: done
         route: /builds
         notes: "new_ui/builds/* behind newUiEnabled"
+  - id: shell.nav.builds.new-ui-detail
+    title: Build detail (New UI preview)
+    kind: surface
+    area: shell
+    parent: shell.nav.builds
+    notes: >
+      Behind settings.new-ui-preview. Breadcrumb header, action group (Apply
+      primary), five tabs with mockup layouts (Overview; Subclass slots;
+      Weapons three current cards in a row + recommended table with Add to
+      build; Armor pool two-column Optimize/Results + set counts; Gap report
+      titled missing rows + Find in Catalog via host Catalog nav). Fill In
+      opens a right dry-run drawer with Sets/Stats/Weapons/Aspects steps
+      (legacy dialog when toggle OFF). Shared session rankBySynergy. 0–200
+      stat bars, set bonuses with catalog perk text, Creator claims (new UI
+      only). Legacy detail unchanged when toggle OFF.
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /builds
+        notes: "new_ui/detail/* tabs + fill_in_drawer + stat_bar_200 behind newUiEnabled"
   - id: settings.manifest
     title: Manifest card
     kind: surface

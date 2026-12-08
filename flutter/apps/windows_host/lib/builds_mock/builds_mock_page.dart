@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:destiny2_app/destiny2_app.dart';
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
@@ -9,8 +11,10 @@ import 'package:flutter/material.dart';
 import '../dim_loadouts/dim_loadout_details_panel.dart'
     show DimLoadoutsPanelStatus;
 import '../fill_in/bulk_fill_in_engine.dart';
+import '../fill_in/fill_in_apply_build.dart';
 import '../fill_in/fill_in_cache_loader.dart';
 import '../fill_in/fill_in_dialog.dart';
+import '../fill_in/fill_in_plan_one.dart';
 import '../fill_in/fill_in_saved_plan_card.dart';
 import '../fill_in/fill_in_weapon_apply.dart';
 import '../host_bootstrap.dart';
@@ -38,6 +42,10 @@ import 'builds_mock_stats_from_armor.dart';
 import '../new_ui/builds/new_ui_builds_browse.dart';
 import '../new_ui/builds/new_ui_builds_rail.dart';
 import '../new_ui/builds/new_ui_builds_workspace.dart';
+import '../new_ui/detail/new_ui_build_detail_page.dart';
+import '../new_ui/detail/new_ui_weapons_tab.dart';
+import '../new_ui/detail/new_ui_set_bonus_descriptions.dart';
+import '../new_ui/detail/new_ui_set_bonus_perk_line.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
 part 'builds_mock_page_build_detail.dart';
@@ -64,6 +72,9 @@ class BuildsMockPage extends StatefulWidget {
     this.bulkFillInEnabledRecheck,
     this.gapReportsByBuildId,
     this.newUiEnabled = false,
+    this.setBonusDescriptionsBySetAndPieces,
+    this.onOpenCatalog,
+    this.fillInRandomSeed,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -74,6 +85,13 @@ class BuildsMockPage extends StatefulWidget {
 
   /// Test inject: overrides DIM Armor/Weapons cache load for Fill In.
   final FillInCacheLoader? fillInCacheLoader;
+
+  /// Test inject: Fill In RNG seed. Production leaves null.
+  ///
+  /// Drawer preview/Apply always use [Random] `(seed ?? 0)` so they stay
+  /// aligned. Legacy Fill In dialog gets that seed only when injected; when
+  /// null it passes no Random (fresh re-roll, matching main).
+  final int? fillInRandomSeed;
 
   /// Test inject: Builds Optimize controller (CSV pool + results).
   final BuildsOptimizeController? optimizeController;
@@ -114,6 +132,14 @@ class BuildsMockPage extends StatefulWidget {
   /// widgets under `lib/new_ui/builds/` (presentation only).
   final bool newUiEnabled;
 
+  /// Test inject: catalog perk descriptions keyed by lowercased set name +
+  /// `|` + pieces. Production loads the same map from
+  /// [loadArmorSetBonusCatalogRecords]. Missing entries keep name-only cards.
+  final Map<String, String>? setBonusDescriptionsBySetAndPieces;
+
+  /// Existing host Catalog destination (Gap "Find in Catalog").
+  final void Function(String setBonusKey)? onOpenCatalog;
+
   @override
   State<BuildsMockPage> createState() => _BuildsMockPageState();
 }
@@ -127,6 +153,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   final BuildsMockEnrichmentCache _enrichmentCache = BuildsMockEnrichmentCache();
   Map<String, FillInSavedBuildPlan> _savedFillInPlans =
       const <String, FillInSavedBuildPlan>{};
+  /// Pre-Apply build snapshots for drawer Undo (dialog-style exact restore).
+  final Map<String, MockBuild> _fillInUndoBaselines = <String, MockBuild>{};
   final Map<String, ApplyToCharacterProgress> _applyProgressByBuild =
       <String, ApplyToCharacterProgress>{};
   final Map<String, String> _applyErrorByBuild = <String, String>{};
@@ -141,6 +169,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   int _matrixLoadGeneration = 0;
   List<CatalogItem> _catalogItems = const [];
   Map<String, String> _setIconByLowerName = const {};
+  Map<String, String> _setBonusDescriptionsBySetAndPieces = const {};
+  Map<String, SetBonusCatalogPerkNames> _setBonusPerkNamesByLowerKey = const {};
   /// Mod hash → ModSlotCategory.json (from offline entity store).
   Map<int, String> _modSlotCategoryByHash = const {};
   String _detailTab = 'detail';
@@ -181,6 +211,11 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     _optimize.refreshArmorCsv();
     _optimize.refreshWeaponsCsv();
     _refreshApplyTarget();
+    final injectedDescs = widget.setBonusDescriptionsBySetAndPieces;
+    if (injectedDescs != null) {
+      _setBonusDescriptionsBySetAndPieces =
+          Map<String, String>.unmodifiable(injectedDescs);
+    }
     _ensureCatalogIcons();
     _ensureModSlotCategories();
   }
@@ -259,7 +294,33 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       // proposedSetBonusesFor rematches Mario proposals from this map.
       _optimize.setBonusKeyByItemHash =
           setBonusKeyByItemHashFromCatalog(rows);
-      setState(() => _setIconByLowerName = map);
+      // Keep catalog perk descriptions for new-UI set-bonus cards (mockup).
+      // Test inject wins over live catalog.
+      final families = mapSetBonusFamiliesFromCatalog(rows);
+      final descMap = widget.setBonusDescriptionsBySetAndPieces ??
+          setBonusDescriptionsFromFamilyRows(
+            families: families.map(
+              (f) => (
+                name: f.name,
+                twoPcDescription: f.twoPcDescription,
+                fourPcDescription: f.fourPcDescription,
+              ),
+            ),
+          );
+      final perkNames = setBonusPerkNamesFromFamilies(
+        families: families.map(
+          (f) => (
+            name: f.name,
+            twoPcName: f.twoPcName,
+            fourPcName: f.fourPcName,
+          ),
+        ),
+      );
+      setState(() {
+        _setIconByLowerName = map;
+        _setBonusDescriptionsBySetAndPieces = descMap;
+        _setBonusPerkNamesByLowerKey = perkNames;
+      });
     } catch (_) {
       // Set filter falls back to text-only (no letter badge).
     }
@@ -671,6 +732,12 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       );
     }
     if (_controller.showingBuildDetail) {
+      if (widget.newUiEnabled) {
+        return NewUiBuildsWorkspace(
+          rail: _buildRail(context),
+          detail: _buildBuildDetail(context),
+        );
+      }
       return _buildBuildDetail(context);
     }
     if (widget.newUiEnabled) {

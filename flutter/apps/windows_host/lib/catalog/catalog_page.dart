@@ -38,6 +38,8 @@ class CatalogPage extends StatefulWidget {
     this.reloadToken = 0,
     this.onOpenSettings,
     this.savedFilterCollectionsEnabled = kCatalogShowSavedFilterCollections,
+    this.seedQuery,
+    this.seedQueryToken = 0,
   });
 
   final AppServices services;
@@ -58,6 +60,15 @@ class CatalogPage extends StatefulWidget {
   /// ON). Tests inject `false` to assert the control is hidden.
   final bool savedFilterCollectionsEnabled;
 
+  /// Optional free-text query from Gap "Find in Catalog" (set name).
+  ///
+  /// Applied when [seedQueryToken] changes so IndexedStack-alive Catalog still
+  /// updates. Null/blank clears the query (normal Catalog nav).
+  final String? seedQuery;
+
+  /// Bumped by the shell whenever [seedQuery] should be applied or cleared.
+  final int seedQueryToken;
+
   @override
   State<CatalogPage> createState() => _CatalogPageState();
 }
@@ -67,6 +78,9 @@ class _CatalogPageState extends State<CatalogPage> {
 
   bool _loading = true;
   String? _error;
+
+  /// Last Gap-seeded query applied to the field (for selective clear).
+  String? _lastAppliedSeed;
   CatalogEmptyReason _emptyReason = CatalogEmptyReason.none;
   String? _version;
   List<CatalogItem> _results = const [];
@@ -218,6 +232,11 @@ class _CatalogPageState extends State<CatalogPage> {
     _bridge = _createBridge();
     // Rebind Owned when OAuth signs in without leaving Catalog / hot restart.
     widget.services.oauthSession.addListener(_onOAuthSessionChanged);
+    final seed = (widget.seedQuery ?? '').trim();
+    if (seed.isNotEmpty) {
+      _queryController.text = seed;
+      _lastAppliedSeed = seed;
+    }
     _load();
   }
 
@@ -236,6 +255,38 @@ class _CatalogPageState extends State<CatalogPage> {
     if (servicesChanged || oldWidget.reloadToken != widget.reloadToken) {
       _load();
     }
+    if (oldWidget.seedQueryToken != widget.seedQueryToken) {
+      _applySeedQuery(widget.seedQuery);
+    }
+  }
+
+  /// Apply Gap seed, or clear only a prior Gap seed.
+  ///
+  /// A null/blank seed (normal Catalog nav) clears the field only when it still
+  /// equals the last Gap seed — user-typed Catalog searches are kept.
+  void _applySeedQuery(String? seed) {
+    final q = (seed ?? '').trim();
+    if (q.isEmpty) {
+      final last = (_lastAppliedSeed ?? '').trim();
+      if (last.isNotEmpty && _queryController.text.trim() == last) {
+        _queryController.clear();
+        _lastAppliedSeed = null;
+        _refilter();
+      }
+      return;
+    }
+    if (_queryController.text == q) {
+      // Still refilter so a re-seed of the same string refreshes results.
+      _lastAppliedSeed = q;
+      _refilter();
+      return;
+    }
+    _lastAppliedSeed = q;
+    _queryController.value = TextEditingValue(
+      text: q,
+      selection: TextSelection.collapsed(offset: q.length),
+    );
+    _refilter();
   }
 
   @override
