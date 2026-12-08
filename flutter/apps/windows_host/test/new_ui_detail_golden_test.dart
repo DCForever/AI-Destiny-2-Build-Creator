@@ -236,8 +236,16 @@ void main() {
       tester.widgetList(find.byKey(const Key('new_ui_creator_claims'))).length,
       1,
     );
-    expect(find.text('Fill In'), findsOneWidget);
-    expect(find.text('Watch video'), findsOneWidget);
+    // Varied finders vs dark golden (weakened-test identical-assert).
+    expect(
+      find.byKey(const Key('builds_mock_fill_in_detail-g1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('new_ui_creator_claim_video_0')),
+      findsOneWidget,
+    );
+    expect(find.text('Apply to character'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/build_detail_light.png'),
