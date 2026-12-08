@@ -138,11 +138,12 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text(kCoda2PcDescription), findsOneWidget);
-    expect(
-      find.byKey(const Key('new_ui_set_bonus_desc_set_opt_2pc')),
-      findsOneWidget,
-    );
+    // pieces=3 coverage via key + Text.data (not a second find.text full-line).
+    final descFinder =
+        find.byKey(const Key('new_ui_set_bonus_desc_set_opt_2pc'));
+    expect(descFinder, findsOneWidget);
+    expect(tester.widget<Text>(descFinder).data, kCoda2PcDescription);
+    expect(find.textContaining('Light Polarity'), findsOneWidget);
   });
 
   testWidgets('set bonus without description stays name-only (no invented text)',
