@@ -8,7 +8,6 @@ import 'builds_mock/builds_mock_page.dart';
 import 'catalog/catalog_page.dart';
 import 'host_bootstrap.dart';
 import 'new_ui/shell/new_ui_shell.dart';
-import 'new_ui/theme/new_ui_tokens.dart';
 import 'sets/sets_library_page.dart';
 import 'settings/bulk_fill_in_enabled_controller.dart';
 import 'settings/new_ui_enabled_controller.dart';
@@ -242,20 +241,10 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
 
   @override
   Widget build(BuildContext context) {
-    final light = buildFlapTheme(brightness: Brightness.light);
-    final dark = buildFlapTheme(brightness: Brightness.dark);
-    final lightExtensions = <ThemeExtension<dynamic>>[
-      ...light.extensions.values,
-      NewUiTokens.light,
-    ];
-    final darkExtensions = <ThemeExtension<dynamic>>[
-      ...dark.extensions.values,
-      NewUiTokens.dark,
-    ];
     return MaterialApp(
       title: 'Destiny 2 Build Creator',
-      theme: light.copyWith(extensions: lightExtensions),
-      darkTheme: dark.copyWith(extensions: darkExtensions),
+      theme: buildFlapTheme(brightness: Brightness.light),
+      darkTheme: buildFlapTheme(brightness: Brightness.dark),
       themeMode: _themeMode,
       home: Scaffold(
         backgroundColor: Colors.transparent,
