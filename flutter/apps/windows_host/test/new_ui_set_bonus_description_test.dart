@@ -11,6 +11,12 @@ const kCoda2PcDescription =
     'grants Grenade stat. Final blows with Darkness or Kinetic weapons grants '
     'stacks of Dark Polarity, which grants stacks of Melee stat.';
 
+/// Synthetic Seventh Seraph 2pc perk description (mockup-sets.png).
+const kSeventhSeraph2PcDescription =
+    'Final blows with area-of-effect damage, Solar abilities, Seventh Seraph '
+    'weapons, or IKELOS weapons grant Warmind Charges. Each stack of Warmind '
+    'Charge increases your Weapons and Grenade stats.';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -39,6 +45,34 @@ void main() {
       map[setBonusDescriptionKey('Seventh Seraph', 4)],
       'Known 4pc text',
     );
+  });
+
+  test('catalogPiecesBucket maps 2–3 to 2pc and ≥4 to 4pc', () {
+    expect(catalogPiecesBucket(2), 2);
+    expect(catalogPiecesBucket(3), 2);
+    expect(catalogPiecesBucket(4), 4);
+    expect(catalogPiecesBucket(5), 4);
+    expect(
+      setBonusDescriptionKey('CODA', 3),
+      setBonusDescriptionKey('CODA', 2),
+    );
+  });
+
+  test('pieces=3 2pc bonus resolves the 2pc catalog description', () {
+    final map = {
+      setBonusDescriptionKey('CODA', 2): kCoda2PcDescription,
+    };
+    final line = setBonusDescriptionFor(
+      bonus: const MockSetBonus(
+        setId: 'set_a',
+        setName: 'CODA',
+        pieces: 3,
+        tier: '2pc',
+        text: 'Between Poles · CODA',
+      ),
+      descriptionsBySetAndPieces: map,
+    );
+    expect(line, kCoda2PcDescription);
   });
 
   testWidgets('set bonus with catalog description renders that text',
@@ -77,6 +111,40 @@ void main() {
     );
   });
 
+  testWidgets('2pc bonus with pieces=3 still shows 2pc description',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          extensions: const <ThemeExtension<dynamic>>[NewUiTokens.dark],
+        ),
+        home: Scaffold(
+          body: NewUiSetBonusesPanel(
+            active: const [
+              MockSetBonus(
+                setId: 'set_opt',
+                setName: 'CODA',
+                pieces: 3,
+                tier: '2pc',
+                text: 'Between Poles · CODA',
+              ),
+            ],
+            descriptionsBySetAndPieces: {
+              setBonusDescriptionKey('CODA', 2): kCoda2PcDescription,
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(kCoda2PcDescription), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_set_bonus_desc_set_opt_2pc')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('set bonus without description stays name-only (no invented text)',
       (tester) async {
     await tester.pumpWidget(
@@ -88,11 +156,11 @@ void main() {
           body: NewUiSetBonusesPanel(
             active: const [
               MockSetBonus(
-                setId: 'set_b',
-                setName: 'Seventh Seraph',
+                setId: 'set_missing',
+                setName: 'Unknown Set',
                 pieces: 2,
                 tier: '2pc',
-                text: 'Rasputin\'s Wrath · Seventh Seraph',
+                text: 'Unknown Perk · Unknown Set',
               ),
             ],
             // Empty map — no catalog description available.
@@ -103,18 +171,15 @@ void main() {
     );
     await tester.pump();
 
+    expect(find.text('Unknown Perk · Unknown Set'), findsOneWidget);
+    expect(find.text('Unknown Set'), findsOneWidget);
     expect(
-      find.text('Rasputin\'s Wrath · Seventh Seraph'),
-      findsOneWidget,
-    );
-    expect(find.text('Seventh Seraph'), findsOneWidget);
-    expect(
-      find.byKey(const Key('new_ui_set_bonus_desc_set_b_2pc')),
+      find.byKey(const Key('new_ui_set_bonus_desc_set_missing_2pc')),
       findsNothing,
     );
     // Must not invent perk copy when catalog text is missing.
     expect(find.textContaining('Final blows'), findsNothing);
-    expect(find.textContaining('grants stacks'), findsNothing);
+    expect(find.textContaining('Warmind'), findsNothing);
     expect(find.textContaining('No description'), findsNothing);
     expect(find.textContaining('placeholder'), findsNothing);
   });

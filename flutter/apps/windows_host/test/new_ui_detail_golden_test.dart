@@ -18,11 +18,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Synthetic catalog description for CODA 2pc (mockup 02-detail).
+/// Synthetic catalog descriptions for mockup 02-detail / mockup-sets.png.
 const _kCoda2PcDescription =
     'Final blows with Light weapons grants stacks of Light Polarity, which '
     'grants Grenade stat. Final blows with Darkness or Kinetic weapons grants '
     'stacks of Dark Polarity, which grants stacks of Melee stat.';
+const _kSeventhSeraph2PcDescription =
+    'Final blows with area-of-effect damage, Solar abilities, Seventh Seraph '
+    'weapons, or IKELOS weapons grant Warmind Charges. Each stack of Warmind '
+    'Charge increases your Weapons and Grenade stats.';
 
 MockBuild _detailSynth() {
   return MockBuild(
@@ -193,6 +197,8 @@ Future<void> _pumpDetail(
             newUiEnabled: true,
             setBonusDescriptionsBySetAndPieces: {
               setBonusDescriptionKey('CODA', 2): _kCoda2PcDescription,
+              setBonusDescriptionKey('Seventh Seraph', 2):
+                  _kSeventhSeraph2PcDescription,
             },
           ),
         ),
@@ -224,16 +230,16 @@ void main() {
     expect(find.text('Optimize'), findsOneWidget);
     expect(find.text('Apply to character'), findsOneWidget);
     expect(find.text('Watch video'), findsOneWidget);
-    // Catalog perk description under set-bonus name (Daniel Dec 8, 2026).
+    // Both set-bonus cards show catalog perk descriptions (mockup-sets).
     expect(find.text(_kCoda2PcDescription), findsOneWidget);
+    expect(find.text(_kSeventhSeraph2PcDescription), findsOneWidget);
     expect(
       find.byKey(const Key('new_ui_set_bonus_desc_set_a_2pc')),
       findsOneWidget,
     );
-    // Seventh Seraph has no injected description → name-only card.
     expect(
       find.byKey(const Key('new_ui_set_bonus_desc_set_b_2pc')),
-      findsNothing,
+      findsOneWidget,
     );
     // Title row: actions share the title's vertical band (not a row below tags).
     final titleTop = tester.getTopLeft(find.byKey(const Key('new_ui_detail_title'))).dy;
