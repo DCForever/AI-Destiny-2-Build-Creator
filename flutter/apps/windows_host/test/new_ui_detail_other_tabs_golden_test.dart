@@ -8,6 +8,7 @@ import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart'
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_build_detail_page.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_set_bonus_descriptions.dart';
+import 'package:destiny2_windows_host/new_ui/detail/new_ui_weapons_tab.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
@@ -34,6 +35,34 @@ const _derived = BuildsMockDerivedName(
   duplicateSuffix: null,
   sourceName: 'Highest Damage Ergo Sum Warlock Build',
 );
+
+const _synthWeaponRecs = <NewUiWeaponRecommendation>[
+  NewUiWeaponRecommendation(
+    slot: 'Kinetic',
+    name: 'Seventh Seraph Carbine',
+    subtype: 'Kinetic Auto Rifle',
+    why: 'Seventh Seraph weapon -> Rasputin\'s Wrath: Warmind Charges raise '
+        'Weapons and Grenade.',
+    inventoryLabel: 'Owned',
+    canAdd: true,
+  ),
+  NewUiWeaponRecommendation(
+    slot: 'Energy',
+    name: 'Seventh Seraph CQC-12',
+    subtype: 'Solar Shotgun',
+    why: 'Light weapon -> CODA Between Poles: Light Polarity grants Grenade.',
+    inventoryLabel: 'Owned',
+    canAdd: true,
+  ),
+  NewUiWeaponRecommendation(
+    slot: 'Power',
+    name: 'Ergo Sum',
+    subtype: 'Exotic Sword',
+    why: 'Your exotic weapon. Keeps the amplified loop going.',
+    inventoryLabel: 'In build',
+    canAdd: false,
+  ),
+];
 
 MockBuild _detailSynth() {
   return MockBuild(
@@ -226,6 +255,168 @@ BuildGapReport _synthGapReport() {
   );
 }
 
+List<FillInInventoryItem> _synthArmorCsv() {
+  const sets = <(String, int, int)>[
+    ('CODA', 501, 5),
+    ('Seventh Seraph', 502, 3),
+    ('Dark Age', 503, 4),
+    ("Apostate's Blade", 504, 2),
+    ("Legacy's Oath", 505, 3),
+    ('Dreambane', 506, 2),
+  ];
+  final slots = EquipmentSlot.armorSlots;
+  final out = <FillInInventoryItem>[];
+  var n = 0;
+  for (final set in sets) {
+    for (var i = 0; i < set.$3; i++) {
+      final slot = slots[i % slots.length];
+      out.add(
+        FillInInventoryItem(
+          instanceId: 'synth-$n',
+          // itemHash maps through setBonusKeyByItemHash → friendly set name.
+          // Leave armorSetHash null so the pool table shows CODA / Seraph
+          // labels instead of opaque set:<hash> keys.
+          itemHash: set.$2 * 100 + i,
+          slot: slot,
+          isExotic: false,
+          guardianClass: GuardianClass.warlock,
+          name: '${set.$1} ${slot.wireName}',
+          location: 'vault',
+          statValues: const {
+            ArmorStatName.health: 20,
+            ArmorStatName.melee: 25,
+            ArmorStatName.weapons: 15,
+          },
+        ),
+      );
+      n++;
+    }
+  }
+  return out;
+}
+
+const _setKeyByHash = <int, String>{
+  501: 'CODA',
+  502: 'Seventh Seraph',
+  503: 'Dark Age',
+  504: "Apostate's Blade",
+  505: "Legacy's Oath",
+  506: 'Dreambane',
+};
+
+Future<ArmorOptimizeResponse> _fakeOptimize(ArmorOptimizeRequest request) async {
+  ArmorCombination combo({
+    required String titleKey,
+    required int melee,
+    required int score,
+    required List<SetBonusSummaryEntry> sets,
+  }) {
+    return ArmorCombination(
+      pieces: [
+        for (final slot in EquipmentSlot.armorSlots)
+          ArmorOptimizePiece(
+            slot: slot,
+            itemHash: 7000 + slot.index,
+            instanceId: 'opt-${slot.wireName}',
+            itemName: '$titleKey ${slot.wireName}',
+            isExotic: false,
+            setBonusKey: titleKey,
+          ),
+      ],
+      estimatedStats: {
+        ArmorStatName.health: 70,
+        ArmorStatName.melee: melee,
+        ArmorStatName.grenade: 50,
+        ArmorStatName.superStat: 40,
+        ArmorStatName.classStat: 60,
+        ArmorStatName.weapons: 40,
+      },
+      incompleteEstimate: false,
+      setBonusSummary: sets,
+      reusePieceCount: 2,
+      score: score,
+      meetsSoftThresholds: true,
+    );
+  }
+
+  return ArmorOptimizeResponse(
+    combinations: [
+      combo(
+        titleKey: 'CODA',
+        melee: 130,
+        score: 400,
+        sets: const [
+          SetBonusSummaryEntry(
+            setBonusKey: 'CODA',
+            pieceCount: 4,
+            active2pc: true,
+            active4pc: true,
+          ),
+        ],
+      ),
+      combo(
+        titleKey: 'CODA+Dark Age',
+        melee: 115,
+        score: 360,
+        sets: const [
+          SetBonusSummaryEntry(
+            setBonusKey: 'CODA',
+            pieceCount: 2,
+            active2pc: true,
+            active4pc: false,
+          ),
+          SetBonusSummaryEntry(
+            setBonusKey: 'Dark Age',
+            pieceCount: 2,
+            active2pc: true,
+            active4pc: false,
+          ),
+        ],
+      ),
+      combo(
+        titleKey: "Apostate's Blade+CODA",
+        melee: 80,
+        score: 320,
+        sets: const [
+          SetBonusSummaryEntry(
+            setBonusKey: "Apostate's Blade",
+            pieceCount: 2,
+            active2pc: true,
+            active4pc: false,
+          ),
+          SetBonusSummaryEntry(
+            setBonusKey: 'CODA',
+            pieceCount: 2,
+            active2pc: true,
+            active4pc: false,
+          ),
+        ],
+      ),
+    ],
+    truncated: false,
+    evaluatedCount: 3,
+  );
+}
+
+Future<BuildsOptimizeController> _seededOptimize() async {
+  final optimize = BuildsOptimizeController(
+    statTargets: const SoftStatTargets({ArmorStatName.weapons: 100}),
+    loadArmorItems: () async => _synthArmorCsv(),
+    optimizeRunner: _fakeOptimize,
+    setBonusKeyByItemHash: {
+      for (final e in _setKeyByHash.entries)
+        for (var i = 0; i < 8; i++) e.key * 100 + i: e.value,
+    },
+    knownSetKeys: _setKeyByHash.values.toSet(),
+  );
+  await optimize.refreshArmorCsv();
+  await optimize.runOptimize(
+    build: _detailSynth(),
+    mode: BuildsOptimizeMode.panel,
+  );
+  return optimize;
+}
+
 Future<void> _pumpDetail(
   WidgetTester tester, {
   required Brightness brightness,
@@ -233,6 +424,12 @@ Future<void> _pumpDetail(
   BuildGapReport? gapReport,
   bool fillInEnabled = true,
   VoidCallback? onFillInApply,
+  BuildsOptimizeController? optimizeController,
+  List<NewUiWeaponRecommendation>? weaponRecommendations,
+  void Function(String setBonusKey)? onFindInCatalog,
+  VoidCallback? onFillInSaveMissing,
+  VoidCallback? onFillInUndo,
+  bool seedArmorPool = false,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   final binding = tester.binding;
@@ -246,6 +443,8 @@ Future<void> _pumpDetail(
       brightness == Brightness.dark ? NewUiTokens.dark : NewUiTokens.light;
   final base = buildFlapTheme(brightness: brightness);
   final flap = base.extension<FlapPalette>()!;
+  // Same font path as overview detail goldens (bundled Inter/Orbitron via
+  // Flap theme; runtime GoogleFonts fetch stays off).
   final theme = ThemeData(
     useMaterial3: base.useMaterial3,
     brightness: brightness,
@@ -258,9 +457,13 @@ Future<void> _pumpDetail(
     extensions: <ThemeExtension<dynamic>>[flap, tokens],
   );
 
-  final optimize = BuildsOptimizeController(
-    statTargets: const SoftStatTargets({ArmorStatName.weapons: 100}),
-  );
+  final optimize = optimizeController ??
+      (seedArmorPool
+          ? await _seededOptimize()
+          : BuildsOptimizeController(
+              statTargets:
+                  const SoftStatTargets({ArmorStatName.weapons: 100}),
+            ));
 
   await tester.pumpWidget(
     MaterialApp(
@@ -277,9 +480,15 @@ Future<void> _pumpDetail(
           applyEnabled: false,
           fillInEnabled: fillInEnabled,
           onFillInApply: onFillInApply ?? () {},
+          onFillInSaveMissing: onFillInSaveMissing ?? () {},
+          onFillInUndo: onFillInUndo ?? () {},
           optimizeController: optimize,
           initialTab: initialTab,
           gapReport: gapReport,
+          onFindInCatalog: onFindInCatalog ?? (_) {},
+          weaponRecommendations: weaponRecommendations,
+          onAddWeaponToBuild: (_) {},
+          setBonusKeyByItemHash: optimize.setBonusKeyByItemHash,
           statTargets: const {MockStatId.weapons: 100},
           setBonusDescriptionsBySetAndPieces: {
             setBonusDescriptionKey('CODA', 2): _kCoda2PcDescription,
@@ -287,10 +496,10 @@ Future<void> _pumpDetail(
                 _kSeventhSeraph2PcDescription,
           },
           subclassAbilities: const [
-            'Grenade',
-            'Melee',
-            'Class ability',
-            'Super',
+            'Well of Radiance',
+            'Phoenix Dive',
+            'Vortex Grenade',
+            'Celestial Fire',
           ],
           subclassAspects: const ['Starcrossed', 'Feed the Void'],
           subclassFragments: const [
@@ -322,9 +531,9 @@ void main() {
     );
     expect(find.byKey(const Key('new_ui_detail_subclass')), findsOneWidget);
     expect(find.text('SUBCLASS · PRISMATIC'), findsOneWidget);
-    expect(find.text('Starcrossed'), findsOneWidget);
-    expect(find.text('Echo of Vestige'), findsOneWidget);
-    expect(find.byKey(const Key('new_ui_subclass_synergy')), findsOneWidget);
+    expect(find.text('Well of Radiance'), findsOneWidget);
+    expect(find.text('Synergy off'), findsOneWidget);
+    expect(find.text('Open slot'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_subclass_dark.png'),
@@ -351,12 +560,13 @@ void main() {
       tester,
       brightness: Brightness.dark,
       initialTab: NewUiDetailTab.weapons,
+      weaponRecommendations: _synthWeaponRecs,
     );
     expect(find.byKey(const Key('new_ui_detail_weapons_tab')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_weapons_current')), findsOneWidget);
-    expect(find.text('Ergo Sum'), findsWidgets);
-    expect(find.textContaining('Empty in the link'), findsWidgets);
-    expect(find.byKey(const Key('new_ui_weapons_synergy')), findsOneWidget);
+    expect(find.text('Seventh Seraph Carbine · Kinetic Auto Rifle'), findsOneWidget);
+    expect(find.text('+ Add to build'), findsWidgets);
+    expect(find.text('Synergy off'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_weapons_dark.png'),
@@ -368,11 +578,12 @@ void main() {
       tester,
       brightness: Brightness.light,
       initialTab: NewUiDetailTab.weapons,
+      weaponRecommendations: _synthWeaponRecs,
     );
     expect(find.text('CURRENT WEAPONS'), findsOneWidget);
-    expect(find.byKey(const Key('new_ui_weapons_recommended')), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_weapons_rec_table')), findsOneWidget);
     expect(
-      find.byKey(const Key('new_ui_weapons_current_power')),
+      find.byKey(const Key('new_ui_weapons_current_kinetic')),
       findsOneWidget,
     );
     await expectLater(
@@ -386,14 +597,13 @@ void main() {
       tester,
       brightness: Brightness.dark,
       initialTab: NewUiDetailTab.armorPool,
+      seedArmorPool: true,
     );
     expect(find.text('RESULTS'), findsOneWidget);
     expect(find.byKey(const Key('new_ui_optimize_results')), findsOneWidget);
-    expect(
-      find.text('No optimize results yet. Run Optimize from the header.'),
-      findsOneWidget,
-    );
-    expect(find.text('OPTIMIZE'), findsOneWidget);
+    expect(find.textContaining('combination'), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_armor_pool_sets')), findsOneWidget);
+    expect(find.text('CODA'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_armor_pool_dark.png'),
@@ -405,12 +615,11 @@ void main() {
       tester,
       brightness: Brightness.light,
       initialTab: NewUiDetailTab.armorPool,
+      seedArmorPool: true,
     );
-    expect(
-      find.textContaining('DIM Armor CSV'),
-      findsWidgets,
-    );
+    expect(find.text('Use this result'), findsOneWidget);
     expect(find.byKey(const Key('new_ui_detail_tab_armorPool')), findsOneWidget);
+    expect(find.text('ARMOR POOL'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_armor_pool_light.png'),
@@ -426,8 +635,8 @@ void main() {
     );
     expect(find.byKey(const Key('new_ui_detail_gap')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_gap_ideal')), findsOneWidget);
-    expect(find.text('Weapons target 100, best reachable 90'), findsOneWidget);
-    expect(find.text('Exotic · Dawn Chorus'), findsOneWidget);
+    expect(find.text('Weapons short by 10'), findsOneWidget);
+    expect(find.text('Find in Catalog →'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_gap_dark.png'),
@@ -441,10 +650,9 @@ void main() {
       initialTab: NewUiDetailTab.gapReport,
       gapReport: _synthGapReport(),
     );
-    final report = _synthGapReport();
-    expect(report.hasGaps, isTrue);
-    expect(find.text('4pc CODA'), findsOneWidget);
+    expect(find.text('CODA · 2 more pieces'), findsOneWidget);
     expect(find.textContaining('3 gaps'), findsOneWidget);
+    expect(find.text('Weapons'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_gap_light.png'),
@@ -456,6 +664,7 @@ void main() {
       tester,
       brightness: Brightness.dark,
       initialTab: NewUiDetailTab.armorPool,
+      seedArmorPool: true,
     );
     await tester.tap(
       find.byKey(const Key('builds_mock_fill_in_detail-tabs-g1')),
@@ -464,11 +673,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byKey(const Key('new_ui_fill_in_drawer')), findsOneWidget);
     expect(find.text('Fill In · dry run'), findsOneWidget);
-    expect(find.byKey(const Key('new_ui_fill_in_apply')), findsOneWidget);
-    expect(
-      find.textContaining('arms: Channeling Wraps (CODA)'),
-      findsOneWidget,
-    );
+    expect(find.text('Apply to build'), findsOneWidget);
+    expect(find.text('1. Sets'), findsOneWidget);
+    expect(find.text('3. Weapons'), findsOneWidget);
+    expect(find.text('Save missing list'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_fill_in_drawer_dark.png'),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/new_ui_tokens.dart';
+import '../widgets/new_ui_synergy_toggle.dart';
 
 /// Subclass detail tab (mockup 05-subclass): slots, aspects, fragments, mods.
 class NewUiSubclassTab extends StatelessWidget {
@@ -54,17 +55,10 @@ class NewUiSubclassTab extends StatelessWidget {
                 ),
               ),
             ),
-            TextButton(
+            NewUiSynergyToggle(
               key: const Key('new_ui_subclass_synergy'),
+              on: rankBySynergy,
               onPressed: () => onSynergyChanged(!rankBySynergy),
-              child: Text(
-                rankBySynergy ? 'Synergy on' : 'Synergy off',
-                style: TextStyle(
-                  color: rankBySynergy ? tokens.signal : tokens.muted,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             ),
           ],
         ),
@@ -583,12 +577,29 @@ Map<String, String?> _mapAbilitySlots(List<String> abilities) {
         s.contains('class ability'),
   );
 
-  if (abilities.length == 5 && used.isEmpty) {
-    for (var i = 0; i < 5; i++) {
+  // Remaining names fill empty slots in display order (skip jump when other
+  // combat slots still need a home so Jump stays empty for partial links).
+  for (final slot in order) {
+    if ((result[slot] ?? '').trim().isNotEmpty) continue;
+    if (slot == 'jump') continue;
+    for (var i = 0; i < abilities.length; i++) {
+      if (used.contains(i)) continue;
       final name = abilities[i].trim();
-      if (name.isNotEmpty) result[order[i]] = name;
+      if (name.isEmpty) continue;
+      used.add(i);
+      result[slot] = name;
+      break;
     }
-    return result;
+  }
+  // Only then fill Jump from leftovers.
+  if ((result['jump'] ?? '').trim().isEmpty) {
+    for (var i = 0; i < abilities.length; i++) {
+      if (used.contains(i)) continue;
+      final name = abilities[i].trim();
+      if (name.isEmpty) continue;
+      result['jump'] = name;
+      break;
+    }
   }
   return result;
 }

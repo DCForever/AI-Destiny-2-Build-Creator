@@ -95,6 +95,10 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         optimizeEnabled:
             optimizeEnabled && !_optimize.running && !_optimize.applying,
         onFillInApply: () => _runFillInOptimize(context, build),
+        onFillInSaveMissing: () => _saveFillInMissingList(build),
+        onFillInUndo: _optimize.canUndo
+            ? () => _undoFillInOptimize(build)
+            : null,
         onOptimize: () => _runOptimizePanel(context, build),
         onApply: () => _applyToCharacter(build),
         onUseOptimizeResult: (index) =>
@@ -104,6 +108,7 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         armorMods: armorModNames,
         weaponRecommendations:
             _newUiWeaponRecommendations(_optimize.weaponRecommendations),
+        onFindInCatalog: widget.onOpenCatalog,
       );
     }
 
@@ -429,6 +434,11 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
     if (result.bySlot.isEmpty || result.rule == 'none') {
       return const <NewUiWeaponRecommendation>[];
     }
+    final inBuildNames = <String>{
+      for (final s in _controller.selected?.slots ?? const <MockSlotAssignment>[])
+        if (_isWeaponWire(s.slot) && s.pieceName.trim().isNotEmpty)
+          s.pieceName.trim().toLowerCase(),
+    };
     final out = <NewUiWeaponRecommendation>[];
     for (final slotRec in result.bySlot) {
       final slotLabel = _newUiWeaponSlotLabel(slotRec.slot);
@@ -436,17 +446,58 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         final item = pick.item;
         final name = (item.name ?? '').trim();
         if (name.isEmpty) continue;
+        final alreadyInBuild = inBuildNames.contains(name.toLowerCase());
         out.add(
           NewUiWeaponRecommendation(
             slot: slotLabel,
             name: name,
+            subtype: [
+              if ((item.damageType ?? '').trim().isNotEmpty)
+                item.damageType!.trim(),
+              if ((item.weaponType ?? '').trim().isNotEmpty)
+                item.weaponType!.trim(),
+            ].join(' '),
             why: pick.reason,
-            inventoryLabel: pick.owned ? 'Owned' : 'Not owned',
+            inventoryLabel: alreadyInBuild
+                ? 'In build'
+                : (pick.owned ? 'Owned' : 'Not owned'),
+            canAdd: pick.owned && !alreadyInBuild,
           ),
         );
       }
     }
     return out;
+  }
+
+  bool _isWeaponWire(String slot) {
+    switch (slot.trim().toLowerCase()) {
+      case 'primary':
+      case 'special':
+      case 'heavy':
+      case 'kinetic':
+      case 'energy':
+      case 'power':
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  Future<void> _saveFillInMissingList(MockBuild build) async {
+    final root = widget.storageRoot;
+    final plan = _savedFillInPlans[build.id];
+    if (root == null || plan == null) return;
+    await FillInMissingListStore(root: root).saveBuildPlan(plan);
+    if (!mounted) return;
+    await _loadFillInPlans(root);
+  }
+
+  Future<void> _undoFillInOptimize(MockBuild build) async {
+    final restored = await _optimize.undoLastApply();
+    if (!mounted || restored == null) return;
+    _controller.replaceBuild(restored);
+    final root = widget.storageRoot;
+    if (root != null) await _loadFillInPlans(root);
   }
 
   String _newUiWeaponSlotLabel(EquipmentSlot slot) {

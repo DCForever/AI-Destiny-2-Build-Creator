@@ -1,10 +1,9 @@
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:flutter/material.dart';
 
-import '../../optimize/builds_optimize_apply.dart';
 import '../../optimize/builds_optimize_controller.dart';
 import '../theme/new_ui_tokens.dart';
-import '../widgets/stat_bar_200.dart';
+import '../widgets/new_ui_synergy_toggle.dart';
 
 /// Armor pool + Optimize tab (mockup 03-optimize).
 class NewUiArmorPoolTab extends StatelessWidget {
@@ -30,9 +29,8 @@ class NewUiArmorPoolTab extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        return ListView(
-          key: const Key('new_ui_detail_armor_pool'),
-          padding: const EdgeInsets.all(NewUiTokens.spaceLg),
+        final left = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _OptimizePanel(controller: controller),
             const SizedBox(height: NewUiTokens.spaceMd),
@@ -42,13 +40,42 @@ class NewUiArmorPoolTab extends StatelessWidget {
               onUseResult: onUseResult,
               onCancel: onCancel,
             ),
-            const SizedBox(height: NewUiTokens.spaceMd),
-            _ArmorPoolSetsPanel(
-              controller: controller,
-              guardianClass: guardianClass,
-              setBonusKeyByItemHash: setBonusKeyByItemHash,
-            ),
           ],
+        );
+        final right = _ArmorPoolSetsPanel(
+          controller: controller,
+          guardianClass: guardianClass,
+          setBonusKeyByItemHash: setBonusKeyByItemHash,
+        );
+        return LayoutBuilder(
+          key: const Key('new_ui_detail_armor_pool'),
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 720;
+            if (wide) {
+              return Padding(
+                padding: const EdgeInsets.all(NewUiTokens.spaceLg),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: SingleChildScrollView(child: left)),
+                    const SizedBox(width: NewUiTokens.spaceLg),
+                    Expanded(
+                      flex: 2,
+                      child: SingleChildScrollView(child: right),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return ListView(
+              padding: const EdgeInsets.all(NewUiTokens.spaceLg),
+              children: [
+                left,
+                const SizedBox(height: NewUiTokens.spaceMd),
+                right,
+              ],
+            );
+          },
         );
       },
     );
@@ -87,17 +114,25 @@ class _OptimizePanel extends StatelessWidget {
                     style: TextStyle(color: tokens.foreground, fontSize: 11.5),
                   ),
                 ),
-                Switch(
+                NewUiSynergyToggle(
                   key: const Key('new_ui_optimize_synergy'),
-                  value: controller.rankBySynergy,
-                  onChanged: controller.setRankBySynergy,
+                  on: controller.rankBySynergy,
+                  onPressed: () => controller.setRankBySynergy(
+                    !controller.rankBySynergy,
+                  ),
+                  onLabel: 'On',
+                  offLabel: 'Off',
                 ),
               ],
             ),
             Text(
               controller.synergyUnavailableNote ??
                   controller.synergySetReason ??
-                  'Session only — default off; set-first fill-in',
+                  (controller.rankBySynergy
+                      ? 'Chooses the sets first, then the stats that fit '
+                          'the loop. On for this session.'
+                      : 'Chooses the sets first, then the stats that fit '
+                          'the loop. Off: ranks by stat priorities only.'),
               style: TextStyle(color: tokens.muted, fontSize: 10),
             ),
             if (controller.rankBySynergy) ...[
@@ -156,6 +191,12 @@ class _ResultsPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Text(
+            '${combos.length} combination${combos.length == 1 ? '' : 's'} '
+            'from your armor pool',
+            style: TextStyle(color: tokens.muted, fontSize: 10.5),
+          ),
+          const SizedBox(height: NewUiTokens.spaceSm),
           for (var i = 0; i < combos.length; i++)
             Padding(
               padding: const EdgeInsets.only(bottom: NewUiTokens.spaceSm),
@@ -165,17 +206,50 @@ class _ResultsPanel extends StatelessWidget {
                 selected: i == selected,
                 statTargets: statTargets,
                 onSelect: () => controller.selectResult(i),
-                onUse: controller.applying
-                    ? null
-                    : () => onUseResult(i),
               ),
             ),
           Row(
             children: [
-              TextButton(
-                key: const Key('new_ui_optimize_cancel'),
-                onPressed: onCancel,
-                child: const Text('Cancel'),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  key: const Key('new_ui_optimize_cancel'),
+                  onTap: onCancel,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(color: tokens.muted, fontSize: 11),
+                    ),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Material(
+                color: tokens.signal,
+                child: InkWell(
+                  key: const Key('new_ui_optimize_use_result'),
+                  onTap: controller.applying
+                      ? null
+                      : () => onUseResult(selected),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    child: Text(
+                      'Use this result',
+                      style: TextStyle(
+                        color: tokens.panelRaised,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -192,7 +266,6 @@ class _ResultCard extends StatelessWidget {
     required this.selected,
     required this.statTargets,
     required this.onSelect,
-    this.onUse,
   });
 
   final int index;
@@ -200,12 +273,11 @@ class _ResultCard extends StatelessWidget {
   final bool selected;
   final SoftStatTargets statTargets;
   final VoidCallback onSelect;
-  final VoidCallback? onUse;
 
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
-    final title = index == 0 ? '#1 Best' : '#${index + 1}';
+    final rank = index == 0 ? '#1 Best' : '#${index + 1}';
     final setBox = formatCombinationSetBonusBox(combo);
     final borderColor = selected ? tokens.signal : tokens.hairline;
 
@@ -224,38 +296,37 @@ class _ResultCard extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    title,
+                    rank,
                     style: TextStyle(
-                      color: tokens.foreground,
-                      fontSize: 12,
+                      color: tokens.muted,
+                      fontSize: 10,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const Spacer(),
-                  Text(
-                    'score ${combo.score}',
-                    style: TextStyle(color: tokens.muted, fontSize: 10.5),
+                  const SizedBox(width: NewUiTokens.spaceSm),
+                  Expanded(
+                    child: Text(
+                      setBox,
+                      style: TextStyle(
+                        color: tokens.foreground,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
+                  if (selected)
+                    Text(
+                      'Selected',
+                      style: TextStyle(
+                        color: tokens.signal,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                 ],
               ),
-              const SizedBox(height: NewUiTokens.spaceXs),
-              Text(
-                setBox,
-                style: TextStyle(color: tokens.muted, fontSize: 10.5),
-              ),
               const SizedBox(height: NewUiTokens.spaceSm),
-              _StatStrip(combo: combo, statTargets: statTargets),
-              if (selected && onUse != null) ...[
-                const SizedBox(height: NewUiTokens.spaceSm),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FilledButton(
-                    key: const Key('new_ui_optimize_use_result'),
-                    onPressed: onUse,
-                    child: const Text('Use this result'),
-                  ),
-                ),
-              ],
+              _CompactStatStrip(combo: combo, statTargets: statTargets),
             ],
           ),
         ),
@@ -264,32 +335,117 @@ class _ResultCard extends StatelessWidget {
   }
 }
 
-class _StatStrip extends StatelessWidget {
-  const _StatStrip({required this.combo, required this.statTargets});
+/// Mockup 03-optimize: six abbreviated 0–200 bars in one row.
+class _CompactStatStrip extends StatelessWidget {
+  const _CompactStatStrip({required this.combo, required this.statTargets});
 
   final ArmorCombination combo;
   final SoftStatTargets statTargets;
 
+  static const _abbrev = <ArmorStatName, String>{
+    ArmorStatName.health: 'HER',
+    ArmorStatName.melee: 'MEL',
+    ArmorStatName.grenade: 'GRE',
+    ArmorStatName.superStat: 'SUP',
+    ArmorStatName.classStat: 'CLA',
+    ArmorStatName.weapons: 'WEA',
+  };
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final tokens = NewUiTokens.of(context);
+    return Row(
       children: [
-        for (final s in ArmorStatName.all)
-          StatBar200(
-            label: s.wireName,
-            value: combo.estimatedStats[s] ?? 0,
-            target: _mockTarget(s),
-            statId: mockStatIdFromArmorStat(s),
+        for (final s in ArmorStatName.all) ...[
+          Expanded(
+            child: _MiniStatCell(
+              label: _abbrev[s] ?? s.wireName,
+              value: combo.estimatedStats[s] ?? 0,
+              target: statTargets[s],
+              highlight: selectedTarget(s),
+              tokens: tokens,
+            ),
           ),
+        ],
       ],
     );
   }
 
-  int? _mockTarget(ArmorStatName s) {
-    final domainTarget = statTargets[s];
-    if (domainTarget == null) return null;
-    return domainTarget;
+  bool selectedTarget(ArmorStatName s) {
+    final t = statTargets[s];
+    if (t == null) return false;
+    return (combo.estimatedStats[s] ?? 0) >= t;
+  }
+}
+
+class _MiniStatCell extends StatelessWidget {
+  const _MiniStatCell({
+    required this.label,
+    required this.value,
+    required this.target,
+    required this.highlight,
+    required this.tokens,
+  });
+
+  final String label;
+  final int value;
+  final int? target;
+  final bool highlight;
+  final NewUiTokens tokens;
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = value.clamp(0, 200);
+    final frac = clamped / 200.0;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: tokens.muted,
+              fontSize: 8,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            '$clamped',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: highlight ? tokens.signal : tokens.foreground,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 2),
+          SizedBox(
+            height: 4,
+            child: Stack(
+              children: [
+                Container(color: tokens.hairline),
+                FractionallySizedBox(
+                  widthFactor: frac,
+                  child: Container(
+                    color: highlight ? tokens.signal : tokens.foreground,
+                  ),
+                ),
+                if (target != null)
+                  Align(
+                    alignment: Alignment(
+                      ((target!.clamp(0, 200) / 200.0) * 2) - 1,
+                      0,
+                    ),
+                    child: Container(width: 1, color: tokens.signal),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -308,7 +464,14 @@ class _ArmorPoolSetsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     if (controller.armorItems.isEmpty) {
-      return const SizedBox.shrink();
+      return _Panel(
+        key: const Key('new_ui_armor_pool_sets'),
+        title: 'ARMOR POOL',
+        child: Text(
+          'From your DIM Armor CSV. Import in Settings to list set counts.',
+          style: TextStyle(color: tokens.muted, fontSize: 11),
+        ),
+      );
     }
 
     final rows = _aggregateSetCounts(
@@ -323,12 +486,18 @@ class _ArmorPoolSetsPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (coverage != null)
+          Text(
+            'From your DIM Armor CSV',
+            style: TextStyle(color: tokens.muted, fontSize: 10.5),
+          ),
+          if (coverage != null) ...[
+            const SizedBox(height: NewUiTokens.spaceXs),
             Text(
-              '${coverage.slotGoalsMet} of ${coverage.slotGoalsTotal} slot goals '
-              'met · ${coverage.setUniverseCount} sets in universe',
+              '${coverage.slotGoalsMet} of ${coverage.slotGoalsTotal} slot '
+              'goals met · ${coverage.setUniverseCount} sets in universe',
               style: TextStyle(color: tokens.muted, fontSize: 10.5),
             ),
+          ],
           const SizedBox(height: NewUiTokens.spaceSm),
           if (rows.isEmpty)
             Text(
@@ -374,8 +543,8 @@ class _ArmorPoolSetsPanel extends StatelessWidget {
             ),
           const SizedBox(height: NewUiTokens.spaceSm),
           Text(
-            'Aggregate counts across your imported DIM armor CSV — not '
-            'per-build slot assignments.',
+            'Aggregate counts only. No item rows are stored in this app\'s '
+            'shared files.',
             style: TextStyle(color: tokens.muted, fontSize: 9.5, height: 1.2),
           ),
         ],

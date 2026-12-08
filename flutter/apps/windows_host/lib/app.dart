@@ -181,6 +181,9 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
             services: widget.services,
             bulkFillInEnabled: _bulkFillInEnabled.enabled,
             newUiEnabled: _newUiEnabled.enabled,
+            onOpenCatalog: (_) => _onDestinationSelected(
+              Destiny2WindowsApp.catalogNavIndex,
+            ),
           ),
         ),
         SettingsPage(

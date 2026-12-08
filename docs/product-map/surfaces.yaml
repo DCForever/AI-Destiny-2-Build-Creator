@@ -2716,11 +2716,13 @@ surfaces:
     notes: >
       Behind settings.new-ui-preview. Breadcrumb header, action group (Apply
       primary), five tabs with mockup layouts (Overview; Subclass slots;
-      Weapons current+recommended; Armor pool Optimize/Results; Gap report
-      three panels). Fill In opens a right dry-run drawer (legacy dialog
-      when toggle OFF). Shared session rankBySynergy. 0–200 stat bars, set
-      bonuses with catalog perk text, Creator claims (new UI only). Legacy
-      detail unchanged when toggle OFF.
+      Weapons three current cards in a row + recommended table with Add to
+      build; Armor pool two-column Optimize/Results + set counts; Gap report
+      titled missing rows + Find in Catalog via host Catalog nav). Fill In
+      opens a right dry-run drawer with Sets/Stats/Weapons/Aspects steps
+      (legacy dialog when toggle OFF). Shared session rankBySynergy. 0–200
+      stat bars, set bonuses with catalog perk text, Creator claims (new UI
+      only). Legacy detail unchanged when toggle OFF.
     status: active
     platforms:
       flutter-windows:

@@ -5,6 +5,7 @@ import '../../builds_mock/builds_mock_gear_tables.dart';
 import '../../builds_mock/builds_mock_models.dart';
 import '../../builds_mock/builds_mock_presentation.dart';
 import '../theme/new_ui_tokens.dart';
+import '../widgets/new_ui_synergy_toggle.dart';
 
 /// One synergy-driven weapon row (host supplies real data only).
 class NewUiWeaponRecommendation {
@@ -91,17 +92,21 @@ class _CurrentWeaponsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
       key: const Key('new_ui_weapons_current'),
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var i = 0; i < rows.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: NewUiTokens.spaceSm),
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) const SizedBox(width: NewUiTokens.spaceSm),
+          Expanded(
             child: _CurrentWeaponCard(
-              key: Key('new_ui_weapons_current_${rows[i].slotLabel.toLowerCase()}'),
+              key: Key(
+                'new_ui_weapons_current_${rows[i].slotLabel.toLowerCase()}',
+              ),
               row: rows[i],
             ),
           ),
+        ],
       ],
     );
   }
@@ -119,67 +124,124 @@ class _CurrentWeaponCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     final exotic = row.isExotic && !_empty;
+    final body = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (exotic)
+          Container(
+            width: 3,
+            margin: const EdgeInsets.only(right: NewUiTokens.spaceSm),
+            color: tokens.tier100Plus,
+          ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                row.slotLabel.toUpperCase(),
+                style: TextStyle(
+                  color: tokens.muted,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.4,
+                ),
+              ),
+              const SizedBox(height: NewUiTokens.spaceXs),
+              Text(
+                _empty ? 'Empty in the link' : row.itemName,
+                style: TextStyle(
+                  color: _empty
+                      ? tokens.muted
+                      : (exotic ? tokens.tier100Plus : tokens.foreground),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                  fontStyle: _empty ? FontStyle.italic : FontStyle.normal,
+                ),
+              ),
+              if (!_empty) ...[
+                const SizedBox(height: NewUiTokens.spaceXs),
+                Text(
+                  exotic
+                      ? 'Exotic · From the DIM link'
+                      : 'From the DIM link',
+                  style: TextStyle(color: tokens.muted, fontSize: 9.5),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+    if (_empty) {
+      return _DashedWeaponCard(
+        color: tokens.muted.withValues(alpha: 0.45),
+        background: tokens.panelRaised,
+        child: body,
+      );
+    }
     return Container(
       padding: const EdgeInsets.all(NewUiTokens.spaceMd),
       decoration: BoxDecoration(
         color: tokens.panelRaised,
-        border: Border.all(
-          color: _empty
-              ? tokens.muted.withValues(alpha: 0.45)
-              : tokens.hairlineStrong,
-        ),
-        borderRadius: BorderRadius.zero,
+        border: Border.all(color: tokens.hairlineStrong),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (exotic)
-            Container(
-              width: 3,
-              margin: const EdgeInsets.only(right: NewUiTokens.spaceSm),
-              color: tokens.tier100Plus,
-            ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  row.slotLabel.toUpperCase(),
-                  style: TextStyle(
-                    color: tokens.muted,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-                const SizedBox(height: NewUiTokens.spaceXs),
-                Text(
-                  _empty ? 'Empty in the link' : row.itemName,
-                  style: TextStyle(
-                    color: _empty
-                        ? tokens.muted
-                        : (exotic ? tokens.tier100Plus : tokens.foreground),
-                    fontSize: 11.5,
-                    fontWeight: exotic ? FontWeight.w600 : FontWeight.w400,
-                    fontStyle: _empty ? FontStyle.italic : FontStyle.normal,
-                  ),
-                ),
-                if (!_empty) ...[
-                  const SizedBox(height: NewUiTokens.spaceXs),
-                  Text(
-                    exotic
-                        ? 'Exotic · From the DIM link'
-                        : 'From the DIM link',
-                    style: TextStyle(color: tokens.muted, fontSize: 9.5),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
+      child: body,
+    );
+  }
+}
+
+/// Empty kinetic/energy slots use a dashed outline (mockup 04-weapons).
+class _DashedWeaponCard extends StatelessWidget {
+  const _DashedWeaponCard({
+    required this.color,
+    required this.background,
+    required this.child,
+  });
+
+  final Color color;
+  final Color background;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _DashedRectPainter(color: color),
+      child: Container(
+        color: background,
+        padding: const EdgeInsets.all(NewUiTokens.spaceMd),
+        child: child,
       ),
     );
   }
+}
+
+class _DashedRectPainter extends CustomPainter {
+  _DashedRectPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    const dash = 4.0;
+    const gap = 3.0;
+    final path = Path()..addRect(Offset.zero & size);
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = (distance + dash).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance = next + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRectPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _RecommendedHeader extends StatelessWidget {
@@ -206,23 +268,18 @@ class _RecommendedHeader extends StatelessWidget {
                 style: NewUiWeaponsTab._sectionTitleStyle(context),
               ),
               Text(
-                'Synergy-ranked swaps when data is available',
+                rankBySynergy
+                    ? 'Ranked by synergy with the chosen sets'
+                    : 'Synergy-ranked swaps when data is available',
                 style: TextStyle(color: tokens.muted, fontSize: 9.5),
               ),
             ],
           ),
         ),
-        TextButton(
+        NewUiSynergyToggle(
           key: const Key('new_ui_weapons_synergy'),
+          on: rankBySynergy,
           onPressed: () => onSynergyChanged(!rankBySynergy),
-          child: Text(
-            rankBySynergy ? 'Synergy on' : 'Synergy off',
-            style: TextStyle(
-              color: rankBySynergy ? tokens.signal : tokens.muted,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
         ),
       ],
     );
@@ -388,7 +445,7 @@ class _TableHeader extends StatelessWidget {
         Expanded(flex: 4, child: cell('Weapon')),
         Expanded(flex: 4, child: cell('Why it fits')),
         Expanded(flex: 3, child: cell('Inventory')),
-        const SizedBox(width: 52),
+        const SizedBox(width: 72),
       ],
     );
   }
@@ -427,17 +484,27 @@ class _RecRow extends StatelessWidget {
           Expanded(flex: 4, child: Text(why, style: data.copyWith(color: tokens.muted))),
           Expanded(flex: 3, child: Text(inventory, style: data.copyWith(color: tokens.muted))),
           if (onAdd != null)
-            TextButton(
-              key: const Key('new_ui_weapons_add_to_build'),
-              onPressed: onAdd,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(48, 28),
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: const Key('new_ui_weapons_add_to_build'),
+                onTap: onAdd,
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                  child: Text(
+                    '+ Add to build',
+                    style: TextStyle(
+                      color: tokens.signal,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
               ),
-              child: const Text('Add to build'),
             )
           else
-            const SizedBox(width: 52),
+            const SizedBox(width: 72),
         ],
       ),
     );

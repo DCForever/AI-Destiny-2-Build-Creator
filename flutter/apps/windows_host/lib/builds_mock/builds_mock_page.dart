@@ -68,6 +68,7 @@ class BuildsMockPage extends StatefulWidget {
     this.gapReportsByBuildId,
     this.newUiEnabled = false,
     this.setBonusDescriptionsBySetAndPieces,
+    this.onOpenCatalog,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -122,6 +123,9 @@ class BuildsMockPage extends StatefulWidget {
   /// `|` + pieces. Production loads the same map from
   /// [loadArmorSetBonusCatalogRecords]. Missing entries keep name-only cards.
   final Map<String, String>? setBonusDescriptionsBySetAndPieces;
+
+  /// Existing host Catalog destination (Gap "Find in Catalog").
+  final void Function(String setBonusKey)? onOpenCatalog;
 
   @override
   State<BuildsMockPage> createState() => _BuildsMockPageState();

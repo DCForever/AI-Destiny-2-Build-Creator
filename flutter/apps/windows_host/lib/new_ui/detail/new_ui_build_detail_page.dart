@@ -75,8 +75,11 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.onUseOptimizeResult,
     this.onCancelOptimize,
     this.onFillInApply,
+    this.onFillInSaveMissing,
+    this.onFillInUndo,
     this.weaponRecommendations,
     this.onAddWeaponToBuild,
+    this.onFindInCatalog,
   });
 
   final MockBuild build;
@@ -120,8 +123,16 @@ class NewUiBuildDetailPage extends StatefulWidget {
 
   /// Drawer Apply — falls back to [onFillIn] when null.
   final VoidCallback? onFillInApply;
+
+  /// Optional drawer actions (existing Fill In save / Optimize undo paths).
+  final VoidCallback? onFillInSaveMissing;
+  final VoidCallback? onFillInUndo;
+
   final List<NewUiWeaponRecommendation>? weaponRecommendations;
   final void Function(NewUiWeaponRecommendation)? onAddWeaponToBuild;
+
+  /// Existing Catalog nav path for Gap "Find in Catalog".
+  final void Function(String setBonusKey)? onFindInCatalog;
 
   @override
   State<NewUiBuildDetailPage> createState() => _NewUiBuildDetailPageState();
@@ -325,6 +336,8 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
                         rankBySynergy: _rankBySynergy,
                       ),
                       onApply: _onFillInApply,
+                      onSaveMissing: widget.onFillInSaveMissing,
+                      onUndo: widget.onFillInUndo,
                       onClose: _closeFillInDrawer,
                       applying: widget.applying,
                     ),
@@ -392,6 +405,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
           report: widget.gapReport,
           stats: widget.build.stats,
           targets: widget.statTargets,
+          onFindInCatalog: widget.onFindInCatalog,
           onOpenWeapons: () => setState(() => _tab = NewUiDetailTab.weapons),
         );
     }

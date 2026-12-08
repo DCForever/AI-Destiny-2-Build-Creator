@@ -235,11 +235,21 @@ class _MissingPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    report.gaps[i].summary,
+                    _gapTitle(report.gaps[i]),
                     key: Key('new_ui_gap_missing_$i'),
                     style: TextStyle(
                       color: tokens.foreground,
                       fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    report.gaps[i].summary,
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 10.5,
                       height: 1.25,
                     ),
                   ),
@@ -274,36 +284,58 @@ class _GapActions extends StatelessWidget {
     if (gap.kind == BuildGapKind.missingSetPieces &&
         onFindInCatalog != null &&
         (gap.setBonusKey ?? '').trim().isNotEmpty) {
-      return TextButton(
-        key: Key('new_ui_gap_find_catalog_${gap.setBonusKey}'),
-        style: TextButton.styleFrom(
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        onPressed: () => onFindInCatalog!(gap.setBonusKey!.trim()),
-        child: Text(
-          'Find in Catalog →',
-          style: TextStyle(color: tokens.signal, fontSize: 10.5),
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: Key('new_ui_gap_find_catalog_${gap.setBonusKey}'),
+          onTap: () => onFindInCatalog!(gap.setBonusKey!.trim()),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'Find in Catalog →',
+              style: TextStyle(color: tokens.signal, fontSize: 10.5),
+            ),
+          ),
         ),
       );
     }
     if (gap.kind == BuildGapKind.statShortfall && onOpenWeapons != null) {
-      return TextButton(
-        key: const Key('new_ui_gap_open_weapons'),
-        style: TextButton.styleFrom(
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        onPressed: onOpenWeapons,
-        child: Text(
-          'Open weapons tab →',
-          style: TextStyle(color: tokens.signal, fontSize: 10.5),
+      return Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const Key('new_ui_gap_open_weapons'),
+          onTap: onOpenWeapons,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'Weapons',
+              style: TextStyle(color: tokens.signal, fontSize: 10.5),
+            ),
+          ),
         ),
       );
     }
     return const SizedBox.shrink();
+  }
+}
+
+String _gapTitle(BuildGap gap) {
+  switch (gap.kind) {
+    case BuildGapKind.missingSetPieces:
+      final key = (gap.setBonusKey ?? '').trim();
+      final missing = gap.missingSlots.length;
+      if (key.isEmpty) return 'Missing set pieces';
+      if (missing == 1) return '$key · one more piece';
+      if (missing > 1) return '$key · $missing more pieces';
+      return '$key · incomplete';
+    case BuildGapKind.statShortfall:
+      final short = (gap.targetValue ?? 0) - (gap.bestReachable ?? 0);
+      final name = gap.stat?.wireName ?? 'Stat';
+      if (short > 0) return '$name short by $short';
+      return '$name short of target';
+    case BuildGapKind.missingExotic:
+      final name = (gap.summary).trim();
+      return name.isEmpty ? 'Missing exotic' : name;
   }
 }
 

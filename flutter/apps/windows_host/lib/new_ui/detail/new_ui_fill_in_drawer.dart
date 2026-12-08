@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/new_ui_tokens.dart';
+import '../widgets/new_ui_synergy_toggle.dart';
 
 /// Dry-run row marker (+ add, ~ change, = keep, – skip).
 enum NewUiFillInDryRunMarker {
@@ -123,10 +124,19 @@ class NewUiFillInDrawer extends StatelessWidget {
                       ],
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'Close',
-                    onPressed: onClose,
-                    icon: Icon(Icons.close, color: tokens.muted, size: 18),
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      key: const Key('new_ui_fill_in_close'),
+                      onTap: onClose,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Text(
+                          'Close',
+                          style: TextStyle(color: tokens.muted, fontSize: 11),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -140,17 +150,17 @@ class NewUiFillInDrawer extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          'Rank by synergy',
+                          'Synergy decides what Fill In applies',
                           style: TextStyle(
                             color: tokens.foreground,
                             fontSize: 11,
                           ),
                         ),
                       ),
-                      Switch(
+                      NewUiSynergyToggle(
                         key: const Key('new_ui_fill_in_synergy'),
-                        value: rankBySynergy,
-                        onChanged: onSynergyChanged,
+                        on: rankBySynergy,
+                        onPressed: () => onSynergyChanged(!rankBySynergy),
                       ),
                     ],
                   ),
@@ -159,10 +169,10 @@ class NewUiFillInDrawer extends StatelessWidget {
                     spacing: NewUiTokens.spaceSm,
                     runSpacing: NewUiTokens.spaceXs,
                     children: [
-                      _StatusChip(label: 'Exotic', ok: exoticOk),
+                      _StatusChip(label: 'Exotic armor', ok: exoticOk),
                       _StatusChip(label: 'Subclass', ok: subclassOk),
                       _StatusChip(label: 'Sets', ok: setsOk),
-                      _StatusChip(label: 'Stats', ok: statsOk),
+                      _StatusChip(label: 'Stat targets', ok: statsOk),
                       _StatusChip(label: 'Weapons', ok: weaponsOk),
                     ],
                   ),
@@ -186,23 +196,70 @@ class NewUiFillInDrawer extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  FilledButton(
-                    key: const Key('new_ui_fill_in_apply'),
-                    onPressed: applying ? null : onApply,
-                    child: Text(applying ? 'Applying…' : 'Apply to build'),
+                  Material(
+                    color: applying
+                        ? tokens.signal.withValues(alpha: 0.4)
+                        : tokens.signal,
+                    child: InkWell(
+                      key: const Key('new_ui_fill_in_apply'),
+                      onTap: applying ? null : onApply,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: Text(
+                          applying ? 'Applying…' : 'Apply to build',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: tokens.panelRaised,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   if (onSaveMissing != null) ...[
                     const SizedBox(height: NewUiTokens.spaceXs),
-                    OutlinedButton(
-                      onPressed: applying ? null : onSaveMissing,
-                      child: const Text('Save missing list'),
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        key: const Key('new_ui_fill_in_save_missing'),
+                        onTap: applying ? null : onSaveMissing,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 9),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: tokens.hairlineStrong),
+                          ),
+                          child: Text(
+                            'Save missing list',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: tokens.foreground,
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                   if (onUndo != null) ...[
                     const SizedBox(height: NewUiTokens.spaceXs),
-                    TextButton(
-                      onPressed: applying ? null : onUndo,
-                      child: const Text('Undo fill in'),
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        key: const Key('new_ui_fill_in_undo'),
+                        onTap: applying ? null : onUndo,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Text(
+                            'Undo fill in',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: tokens.muted,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                   const SizedBox(height: NewUiTokens.spaceSm),
@@ -239,23 +296,12 @@ class _StatusChip extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border.all(color: tokens.hairlineStrong),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            ok ? Icons.check : Icons.close,
-            size: 12,
-            color: ok ? tokens.signal : tokens.muted,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: ok ? tokens.foreground : tokens.muted,
-              fontSize: 10,
-            ),
-          ),
-        ],
+      child: Text(
+        ok ? '✓ $label' : '× $label',
+        style: TextStyle(
+          color: ok ? tokens.foreground : tokens.muted,
+          fontSize: 10,
+        ),
       ),
     );
   }
