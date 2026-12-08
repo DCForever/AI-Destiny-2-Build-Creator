@@ -8,6 +8,7 @@ import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart'
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_build_detail_page.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_set_bonus_descriptions.dart';
+import 'package:destiny2_windows_host/new_ui/detail/new_ui_set_bonus_perk_line.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_weapons_tab.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
@@ -24,6 +25,52 @@ const _kSeventhSeraph2PcDescription =
     'Final blows with area-of-effect damage, Solar abilities, Seventh Seraph '
     'weapons, or IKELOS weapons grant Warmind Charges. Each stack of Warmind '
     'Charge increases your Weapons and Grenade stats.';
+
+/// Catalog perk titles for the three synthetic optimize combinations.
+const _synthPerkNames = <String, SetBonusCatalogPerkNames>{
+  'coda': SetBonusCatalogPerkNames(
+    twoPcName: 'Between Poles',
+    fourPcName: 'So Very Thin',
+  ),
+  'dark age': SetBonusCatalogPerkNames(
+    twoPcName: 'Taking Initiative',
+    fourPcName: 'Age of Discovery',
+  ),
+  "apostate's blade": SetBonusCatalogPerkNames(
+    twoPcName: 'Regenerative Threshold',
+    fourPcName: 'Blade Cascade',
+  ),
+  'seventh seraph': SetBonusCatalogPerkNames(
+    twoPcName: "Rasputin's Wrath",
+    fourPcName: 'Warmind Cell',
+  ),
+};
+
+const _synthFillInPreviewDiffs = <FillInSlotDiff>[
+  FillInSlotDiff(
+    slot: EquipmentSlot.legs,
+    currentLabel: 'Seventh Seraph Boots',
+    isHeld: false,
+    substituteLabel: 'Channeling Boots (CODA)',
+  ),
+  FillInSlotDiff(
+    slot: EquipmentSlot.classItem,
+    currentLabel: 'Seventh Seraph Bond',
+    isHeld: false,
+    substituteLabel: 'Channeling Bond (CODA)',
+  ),
+  FillInSlotDiff(
+    slot: EquipmentSlot.primary,
+    currentLabel: '',
+    isHeld: false,
+    substituteLabel: 'Seventh Seraph Carbine',
+  ),
+  FillInSlotDiff(
+    slot: EquipmentSlot.heavy,
+    currentLabel: 'Ergo Sum',
+    isHeld: true,
+  ),
+];
 
 const _derived = BuildsMockDerivedName(
   classLabel: 'Warlock',
@@ -428,6 +475,10 @@ Future<void> _pumpDetail(
   VoidCallback? onFillInUndo,
   bool seedArmorPool = false,
   bool rankBySynergy = false,
+  Map<String, SetBonusCatalogPerkNames> setBonusPerkNamesByLowerKey =
+      _synthPerkNames,
+  List<FillInSlotDiff>? fillInPreviewDiffs,
+  Future<List<FillInSlotDiff>?> Function()? computeFillInPreview,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   final binding = tester.binding;
@@ -501,6 +552,9 @@ Future<void> _pumpDetail(
             setBonusDescriptionKey('Seventh Seraph', 2):
                 _kSeventhSeraph2PcDescription,
           },
+          setBonusPerkNamesByLowerKey: setBonusPerkNamesByLowerKey,
+          fillInPreviewDiffs: fillInPreviewDiffs,
+          computeFillInPreview: computeFillInPreview,
           subclassAbilities: const [
             'Well of Radiance',
             'Phoenix Dive',
@@ -612,12 +666,54 @@ void main() {
     expect(find.byKey(const Key('new_ui_optimize_results')), findsOneWidget);
     expect(find.textContaining('combination'), findsOneWidget);
     expect(find.byKey(const Key('new_ui_armor_pool_sets')), findsOneWidget);
-    expect(find.text('Between Poles'), findsWidgets);
+    expect(find.text('Between Poles + So Very Thin'), findsOneWidget);
+    expect(find.text('Between Poles + Taking Initiative'), findsOneWidget);
+    expect(
+      find.text('Regenerative Threshold + Between Poles'),
+      findsOneWidget,
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_armor_pool_dark.png'),
     );
   });
+
+  testWidgets(
+    'armor pool Dark Age combo shows Taking Initiative from catalog',
+    (tester) async {
+      await _pumpDetail(
+        tester,
+        brightness: Brightness.dark,
+        initialTab: NewUiDetailTab.armorPool,
+        seedArmorPool: true,
+      );
+      expect(find.textContaining('Taking Initiative'), findsOneWidget);
+      expect(find.text('Between Poles + Taking Initiative'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'armor pool omits perk line when catalog name is missing',
+    (tester) async {
+      await _pumpDetail(
+        tester,
+        brightness: Brightness.dark,
+        initialTab: NewUiDetailTab.armorPool,
+        seedArmorPool: true,
+        setBonusPerkNamesByLowerKey: const {
+          'coda': SetBonusCatalogPerkNames(
+            twoPcName: 'Between Poles',
+            fourPcName: 'So Very Thin',
+          ),
+          // Dark Age / Apostate omitted on purpose — must not invent titles.
+        },
+      );
+      expect(find.text('Between Poles + So Very Thin'), findsOneWidget);
+      expect(find.textContaining('Taking Initiative'), findsNothing);
+      expect(find.textContaining('Regenerative Threshold'), findsNothing);
+      expect(find.textContaining('Age of Discovery'), findsNothing);
+    },
+  );
 
   testWidgets('new_ui detail armor pool tab light golden', (tester) async {
     await _pumpDetail(
@@ -646,6 +742,8 @@ void main() {
     expect(find.byKey(const Key('new_ui_gap_ideal')), findsOneWidget);
     expect(find.text('2pc Seventh Seraph'), findsOneWidget);
     expect(find.text('Find in Catalog →'), findsOneWidget);
+    expect(find.textContaining('missing Class'), findsOneWidget);
+    expect(find.textContaining('class_item'), findsNothing);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_gap_dark.png'),
@@ -665,6 +763,7 @@ void main() {
       find.textContaining('Best owned kit totals 90'),
       findsOneWidget,
     );
+    expect(find.textContaining('missing Class'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_gap_light.png'),
@@ -672,11 +771,14 @@ void main() {
   });
 
   testWidgets('new_ui detail fill-in drawer dark golden', (tester) async {
+    var applyCalls = 0;
     await _pumpDetail(
       tester,
       brightness: Brightness.dark,
       initialTab: NewUiDetailTab.armorPool,
       seedArmorPool: true,
+      fillInPreviewDiffs: _synthFillInPreviewDiffs,
+      onFillInApply: () => applyCalls++,
     );
     await tester.tap(
       find.byKey(const Key('builds_mock_fill_in_detail-tabs-g1')),
@@ -686,9 +788,14 @@ void main() {
     expect(find.byKey(const Key('new_ui_fill_in_drawer')), findsOneWidget);
     expect(find.text('Fill In · dry run'), findsOneWidget);
     expect(find.text('Apply to build'), findsOneWidget);
-    expect(find.textContaining('Sets already on the build'), findsOneWidget);
-    expect(find.text('2pc CODA'), findsOneWidget);
+    expect(find.textContaining('Channeling Boots (CODA)'), findsOneWidget);
+    expect(
+      find.textContaining('primary · Seventh Seraph Carbine'),
+      findsOneWidget,
+    );
     expect(find.text('Save missing list'), findsOneWidget);
+    // Opening the drawer must not write / Apply.
+    expect(applyCalls, 0);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_fill_in_drawer_dark.png'),

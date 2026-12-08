@@ -20,6 +20,7 @@ import 'new_ui_armor_pool_tab.dart';
 import 'new_ui_fill_in_drawer.dart';
 import 'new_ui_fill_in_dry_run.dart';
 import 'new_ui_gap_report_tab.dart';
+import 'new_ui_set_bonus_perk_line.dart';
 import 'new_ui_set_bonuses_panel.dart';
 import 'new_ui_stats_panel.dart';
 import 'new_ui_subclass_tab.dart';
@@ -80,6 +81,9 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.weaponRecommendations,
     this.onAddWeaponToBuild,
     this.onFindInCatalog,
+    this.setBonusPerkNamesByLowerKey = const {},
+    this.fillInPreviewDiffs,
+    this.computeFillInPreview,
   });
 
   final MockBuild build;
@@ -98,6 +102,17 @@ class NewUiBuildDetailPage extends StatefulWidget {
   /// Catalog perk descriptions keyed by set name + pieces (see
   /// [setBonusDescriptionKey]). Empty → name-only set-bonus cards.
   final Map<String, String> setBonusDescriptionsBySetAndPieces;
+
+  /// Catalog 2pc/4pc perk titles for Armor pool result subtitles.
+  final Map<String, SetBonusCatalogPerkNames> setBonusPerkNamesByLowerKey;
+
+  /// Test inject: dry-run diffs shown when the Fill In drawer opens.
+  final List<FillInSlotDiff>? fillInPreviewDiffs;
+
+  /// Live host: compute the same preview as the legacy Fill In dialog
+  /// without writing the build, plan, or inventory. Null → keep honest
+  /// empty-plan steps (or [fillInPreviewDiffs] when injected).
+  final Future<List<FillInSlotDiff>?> Function()? computeFillInPreview;
   final List<MockSetReadiness> readinessRows;
   final Map<MockStatId, int> statTargets;
   final String? statsUnavailableReason;
@@ -141,6 +156,8 @@ class NewUiBuildDetailPage extends StatefulWidget {
 class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
   late NewUiDetailTab _tab;
   bool _fillInDrawerOpen = false;
+  List<FillInSlotDiff> _fillInPreviewDiffs = const [];
+  int _fillInPreviewGeneration = 0;
 
   @override
   void initState() {
@@ -154,24 +171,54 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
     if (oldWidget.build.id != widget.build.id) {
       _tab = NewUiDetailTab.overview;
       _fillInDrawerOpen = false;
+      _fillInPreviewDiffs = const [];
+      _fillInPreviewGeneration++;
     }
   }
 
   bool get _fillInActionAvailable =>
       widget.onFillInApply != null || widget.onFillIn != null;
 
-  void _openFillInDrawer() {
+  Future<void> _openFillInDrawer() async {
     if (!widget.fillInEnabled) return;
-    setState(() => _fillInDrawerOpen = true);
+    final generation = ++_fillInPreviewGeneration;
+    final injected = widget.fillInPreviewDiffs;
+    if (injected != null) {
+      setState(() {
+        _fillInDrawerOpen = true;
+        _fillInPreviewDiffs = List<FillInSlotDiff>.unmodifiable(injected);
+      });
+      return;
+    }
+    setState(() {
+      _fillInDrawerOpen = true;
+      _fillInPreviewDiffs = const [];
+    });
+    final compute = widget.computeFillInPreview;
+    if (compute == null) return;
+    final diffs = await compute();
+    if (!mounted || generation != _fillInPreviewGeneration) return;
+    setState(() {
+      _fillInPreviewDiffs =
+          List<FillInSlotDiff>.unmodifiable(diffs ?? const []);
+    });
   }
 
   void _closeFillInDrawer() {
     if (!_fillInDrawerOpen) return;
-    setState(() => _fillInDrawerOpen = false);
+    _fillInPreviewGeneration++;
+    setState(() {
+      _fillInDrawerOpen = false;
+      _fillInPreviewDiffs = const [];
+    });
   }
 
   void _onFillInApply() {
-    setState(() => _fillInDrawerOpen = false);
+    _fillInPreviewGeneration++;
+    setState(() {
+      _fillInDrawerOpen = false;
+      _fillInPreviewDiffs = const [];
+    });
     (widget.onFillInApply ?? widget.onFillIn)?.call();
   }
 
@@ -187,23 +234,6 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
         for (final e in widget.statTargets.entries)
           if (armorStatFromMockStatId(e.key) case final name?) name: e.value,
       });
-
-  /// Short perk titles from [MockSetBonus.text] (name before ·), keyed lower.
-  Map<String, String> get _setBonusPerkTitlesByKey {
-    final out = <String, String>{};
-    for (final b in widget.build.setBonuses) {
-      final key = b.setName.trim().toLowerCase();
-      if (key.isEmpty) continue;
-      final raw = b.text.trim();
-      if (raw.isEmpty) continue;
-      final title = raw.contains('·')
-          ? raw.split('·').first.trim()
-          : raw;
-      if (title.isEmpty) continue;
-      out.putIfAbsent(key, () => title);
-    }
-    return out;
-  }
 
   bool get _setsOk =>
       widget.build.setBonuses.isNotEmpty ||
@@ -350,6 +380,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
                       steps: newUiFillInDryRunSteps(
                         build: widget.build,
                         plan: widget.fillInPlan,
+                        diffs: _fillInPreviewDiffs,
                         rankBySynergy: _rankBySynergy,
                       ),
                       onApply: _onFillInApply,
@@ -413,7 +444,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
           guardianClass: GuardianClass.warlock,
           statTargets: _armorPoolStatTargets,
           setBonusKeyByItemHash: widget.setBonusKeyByItemHash,
-          setBonusPerkTitlesByKey: _setBonusPerkTitlesByKey,
+          setBonusPerkNamesByLowerKey: widget.setBonusPerkNamesByLowerKey,
           onUseResult:
               widget.onUseOptimizeResult ?? (int index) async {},
           onCancel: widget.onCancelOptimize ?? () {},

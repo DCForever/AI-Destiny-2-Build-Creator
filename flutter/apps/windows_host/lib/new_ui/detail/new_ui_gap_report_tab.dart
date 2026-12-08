@@ -7,6 +7,24 @@ import '../theme/new_ui_tokens.dart';
 import '../widgets/stat_bar_200.dart';
 import 'new_ui_stats_panel.dart';
 
+/// Display labels for armor slots (same as best-owned table / mockup).
+String gapEquipmentSlotLabel(EquipmentSlot slot) {
+  switch (slot) {
+    case EquipmentSlot.helmet:
+      return 'Helmet';
+    case EquipmentSlot.arms:
+      return 'Arms';
+    case EquipmentSlot.chest:
+      return 'Chest';
+    case EquipmentSlot.legs:
+      return 'Legs';
+    case EquipmentSlot.classItem:
+      return 'Class';
+    default:
+      return slot.wireName;
+  }
+}
+
 /// Gap report detail tab (mockup 06-gap): ideal vs owned shortfall.
 class NewUiGapReportTab extends StatelessWidget {
   const NewUiGapReportTab({
@@ -388,7 +406,7 @@ String _gapDetail(BuildGap gap) {
       final needed = gap.minPieces ?? 0;
       final owned = gap.ownedSlots.length;
       final missing = [
-        for (final s in gap.missingSlots) s.wireName,
+        for (final s in gap.missingSlots) gapEquipmentSlotLabel(s),
       ].join(', ');
       final base = needed > 0
           ? 'You own $owned of the $needed pieces needed'
@@ -482,7 +500,7 @@ class _SlotPieceTable extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Text(
-                  _slotLabel(p.slot),
+                  gapEquipmentSlotLabel(p.slot),
                   style: TextStyle(color: tokens.muted, fontSize: 10.5),
                 ),
               ),
@@ -512,23 +530,6 @@ class _SlotPieceTable extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _slotLabel(EquipmentSlot slot) {
-    switch (slot) {
-      case EquipmentSlot.helmet:
-        return 'Helmet';
-      case EquipmentSlot.arms:
-        return 'Arms';
-      case EquipmentSlot.chest:
-        return 'Chest';
-      case EquipmentSlot.legs:
-        return 'Legs';
-      case EquipmentSlot.classItem:
-        return 'Class';
-      default:
-        return slot.wireName;
-    }
   }
 
   String _pieceLabel(ArmorOptimizePiece p) {

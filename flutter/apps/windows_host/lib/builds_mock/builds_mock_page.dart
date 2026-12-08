@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:destiny2_app/destiny2_app.dart';
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
@@ -41,6 +43,8 @@ import '../new_ui/builds/new_ui_builds_workspace.dart';
 import '../new_ui/detail/new_ui_build_detail_page.dart';
 import '../new_ui/detail/new_ui_weapons_tab.dart';
 import '../new_ui/detail/new_ui_set_bonus_descriptions.dart';
+import '../new_ui/detail/new_ui_set_bonus_perk_line.dart';
+import '../fill_in/fill_in_plan_one.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
 part 'builds_mock_page_build_detail.dart';
@@ -155,6 +159,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   List<CatalogItem> _catalogItems = const [];
   Map<String, String> _setIconByLowerName = const {};
   Map<String, String> _setBonusDescriptionsBySetAndPieces = const {};
+  Map<String, SetBonusCatalogPerkNames> _setBonusPerkNamesByLowerKey = const {};
   /// Mod hash → ModSlotCategory.json (from offline entity store).
   Map<int, String> _modSlotCategoryByHash = const {};
   String _detailTab = 'detail';
@@ -280,9 +285,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
           setBonusKeyByItemHashFromCatalog(rows);
       // Keep catalog perk descriptions for new-UI set-bonus cards (mockup).
       // Test inject wins over live catalog.
+      final families = mapSetBonusFamiliesFromCatalog(rows);
       final descMap = widget.setBonusDescriptionsBySetAndPieces ??
           setBonusDescriptionsFromFamilyRows(
-            families: mapSetBonusFamiliesFromCatalog(rows).map(
+            families: families.map(
               (f) => (
                 name: f.name,
                 twoPcDescription: f.twoPcDescription,
@@ -290,9 +296,19 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
               ),
             ),
           );
+      final perkNames = setBonusPerkNamesFromFamilies(
+        families: families.map(
+          (f) => (
+            name: f.name,
+            twoPcName: f.twoPcName,
+            fourPcName: f.fourPcName,
+          ),
+        ),
+      );
       setState(() {
         _setIconByLowerName = map;
         _setBonusDescriptionsBySetAndPieces = descMap;
+        _setBonusPerkNamesByLowerKey = perkNames;
       });
     } catch (_) {
       // Set filter falls back to text-only (no letter badge).

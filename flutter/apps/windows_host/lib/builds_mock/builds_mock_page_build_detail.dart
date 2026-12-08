@@ -68,6 +68,8 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         setBonusKeyByItemHash: _optimize.setBonusKeyByItemHash,
         setBonusDescriptionsBySetAndPieces:
             _setBonusDescriptionsBySetAndPieces,
+        setBonusPerkNamesByLowerKey: _setBonusPerkNamesByLowerKey,
+        computeFillInPreview: () => _computeFillInPreviewDiffs(build),
         readinessRows: _controller.readiness,
         statTargets: _newUiStatTargets(),
         statsUnavailableReason: statsResolution.unavailableReason,
@@ -825,6 +827,29 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         _controller.replaceBuild(updated);
       },
     );
+  }
+
+  /// Same preview as the legacy Fill In dialog — never writes build/plan/inventory.
+  Future<List<FillInSlotDiff>?> _computeFillInPreviewDiffs(
+    MockBuild build,
+  ) async {
+    final root = widget.storageRoot;
+    final FillInCacheLoader loader = widget.fillInCacheLoader ??
+        (root != null
+            ? defaultFillInCacheLoader(root)
+            : () async => FillInCacheLoadResult.missing(
+                  'DIM Armor/Weapons inventory cache is missing or unreadable.',
+                ));
+    final result = await planFillInForBuild(
+      build: build,
+      loadCaches: loader,
+      existingPlan: _savedFillInPlans[build.id],
+      dimLoadout: _controller.dimLoadoutFor(build),
+      // Fixed seed so the drawer preview stays stable across opens when there
+      // is no saved plan (dialog uses Random(); Apply path unchanged).
+      random: Random(0),
+    );
+    return result?.diffs;
   }
 }
 

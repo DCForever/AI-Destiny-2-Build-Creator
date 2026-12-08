@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../optimize/builds_optimize_controller.dart';
 import '../theme/new_ui_tokens.dart';
 import '../widgets/new_ui_synergy_toggle.dart';
+import 'new_ui_set_bonus_perk_line.dart';
 
 /// Armor pool + Optimize tab (mockup 03-optimize).
 class NewUiArmorPoolTab extends StatelessWidget {
@@ -15,7 +16,7 @@ class NewUiArmorPoolTab extends StatelessWidget {
     required this.onUseResult,
     required this.onCancel,
     this.setBonusKeyByItemHash = const {},
-    this.setBonusPerkTitlesByKey = const {},
+    this.setBonusPerkNamesByLowerKey = const {},
   });
 
   final BuildsOptimizeController controller;
@@ -25,9 +26,9 @@ class NewUiArmorPoolTab extends StatelessWidget {
   final VoidCallback onCancel;
   final Map<int, String> setBonusKeyByItemHash;
 
-  /// Short perk titles from existing build/catalog set-bonus text (lowercased
-  /// set key → title). Empty → result cards omit the perk line.
-  final Map<String, String> setBonusPerkTitlesByKey;
+  /// Catalog 2pc/4pc perk titles keyed by lowercased set name. Empty → result
+  /// cards omit the perk line (never invent names).
+  final Map<String, SetBonusCatalogPerkNames> setBonusPerkNamesByLowerKey;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +45,7 @@ class NewUiArmorPoolTab extends StatelessWidget {
               statTargets: statTargets,
               onUseResult: onUseResult,
               onCancel: onCancel,
-              setBonusPerkTitlesByKey: setBonusPerkTitlesByKey,
+              setBonusPerkNamesByLowerKey: setBonusPerkNamesByLowerKey,
             ),
           ],
         );
@@ -165,14 +166,14 @@ class _ResultsPanel extends StatelessWidget {
     required this.statTargets,
     required this.onUseResult,
     required this.onCancel,
-    this.setBonusPerkTitlesByKey = const {},
+    this.setBonusPerkNamesByLowerKey = const {},
   });
 
   final BuildsOptimizeController controller;
   final SoftStatTargets statTargets;
   final Future<void> Function(int index) onUseResult;
   final VoidCallback onCancel;
-  final Map<String, String> setBonusPerkTitlesByKey;
+  final Map<String, SetBonusCatalogPerkNames> setBonusPerkNamesByLowerKey;
 
   @override
   Widget build(BuildContext context) {
@@ -214,9 +215,9 @@ class _ResultsPanel extends StatelessWidget {
                 selected: i == selected,
                 statTargets: statTargets,
                 onSelect: () => controller.selectResult(i),
-                perkLine: _perkLineForCombo(
-                  combos[i],
-                  setBonusPerkTitlesByKey,
+                perkLine: perkLineForSetBonusSummary(
+                  summary: combos[i].setBonusSummary,
+                  perkNamesByLowerKey: setBonusPerkNamesByLowerKey,
                 ),
               ),
             ),
@@ -354,22 +355,6 @@ class _ResultCard extends StatelessWidget {
       ),
     );
   }
-}
-
-String _perkLineForCombo(
-  ArmorCombination combo,
-  Map<String, String> titlesByKey,
-) {
-  if (titlesByKey.isEmpty || combo.setBonusSummary.isEmpty) return '';
-  final parts = <String>[];
-  for (final e in combo.setBonusSummary) {
-    final key = e.setBonusKey.trim().toLowerCase();
-    if (key.isEmpty) continue;
-    final title = (titlesByKey[key] ?? '').trim();
-    if (title.isEmpty) continue;
-    if (!parts.contains(title)) parts.add(title);
-  }
-  return parts.join(' + ');
 }
 
 /// Mockup 03-optimize: six abbreviated 0–200 bars in one row.
