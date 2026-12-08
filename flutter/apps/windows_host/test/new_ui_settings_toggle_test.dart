@@ -36,6 +36,7 @@ void main() {
 
     expect(controller.loading, isFalse);
     expect(controller.enabled, isFalse);
+    expect(store.value, isNull);
 
     await controller.setEnabled(true);
     expect(controller.enabled, isTrue);
@@ -43,7 +44,6 @@ void main() {
     expect(store.saveCount, 1);
 
     await controller.setEnabled(false);
-    expect(controller.enabled, isFalse);
     expect(store.value, isFalse);
     expect(store.saveCount, 2);
     expect(controller.enabled, isNot(equals(true)));
