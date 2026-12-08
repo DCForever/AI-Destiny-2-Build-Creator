@@ -1,5 +1,46 @@
 import 'solipsism_flag.dart';
 
+/// One creator performance claim attached to a matrix build entry.
+///
+/// All fields are plain strings. [activity] may be empty when the matrix omits
+/// it. Parsing never throws; missing or non-string JSON values become `''`.
+class CreatorClaim {
+  const CreatorClaim({
+    required this.text,
+    required this.date,
+    required this.activity,
+    required this.metricType,
+    required this.value,
+    required this.unit,
+    required this.quote,
+    required this.videoUrl,
+  });
+
+  /// Free-text claim summary from the matrix `text` field.
+  final String text;
+
+  /// Claim date string (`YYYY-MM-DD` when the matrix provides one).
+  final String date;
+
+  /// Activity label; empty string when the matrix left `activity` blank.
+  final String activity;
+
+  /// Metric kind from `metric_type` (for example `kills` or `clear_time`).
+  final String metricType;
+
+  /// Metric magnitude as a string (matrix stores numbers as strings).
+  final String value;
+
+  /// Unit for [value] (for example `kills` or `minutes`).
+  final String unit;
+
+  /// Quoted creator line from the matrix `quote` field.
+  final String quote;
+
+  /// Optional video URL from `video_url` (often a YouTube link).
+  final String videoUrl;
+}
+
 /// One community Warlock build from the local matrix file.
 class WarlockMatrixBuild {
   const WarlockMatrixBuild({
@@ -17,6 +58,7 @@ class WarlockMatrixBuild {
     this.aspectNames = const [],
     this.fragmentNames = const [],
     this.modNames = const [],
+    this.creatorClaims = const [],
     this.isWeaponExotic = false,
   });
 
@@ -61,6 +103,9 @@ class WarlockMatrixBuild {
 
   /// Optional armor mod names when present on the matrix / enriched row.
   final List<String> modNames;
+
+  /// Optional `creator_claims` rows from the matrix (file order, not merged).
+  final List<CreatorClaim> creatorClaims;
 
   /// True when the row came from `weapons.cells` (exotic weapon filing).
   final bool isWeaponExotic;

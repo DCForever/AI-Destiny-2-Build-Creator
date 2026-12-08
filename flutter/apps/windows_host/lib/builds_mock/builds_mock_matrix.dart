@@ -75,6 +75,7 @@ MockBuild mockBuildFromWarlockMatrix(
     aspectNames: List<String>.from(row.aspectNames),
     fragmentNames: List<String>.from(row.fragmentNames),
     modNames: List<String>.from(row.modNames),
+    creatorClaims: List<CreatorClaim>.from(row.creatorClaims),
   );
 }
 

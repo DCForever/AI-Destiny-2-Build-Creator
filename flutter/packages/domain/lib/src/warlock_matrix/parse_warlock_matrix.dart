@@ -158,6 +158,7 @@ WarlockMatrixBuild? _buildFromMap(
     aspectNames: _stringList(item['aspectNames'] ?? item['aspects']),
     fragmentNames: _stringList(item['fragmentNames'] ?? item['fragments']),
     modNames: _stringList(item['modNames'] ?? item['mods']),
+    creatorClaims: _creatorClaims(item['creator_claims']),
     isWeaponExotic: isWeaponExotic,
   );
 }
@@ -174,4 +175,33 @@ List<String> _stringList(Object? value) {
     for (final n in value)
       if (n.toString().trim().isNotEmpty) n.toString().trim(),
   ];
+}
+
+/// Lenient `creator_claims` parse: non-list → empty; non-map items skipped.
+List<CreatorClaim> _creatorClaims(Object? value) {
+  if (value is! List) return const [];
+  final claims = <CreatorClaim>[
+    for (final item in value)
+      if (item is Map) _claimFromMap(item),
+  ];
+  return List<CreatorClaim>.unmodifiable(claims);
+}
+
+CreatorClaim _claimFromMap(Map<dynamic, dynamic> item) {
+  return CreatorClaim(
+    text: _claimString(item['text']),
+    date: _claimString(item['date']),
+    activity: _claimString(item['activity']),
+    metricType: _claimString(item['metric_type']),
+    value: _claimString(item['value']),
+    unit: _claimString(item['unit']),
+    quote: _claimString(item['quote']),
+    videoUrl: _claimString(item['video_url']),
+  );
+}
+
+/// Claim fields stay strings; non-strings and blanks become `''` (activity OK).
+String _claimString(Object? value) {
+  if (value is! String) return '';
+  return value.trim();
 }

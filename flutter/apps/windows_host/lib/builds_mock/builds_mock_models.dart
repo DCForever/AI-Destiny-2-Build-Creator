@@ -1,6 +1,8 @@
 /// Fake-data models for the Builds mock-up screen (no persistence / network).
 library;
 
+import 'package:destiny2_domain/destiny2_domain.dart';
+
 const List<String> kMockArmorSlots = [
   'helmet',
   'arms',
@@ -183,6 +185,7 @@ class MockBuild {
     this.aspectNames = const [],
     this.fragmentNames = const [],
     this.modNames = const [],
+    this.creatorClaims = const [],
     this.isOptimized = false,
   });
 
@@ -239,6 +242,9 @@ class MockBuild {
   /// Armor mod display names from DIM loadout mods (read-only corpus).
   final List<String> modNames;
 
+  /// Matrix `creator_claims` carried for a later Overview UI (no display here).
+  final List<CreatorClaim> creatorClaims;
+
   /// Optimize readiness hook — set when a confirmed Optimize result is applied.
   final bool isOptimized;
 
@@ -279,6 +285,7 @@ class MockBuild {
     List<String>? aspectNames,
     List<String>? fragmentNames,
     List<String>? modNames,
+    List<CreatorClaim>? creatorClaims,
     bool? isOptimized,
   }) {
     return MockBuild(
@@ -308,6 +315,7 @@ class MockBuild {
       aspectNames: aspectNames ?? this.aspectNames,
       fragmentNames: fragmentNames ?? this.fragmentNames,
       modNames: modNames ?? this.modNames,
+      creatorClaims: creatorClaims ?? this.creatorClaims,
       isOptimized: isOptimized ?? this.isOptimized,
     );
   }

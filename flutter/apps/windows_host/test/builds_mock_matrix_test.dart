@@ -67,6 +67,40 @@ void main() {
     },
   );
 
+  test('carries creator_claims onto MockBuild; empty when absent', () {
+    const withClaims = WarlockMatrixBuild(
+      exoticName: 'Geomag Stabilizers',
+      subclassKey: 'arc',
+      name: 'Claimed build',
+      creator: 'Fixture',
+      creatorClaims: [
+        CreatorClaim(
+          text: 'claim text',
+          date: '2026-07-01',
+          activity: '',
+          metricType: 'kills',
+          value: '100',
+          unit: 'kills',
+          quote: 'quoted line',
+          videoUrl: 'https://www.youtube.com/watch?v=exampleCarry',
+        ),
+      ],
+    );
+    const withoutClaims = WarlockMatrixBuild(
+      exoticName: 'Aeon Soul',
+      subclassKey: 'solar',
+      name: 'No claims',
+      creator: 'Fixture',
+    );
+    final claimed = mockBuildFromWarlockMatrix(withClaims, index: 0);
+    final plain = mockBuildFromWarlockMatrix(withoutClaims, index: 1);
+    expect(claimed.creatorClaims, hasLength(1));
+    expect(claimed.creatorClaims.single.quote, 'quoted line');
+    expect(claimed.creatorClaims.single.activity, isEmpty);
+    expect(plain.creatorClaims, isEmpty);
+    expect(plain.creatorClaims, isNot(hasLength(1)));
+  });
+
   test('carries armor_set_proposal; no-strong-fit sets unresolved note', () {
     final rows = parseWarlockMatrix(
       jsonDecode(File(_fixturePath()).readAsStringSync()),
