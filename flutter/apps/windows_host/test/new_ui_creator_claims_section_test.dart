@@ -76,6 +76,7 @@ void main() {
     expect(find.textContaining("Salvation's Edge"), findsOneWidget);
     expect(find.text('First clear claim'), findsOneWidget);
     expect(find.text('Second claim stays second'), findsOneWidget);
+    expect(find.text('Watch video'), findsNWidgets(2));
 
     // Order: claim 0 appears above claim 1 (not ranked by date).
     final y0 = tester.getTopLeft(find.byKey(const Key('new_ui_creator_claim_0'))).dy;

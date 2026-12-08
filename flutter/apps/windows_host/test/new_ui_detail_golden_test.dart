@@ -209,6 +209,20 @@ void main() {
       greaterThanOrEqualTo(4),
     );
     expect(find.text('short by 10'), findsOneWidget);
+    // Readable action + claims labels (not Orbitron tofu).
+    expect(find.text('Fill In'), findsOneWidget);
+    expect(find.text('Optimize'), findsOneWidget);
+    expect(find.text('Apply to character'), findsOneWidget);
+    expect(find.text('Watch video'), findsOneWidget);
+    // Title row: actions share the title's vertical band (not a row below tags).
+    final titleTop = tester.getTopLeft(find.byKey(const Key('new_ui_detail_title'))).dy;
+    final actionsTop =
+        tester.getTopLeft(find.byKey(const Key('new_ui_detail_actions'))).dy;
+    expect(
+      (actionsTop - titleTop).abs(),
+      lessThan(8),
+      reason: 'action group must sit on the title row',
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/build_detail_dark.png'),
@@ -222,6 +236,8 @@ void main() {
       tester.widgetList(find.byKey(const Key('new_ui_creator_claims'))).length,
       1,
     );
+    expect(find.text('Fill In'), findsOneWidget);
+    expect(find.text('Watch video'), findsOneWidget);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/build_detail_light.png'),

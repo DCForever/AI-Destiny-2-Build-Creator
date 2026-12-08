@@ -143,9 +143,12 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
               optimizeEnabled: widget.optimizeEnabled,
             ),
           ),
-          if (widget.applyTargetLabel != null ||
-              widget.applyDisabledReason != null ||
-              widget.optimizeDisabledReason != null)
+          // Compact host/apply caption — only when Apply is actually disabled
+          // (or a target/optimize note is present). Avoid a tall spacer row.
+          if ((!widget.applyEnabled &&
+                  (widget.applyDisabledReason ?? '').trim().isNotEmpty) ||
+              (widget.applyTargetLabel ?? '').trim().isNotEmpty ||
+              (widget.optimizeDisabledReason ?? '').trim().isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 NewUiTokens.spaceLg,
@@ -154,11 +157,22 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
                 0,
               ),
               child: Text(
-                widget.applyTargetLabel ??
-                    widget.applyDisabledReason ??
-                    widget.optimizeDisabledReason ??
-                    '',
-                style: TextStyle(color: tokens.muted, fontSize: 10.5),
+                [
+                  if ((widget.applyTargetLabel ?? '').trim().isNotEmpty)
+                    widget.applyTargetLabel!.trim(),
+                  if (!widget.applyEnabled &&
+                      (widget.applyDisabledReason ?? '').trim().isNotEmpty)
+                    widget.applyDisabledReason!.trim(),
+                  if ((widget.optimizeDisabledReason ?? '').trim().isNotEmpty)
+                    widget.optimizeDisabledReason!.trim(),
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: tokens.muted,
+                  fontSize: 10,
+                  height: 1.1,
+                ),
               ),
             ),
           if (widget.applyError != null)
@@ -315,6 +329,8 @@ class _Header extends StatelessWidget {
     final seal = visual?.color ?? tokens.hairlineStrong;
     final dim = (loadout.dimLink ?? '').trim();
 
+    // 02-detail: actions share the title row (right). Meta + tags stack under
+    // the title only. Wrap may reflow actions when the row is too narrow.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -379,22 +395,21 @@ class _Header extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: NewUiTokens.spaceMd),
+            Flexible(
+              child: _ActionGroup(
+                dimLink: dim,
+                onFillIn: onFillIn,
+                onOptimize: onOptimize,
+                onApply: onApply,
+                fillInEnabled: fillInEnabled,
+                optimizeEnabled: optimizeEnabled,
+                applyEnabled: applyEnabled,
+                applyLabel: applyLabel,
+                buildId: loadout.id,
+              ),
+            ),
           ],
-        ),
-        const SizedBox(height: NewUiTokens.spaceSm),
-        Align(
-          alignment: Alignment.centerRight,
-          child: _ActionGroup(
-            dimLink: dim,
-            onFillIn: onFillIn,
-            onOptimize: onOptimize,
-            onApply: onApply,
-            fillInEnabled: fillInEnabled,
-            optimizeEnabled: optimizeEnabled,
-            applyEnabled: applyEnabled,
-            applyLabel: applyLabel,
-            buildId: loadout.id,
-          ),
         ),
       ],
     );
@@ -427,6 +442,19 @@ class _ActionGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
+    // Material buttons default to Orbitron labelLarge (tofu in goldens). Pin
+    // the same body face as surrounding detail Text — Inter Regular/Medium.
+    final bodyFamily =
+        Theme.of(context).textTheme.bodyMedium?.fontFamily ??
+        Theme.of(context).textTheme.labelMedium?.fontFamily;
+    TextStyle actionLabel({required Color color}) => TextStyle(
+          fontFamily: bodyFamily,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0,
+          color: color,
+          height: 1.1,
+        );
     return Wrap(
       key: const Key('new_ui_detail_actions'),
       spacing: NewUiTokens.spaceSm,
@@ -448,7 +476,7 @@ class _ActionGroup extends StatelessWidget {
               if (uri == null) return;
               await launchUrl(uri, mode: LaunchMode.externalApplication);
             },
-            child: const Text('DIM link'),
+            child: Text('DIM link', style: actionLabel(color: tokens.muted)),
           ),
         if (onFillIn != null)
           OutlinedButton(
@@ -464,7 +492,12 @@ class _ActionGroup extends StatelessWidget {
               side: BorderSide(color: tokens.hairlineStrong),
               foregroundColor: tokens.foreground,
             ),
-            child: const Text('Fill In'),
+            child: Text(
+              'Fill In',
+              style: actionLabel(
+                color: fillInEnabled ? tokens.foreground : tokens.muted,
+              ),
+            ),
           ),
         if (onOptimize != null)
           OutlinedButton(
@@ -480,7 +513,12 @@ class _ActionGroup extends StatelessWidget {
               side: BorderSide(color: tokens.hairlineStrong),
               foregroundColor: tokens.foreground,
             ),
-            child: const Text('Optimize'),
+            child: Text(
+              'Optimize',
+              style: actionLabel(
+                color: optimizeEnabled ? tokens.foreground : tokens.muted,
+              ),
+            ),
           ),
         FilledButton(
           key: Key('builds_mock_apply_character_$buildId'),
@@ -488,6 +526,8 @@ class _ActionGroup extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: tokens.signal,
             foregroundColor: tokens.panel,
+            disabledBackgroundColor: tokens.hairlineStrong,
+            disabledForegroundColor: tokens.muted,
             visualDensity: VisualDensity.compact,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             minimumSize: const Size(0, 28),
@@ -495,7 +535,12 @@ class _ActionGroup extends StatelessWidget {
               borderRadius: BorderRadius.all(Radius.circular(2)),
             ),
           ),
-          child: Text(applyLabel),
+          child: Text(
+            applyLabel,
+            style: actionLabel(
+              color: applyEnabled ? tokens.panel : tokens.muted,
+            ),
+          ),
         ),
       ],
     );

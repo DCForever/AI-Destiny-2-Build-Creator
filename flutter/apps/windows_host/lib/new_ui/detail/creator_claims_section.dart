@@ -130,7 +130,17 @@ class _ClaimCard extends StatelessWidget {
                     mode: LaunchMode.externalApplication,
                   );
                 },
-                child: const Text('Watch video'),
+                child: Text(
+                  'Watch video',
+                  style: TextStyle(
+                    fontFamily:
+                        Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0,
+                    color: tokens.signal,
+                  ),
+                ),
               ),
             ),
           ],
