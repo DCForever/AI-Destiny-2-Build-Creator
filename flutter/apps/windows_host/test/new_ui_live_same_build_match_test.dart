@@ -411,4 +411,280 @@ void main() {
       isNull,
     );
   });
+
+  test(
+      'compiled DIM Warlock Bond + category weapons match via catalog slots',
+      () {
+    final saved = _matrixShaped(
+      id: 'dim-live',
+      subclass: 'Solar',
+      fragmentNames: const ['Ember of Ashes'],
+    );
+    // Real compiled-cache itemType strings (not Class Item / Kinetic Weapon).
+    final dim = _dimLoadout(
+      subclassHash: 4246541275,
+      subclassName: 'Dawnblade',
+      items: const [
+        CachedDimItem(
+          hash: 101,
+          name: 'Boots of the Assembler',
+          itemType: 'Helmet',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 102,
+          name: 'Aion Gauntlets',
+          itemType: 'Gauntlets',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 103,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 104,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 105,
+          name: 'Seventh Seraph Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 201,
+          name: 'Lumina',
+          itemType: 'Hand Cannon',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 202,
+          name: 'No Time to Explain',
+          itemType: 'Pulse Rifle',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 203,
+          name: 'Two-Tailed Fox',
+          itemType: 'Rocket Launcher',
+          tier: 'Exotic',
+        ),
+      ],
+      plugs: const [
+        CachedDimNamedHash(hash: 1, name: 'Ability A'),
+        CachedDimNamedHash(hash: 2, name: 'Ability B'),
+        CachedDimNamedHash(hash: 3, name: 'Ability C'),
+        CachedDimNamedHash(hash: 4, name: 'Ability D'),
+        CachedDimNamedHash(hash: 5, name: 'Ability E'),
+        CachedDimNamedHash(hash: 6, name: 'Aspect One'),
+        CachedDimNamedHash(hash: 7, name: 'Aspect Two'),
+        CachedDimNamedHash(hash: 8, name: 'Ember of Ashes'),
+      ],
+    );
+    const catalogSlots = <int, String>{
+      201: 'Kinetic',
+      202: 'Energy',
+      203: 'Power',
+    };
+
+    expect(dimItemTypeToWornWire(dim.items[4]), 'class_item');
+    expect(
+      dimItemTypeToWornWire(dim.items[5], catalogSlotByHash: catalogSlots),
+      'kinetic',
+    );
+    expect(
+      dimItemTypeToWornWire(dim.items[6], catalogSlotByHash: catalogSlots),
+      'energy',
+    );
+    expect(
+      dimItemTypeToWornWire(dim.items[7], catalogSlotByHash: catalogSlots),
+      'power',
+    );
+    // Without catalog slots, category names do not invent a weapon wire.
+    expect(dimItemTypeToWornWire(dim.items[5]), isNull);
+
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+      catalogSlotByHash: catalogSlots,
+    );
+    expect(fingerprint, isNot(equals(null)));
+    expect(fingerprint!.armorSlot('class_item').name, 'Seventh Seraph Bond');
+    expect(fingerprint.weaponSlot('kinetic').name, 'Lumina');
+    expect(fingerprint.weaponSlot('energy').name, 'No Time to Explain');
+    expect(fingerprint.weaponSlot('power').name, 'Two-Tailed Fox');
+
+    final worn = WornLoadout(
+      armor: {
+        'helmet': const WornItemIdentity(itemHash: 101, name: 'Boots of the Assembler'),
+        'arms': const WornItemIdentity(itemHash: 102, name: 'Aion Gauntlets'),
+        'chest': const WornItemIdentity(itemHash: 103, name: 'Aion Chest'),
+        'legs': const WornItemIdentity(itemHash: 104, name: 'Aion Legs'),
+        'class_item':
+            const WornItemIdentity(itemHash: 105, name: 'Seventh Seraph Bond'),
+      },
+      weapons: {
+        'kinetic': const WornItemIdentity(itemHash: 201, name: 'Lumina'),
+        'energy':
+            const WornItemIdentity(itemHash: 202, name: 'No Time to Explain'),
+        'power': const WornItemIdentity(itemHash: 203, name: 'Two-Tailed Fox'),
+      },
+      subclass: const WornItemIdentity(itemHash: 4246541275),
+      fragments: const [WornItemIdentity(name: 'Ember of Ashes')],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: worn,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+        subclassHashToElement: subclassHashToElementFromDimLoadouts([dim]),
+        catalogSlotByHash: catalogSlots,
+      )?.id,
+      'dim-live',
+    );
+
+    // Negative: different class item.
+    final otherBond = WornLoadout(
+      armor: {
+        ...worn.armor,
+        'class_item':
+            const WornItemIdentity(itemHash: 999, name: 'Other Bond'),
+      },
+      weapons: worn.weapons,
+      subclass: worn.subclass,
+      fragments: worn.fragments,
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: otherBond,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+        subclassHashToElement: subclassHashToElementFromDimLoadouts([dim]),
+        catalogSlotByHash: catalogSlots,
+      ),
+      isNull,
+    );
+
+    // Negative: different weapon.
+    final otherWeapon = WornLoadout(
+      armor: worn.armor,
+      weapons: {
+        ...worn.weapons,
+        'kinetic': const WornItemIdentity(itemHash: 888, name: 'Sunshot'),
+      },
+      subclass: worn.subclass,
+      fragments: worn.fragments,
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: otherWeapon,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+        subclassHashToElement: subclassHashToElementFromDimLoadouts([dim]),
+        catalogSlotByHash: catalogSlots,
+      ),
+      isNull,
+    );
+  });
+
+  test(
+      'DIM category weapon without catalog slot stays unplaced and does not match',
+      () {
+    // No exoticWeaponSlot fill — only DIM can supply weapons for this case.
+    final saved = MockBuild(
+      id: 'dim-noslot',
+      name: 'Boots of the Assembler + Lumina',
+      subclass: 'Solar',
+      exoticArmor: 'Boots of the Assembler',
+      exoticWeapon: 'Lumina',
+      exoticWeaponSlot: null,
+      slots: const [],
+      loop: 'loop',
+      artifact: const MockArtifact(name: '—', season: ''),
+      setBonuses: const [],
+      stats: const [],
+      fragmentNames: const ['Ember of Ashes'],
+      usesWeaponNames: const ['Sunshot', 'Thunderlord'],
+    );
+    final dim = _dimLoadout(
+      subclassHash: 1,
+      subclassName: 'Dawnblade',
+      items: const [
+        CachedDimItem(
+          hash: 101,
+          name: 'Boots of the Assembler',
+          itemType: 'Helmet',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 102,
+          name: 'Aion Gauntlets',
+          itemType: 'Gauntlets',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 103,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 104,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 105,
+          name: 'Seventh Seraph Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 201,
+          name: 'Lumina',
+          itemType: 'Hand Cannon',
+          tier: 'Exotic',
+        ),
+      ],
+    );
+    // No catalog slot for 201 — Hand Cannon must not invent kinetic.
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+      catalogSlotByHash: const {},
+    )!;
+    expect(fingerprint.weaponSlot('kinetic').isEmpty, isTrue);
+    expect(fingerprint.armorSlot('class_item').name, 'Seventh Seraph Bond');
+
+    final worn = WornLoadout(
+      armor: {
+        'helmet': const WornItemIdentity(itemHash: 101, name: 'Boots of the Assembler'),
+        'arms': const WornItemIdentity(itemHash: 102, name: 'Aion Gauntlets'),
+        'chest': const WornItemIdentity(itemHash: 103, name: 'Aion Chest'),
+        'legs': const WornItemIdentity(itemHash: 104, name: 'Aion Legs'),
+        'class_item':
+            const WornItemIdentity(itemHash: 105, name: 'Seventh Seraph Bond'),
+      },
+      weapons: {
+        'kinetic': const WornItemIdentity(itemHash: 201, name: 'Lumina'),
+      },
+      subclass: WornItemIdentity.fromName('Solar'),
+      fragments: const [WornItemIdentity(name: 'Ember of Ashes')],
+    );
+    expect(worn.matchesSameBuild(fingerprint), isFalse);
+    expect(
+      findMatchingSavedBuild(
+        worn: worn,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+        catalogSlotByHash: const {},
+      ),
+      isNull,
+    );
+  });
 }

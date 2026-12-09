@@ -755,6 +755,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     final subclassHashToElement = subclassHashToElementFromDimLoadouts([
       for (final b in _controller.fixture.builds) _controller.dimLoadoutFor(b),
     ]);
+    final catalogSlotByHash = <int, String>{
+      for (final item in _catalogItems)
+        if ((item.slot ?? '').trim().isNotEmpty) item.hash: item.slot!.trim(),
+    };
     final matched = findMatchingSavedBuild(
       worn: worn,
       savedBuilds: _controller.fixture.builds,
@@ -762,6 +766,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       dimLoadoutFor: _controller.dimLoadoutFor,
       autoBackupWornByBuildId: _autoBackupWornByBuildId(),
       subclassHashToElement: subclassHashToElement,
+      catalogSlotByHash: catalogSlotByHash,
     );
     if (matched != null) {
       final title = newUiMatchedBuildLabel(matched);

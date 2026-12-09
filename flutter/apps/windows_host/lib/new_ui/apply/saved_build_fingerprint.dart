@@ -6,6 +6,42 @@ import 'subclass_element.dart';
 import 'worn_item_identity.dart';
 import 'worn_loadout.dart';
 
+/// Map catalog weapon `slot` labels (Kinetic / Energy / Power) → worn wires.
+String? wornWeaponSlotFromCatalogSlot(String? catalogSlot) {
+  switch ((catalogSlot ?? '').trim().toLowerCase()) {
+    case 'kinetic':
+    case 'primary':
+      return 'kinetic';
+    case 'energy':
+    case 'special':
+      return 'energy';
+    case 'power':
+    case 'heavy':
+      return 'power';
+    default:
+      return null;
+  }
+}
+
+/// New-UI-only DIM itemType → worn slot wire (never edits domain Fill In).
+///
+/// Compiled DIM uses `Warlock Bond` for class items and weapon category names
+/// (Hand Cannon, …) that [equipmentSlotFromDimItemType] does not map. Weapons
+/// then place via [catalogSlotByHash] only — never by guessing the category.
+String? dimItemTypeToWornWire(
+  CachedDimItem item, {
+  Map<int, String> catalogSlotByHash = const {},
+}) {
+  final fromDomain = equipmentSlotFromDimItemType(item.itemType);
+  if (fromDomain != null) return fromDomain.wireName;
+
+  final type = item.itemType.trim().toLowerCase();
+  if (type == 'warlock bond') return 'class_item';
+
+  final catalogSlot = catalogSlotByHash[item.hash];
+  return wornWeaponSlotFromCatalogSlot(catalogSlot);
+}
+
 /// Build a same-build fingerprint from slotted gear the app already has.
 ///
 /// Source order per slot: build.slots → Fill In plan applied/rows → matched
@@ -17,6 +53,7 @@ WornLoadout? wornLoadoutFromSavedBuild({
   FillInSavedBuildPlan? fillInPlan,
   CachedDimLoadout? dimLoadout,
   Map<int, String> subclassHashToElement = const {},
+  Map<int, String> catalogSlotByHash = const {},
 }) {
   final armor = <String, WornItemIdentity>{};
   final weapons = <String, WornItemIdentity>{};
@@ -31,7 +68,12 @@ WornLoadout? wornLoadoutFromSavedBuild({
     _fillFromFillInPlan(fillInPlan, armor: armor, weapons: weapons);
   }
   if (dimLoadout != null) {
-    _fillFromDimLoadout(dimLoadout, armor: armor, weapons: weapons);
+    _fillFromDimLoadout(
+      dimLoadout,
+      armor: armor,
+      weapons: weapons,
+      catalogSlotByHash: catalogSlotByHash,
+    );
   }
 
   final hasArmor = armor.values.any((id) => !id.isEmpty);
@@ -136,11 +178,14 @@ void _fillFromDimLoadout(
   CachedDimLoadout loadout, {
   required Map<String, WornItemIdentity> armor,
   required Map<String, WornItemIdentity> weapons,
+  Map<int, String> catalogSlotByHash = const {},
 }) {
   for (final item in loadout.items) {
-    final slot = equipmentSlotFromDimItemType(item.itemType);
-    if (slot == null) continue;
-    final wire = slot.wireName;
+    final wire = dimItemTypeToWornWire(
+      item,
+      catalogSlotByHash: catalogSlotByHash,
+    );
+    if (wire == null) continue;
     final name = item.name.trim();
     if (name.isEmpty && item.hash == 0) continue;
     _putSlottedIdentity(
