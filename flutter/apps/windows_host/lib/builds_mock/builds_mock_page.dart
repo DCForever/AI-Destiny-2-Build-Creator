@@ -198,6 +198,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   Map<String, SetBonusCatalogPerkNames> _setBonusPerkNamesByLowerKey = const {};
   /// Mod hash → ModSlotCategory.json (from offline entity store).
   Map<int, String> _modSlotCategoryByHash = const {};
+  /// Item hash → DestinyInventoryItemDefinition inventory.bucketTypeHash
+  /// for combat armor/weapon slots (New UI Apply same-build fingerprint).
+  Map<int, int> _manifestBucketByHash = const {};
+  bool _manifestBucketsLoadAttempted = false;
   String _detailTab = 'detail';
   /// In-memory auto-backups projected into the Builds list (never matrix).
   List<MockBuild> _autoBackupBuilds = const [];
@@ -260,6 +264,35 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
     _ensureCatalogIcons();
     _ensureModSlotCategories();
+    if (widget.newUiEnabled) {
+      _ensureManifestEquipmentBuckets();
+    }
+  }
+
+  /// Load combat bucket hashes from DestinyInventoryItemDefinition (best-effort).
+  ///
+  /// Used when compiled DIM weapon categories / Festival Mask are absent from
+  /// the offline catalog. Failures leave [_manifestBucketByHash] empty.
+  Future<void> _ensureManifestEquipmentBuckets() async {
+    if (_manifestBucketsLoadAttempted) return;
+    _manifestBucketsLoadAttempted = true;
+    final services = widget.services;
+    if (services == null) return;
+    try {
+      final refresh = services.manifestRefresh;
+      if (refresh is! WindowsManifestRefresh) return;
+      final version = await refresh.service.readCurrentVersion();
+      if (version == null || version.isEmpty) return;
+      final table = await refresh.service.loadRawTable(
+        version,
+        'DestinyInventoryItemDefinition',
+      );
+      final map = manifestEquipmentBucketsFromRawTable(table);
+      if (!mounted || map.isEmpty) return;
+      setState(() => _manifestBucketByHash = map);
+    } catch (_) {
+      // Best-effort — fingerprint falls back to catalog slots / itemType maps.
+    }
   }
 
   Future<List<FillInInventoryItem>?> _defaultArmorCsvLoader() async {
@@ -752,6 +785,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
 
     final worn = read.loadout!;
+    await _ensureManifestEquipmentBuckets();
+    if (!mounted) return null;
     final subclassHashToElement = subclassHashToElementFromDimLoadouts([
       for (final b in _controller.fixture.builds) _controller.dimLoadoutFor(b),
     ]);
@@ -767,6 +802,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       autoBackupWornByBuildId: _autoBackupWornByBuildId(),
       subclassHashToElement: subclassHashToElement,
       catalogSlotByHash: catalogSlotByHash,
+      manifestBucketByHash: _manifestBucketByHash,
     );
     if (matched != null) {
       final title = newUiMatchedBuildLabel(matched);

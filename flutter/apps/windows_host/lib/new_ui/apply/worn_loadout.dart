@@ -227,6 +227,7 @@ MockBuild? findMatchingSavedBuild({
   Map<String, WornLoadout> autoBackupWornByBuildId = const {},
   Map<int, String> subclassHashToElement = const {},
   Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
   for (final build in savedBuilds) {
     final stored = autoBackupWornByBuildId[build.id];
@@ -241,6 +242,7 @@ MockBuild? findMatchingSavedBuild({
       dimLoadout: dimLoadoutFor?.call(build),
       subclassHashToElement: subclassHashToElement,
       catalogSlotByHash: catalogSlotByHash,
+      manifestBucketByHash: manifestBucketByHash,
     );
     if (fingerprint == null) continue;
 

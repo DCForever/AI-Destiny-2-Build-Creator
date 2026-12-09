@@ -5,6 +5,7 @@ import '../../builds_mock/builds_mock_models.dart';
 import 'subclass_element.dart';
 import 'worn_item_identity.dart';
 import 'worn_loadout.dart';
+import 'worn_loadout_reader.dart';
 
 /// Map catalog weapon `slot` labels (Kinetic / Energy / Power) → worn wires.
 String? wornWeaponSlotFromCatalogSlot(String? catalogSlot) {
@@ -23,20 +24,60 @@ String? wornWeaponSlotFromCatalogSlot(String? catalogSlot) {
   }
 }
 
+/// Combat armor/weapon buckets only — never subclass, ghost, ship, etc.
+String? wornSlotFromEquipmentBucket(int? bucketHash) {
+  if (bucketHash == null || bucketHash == 0) return null;
+  return kWornArmorBucketToSlot[bucketHash] ??
+      kWornWeaponBucketToSlot[bucketHash];
+}
+
+/// Build hash → `inventory.bucketTypeHash` for combat slots from a raw
+/// DestinyInventoryItemDefinition table (string keys).
+Map<int, int> manifestEquipmentBucketsFromRawTable(
+  Map<String, dynamic> table,
+) {
+  final out = <int, int>{};
+  for (final entry in table.entries) {
+    final hash = int.tryParse(entry.key);
+    if (hash == null || hash == 0) continue;
+    final raw = entry.value;
+    if (raw is! Map) continue;
+    final inventory = raw['inventory'];
+    if (inventory is! Map) continue;
+    final bucketRaw = inventory['bucketTypeHash'];
+    if (bucketRaw is! num) continue;
+    final bucket = bucketRaw.toInt();
+    if (wornSlotFromEquipmentBucket(bucket) == null) continue;
+    out[hash] = bucket;
+  }
+  return out;
+}
+
 /// New-UI-only DIM itemType → worn slot wire (never edits domain Fill In).
 ///
-/// Compiled DIM uses `Warlock Bond` for class items and weapon category names
-/// (Hand Cannon, …) that [equipmentSlotFromDimItemType] does not map. Weapons
-/// then place via [catalogSlotByHash] only — never by guessing the category.
+/// Compiled DIM uses `Warlock Bond` / `Festival Mask` and weapon categories
+/// that [equipmentSlotFromDimItemType] does not map. Prefer manifest
+/// [manifestBucketByHash] over [catalogSlotByHash]. Never guess from the
+/// weapon category name.
 String? dimItemTypeToWornWire(
   CachedDimItem item, {
   Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
   final fromDomain = equipmentSlotFromDimItemType(item.itemType);
   if (fromDomain != null) return fromDomain.wireName;
 
   final type = item.itemType.trim().toLowerCase();
-  if (type == 'warlock bond') return 'class_item';
+  if (type == 'warlock bond' ||
+      type == 'hunter cloak' ||
+      type == 'titan mark') {
+    return 'class_item';
+  }
+  if (type == 'festival mask') return 'helmet';
+
+  final fromBucket =
+      wornSlotFromEquipmentBucket(manifestBucketByHash[item.hash]);
+  if (fromBucket != null) return fromBucket;
 
   final catalogSlot = catalogSlotByHash[item.hash];
   return wornWeaponSlotFromCatalogSlot(catalogSlot);
@@ -54,6 +95,7 @@ WornLoadout? wornLoadoutFromSavedBuild({
   CachedDimLoadout? dimLoadout,
   Map<int, String> subclassHashToElement = const {},
   Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
   final armor = <String, WornItemIdentity>{};
   final weapons = <String, WornItemIdentity>{};
@@ -73,6 +115,7 @@ WornLoadout? wornLoadoutFromSavedBuild({
       armor: armor,
       weapons: weapons,
       catalogSlotByHash: catalogSlotByHash,
+      manifestBucketByHash: manifestBucketByHash,
     );
   }
 
@@ -179,11 +222,13 @@ void _fillFromDimLoadout(
   required Map<String, WornItemIdentity> armor,
   required Map<String, WornItemIdentity> weapons,
   Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
   for (final item in loadout.items) {
     final wire = dimItemTypeToWornWire(
       item,
       catalogSlotByHash: catalogSlotByHash,
+      manifestBucketByHash: manifestBucketByHash,
     );
     if (wire == null) continue;
     final name = item.name.trim();

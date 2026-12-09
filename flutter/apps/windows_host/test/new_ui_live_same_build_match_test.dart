@@ -691,4 +691,373 @@ void main() {
       isNull,
     );
   });
+
+  test(
+      'DIM category weapon missing from catalog places via manifest bucket',
+      () {
+    const missingCatalogWeaponHash = 880001;
+    final saved = MockBuild(
+      id: 'dim-bucket',
+      name: 'Boots + Missing Catalog HC',
+      subclass: 'Solar',
+      exoticArmor: 'Boots of the Assembler',
+      exoticWeapon: '',
+      exoticWeaponSlot: null,
+      slots: const [],
+      loop: 'loop',
+      artifact: const MockArtifact(name: '—', season: ''),
+      setBonuses: const [],
+      stats: const [],
+      fragmentNames: const ['Ember of Ashes'],
+    );
+    final dim = _dimLoadout(
+      subclassHash: 1,
+      subclassName: 'Dawnblade',
+      items: const [
+        CachedDimItem(
+          hash: 101,
+          name: 'Boots of the Assembler',
+          itemType: 'Helmet',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 102,
+          name: 'Aion Gauntlets',
+          itemType: 'Gauntlets',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 103,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 104,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 105,
+          name: 'Seventh Seraph Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: missingCatalogWeaponHash,
+          name: 'Uncatalogued Hand Cannon',
+          itemType: 'Hand Cannon',
+          tier: 'Legendary',
+        ),
+      ],
+    );
+    // Kinetic bucket — not in catalogSlotByHash.
+    const buckets = <int, int>{
+      missingCatalogWeaponHash: 1498876634,
+    };
+    expect(
+      dimItemTypeToWornWire(
+        dim.items.last,
+        catalogSlotByHash: const {},
+        manifestBucketByHash: buckets,
+      ),
+      'kinetic',
+    );
+    // Manifest bucket wins over a conflicting catalog slot.
+    expect(
+      dimItemTypeToWornWire(
+        dim.items.last,
+        catalogSlotByHash: const {missingCatalogWeaponHash: 'Power'},
+        manifestBucketByHash: buckets,
+      ),
+      'kinetic',
+    );
+
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+      catalogSlotByHash: const {},
+      manifestBucketByHash: buckets,
+    )!;
+    expect(
+      fingerprint.weaponSlot('kinetic').itemHash,
+      missingCatalogWeaponHash,
+    );
+
+    final worn = WornLoadout(
+      armor: {
+        'helmet':
+            const WornItemIdentity(itemHash: 101, name: 'Boots of the Assembler'),
+        'arms': const WornItemIdentity(itemHash: 102, name: 'Aion Gauntlets'),
+        'chest': const WornItemIdentity(itemHash: 103, name: 'Aion Chest'),
+        'legs': const WornItemIdentity(itemHash: 104, name: 'Aion Legs'),
+        'class_item':
+            const WornItemIdentity(itemHash: 105, name: 'Seventh Seraph Bond'),
+      },
+      weapons: {
+        'kinetic': const WornItemIdentity(
+          itemHash: missingCatalogWeaponHash,
+          name: 'Uncatalogued Hand Cannon',
+        ),
+      },
+      subclass: WornItemIdentity.fromName('Solar'),
+      fragments: const [WornItemIdentity(name: 'Ember of Ashes')],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: worn,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+        catalogSlotByHash: const {},
+        manifestBucketByHash: buckets,
+      )?.id,
+      'dim-bucket',
+    );
+
+    // Negative: different weapon.
+    final other = WornLoadout(
+      armor: worn.armor,
+      weapons: {
+        'kinetic': const WornItemIdentity(itemHash: 999, name: 'Sunshot'),
+      },
+      subclass: worn.subclass,
+      fragments: worn.fragments,
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: other,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+        catalogSlotByHash: const {},
+        manifestBucketByHash: buckets,
+      ),
+      isNull,
+    );
+  });
+
+  test(
+      'DIM weapon with neither catalog slot nor manifest bucket stays unplaced',
+      () {
+    final saved = MockBuild(
+      id: 'dim-neither',
+      name: 'Neither',
+      subclass: 'Solar',
+      exoticArmor: 'Boots of the Assembler',
+      exoticWeapon: '',
+      exoticWeaponSlot: null,
+      slots: const [],
+      loop: 'loop',
+      artifact: const MockArtifact(name: '—', season: ''),
+      setBonuses: const [],
+      stats: const [],
+      fragmentNames: const ['Ember of Ashes'],
+    );
+    final dim = _dimLoadout(
+      subclassHash: 1,
+      subclassName: 'Dawnblade',
+      items: const [
+        CachedDimItem(
+          hash: 101,
+          name: 'Boots of the Assembler',
+          itemType: 'Helmet',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 102,
+          name: 'Aion Gauntlets',
+          itemType: 'Gauntlets',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 103,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 104,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 105,
+          name: 'Seventh Seraph Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 201,
+          name: 'Orphan Weapon',
+          itemType: 'Hand Cannon',
+          tier: 'Legendary',
+        ),
+      ],
+    );
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+      catalogSlotByHash: const {},
+      manifestBucketByHash: const {},
+    )!;
+    expect(fingerprint.weaponSlot('kinetic').isEmpty, isTrue);
+
+    final worn = WornLoadout(
+      armor: {
+        'helmet':
+            const WornItemIdentity(itemHash: 101, name: 'Boots of the Assembler'),
+        'arms': const WornItemIdentity(itemHash: 102, name: 'Aion Gauntlets'),
+        'chest': const WornItemIdentity(itemHash: 103, name: 'Aion Chest'),
+        'legs': const WornItemIdentity(itemHash: 104, name: 'Aion Legs'),
+        'class_item':
+            const WornItemIdentity(itemHash: 105, name: 'Seventh Seraph Bond'),
+      },
+      weapons: {
+        'kinetic':
+            const WornItemIdentity(itemHash: 201, name: 'Orphan Weapon'),
+      },
+      subclass: WornItemIdentity.fromName('Solar'),
+      fragments: const [WornItemIdentity(name: 'Ember of Ashes')],
+    );
+    expect(worn.matchesSameBuild(fingerprint), isFalse);
+  });
+
+  test(
+      'Festival Mask with no Helmet item fills helmet via manifest bucket',
+      () {
+    final saved = MockBuild(
+      id: 'dim-mask',
+      name: 'Festival Mask build',
+      subclass: 'Solar',
+      exoticArmor: '',
+      exoticWeapon: '',
+      exoticWeaponSlot: null,
+      slots: const [],
+      loop: 'loop',
+      artifact: const MockArtifact(name: '—', season: ''),
+      setBonuses: const [],
+      stats: const [],
+      fragmentNames: const ['Ember of Ashes'],
+    );
+    const maskHash = 660001;
+    final dim = _dimLoadout(
+      subclassHash: 1,
+      subclassName: 'Dawnblade',
+      items: const [
+        // No Helmet item — Festival Mask only.
+        CachedDimItem(
+          hash: maskHash,
+          name: 'Festival Mask of Sol',
+          itemType: 'Festival Mask',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 102,
+          name: 'Aion Gauntlets',
+          itemType: 'Gauntlets',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 103,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 104,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 105,
+          name: 'Seventh Seraph Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+      ],
+    );
+    const buckets = <int, int>{maskHash: 3448274439};
+    // Bucket path (also covered by itemType Festival Mask).
+    expect(
+      wornSlotFromEquipmentBucket(3448274439),
+      'helmet',
+    );
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+      manifestBucketByHash: buckets,
+    )!;
+    expect(fingerprint.armorSlot('helmet').itemHash, maskHash);
+
+    final worn = WornLoadout(
+      armor: {
+        'helmet': const WornItemIdentity(
+          itemHash: maskHash,
+          name: 'Festival Mask of Sol',
+        ),
+        'arms': const WornItemIdentity(itemHash: 102, name: 'Aion Gauntlets'),
+        'chest': const WornItemIdentity(itemHash: 103, name: 'Aion Chest'),
+        'legs': const WornItemIdentity(itemHash: 104, name: 'Aion Legs'),
+        'class_item':
+            const WornItemIdentity(itemHash: 105, name: 'Seventh Seraph Bond'),
+      },
+      subclass: WornItemIdentity.fromName('Solar'),
+      fragments: const [WornItemIdentity(name: 'Ember of Ashes')],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: worn,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+        manifestBucketByHash: buckets,
+      )?.id,
+      'dim-mask',
+    );
+
+    // Negative: different Festival Mask.
+    final other = WornLoadout(
+      armor: {
+        ...worn.armor,
+        'helmet': const WornItemIdentity(
+          itemHash: 660002,
+          name: 'Other Festival Mask',
+        ),
+      },
+      subclass: worn.subclass,
+      fragments: worn.fragments,
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: other,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+        manifestBucketByHash: buckets,
+      ),
+      isNull,
+    );
+  });
+
+  test('manifestEquipmentBucketsFromRawTable keeps combat buckets only', () {
+    final map = manifestEquipmentBucketsFromRawTable({
+      '101': {
+        'inventory': {'bucketTypeHash': 1498876634},
+      },
+      '102': {
+        'inventory': {'bucketTypeHash': 3448274439},
+      },
+      '103': {
+        // Subclass — must not be placed into armor/weapons.
+        'inventory': {'bucketTypeHash': 3284755031},
+      },
+      '104': {
+        'inventory': {'bucketTypeHash': 1585787867},
+      },
+    });
+    expect(map[101], 1498876634);
+    expect(map[102], 3448274439);
+    expect(map.containsKey(103), isFalse);
+    expect(map[104], 1585787867);
+  });
 }
