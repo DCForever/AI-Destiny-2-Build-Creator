@@ -1,0 +1,226 @@
+/**
+ * Gate: allowlist widening in scripts/ci and .github/workflows edits require
+ * the risk/ci-runner PR label (Skeptic findings from auto-backup #117/#118).
+ * Self-tests: test/ci/check-ci-runner-gated-edits.self-test.mjs
+ */
+import { execSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+/** Const / export names that act as CI allowlists. */
+export const ALLOWLIST_DECL_RE =
+  /(?:export\s+)?const\s+[A-Za-z_][\w]*(?:ALLOWLIST|Allowlist|allowlist)\b/;
+
+/** Added line that looks like a new allowlist string entry. */
+export const ALLOWLIST_ENTRY_ADDED_RE =
+  /^\+\s*(?:\/\/.*)?["'`][^"'`]+["'`]\s*,?\s*(?:\/\/.*)?$/;
+
+export function normalizePath(p) {
+  return (p || "").replace(/\\/g, "/");
+}
+
+export function isWorkflowPath(path) {
+  return /^\.github\/workflows\//.test(normalizePath(path));
+}
+
+export function isScriptsCiPath(path) {
+  return /^scripts\/ci\//.test(normalizePath(path));
+}
+
+/**
+ * Resolve PR labels from env / event / optional gh (same contract as
+ * check-new-ui-guards-lib.resolvePrLabels, minus the [new-ui] subject bootstrap).
+ */
+export function resolvePrLabels(opts = {}) {
+  const env = opts.env || process.env;
+  const readFile = opts.readFile || readFileSync;
+  const sh =
+    opts.sh ||
+    ((c) =>
+      execSync(c, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim());
+  const labels = new Set();
+  if (env.PR_LABELS) {
+    for (const s of env.PR_LABELS.split(",")) {
+      const t = s.trim();
+      if (t) labels.add(t);
+    }
+  }
+  if (env.GITHUB_EVENT_PATH) {
+    try {
+      const event = JSON.parse(readFile(env.GITHUB_EVENT_PATH, "utf8"));
+      const fromEvent =
+        event.pull_request?.labels || event.issue?.labels || [];
+      for (const l of fromEvent) {
+        if (l?.name) labels.add(l.name);
+      }
+    } catch {
+      // fall through
+    }
+  }
+  try {
+    const raw = sh(
+      `gh pr view --json labels -q '.labels[].name' 2>/dev/null || true`,
+    );
+    for (const line of raw.split("\n")) {
+      const t = line.trim();
+      if (t) labels.add(t);
+    }
+  } catch {
+    // gh unavailable
+  }
+  return [...labels];
+}
+
+export function hasLabel(labels, name) {
+  return (labels || []).some((l) => l.toLowerCase() === name.toLowerCase());
+}
+
+/**
+ * Parse name-status for workflow path edits.
+ * @param {string} nameStatus
+ * @returns {string[]}
+ */
+export function findWorkflowEditPaths(nameStatus) {
+  const out = [];
+  for (const line of (nameStatus || "").split("\n")) {
+    if (!line.trim()) continue;
+    const parts = line.split("\t");
+    const status = parts[0] || "";
+    if (status.startsWith("R") && parts.length >= 3) {
+      if (isWorkflowPath(parts[1])) out.push(normalizePath(parts[1]));
+      if (isWorkflowPath(parts[2])) out.push(normalizePath(parts[2]));
+      continue;
+    }
+    const path = parts[parts.length - 1];
+    if (path && isWorkflowPath(path)) out.push(normalizePath(path));
+  }
+  return [...new Set(out)];
+}
+
+/**
+ * Detect added allowlist entries in a unified diff of scripts/ci files.
+ * Tracks whether the current hunk is inside an *ALLOWLIST* const array.
+ * @param {string} patch
+ * @returns {{ path: string, line: string }[]}
+ */
+export function findAllowlistAdditions(patch) {
+  const findings = [];
+  let cur = null;
+  let inAllowlistArray = false;
+  let bracketDepth = 0;
+
+  for (const line of (patch || "").split("\n")) {
+    const m = line.match(/^diff --git a\/(.+) b\/(.+)$/);
+    if (m) {
+      cur = normalizePath(m[2]);
+      inAllowlistArray = false;
+      bracketDepth = 0;
+      continue;
+    }
+    if (line.startsWith("@@")) {
+      // Hunk start: reset array tracking (context may re-open).
+      inAllowlistArray = false;
+      bracketDepth = 0;
+      continue;
+    }
+    if (!cur || !isScriptsCiPath(cur)) continue;
+    if (line.startsWith("---") || line.startsWith("+++")) continue;
+
+    const body = line.startsWith("+") || line.startsWith("-") || line.startsWith(" ")
+      ? line.slice(1)
+      : line;
+
+    if (ALLOWLIST_DECL_RE.test(body) && /\[/.test(body)) {
+      inAllowlistArray = true;
+      bracketDepth = 0;
+      for (const ch of body) {
+        if (ch === "[") bracketDepth += 1;
+        if (ch === "]") bracketDepth -= 1;
+      }
+      if (bracketDepth <= 0) inAllowlistArray = false;
+      continue;
+    }
+
+    if (inAllowlistArray) {
+      for (const ch of body) {
+        if (ch === "[") bracketDepth += 1;
+        if (ch === "]") bracketDepth -= 1;
+      }
+      if (bracketDepth <= 0) {
+        inAllowlistArray = false;
+      }
+      if (line.startsWith("+") && !line.startsWith("+++")) {
+        const added = line.slice(1);
+        // Skip pure comments / blank.
+        if (/^\s*\/\//.test(added) || !added.trim()) {
+          // still count bracket updates above
+        } else if (ALLOWLIST_ENTRY_ADDED_RE.test(line)) {
+          findings.push({ path: cur, line: added.trim() });
+        }
+      }
+      continue;
+    }
+
+    // One-line: const X_ALLOWLIST = [ "a", "b" ] with additions on same line
+    // is rare; also catch +export const FOO_ALLOWLIST = [ when next lines add.
+  }
+  return findings;
+}
+
+/**
+ * @param {{ nameStatus?: string, patch?: string, labels?: string[] }} input
+ */
+export function analyzeCiRunnerGatedEdits(input = {}) {
+  const workflowPaths = findWorkflowEditPaths(input.nameStatus || "");
+  const allowlistAdds = findAllowlistAdditions(input.patch || "");
+  const labels = input.labels || [];
+  const hasCiRunner = hasLabel(labels, "risk/ci-runner");
+  const gated =
+    workflowPaths.length > 0 || allowlistAdds.length > 0;
+  return {
+    workflowPaths,
+    allowlistAdds,
+    labels,
+    hasCiRunner,
+    gated,
+    ok: !gated || hasCiRunner,
+  };
+}
+
+export function formatCiRunnerGatedSummary(result) {
+  const lines = [
+    "## CI-runner gated edits",
+    "",
+    `Labels: ${(result.labels || []).join(", ") || "(none)"}`,
+    `Has \`risk/ci-runner\`: **${result.hasCiRunner ? "yes" : "no"}**`,
+    "",
+  ];
+  if (result.workflowPaths.length) {
+    lines.push(
+      `Workflow edits:\n${result.workflowPaths.map((p) => `- \`${p}\``).join("\n")}`,
+      "",
+    );
+  } else {
+    lines.push("Workflow edits: none", "");
+  }
+  if (result.allowlistAdds.length) {
+    lines.push(
+      `Allowlist additions:\n${result.allowlistAdds
+        .map((f) => `- \`${f.path}\`: ${f.line}`)
+        .join("\n")}`,
+      "",
+    );
+  } else {
+    lines.push("Allowlist additions: none", "");
+  }
+  if (!result.ok) {
+    lines.push(
+      "FAIL: allowlist widening and/or `.github/workflows/*` edits require the `risk/ci-runner` label.",
+      "",
+    );
+  } else if (result.gated) {
+    lines.push("OK: gated edits present and `risk/ci-runner` label set.", "");
+  } else {
+    lines.push("OK: no gated edits.", "");
+  }
+  return lines.join("\n");
+}
