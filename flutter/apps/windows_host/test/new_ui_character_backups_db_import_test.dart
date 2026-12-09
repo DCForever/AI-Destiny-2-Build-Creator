@@ -83,7 +83,7 @@ void main() {
 
     final result = await maybeImportCharacterBackups(db: db, root: root);
     expect(result.insertedCount, 2);
-    expect(result.markerSet, isTrue);
+    expect(await getAppMeta(db, kMetaCharacterBackupsImportDone), '1');
 
     final primaryAfter =
         await File(root.characterBackupsPath).readAsBytes();
@@ -109,7 +109,7 @@ void main() {
     final corrupt = await maybeImportCharacterBackups(db: db, root: root);
     expect(corrupt.insertedCount, 0);
     expect(corrupt.markerSet, isFalse);
-    expect(corrupt.needsAttention, isTrue);
+    expect(corrupt.attentionMessage, contains('corrupt JSON'));
     expect(
       await File(root.characterBackupsPath).readAsBytes(),
       orderedEquals(before),
@@ -131,7 +131,7 @@ void main() {
     );
     expect(oversize.insertedCount, 0);
     expect(oversize.markerSet, isFalse);
-    expect(oversize.needsAttention, isTrue);
+    expect(oversize.attentionMessage, contains('size limit'));
     expect(
       await getCharacterBackupsImportAttention(db),
       contains('size limit'),
@@ -152,7 +152,7 @@ void main() {
 
     final result = await maybeImportCharacterBackups(db: db, root: root);
     expect(result.insertedCount, 1);
-    expect(result.markerSet, isTrue);
+    expect(await getAppMeta(db, kMetaCharacterBackupsImportDone), '1');
 
     final listed = await listAutoBackupBuilds(db, await resolveAutoBackupUserId(db));
     expect(listed.length, 1);
@@ -161,7 +161,7 @@ void main() {
     // Second import adds 0.
     final again = await maybeImportCharacterBackups(db: db, root: root);
     expect(again.insertedCount, 0);
-    expect(again.alreadyDone, isTrue);
+    expect(again.alreadyDone, equals(true));
     expect(
       (await listAutoBackupBuilds(db, await resolveAutoBackupUserId(db))).length,
       1,

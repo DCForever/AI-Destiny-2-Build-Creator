@@ -44,18 +44,24 @@ import '../new_ui/apply/apply_backup_prompt_dialog.dart';
 import '../new_ui/apply/apply_log_store.dart';
 import '../new_ui/apply/auto_backup_build.dart';
 import '../new_ui/apply/character_backup_build_store.dart';
+import '../new_ui/apply/character_backups_db_import.dart';
+import '../new_ui/apply/db_character_backup_store.dart';
 import '../new_ui/apply/saved_build_fingerprint.dart';
 import '../new_ui/apply/shared_retryable_load.dart';
 import '../new_ui/apply/worn_loadout.dart';
 import '../new_ui/apply/worn_loadout_reader.dart';
+import '../new_ui/builds/new_ui_auto_backup_cleanup_banner.dart';
 import '../new_ui/builds/new_ui_builds_browse.dart';
 import '../new_ui/builds/new_ui_builds_rail.dart';
 import '../new_ui/builds/new_ui_builds_workspace.dart';
 import '../new_ui/builds/new_ui_recent_applies_panel.dart';
 import '../new_ui/detail/new_ui_build_detail_page.dart';
+import '../new_ui/detail/new_ui_save_as_build_dialog.dart';
 import '../new_ui/detail/new_ui_weapons_tab.dart';
 import '../new_ui/detail/new_ui_set_bonus_descriptions.dart';
 import '../new_ui/detail/new_ui_set_bonus_perk_line.dart';
+import '../new_ui/settings/new_ui_auto_backup_cleanup_page.dart';
+import 'package:destiny2_db/destiny2_db.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
 part 'builds_mock_page_build_detail.dart';
@@ -225,6 +231,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   /// Newest-first Apply log rows for the Builds browse panel (New UI only).
   List<ApplyLogEntry> _applyLogEntries = const [];
   bool _applyLogLoadError = false;
+
+  /// Weekly cleanup banner (DB meta + untouched count).
+  bool _showAutoBackupCleanupBanner = false;
+  int _untouchedAutoBackupCount = 0;
 
   @override
   void initState() {
@@ -562,10 +572,24 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     _mergeAutoBackupsIntoController();
   }
 
-  CharacterBackupStoreApi _backupStore(StorageRoot root) {
+  /// Cached routing store after import / userId resolution (New UI + services).
+  CharacterBackupStoreApi? _routingStoreCache;
+
+  Future<CharacterBackupStoreApi> _resolveBackupStore(StorageRoot root) async {
     final factory = widget.backupStoreFactoryForTest;
     if (factory != null) return factory(root);
-    return CharacterBackupBuildStore(root: root);
+    final cached = _routingStoreCache;
+    if (cached != null) return cached;
+    final services = widget.services;
+    if (services == null) return CharacterBackupBuildStore(root: root);
+    final userId = await resolveAutoBackupUserId(services.db);
+    final store = RoutingCharacterBackupStore(
+      db: services.db,
+      userId: userId,
+      fileStore: CharacterBackupBuildStore(root: root),
+    );
+    _routingStoreCache = store;
+    return store;
   }
 
   ApplyLogStoreApi _applyLogStore(StorageRoot root) {
@@ -599,7 +623,13 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
 
   Future<void> _loadCharacterBackups(StorageRoot root) async {
     try {
-      final records = await _backupStore(root).loadAll();
+      final services = widget.services;
+      if (services != null) {
+        await maybeImportCharacterBackups(db: services.db, root: root);
+        await _refreshAutoBackupBanner(services.db);
+      }
+      final store = await _resolveBackupStore(root);
+      final records = await store.loadAll();
       if (!mounted) return;
       setState(() {
         _autoBackupRecords = List<CharacterBackupBuildRecord>.unmodifiable(
@@ -616,6 +646,126 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     } catch (_) {
       if (!mounted) return;
     }
+  }
+
+  Future<void> _refreshAutoBackupBanner(AppDatabase db) async {
+    final userId = await resolveAutoBackupUserId(db);
+    final listed = await listAutoBackupBuilds(db, userId);
+    final untouched = listed.where((e) => e.untouched).length;
+    final show = await shouldShowAutoBackupCleanupBanner(
+      db,
+      untouchedCount: untouched,
+    );
+    if (!mounted) return;
+    setState(() {
+      _untouchedAutoBackupCount = untouched;
+      _showAutoBackupCleanupBanner = show;
+    });
+  }
+
+  Future<void> _dismissAutoBackupBanner() async {
+    final db = widget.services?.db;
+    if (db != null) {
+      await setAutoBackupBannerLastShown(db, DateTime.now().toUtc());
+    }
+    if (!mounted) return;
+    setState(() => _showAutoBackupCleanupBanner = false);
+  }
+
+  Future<void> _openAutoBackupCleanup() async {
+    final services = widget.services;
+    if (services == null || !mounted) return;
+    final userId = await resolveAutoBackupUserId(services.db);
+    final attention = await getCharacterBackupsImportAttention(services.db);
+    final bannerOn = await isAutoBackupCleanupBannerEnabled(services.db);
+    if (!mounted) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => NewUiAutoBackupCleanupPage(
+          db: services.db,
+          userId: userId,
+          attentionMessage: attention,
+          bannerEnabled: bannerOn,
+          onDeleted: () {
+            final root = widget.storageRoot;
+            if (root != null) _loadCharacterBackups(root);
+          },
+        ),
+      ),
+    );
+    await _dismissAutoBackupBanner();
+  }
+
+  Future<void> _promoteAutoBackup(MockBuild build) async {
+    final services = widget.services;
+    if (services == null) return;
+    final result = await showSaveAsBuildDialog(
+      context: context,
+      currentName: build.name,
+    );
+    if (result == null || !mounted) return;
+    final userId = await resolveAutoBackupUserId(services.db);
+    final now = DateTime.now().toUtc().toIso8601String();
+    final promoted = await promoteAutoBackupToUserBuild(
+      services.db,
+      userId,
+      build.id,
+      newName: result.newName,
+      now: now,
+    );
+    if (promoted == null || !mounted) return;
+    // Drop Auto backup markers so the badge clears while keeping the same id.
+    final updated = MockBuild(
+      id: build.id,
+      name: promoted.name,
+      subclass: build.subclass,
+      exoticArmor: build.exoticArmor,
+      exoticWeapon: build.exoticWeapon,
+      slots: build.slots,
+      loop: '',
+      note: null,
+      artifact: build.artifact,
+      setBonuses: build.setBonuses,
+      stats: build.stats,
+      splitWhy: build.splitWhy,
+      creator: build.creator,
+      dimLink: build.dimLink,
+      exoticWeaponType: build.exoticWeaponType,
+      exoticWeaponDamageType: build.exoticWeaponDamageType,
+      exoticWeaponSlot: build.exoticWeaponSlot,
+      armorSetProposal: build.armorSetProposal,
+      setBonusUnresolvedNote: build.setBonusUnresolvedNote,
+      does: build.does,
+      usesWeaponNames: build.usesWeaponNames,
+      aspectNames: build.aspectNames,
+      fragmentNames: build.fragmentNames,
+      modNames: build.modNames,
+      creatorClaims: build.creatorClaims,
+      isOptimized: build.isOptimized,
+    );
+    setState(() {
+      _autoBackupRecords = [
+        for (final r in _autoBackupRecords)
+          if ('$kAutoBackupBuildIdPrefix${r.id}' != build.id) r,
+      ];
+      _autoBackupBuilds = [
+        for (final b in _autoBackupBuilds)
+          if (b.id != build.id) b,
+      ];
+    });
+    final fix = _controller.fixture;
+    final builds = [
+      for (final b in fix.builds) b.id == build.id ? updated : b,
+    ];
+    _controller.adoptFixture(
+      BuildsMockFixture(
+        sets: fix.sets,
+        builds: List<MockBuild>.unmodifiable(builds),
+        held: fix.held,
+        swaps: fix.swaps,
+      ),
+      showMockBanner: _controller.showMockBanner,
+    );
   }
 
   Map<String, WornLoadout> _autoBackupWornByBuildId() {
@@ -970,7 +1120,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
 
     try {
-      final store = _backupStore(widget.storageRoot!);
+      final store = await _resolveBackupStore(widget.storageRoot!);
       final exotic = _exoticNamesFromWorn(worn);
       final record = await store.saveBackup(
         name: generatedName,

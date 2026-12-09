@@ -2826,7 +2826,7 @@ surfaces:
     status: active
     platforms:
       flutter-windows:
-        status: wip
+        status: done
         route: /builds
         notes: "promoteAutoBackupToUserBuild behind newUiEnabled"
   - id: shell.nav.builds.new-ui-auto-backup-banner
@@ -2844,7 +2844,7 @@ surfaces:
     status: active
     platforms:
       flutter-windows:
-        status: wip
+        status: done
         route: /builds
         notes: "banner + app_meta last-shown / enabled"
   - id: settings.auto-backup-cleanup
@@ -2864,7 +2864,7 @@ surfaces:
     status: active
     platforms:
       flutter-windows:
-        status: wip
+        status: done
         route: /settings/auto-backup-cleanup
         notes: "new_ui/settings cleanup screen"
   - id: settings.manifest

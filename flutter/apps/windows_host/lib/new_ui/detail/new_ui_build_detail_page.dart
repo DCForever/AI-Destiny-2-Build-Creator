@@ -84,6 +84,7 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.setBonusPerkNamesByLowerKey = const {},
     this.fillInPreviewDiffs,
     this.computeFillInPreview,
+    this.onSaveAsBuild,
   });
 
   final MockBuild build;
@@ -93,6 +94,8 @@ class NewUiBuildDetailPage extends StatefulWidget {
   final String applyLabel;
   final VoidCallback? onFillIn;
   final VoidCallback? onOptimize;
+  /// Promote an auto-backup to a user build (optional rename dialog upstream).
+  final VoidCallback? onSaveAsBuild;
   final bool fillInEnabled;
   final bool optimizeEnabled;
   final FillInSavedBuildPlan? fillInPlan;
@@ -279,6 +282,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
               fillInEnabled: widget.fillInEnabled,
               optimizeEnabled: widget.optimizeEnabled,
               onOpenDimLink: widget.onOpenDimLink,
+              onSaveAsBuild: widget.onSaveAsBuild,
             ),
           ),
           // Compact host/apply caption — only when Apply is actually disabled
@@ -476,6 +480,7 @@ class _Header extends StatelessWidget {
     this.fillInEnabled = false,
     this.optimizeEnabled = false,
     this.onOpenDimLink,
+    this.onSaveAsBuild,
   });
 
   final MockBuild loadout;
@@ -490,6 +495,7 @@ class _Header extends StatelessWidget {
   final bool fillInEnabled;
   final bool optimizeEnabled;
   final Future<void> Function(Uri uri)? onOpenDimLink;
+  final VoidCallback? onSaveAsBuild;
 
   @override
   Widget build(BuildContext context) {
@@ -591,6 +597,7 @@ class _Header extends StatelessWidget {
                 applyLabel: applyLabel,
                 buildId: loadout.id,
                 onOpenDimLink: onOpenDimLink,
+                onSaveAsBuild: onSaveAsBuild,
               ),
             ),
           ],
@@ -612,6 +619,7 @@ class _ActionGroup extends StatelessWidget {
     this.fillInEnabled = false,
     this.optimizeEnabled = false,
     this.onOpenDimLink,
+    this.onSaveAsBuild,
   });
 
   final String? dimLink;
@@ -624,6 +632,7 @@ class _ActionGroup extends StatelessWidget {
   final bool fillInEnabled;
   final bool optimizeEnabled;
   final Future<void> Function(Uri uri)? onOpenDimLink;
+  final VoidCallback? onSaveAsBuild;
 
   @override
   Widget build(BuildContext context) {
@@ -670,6 +679,25 @@ class _ActionGroup extends StatelessWidget {
               await launchUrl(safe, mode: LaunchMode.externalApplication);
             },
             child: Text('DIM link', style: actionLabel(color: tokens.muted)),
+          ),
+        if (onSaveAsBuild != null)
+          OutlinedButton(
+            key: Key('new_ui_detail_save_as_build_$buildId'),
+            onPressed: onSaveAsBuild,
+            style: OutlinedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: const Size(0, 28),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(2)),
+              ),
+              side: BorderSide(color: tokens.hairlineStrong),
+              foregroundColor: tokens.foreground,
+            ),
+            child: Text(
+              'Save as build',
+              style: actionLabel(color: tokens.foreground),
+            ),
           ),
         if (onFillIn != null)
           OutlinedButton(

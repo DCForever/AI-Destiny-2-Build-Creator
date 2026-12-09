@@ -3,9 +3,12 @@ import 'character_backup_build_store.dart';
 import 'worn_item_identity.dart';
 import 'worn_loadout.dart';
 
-/// True when [build] was projected from the character backup store.
+/// True when [build] was projected from an `origin=auto_backup` row.
+///
+/// Uses the source-line markers (not the id prefix alone) so **Save as build**
+/// can promote in place: the Drift id stays `auto-backup-…` while note/loop are
+/// cleared and the Auto backup badge disappears.
 bool isAutoBackupBuild(MockBuild build) {
-  if (build.id.startsWith(kAutoBackupBuildIdPrefix)) return true;
   final note = (build.note ?? '').trim();
   final loop = build.loop.trim();
   return note == kAutoBackupSourceLine || loop == kAutoBackupSourceLine;

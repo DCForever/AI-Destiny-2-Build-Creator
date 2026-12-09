@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:destiny2_db/destiny2_db.dart';
 import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
@@ -118,9 +119,9 @@ void main() {
           dbPath,
           stampOverride: 'TESTSTAMP',
         );
-        expect(prep.needsUpgrade, isTrue);
-        expect(prep.snapshotPath, isNotNull);
-        expect(File(prep.snapshotPath!).existsSync(), isTrue);
+        expect(prep.needsUpgrade, equals(true));
+        expect(prep.snapshotPath, contains('.pre-v2-'));
+        expect(File(prep.snapshotPath!).lengthSync(), greaterThan(0));
         expect(prep.fromVersion, 1);
 
         // Opening the snapshot (still v1) shows every pre-migration row,
@@ -212,7 +213,7 @@ void main() {
         } catch (e) {
           openError = e;
         }
-        expect(openError, isNotNull);
+        expect(openError.toString(), contains('forced failure after column add'));
 
         final check = sqlite3.open(dbPath);
         try {
@@ -272,8 +273,8 @@ void main() {
           now: now,
         );
         expect(first.insertedCount, 3);
-        expect(first.markerSet, isTrue);
-        expect(await isCharacterBackupsImportDone(db), isTrue);
+        expect(await getAppMeta(db, kMetaCharacterBackupsImportDone), '1');
+        expect(await isCharacterBackupsImportDone(db), equals(true));
 
         final second = await importCharacterBackupsInTransaction(
           db,
@@ -282,7 +283,7 @@ void main() {
           now: now,
         );
         expect(second.insertedCount, 0);
-        expect(second.alreadyDone, isTrue);
+        expect(second.alreadyDone, equals(true));
 
         final listed = await listAutoBackupBuilds(db, userId);
         expect(listed.length, 3);
@@ -326,7 +327,7 @@ void main() {
       );
       expect(result.insertedCount, 0);
       expect(result.markerSet, isFalse);
-      expect(result.needsAttention, isTrue);
+      expect(result.attentionMessage, 'character_backups corrupt JSON');
       expect(await isCharacterBackupsImportDone(db), isFalse);
       expect(
         await getCharacterBackupsImportAttention(db),
@@ -383,7 +384,7 @@ void main() {
 
       final deleted = await deleteUntouchedAutoBackups(db, userId, [id]);
       expect(deleted, isEmpty);
-      expect(await getBuild(db, userId, id), isNotNull);
+      expect((await getBuild(db, userId, id))!.origin, kBuildOriginUser);
     });
 
     test(
@@ -476,8 +477,14 @@ void main() {
         );
         expect(deleted, [autoBackupBuildId('u1')]);
         expect(await getBuild(db, userId, autoBackupBuildId('u1')), isNull);
-        expect(await getBuild(db, userId, autoBackupBuildId('u2')), isNotNull);
-        expect(await getBuild(db, userId, 'other'), isNotNull);
+        expect(
+          (await getBuild(db, userId, autoBackupBuildId('u2')))!.origin,
+          kBuildOriginAutoBackup,
+        );
+        expect(
+          (await getBuild(db, userId, 'other'))!.origin,
+          kBuildOriginUser,
+        );
         expect((await getBuild(db, userId, 'other'))!.tagIds, ['keep-tag']);
 
         // Edit after list: cleanup of that id deletes 0.
@@ -491,7 +498,10 @@ void main() {
         );
         final deleted2 = await deleteUntouchedAutoBackups(db, userId, [still]);
         expect(deleted2, isEmpty);
-        expect(await getBuild(db, userId, still), isNotNull);
+        expect(
+          (await getBuild(db, userId, still))!.notes,
+          'touched',
+        );
       },
     );
   });
@@ -507,7 +517,7 @@ void main() {
           untouchedCount: 0,
           nowUtc: t0,
         ),
-        isFalse,
+        equals(false),
       );
       expect(
         await shouldShowAutoBackupCleanupBanner(
@@ -515,7 +525,7 @@ void main() {
           untouchedCount: 2,
           nowUtc: t0,
         ),
-        isTrue,
+        equals(true),
       );
       await setAutoBackupBannerLastShown(db, t0);
       expect(
@@ -524,7 +534,7 @@ void main() {
           untouchedCount: 2,
           nowUtc: t0.add(const Duration(days: 3)),
         ),
-        isFalse,
+        equals(false),
       );
       expect(
         await shouldShowAutoBackupCleanupBanner(
@@ -532,7 +542,7 @@ void main() {
           untouchedCount: 2,
           nowUtc: t0.add(const Duration(days: 7)),
         ),
-        isTrue,
+        equals(true),
       );
       await setAutoBackupCleanupBannerEnabled(db, false);
       expect(
@@ -541,7 +551,7 @@ void main() {
           untouchedCount: 2,
           nowUtc: t0.add(const Duration(days: 14)),
         ),
-        isFalse,
+        equals(false),
       );
     });
   });
@@ -563,4 +573,37 @@ void main() {
       expect(readSqliteUserVersion(dbPath), 1);
     });
   });
+
+  group('older app vs newer schema', () {
+    test('schemaVersion 1 binary refuses v2 DB; user_version stays 2', () async {
+      final dbPath = p.join(tmp.path, 'app-newer.db');
+      prepareAppDbFileForOpen(dbPath, stampOverride: 'refuse');
+      final current = AppDatabase.file(dbPath);
+      await current.customSelect('SELECT 1').get();
+      await current.close();
+      expect(readSqliteUserVersion(dbPath), 2);
+
+      final legacy = _SchemaV1AppDatabase(NativeDatabase(File(dbPath)));
+      await expectLater(
+        () => legacy.customSelect('SELECT 1').get(),
+        throwsA(
+          isA<StateError>().having(
+            (e) => e.message,
+            'message',
+            contains('Refuse opening app.db schemaVersion 2'),
+          ),
+        ),
+      );
+      await legacy.close();
+      expect(readSqliteUserVersion(dbPath), 2);
+    });
+  });
+}
+
+/// Simulates an older app binary still on schemaVersion 1.
+class _SchemaV1AppDatabase extends AppDatabase {
+  _SchemaV1AppDatabase(super.e);
+
+  @override
+  int get schemaVersion => 1;
 }

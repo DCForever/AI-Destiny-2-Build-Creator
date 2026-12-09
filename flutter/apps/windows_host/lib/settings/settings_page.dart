@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../host_bootstrap.dart';
+import '../new_ui/settings/new_ui_auto_backup_cleanup_page.dart';
 import '../new_ui/settings/new_ui_settings_page.dart';
+import '../new_ui/apply/character_backups_db_import.dart';
 import 'bulk_fill_in_enabled_controller.dart';
 import 'dim_csv_import_card.dart';
 import 'dim_csv_import_controller.dart';
@@ -19,6 +21,7 @@ import 'oauth_account_card.dart';
 import 'open_file_path_picker.dart';
 import 'warlock_matrix_path_card.dart';
 import 'warlock_matrix_path_controller.dart';
+import 'package:destiny2_db/destiny2_db.dart';
 
 /// Settings: account (OAuth) + inventory sync + DIM CSV / legacy DB import +
 /// Warlock matrix path + Bulk Fill In / New UI gates + manifest
@@ -407,9 +410,79 @@ class _SettingsPageState extends State<SettingsPage> {
         manifestError: _refreshError ?? _error,
         manifestMessage: _refreshMessage,
         onRefreshManifest: _refreshManifest,
+        onOpenAutoBackupCleanup: () {
+          _openAutoBackupCleanup();
+        },
+        autoBackupAttentionMessage: _autoBackupAttention,
+        autoBackupBannerEnabled: _autoBackupBannerEnabled,
+        onAutoBackupBannerEnabledChanged: (value) {
+          _setAutoBackupBannerEnabled(value);
+        },
       );
     }
     return _buildLegacySettings(context);
+  }
+
+  String? _autoBackupAttention;
+  bool _autoBackupBannerEnabled = true;
+  var _autoBackupMetaLoaded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_autoBackupMetaLoaded && _newUi.enabled) {
+      _autoBackupMetaLoaded = true;
+      _loadAutoBackupSettingsMeta();
+    }
+  }
+
+  Future<void> _loadAutoBackupSettingsMeta() async {
+    final db = widget.services.db;
+    final attention = await getCharacterBackupsImportAttention(db);
+    final bannerOn = await isAutoBackupCleanupBannerEnabled(db);
+    if (!mounted) return;
+    setState(() {
+      _autoBackupAttention = attention;
+      _autoBackupBannerEnabled = bannerOn;
+    });
+  }
+
+  Future<void> _setAutoBackupBannerEnabled(bool value) async {
+    await setAutoBackupCleanupBannerEnabled(widget.services.db, value);
+    if (!mounted) return;
+    setState(() => _autoBackupBannerEnabled = value);
+  }
+
+  Future<void> _openAutoBackupCleanup() async {
+    final db = widget.services.db;
+    final userId = await resolveAutoBackupUserId(db);
+    final attention = await getCharacterBackupsImportAttention(db);
+    final bannerOn = await isAutoBackupCleanupBannerEnabled(db);
+    if (!mounted) return;
+    setState(() {
+      _autoBackupAttention = attention;
+      _autoBackupBannerEnabled = bannerOn;
+    });
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => NewUiAutoBackupCleanupPage(
+          db: db,
+          userId: userId,
+          attentionMessage: attention,
+          bannerEnabled: bannerOn,
+          onBannerEnabledChanged: (v) {
+            if (mounted) setState(() => _autoBackupBannerEnabled = v);
+          },
+        ),
+      ),
+    );
+    if (!mounted) return;
+    final refreshed = await getCharacterBackupsImportAttention(db);
+    final bannerAfter = await isAutoBackupCleanupBannerEnabled(db);
+    setState(() {
+      _autoBackupAttention = refreshed;
+      _autoBackupBannerEnabled = bannerAfter;
+    });
   }
 
   Widget _buildLegacySettings(BuildContext context) {

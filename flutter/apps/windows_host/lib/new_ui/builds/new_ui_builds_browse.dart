@@ -17,6 +17,7 @@ class NewUiBuildsBrowse extends StatelessWidget {
     required this.cardBuilder,
     this.bulkFillInAction,
     this.recentApplies,
+    this.cleanupBanner,
   });
 
   final List<MockBuild> builds;
@@ -27,6 +28,9 @@ class NewUiBuildsBrowse extends StatelessWidget {
 
   /// Optional "Recent applies" panel (New UI Apply log).
   final Widget? recentApplies;
+
+  /// Optional weekly auto-backup cleanup banner.
+  final Widget? cleanupBanner;
 
   static const double _kGridTwoColBreakpoint = 900;
 
@@ -83,6 +87,7 @@ class NewUiBuildsBrowse extends StatelessWidget {
             ],
           ),
         ),
+        if (cleanupBanner != null) cleanupBanner!,
         if (recentApplies != null) recentApplies!,
         const SizedBox(height: NewUiTokens.spaceSm),
         Expanded(child: _body()),

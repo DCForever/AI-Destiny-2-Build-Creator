@@ -22,6 +22,13 @@ extension _BuildsMockDetail on _BuildsMockPageState {
       onCardLayoutChanged: _controller.setCardLayout,
       bulkFillInAction:
           widget.bulkFillInEnabled ? _bulkFillInAction(context) : null,
+      cleanupBanner: _showAutoBackupCleanupBanner
+          ? NewUiAutoBackupCleanupBanner(
+              untouchedCount: _untouchedAutoBackupCount,
+              onReview: _openAutoBackupCleanup,
+              onNotNow: _dismissAutoBackupBanner,
+            )
+          : null,
       recentApplies: showApplyLog
           ? NewUiRecentAppliesPanel(
               entries: _applyLogEntries,

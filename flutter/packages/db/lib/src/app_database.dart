@@ -99,6 +99,15 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
         },
         onUpgrade: (Migrator m, int from, int to) async {
+          // Older app binary opening a newer DB must refuse — never rewrite
+          // user_version downward or run partial "downgrade" paths (Drift
+          // would otherwise call onUpgrade(from > to) then set user_version=to).
+          if (from > to) {
+            throw StateError(
+              'Refuse opening app.db schemaVersion $from with app '
+              'schemaVersion $to (upgrade required; will not corrupt)',
+            );
+          }
           final hook = upgradeHook;
           if (hook != null) {
             await hook(from: from, to: to, phase: 'before');
