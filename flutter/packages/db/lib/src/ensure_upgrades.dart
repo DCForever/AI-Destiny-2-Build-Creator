@@ -164,6 +164,7 @@ Future<void> applyEnsureUpgrades(EnsureUpgradeExecutor ex) async {
   await _ensureVariantSubclassKitColumn(ex);
   await _ensureWeaponRollTargetsTables(ex);
   await _ensureCatalogFilterCollectionsTable(ex);
+  await _ensureBuildsAutoBackupColumns(ex);
 }
 
 Future<void> _addColumnIfMissing(
@@ -423,6 +424,73 @@ CREATE TABLE weapon_roll_target_active (
   }
 }
 
+/// Heal builds.origin / backup_* / notes + app_meta + backup_id unique index.
+///
+/// Covers legacy import (user_version 0 + old builds table) where Drift
+/// onCreate createAll skips existing tables and would otherwise miss columns.
+Future<void> _ensureBuildsAutoBackupColumns(EnsureUpgradeExecutor ex) async {
+  await _addColumnIfMissing(
+    ex,
+    table: 'builds',
+    column: 'origin',
+    alterSql:
+        "ALTER TABLE builds ADD COLUMN origin TEXT NOT NULL DEFAULT 'user'",
+  );
+  await _addColumnIfMissing(
+    ex,
+    table: 'builds',
+    column: 'backup_id',
+    alterSql: 'ALTER TABLE builds ADD COLUMN backup_id TEXT',
+  );
+  await _addColumnIfMissing(
+    ex,
+    table: 'builds',
+    column: 'backup_created_at',
+    alterSql: 'ALTER TABLE builds ADD COLUMN backup_created_at TEXT',
+  );
+  await _addColumnIfMissing(
+    ex,
+    table: 'builds',
+    column: 'source_character_id',
+    alterSql: 'ALTER TABLE builds ADD COLUMN source_character_id TEXT',
+  );
+  await _addColumnIfMissing(
+    ex,
+    table: 'builds',
+    column: 'worn_loadout_json',
+    alterSql: 'ALTER TABLE builds ADD COLUMN worn_loadout_json TEXT',
+  );
+  await _addColumnIfMissing(
+    ex,
+    table: 'builds',
+    column: 'original_backup_name',
+    alterSql: 'ALTER TABLE builds ADD COLUMN original_backup_name TEXT',
+  );
+  await _addColumnIfMissing(
+    ex,
+    table: 'builds',
+    column: 'notes',
+    alterSql: 'ALTER TABLE builds ADD COLUMN notes TEXT',
+  );
+  if (!await ex.tableExists('app_meta')) {
+    await ex.exec(
+      'CREATE TABLE IF NOT EXISTS app_meta ('
+      'key TEXT NOT NULL PRIMARY KEY, '
+      'value TEXT NOT NULL'
+      ')',
+    );
+  }
+  if (await ex.tableExists('builds')) {
+    final cols = await ex.columnNames('builds');
+    if (cols.contains('backup_id')) {
+      await ex.exec(
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_builds_backup_id '
+        'ON builds (backup_id)',
+      );
+    }
+  }
+}
+
 /// FEAT-20260807-004: named Catalog filter collections / presets.
 Future<void> _ensureCatalogFilterCollectionsTable(
   EnsureUpgradeExecutor ex,
@@ -459,6 +527,13 @@ const lateColumnsByTable = <String, List<String>>{
     'exotic_weapon_name',
     'pinned_super',
     'soft_stat_targets',
+    'origin',
+    'backup_id',
+    'backup_created_at',
+    'source_character_id',
+    'worn_loadout_json',
+    'original_backup_name',
+    'notes',
   ],
   'build_variants': [
     'artifact_hash',

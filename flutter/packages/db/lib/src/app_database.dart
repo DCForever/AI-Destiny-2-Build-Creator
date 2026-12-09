@@ -8,11 +8,22 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
+/// Optional hooks for migration tests (e.g. force failure mid-upgrade).
+typedef AppDatabaseUpgradeHook = Future<void> Function({
+  required int from,
+  required int to,
+  required String phase,
+});
+
 /// Drift database for multiplatform app data.
 ///
-/// schemaVersion **[driftSchemaVersionCurrent]** (1) = greenfield create-all
-/// matching product current columns (DART-013). Historical ensure* upgrades
-/// run on open (DART-014) so partial / import-shaped DBs heal to current.
+/// schemaVersion **[driftSchemaVersionCurrent]** (2) = builds.origin /
+/// auto-backup metadata + [AppMeta]. v1 greenfield create-all (DART-013);
+/// ensure* heals still run on open (DART-014).
+///
+/// **Opening file DBs that need v1→v2:** call [prepareAppDbFileForOpen] first
+/// (pre-migration snapshot). Snapshot failure must abort before constructing
+/// [AppDatabase.file].
 ///
 /// **Opening:**
 /// - Native: [AppDatabase.memory] / [AppDatabase.file] / [AppDatabase.inDirectory]
@@ -37,23 +48,46 @@ part 'app_database.g.dart';
     WeaponRollTargets,
     WeaponRollTargetActive,
     CatalogFilterCollections,
+    AppMeta,
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.e);
+  AppDatabase(
+    super.e, {
+    this.upgradeHook,
+  });
+
+  /// Invoked during [onUpgrade] phases for tests (`before`, `after_columns`,
+  /// `after_meta`, `after_all`). Throw to abort; Drift rolls back the
+  /// migration transaction so [schemaVersion] stays at [from].
+  final AppDatabaseUpgradeHook? upgradeHook;
 
   /// In-memory DB for unit tests (native / VM only).
-  factory AppDatabase.memory() => AppDatabase(openMemoryExecutor());
+  factory AppDatabase.memory({AppDatabaseUpgradeHook? upgradeHook}) =>
+      AppDatabase(openMemoryExecutor(), upgradeHook: upgradeHook);
 
   /// File-backed DB at [path] (e.g. [StorageRoot.appDbPath] from destiny2_storage).
   ///
   /// Creates parent directories if missing. Does not depend on path_provider.
   /// Not available on web — use WasmDatabase + [AppDatabase.new].
-  factory AppDatabase.file(String path) => AppDatabase(openFileExecutor(path));
+  ///
+  /// Callers upgrading an existing file MUST run [prepareAppDbFileForOpen]
+  /// before this factory so a pre-vN snapshot exists.
+  factory AppDatabase.file(
+    String path, {
+    AppDatabaseUpgradeHook? upgradeHook,
+  }) =>
+      AppDatabase(openFileExecutor(path), upgradeHook: upgradeHook);
 
   /// Convenience: join [baseDir] with `app.db` (same segment as StorageRoot).
-  factory AppDatabase.inDirectory(String baseDir) {
-    return AppDatabase(openFileExecutor(p.join(baseDir, 'app.db')));
+  factory AppDatabase.inDirectory(
+    String baseDir, {
+    AppDatabaseUpgradeHook? upgradeHook,
+  }) {
+    return AppDatabase.file(
+      p.join(baseDir, 'app.db'),
+      upgradeHook: upgradeHook,
+    );
   }
 
   @override
@@ -65,9 +99,33 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
         },
         onUpgrade: (Migrator m, int from, int to) async {
-          // schemaVersion is still 1 (DART-014). No stepped Drift upgrades yet.
-          // Future bumps: add versioned steps here. Column heals for import /
-          // partial files also run via applyEnsureUpgrades in beforeOpen.
+          final hook = upgradeHook;
+          if (hook != null) {
+            await hook(from: from, to: to, phase: 'before');
+          }
+          if (from < 2) {
+            await m.addColumn(builds, builds.origin);
+            await m.addColumn(builds, builds.backupId);
+            await m.addColumn(builds, builds.backupCreatedAt);
+            await m.addColumn(builds, builds.sourceCharacterId);
+            await m.addColumn(builds, builds.wornLoadoutJson);
+            await m.addColumn(builds, builds.originalBackupName);
+            await m.addColumn(builds, builds.notes);
+            if (hook != null) {
+              await hook(from: from, to: to, phase: 'after_columns');
+            }
+            await m.createTable(appMeta);
+            await customStatement(
+              'CREATE UNIQUE INDEX IF NOT EXISTS idx_builds_backup_id '
+              'ON builds (backup_id)',
+            );
+            if (hook != null) {
+              await hook(from: from, to: to, phase: 'after_meta');
+            }
+          }
+          if (hook != null) {
+            await hook(from: from, to: to, phase: 'after_all');
+          }
         },
         beforeOpen: (details) async {
           // Product client.ts: foreign_keys = ON

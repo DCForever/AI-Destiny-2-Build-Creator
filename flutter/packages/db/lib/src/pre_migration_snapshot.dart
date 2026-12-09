@@ -1,0 +1,206 @@
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart';
+
+import 'migration_version_table.dart';
+
+/// Thrown when a required pre-migration snapshot cannot be created.
+///
+/// Callers must abort opening Drift so the DB stays at its old version.
+class PreMigrationSnapshotException implements Exception {
+  PreMigrationSnapshotException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'PreMigrationSnapshotException: $message';
+}
+
+/// Result of [prepareAppDbFileForOpen].
+class AppDbOpenPrep {
+  const AppDbOpenPrep({
+    required this.dbPath,
+    this.snapshotPath,
+    required this.fromVersion,
+    required this.needsUpgrade,
+  });
+
+  final String dbPath;
+  final String? snapshotPath;
+  final int fromVersion;
+  final bool needsUpgrade;
+}
+
+/// Reads sqlite `user_version` without opening Drift.
+int readSqliteUserVersion(String dbPath) {
+  final file = File(dbPath);
+  if (!file.existsSync()) return 0;
+  final db = sqlite3.open(dbPath);
+  try {
+    final row = db.select('PRAGMA user_version').first;
+    return row['user_version'] as int? ?? 0;
+  } finally {
+    db.close();
+  }
+}
+
+/// Builds `app.db.pre-v<N>-<UTC stamp>` beside [dbPath].
+String preMigrationSnapshotPath({
+  required String dbPath,
+  required int targetVersion,
+  DateTime? utcNow,
+  String? stampOverride,
+}) {
+  final stamp = stampOverride ??
+      (utcNow ?? DateTime.now().toUtc())
+          .toIso8601String()
+          .replaceAll(':', '')
+          .replaceAll('.', '')
+          .replaceAll('-', '');
+  final dir = p.dirname(dbPath);
+  final base = p.basename(dbPath);
+  return p.join(dir, '$base.pre-v$targetVersion-$stamp');
+}
+
+/// Checkpoints WAL then copies db / -wal / -shm into [destPath] siblings,
+/// or uses `VACUUM INTO` when available.
+///
+/// Prefer VACUUM INTO (single consistent file). Fallback: WAL checkpoint +
+/// byte copy of db and sidecars so WAL-only rows are captured.
+String createPreMigrationSnapshot({
+  required String dbPath,
+  required int targetVersion,
+  DateTime? utcNow,
+  String? stampOverride,
+  bool Function()? forceFailForTest,
+}) {
+  if (forceFailForTest?.call() == true) {
+    throw PreMigrationSnapshotException('forced snapshot failure (test)');
+  }
+  final source = File(dbPath);
+  if (!source.existsSync()) {
+    throw PreMigrationSnapshotException('database file missing: $dbPath');
+  }
+  final dest = preMigrationSnapshotPath(
+    dbPath: dbPath,
+    targetVersion: targetVersion,
+    utcNow: utcNow,
+    stampOverride: stampOverride,
+  );
+  if (File(dest).existsSync()) {
+    throw PreMigrationSnapshotException('snapshot already exists: $dest');
+  }
+
+  // VACUUM INTO yields one consistent file including WAL contents.
+  final db = sqlite3.open(dbPath);
+  try {
+    db.execute('PRAGMA wal_checkpoint(FULL)');
+    final escaped = dest.replaceAll("'", "''");
+    try {
+      db.execute("VACUUM INTO '$escaped'");
+      if (!File(dest).existsSync() || File(dest).lengthSync() < 1) {
+        throw PreMigrationSnapshotException('VACUUM INTO produced empty file');
+      }
+      return dest;
+    } catch (e) {
+      if (e is PreMigrationSnapshotException) rethrow;
+      // Fallback: copy main + wal + shm after checkpoint.
+      source.copySync(dest);
+      final wal = File('$dbPath-wal');
+      final shm = File('$dbPath-shm');
+      if (wal.existsSync()) {
+        wal.copySync('$dest-wal');
+      }
+      if (shm.existsSync()) {
+        shm.copySync('$dest-shm');
+      }
+      if (!File(dest).existsSync() || File(dest).lengthSync() < 1) {
+        throw PreMigrationSnapshotException(
+          'snapshot copy failed after VACUUM INTO error: $e',
+        );
+      }
+      return dest;
+    }
+  } catch (e) {
+    if (e is PreMigrationSnapshotException) rethrow;
+    throw PreMigrationSnapshotException('snapshot failed: $e');
+  } finally {
+    db.close();
+  }
+}
+
+/// Before Drift opens [dbPath]: if an upgrade to [driftSchemaVersionCurrent]
+/// is needed, write a pre-vN snapshot. Snapshot failure aborts (no Drift open).
+///
+/// Brand-new paths (missing file) skip the snapshot — Drift will create vN.
+AppDbOpenPrep prepareAppDbFileForOpen(
+  String dbPath, {
+  int targetVersion = driftSchemaVersionCurrent,
+  DateTime? utcNow,
+  String? stampOverride,
+  bool Function()? forceFailForTest,
+}) {
+  final file = File(dbPath);
+  if (!file.existsSync()) {
+    return AppDbOpenPrep(
+      dbPath: dbPath,
+      fromVersion: 0,
+      needsUpgrade: false,
+    );
+  }
+  final from = readSqliteUserVersion(dbPath);
+  if (from >= targetVersion) {
+    return AppDbOpenPrep(
+      dbPath: dbPath,
+      fromVersion: from,
+      needsUpgrade: false,
+    );
+  }
+  final snapshot = createPreMigrationSnapshot(
+    dbPath: dbPath,
+    targetVersion: targetVersion,
+    utcNow: utcNow,
+    stampOverride: stampOverride,
+    forceFailForTest: forceFailForTest,
+  );
+  return AppDbOpenPrep(
+    dbPath: dbPath,
+    snapshotPath: snapshot,
+    fromVersion: from,
+    needsUpgrade: true,
+  );
+}
+
+/// Replace [dbPath] (and WAL/SHM sidecars) with [snapshotPath] contents.
+///
+/// Used when a Drift upgrade fails partway: SQLite may leave ADD COLUMN
+/// changes even when `user_version` stays old. Restoring the pre-vN snapshot
+/// is the atomic rollback path (same as Daniel restoring by hand).
+void restoreAppDbFromPreMigrationSnapshot({
+  required String dbPath,
+  required String snapshotPath,
+}) {
+  final snap = File(snapshotPath);
+  if (!snap.existsSync() || snap.lengthSync() < 1) {
+    throw PreMigrationSnapshotException(
+      'cannot restore — snapshot missing or empty: $snapshotPath',
+    );
+  }
+  for (final suffix in ['', '-wal', '-shm']) {
+    final f = File('$dbPath$suffix');
+    if (f.existsSync()) {
+      f.deleteSync();
+    }
+  }
+  snap.copySync(dbPath);
+  final snapWal = File('$snapshotPath-wal');
+  final snapShm = File('$snapshotPath-shm');
+  if (snapWal.existsSync()) {
+    snapWal.copySync('$dbPath-wal');
+  }
+  if (snapShm.existsSync()) {
+    snapShm.copySync('$dbPath-shm');
+  }
+}
+

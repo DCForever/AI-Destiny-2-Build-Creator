@@ -28,6 +28,7 @@ const expectedCoreTables = <String>[
   'weapon_roll_targets',
   'weapon_roll_target_active',
   'catalog_filter_collections',
+  'app_meta',
 ];
 
 /// Critical unique constraints (logical).
@@ -55,6 +56,7 @@ const criticalUniqueNotes = <String, List<String>>{
   'weapon_roll_targets': ['user_id', 'weapon_key', 'name'],
   'weapon_roll_target_active': ['user_id', 'weapon_key'],
   'catalog_filter_collections': ['user_id', 'browse_mode', 'name'],
+  'builds_backup_id': ['backup_id'],
 };
 
 /// Supporting non-unique indexes (product names).
