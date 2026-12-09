@@ -100,10 +100,20 @@ pages:
                         kind: surface
                         title: Apply backup prompt (New UI)
                         notes: |
-                          Behind settings.new-ui-preview. After signed-in Apply target is known and before Bungie writes, if worn armor/weapons/subclass/fragments do not match a saved build, show one dialog: back up as YYYY-MM-DD h:mm AM/PM Warlock Equipped, Apply without backup, or Cancel. Matched worn state skips the prompt (toast names the build and says Applying changes). Backups live in builds/character_backups.json (app-owned; never matrix). Auto backup tag on Builds list. Toggle OFF: legacy Apply unchanged.
+                          Behind settings.new-ui-preview. After signed-in Apply target is known and before Bungie writes, if worn armor/weapons/subclass/fragments do not match a saved build, show one dialog: back up as YYYY-MM-DD h:mm AM/PM Warlock Equipped, Apply without backup, or Cancel. Matched worn state skips the prompt (toast names the build and says Applying changes). After one-time JSON→DB import marker, backups are Drift builds (origin=auto_backup); character_backups.json is left untouched. Failed backup write cancels Apply. Auto backup tag on Builds list. Toggle OFF: legacy Apply unchanged.
                         rules:
                           - DBR-EQP-009
+                          - DBR-EQP-011
                           - DAC-P1-007a
+                          - DAC-P1-007c
+                      - id: shell.nav.builds.new-ui-save-as-build
+                        kind: surface
+                        title: Save as build (promote auto-backup)
+                        notes: |
+                          Behind settings.new-ui-preview. On an origin=auto_backup build, Save as build sets origin=user (optional rename) and keeps notes, variants, tags, synergies. Promoted rows stay out of cleanup forever.
+                        rules:
+                          - DBR-EQP-011
+                          - DAC-P1-007c
                   - id: shell.nav.builds.new-ui-list
                     kind: surface
                     title: Builds list (New UI preview)
@@ -115,10 +125,18 @@ pages:
                         kind: surface
                         title: Recent applies log (New UI)
                         notes: |
-                          Behind settings.new-ui-preview. Builds browse shows a Recent applies panel (newest first, hard cap 20) from builds/apply_log.json. Panel is collapsible and collapsed by default (in-memory only; resets on page open); header shows count. One entry per Apply that reached Bungie writes (success/partial/failure). Cancel before writes and toggle OFF write nothing. Corrupt log left untouched; never blocks Apply. No instance ids / tokens. Tapping a build name opens it when still present.
+                          Behind settings.new-ui-preview. Builds browse shows a Recent applies panel (newest first, hard cap 20) from builds/apply_log.json. Panel is collapsible and collapsed by default (in-memory only; resets on page open); header shows count. One entry per Apply that reaches Bungie writes (success/partial/failure). Cancel before writes and toggle OFF write nothing. Corrupt log left untouched; never blocks Apply. No instance ids / tokens. Tapping a build name opens it when still present.
                         rules:
                           - DBR-EQP-010
                           - DAC-P1-007b
+                      - id: shell.nav.builds.new-ui-auto-backup-banner
+                        kind: surface
+                        title: Weekly auto-backup cleanup banner
+                        notes: |
+                          Behind settings.new-ui-preview. On Builds open, at most once per 7 days when ≥1 untouched auto-backup and Settings toggle ON (default on): Review opens cleanup; Not now dismisses. Never shows when toggle off or 0 untouched.
+                        rules:
+                          - DBR-EQP-011
+                          - DAC-P1-007c
               - id: shell.nav.catalog
                 kind: field
                 title: Nav → Catalog
@@ -1860,6 +1878,15 @@ pages:
             notes: |
               Behind settings.new-ui-preview. Two-column cards (account/inventory/ matrix | features/appearance/manifest). Sign in primary, sign out separate; no credential fields. Features rows only for real gates (Bulk Fill In + New UI). Legacy Settings unchanged when toggle OFF.
             rules: []
+            children:
+              - id: settings.auto-backup-cleanup
+                kind: surface
+                title: Clean up auto-backed-up builds
+                notes: |
+                  Behind settings.new-ui-preview. Lists origin=auto_backup builds; marks untouched (auto name, no notes, no variant/tag/synergy edits). Only untouched selectable. Confirm then delete ticked ids with untouched re-check in a transaction (DB rows only). Attention state when JSON import needs attention. Banner preference toggle lives here (default on).
+                rules:
+                  - DBR-EQP-011
+                  - DAC-P1-007c
           - id: settings.new-ui-preview
             kind: field
             title: New UI (preview) gate
@@ -5080,7 +5107,9 @@ pages:
         title: Backup prompt / matched skip
         rules:
           - DBR-EQP-009
+          - DBR-EQP-011
           - DAC-P1-007a
+          - DAC-P1-007c
         atlas:
           - shell-nav-builds-new-ui-apply-backup
   - id: flow-flow-builds-new-ui-apply-log
@@ -5107,6 +5136,50 @@ pages:
           - DAC-P1-007b
         atlas:
           - shell-nav-builds-new-ui-apply-log
+  - id: flow-flow-builds-new-ui-auto-backup-db
+    label: Auto-backups in app.db (promote + cleanup)
+    description: Flow flow.builds.new-ui-auto-backup-db
+    nodes:
+      - id: flow.builds.new-ui-auto-backup-db.gate
+        kind: surface
+        title: New UI preview gate
+        rules: []
+        atlas:
+          - settings-new-ui-preview
+      - id: flow.builds.new-ui-auto-backup-db.list
+        kind: surface
+        title: Builds list with Auto backup mark
+        rules:
+          - DBR-EQP-009
+          - DBR-EQP-011
+          - DAC-P1-007a
+          - DAC-P1-007c
+        atlas:
+          - shell-nav-builds-new-ui-apply-backup
+      - id: flow.builds.new-ui-auto-backup-db.promote
+        kind: surface
+        title: Save as build
+        rules:
+          - DBR-EQP-011
+          - DAC-P1-007c
+        atlas:
+          - shell-nav-builds-new-ui-save-as-build
+      - id: flow.builds.new-ui-auto-backup-db.banner
+        kind: surface
+        title: Weekly cleanup banner
+        rules:
+          - DBR-EQP-011
+          - DAC-P1-007c
+        atlas:
+          - shell-nav-builds-new-ui-auto-backup-banner
+      - id: flow.builds.new-ui-auto-backup-db.cleanup
+        kind: surface
+        title: Clean up auto-backed-up builds
+        rules:
+          - DBR-EQP-011
+          - DAC-P1-007c
+        atlas:
+          - settings-auto-backup-cleanup
   - id: flow-flow-builds-bulk-fill-in
     label: Bulk Fill In
     description: Flow flow.builds.bulk-fill-in

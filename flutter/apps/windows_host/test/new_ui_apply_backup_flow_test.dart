@@ -177,6 +177,7 @@ void main() {
     required bool newUiEnabled,
     required WornLoadout worn,
     required List<String> equipCalls,
+    CharacterBackupStoreApi? backupStore,
   }) async {
     final session = await tester.runAsync(signedIn);
     if (session == null) fail('signedIn returned null');
@@ -211,7 +212,8 @@ void main() {
             storageRoot: root,
             newUiEnabled: newUiEnabled,
             initialFillInPlansForTest: {build.id: savedPlan},
-            backupStoreFactoryForTest: (_) => memoryBackupStore,
+            backupStoreFactoryForTest: (_) =>
+                backupStore ?? memoryBackupStore,
             optimizeController: BuildsOptimizeController(
               loadArmorItems: () async => const [],
               loadWeaponItems: () async => const [],
@@ -805,6 +807,59 @@ void main() {
     await tester.pump(const Duration(seconds: 9));
   });
 
+  testWidgets(
+      '(h) Back up and apply with store write throw does not start Apply',
+      (tester) async {
+    final build = _synthBuild(
+      id: 'db-fail-1',
+      subclass: 'Prismatic',
+      armor: 'Dawn Chorus',
+      weapon: 'Ergo Sum',
+    );
+    final controller = BuildsMockController(
+      fixture: BuildsMockFixture(
+        sets: const [MockArmorSet(id: 'set_a', name: 'Aion')],
+        builds: [build],
+        held: const [],
+        swaps: const [],
+      ),
+    );
+    final equips = <String>[];
+    final throwing = _ThrowingCharacterBackupStore();
+    await pumpPage(
+      tester,
+      controller: controller,
+      newUiEnabled: true,
+      worn: _wornUnsaved(),
+      equipCalls: equips,
+      backupStore: throwing,
+    );
+
+    await tester.tap(find.byKey(Key('builds_mock_apply_character_${build.id}')));
+    await tester.pump();
+    await flushIo(tester);
+    expect(find.byKey(const Key('new_ui_apply_backup_prompt')), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const Key('new_ui_apply_backup_prompt_primary')),
+    );
+    await tester.pump();
+    await flushIo(tester);
+    await flushIo(tester);
+
+    expectApplySkipped(equips);
+    expect(throwing.saveAttempts, 1);
+    expect(find.byKey(const Key('new_ui_apply_error')), findsOneWidget);
+    expect(
+      find.textContaining('Apply cancelled'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('forced DB write failure'),
+      findsOneWidget,
+    );
+  });
+
   test(
       '0 dismantles and 0 deletions: backup modules never call dismantle/delete APIs',
       () async {
@@ -826,4 +881,23 @@ void main() {
     }
     expect(hits, isEmpty, reason: hits.join('\n'));
   });
+}
+
+class _ThrowingCharacterBackupStore implements CharacterBackupStoreApi {
+  int saveAttempts = 0;
+
+  @override
+  Future<List<CharacterBackupBuildRecord>> loadAll() async => const [];
+
+  @override
+  Future<CharacterBackupBuildRecord> saveBackup({
+    required String name,
+    required WornLoadout worn,
+    DateTime? createdAt,
+    String? exoticArmorName,
+    String? exoticWeaponName,
+  }) async {
+    saveAttempts += 1;
+    throw CharacterBackupBuildStoreException('forced DB write failure');
+  }
 }

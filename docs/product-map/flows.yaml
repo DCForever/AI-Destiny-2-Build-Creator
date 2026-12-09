@@ -799,6 +799,31 @@ flows:
         title: Recent applies panel
         surface: shell.nav.builds.new-ui-apply-log
 
+  - id: flow.builds.new-ui-auto-backup-db
+    title: Auto-backups in app.db (promote + cleanup)
+    type: path
+    priority: P2
+    notes: >
+      Schema bump + one-time JSON import → DB auto_backup builds on Builds list →
+      Save as build promote → optional weekly banner → Settings cleanup delete
+      untouched only. JSON/.bak-* never modified.
+    phases:
+      - id: gate
+        title: New UI preview gate
+        surface: settings.new-ui-preview
+      - id: list
+        title: Builds list with Auto backup mark
+        surface: shell.nav.builds.new-ui-apply-backup
+      - id: promote
+        title: Save as build
+        surface: shell.nav.builds.new-ui-save-as-build
+      - id: banner
+        title: Weekly cleanup banner
+        surface: shell.nav.builds.new-ui-auto-backup-banner
+      - id: cleanup
+        title: Clean up auto-backed-up builds
+        surface: settings.auto-backup-cleanup
+
   - id: flow.builds.bulk-fill-in
     title: Bulk Fill In
     type: path

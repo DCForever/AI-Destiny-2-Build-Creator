@@ -44,6 +44,10 @@ class NewUiSettingsPage extends StatelessWidget {
     required this.onRefreshManifest,
     this.manifestError,
     this.manifestMessage,
+    this.onOpenAutoBackupCleanup,
+    this.autoBackupAttentionMessage,
+    this.autoBackupBannerEnabled = true,
+    this.onAutoBackupBannerEnabledChanged,
   });
 
   final WindowsOAuthSession session;
@@ -73,6 +77,10 @@ class NewUiSettingsPage extends StatelessWidget {
   final Object? manifestError;
   final String? manifestMessage;
   final VoidCallback onRefreshManifest;
+  final VoidCallback? onOpenAutoBackupCleanup;
+  final String? autoBackupAttentionMessage;
+  final bool autoBackupBannerEnabled;
+  final ValueChanged<bool>? onAutoBackupBannerEnabledChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +150,15 @@ class NewUiSettingsPage extends StatelessWidget {
                       onNewUiChanged: onNewUiChanged,
                     ),
                   ),
+                  if (onOpenAutoBackupCleanup != null) ...[
+                    const SizedBox(height: NewUiTokens.spaceMd),
+                    _AutoBackupCleanupCard(
+                      attentionMessage: autoBackupAttentionMessage,
+                      onOpen: onOpenAutoBackupCleanup!,
+                      bannerEnabled: autoBackupBannerEnabled,
+                      onBannerEnabledChanged: onAutoBackupBannerEnabledChanged,
+                    ),
+                  ],
                   const SizedBox(height: NewUiTokens.spaceMd),
                   _AppearanceCard(
                     themeMode: themeMode,
@@ -454,6 +471,69 @@ class _MatrixCard extends StatelessWidget {
               keyName: 'warlock_matrix_browse',
               label: 'Change file',
               onPressed: onChangeFile,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AutoBackupCleanupCard extends StatelessWidget {
+  const _AutoBackupCleanupCard({
+    required this.onOpen,
+    this.attentionMessage,
+    this.bannerEnabled = true,
+    this.onBannerEnabledChanged,
+  });
+
+  final VoidCallback onOpen;
+  final String? attentionMessage;
+  final bool bannerEnabled;
+  final ValueChanged<bool>? onBannerEnabledChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    final attention = (attentionMessage ?? '').trim();
+    return NewUiSettingsCard(
+      key: const Key('new_ui_auto_backup_cleanup_card'),
+      title: 'AUTO-BACKUPS',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (attention.isNotEmpty) ...[
+            Text(
+              key: const Key('settings_auto_backup_attention'),
+              'Auto-backups need attention: $attention',
+              style: TextStyle(color: tokens.foreground, fontSize: 12.5),
+            ),
+            const SizedBox(height: NewUiTokens.spaceMd),
+          ],
+          Text(
+            'Review untouched Apply auto-backups stored in app.db and delete '
+            'ones you no longer need.',
+            style: TextStyle(color: tokens.muted, fontSize: 12, height: 1.35),
+          ),
+          if (onBannerEnabledChanged != null) ...[
+            const SizedBox(height: NewUiTokens.spaceSm),
+            _FeatureToggle(
+              tileKey: const Key('settings_auto_backup_banner_toggle'),
+              title: 'Weekly cleanup banner',
+              subtitle:
+                  'Show at most once per 7 days when untouched backups exist.',
+              value: bannerEnabled,
+              loading: false,
+              onChanged: onBannerEnabledChanged!,
+            ),
+          ],
+          const SizedBox(height: NewUiTokens.spaceMd),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _Outlined(
+              keyName: 'settings_open_auto_backup_cleanup',
+              label: 'Clean up auto-backed-up builds',
+              onPressed: onOpen,
             ),
           ),
         ],

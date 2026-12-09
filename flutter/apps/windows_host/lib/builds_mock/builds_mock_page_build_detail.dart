@@ -113,6 +113,9 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         weaponRecommendations:
             _newUiWeaponRecommendations(_optimize.weaponRecommendations),
         onFindInCatalog: widget.onOpenCatalog,
+        onSaveAsBuild: isAutoBackupBuild(build)
+            ? () => _promoteAutoBackup(build)
+            : null,
       );
     }
 
