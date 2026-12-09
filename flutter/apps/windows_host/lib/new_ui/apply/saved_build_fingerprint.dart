@@ -1,0 +1,247 @@
+import 'package:destiny2_domain/destiny2_domain.dart';
+import 'package:destiny2_storage/destiny2_storage.dart';
+
+import '../../builds_mock/builds_mock_models.dart';
+import 'subclass_element.dart';
+import 'worn_item_identity.dart';
+import 'worn_loadout.dart';
+
+/// Build a same-build fingerprint from slotted gear the app already has.
+///
+/// Source order per slot: build.slots → Fill In plan applied/rows → matched
+/// DIM loadout items. Weapons are never filled from unslotted
+/// `usesWeaponNames` list order. Returns null when no armor data exists in
+/// any source (not a proven match — show the backup prompt).
+WornLoadout? wornLoadoutFromSavedBuild({
+  required MockBuild build,
+  FillInSavedBuildPlan? fillInPlan,
+  CachedDimLoadout? dimLoadout,
+  Map<int, String> subclassHashToElement = const {},
+}) {
+  final armor = <String, WornItemIdentity>{};
+  final weapons = <String, WornItemIdentity>{};
+
+  _fillArmorFromBuildSlots(build, armor);
+  _fillWeaponsFromBuildSlots(build, weapons);
+  // Exotic weapon + exoticWeaponSlot is an explicit slot assignment. Never fill
+  // remaining weapon slots from unslotted usesWeaponNames list order.
+  _fillExoticWeaponField(build, weapons);
+
+  if (fillInPlan != null) {
+    _fillFromFillInPlan(fillInPlan, armor: armor, weapons: weapons);
+  }
+  if (dimLoadout != null) {
+    _fillFromDimLoadout(dimLoadout, armor: armor, weapons: weapons);
+  }
+
+  final hasArmor = armor.values.any((id) => !id.isEmpty);
+  if (!hasArmor) return null;
+
+  final fragments = _fragmentsForSavedBuild(build, dimLoadout);
+  final mods = [
+    for (final m in build.modNames)
+      if (m.trim().isNotEmpty) WornItemIdentity.fromName(m),
+  ];
+  final aspects = [
+    for (final a in build.aspectNames)
+      if (a.trim().isNotEmpty) WornItemIdentity.fromName(a),
+  ];
+
+  final subclass = _subclassForSavedBuild(
+    build: build,
+    dimLoadout: dimLoadout,
+    subclassHashToElement: subclassHashToElement,
+  );
+
+  return WornLoadout(
+    armor: Map<String, WornItemIdentity>.unmodifiable(armor),
+    weapons: Map<String, WornItemIdentity>.unmodifiable(weapons),
+    subclass: subclass,
+    fragments: List<WornItemIdentity>.unmodifiable(fragments),
+    mods: List<WornItemIdentity>.unmodifiable(mods),
+    aspects: List<WornItemIdentity>.unmodifiable(aspects),
+  );
+}
+
+void _fillArmorFromBuildSlots(
+  MockBuild build,
+  Map<String, WornItemIdentity> armor,
+) {
+  for (final slot in build.slots) {
+    final wire = slot.slot.trim();
+    if (!kWornArmorSlots.contains(wire)) continue;
+    if (armor.containsKey(wire) && !armor[wire]!.isEmpty) continue;
+    final name = slot.pieceName.trim();
+    if (name.isEmpty) continue;
+    armor[wire] = WornItemIdentity.fromName(name);
+  }
+}
+
+void _fillWeaponsFromBuildSlots(
+  MockBuild build,
+  Map<String, WornItemIdentity> weapons,
+) {
+  for (final slot in build.slots) {
+    final wornSlot = wornWeaponSlotFromBuildWire(slot.slot);
+    if (wornSlot == null) continue;
+    if (weapons.containsKey(wornSlot) && !weapons[wornSlot]!.isEmpty) continue;
+    final name = slot.pieceName.trim();
+    if (name.isEmpty) continue;
+    weapons[wornSlot] = WornItemIdentity.fromName(name);
+  }
+}
+
+void _fillExoticWeaponField(
+  MockBuild build,
+  Map<String, WornItemIdentity> weapons,
+) {
+  final exotic = build.exoticWeapon.trim();
+  if (exotic.isEmpty) return;
+  final wornSlot = wornWeaponSlotFromBuildWire(build.exoticWeaponSlot);
+  if (wornSlot == null) return;
+  if (weapons.containsKey(wornSlot) && !weapons[wornSlot]!.isEmpty) return;
+  weapons[wornSlot] = WornItemIdentity.fromName(exotic);
+}
+
+void _fillFromFillInPlan(
+  FillInSavedBuildPlan plan, {
+  required Map<String, WornItemIdentity> armor,
+  required Map<String, WornItemIdentity> weapons,
+}) {
+  for (final a in plan.applied) {
+    _putSlottedIdentity(
+      wire: a.slotWire,
+      name: a.label,
+      itemHash: a.itemHash,
+      armor: armor,
+      weapons: weapons,
+    );
+  }
+  for (final row in plan.rows) {
+    final state = row.state.trim().toLowerCase();
+    if (state == 'missing') continue;
+    final name = row.itemName.trim();
+    if (name.isEmpty) continue;
+    _putSlottedIdentity(
+      wire: row.slotWire,
+      name: name,
+      itemHash: null,
+      armor: armor,
+      weapons: weapons,
+    );
+  }
+}
+
+void _fillFromDimLoadout(
+  CachedDimLoadout loadout, {
+  required Map<String, WornItemIdentity> armor,
+  required Map<String, WornItemIdentity> weapons,
+}) {
+  for (final item in loadout.items) {
+    final slot = equipmentSlotFromDimItemType(item.itemType);
+    if (slot == null) continue;
+    final wire = slot.wireName;
+    final name = item.name.trim();
+    if (name.isEmpty && item.hash == 0) continue;
+    _putSlottedIdentity(
+      wire: wire,
+      name: name,
+      itemHash: item.hash == 0 ? null : item.hash,
+      armor: armor,
+      weapons: weapons,
+    );
+  }
+}
+
+void _putSlottedIdentity({
+  required String wire,
+  required String name,
+  required int? itemHash,
+  required Map<String, WornItemIdentity> armor,
+  required Map<String, WornItemIdentity> weapons,
+}) {
+  final trimmed = wire.trim();
+  if (kWornArmorSlots.contains(trimmed)) {
+    if (armor.containsKey(trimmed) && !armor[trimmed]!.isEmpty) return;
+    final id = WornItemIdentity(
+      itemHash: itemHash,
+      name: name.trim().isEmpty ? null : name.trim(),
+    );
+    if (!id.isEmpty) armor[trimmed] = id;
+    return;
+  }
+  final weaponSlot = wornWeaponSlotFromBuildWire(trimmed);
+  if (weaponSlot == null) return;
+  if (weapons.containsKey(weaponSlot) && !weapons[weaponSlot]!.isEmpty) return;
+  final id = WornItemIdentity(
+    itemHash: itemHash,
+    name: name.trim().isEmpty ? null : name.trim(),
+  );
+  if (!id.isEmpty) weapons[weaponSlot] = id;
+}
+
+List<WornItemIdentity> _fragmentsForSavedBuild(
+  MockBuild build,
+  CachedDimLoadout? dimLoadout,
+) {
+  if (build.fragmentNames.isNotEmpty) {
+    return [
+      for (final f in build.fragmentNames)
+        if (f.trim().isNotEmpty) WornItemIdentity.fromName(f),
+    ];
+  }
+  if (dimLoadout == null) return const [];
+  final split = splitSubclassPlugNames([
+    for (final p in dimLoadout.subclassPlugs)
+      if (p.name.trim().isNotEmpty) p.name.trim(),
+  ]);
+  return [
+    for (final f in split.fragments) WornItemIdentity.fromName(f),
+  ];
+}
+
+WornItemIdentity _subclassForSavedBuild({
+  required MockBuild build,
+  CachedDimLoadout? dimLoadout,
+  Map<int, String> subclassHashToElement = const {},
+}) {
+  final fromBuild = build.subclass.trim();
+  if (fromBuild.isNotEmpty) {
+    final mapped = subclassIdentityForMatch(
+      WornItemIdentity.fromName(fromBuild),
+      hashToElement: subclassHashToElement,
+    );
+    return mapped ?? WornItemIdentity.fromName(fromBuild);
+  }
+  final dimSub = dimLoadout?.subclass;
+  if (dimSub != null) {
+    final mapped = subclassIdentityForMatch(
+      WornItemIdentity(
+        itemHash: dimSub.hash == 0 ? null : dimSub.hash,
+        name: dimSub.name.trim().isEmpty ? null : dimSub.name.trim(),
+      ),
+      hashToElement: {
+        ...subclassHashToElement,
+        if (dimSub.hash != 0 && dimSub.name.trim().isNotEmpty)
+          dimSub.hash: dimSub.name.trim(),
+      },
+    );
+    if (mapped != null) return mapped;
+  }
+  return const WornItemIdentity();
+}
+
+/// Collect DIM subclass hash → element name for live worn mapping.
+Map<int, String> subclassHashToElementFromDimLoadouts(
+  Iterable<CachedDimLoadout?> loadouts,
+) {
+  final out = <int, String>{};
+  for (final loadout in loadouts) {
+    final sub = loadout?.subclass;
+    if (sub == null || sub.hash == 0) continue;
+    final name = sub.name.trim();
+    if (name.isEmpty) continue;
+    out[sub.hash] = name;
+  }
+  return out;
+}

@@ -232,7 +232,8 @@ class _Header extends StatelessWidget {
             children: [
               Text(
                 title,
-                maxLines: 1,
+                // Auto backup names wrap (mockup 09c); other cards stay single-line.
+                maxLines: isAutoBackupBuild(loadout) ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: tokens.foreground,
@@ -244,7 +245,7 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 sourceLine,
-                maxLines: 1,
+                maxLines: isAutoBackupBuild(loadout) ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: tokens.muted,

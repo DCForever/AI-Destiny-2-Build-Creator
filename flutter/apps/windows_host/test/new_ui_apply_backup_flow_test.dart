@@ -542,6 +542,116 @@ void main() {
     await tester.pump(const Duration(seconds: 9));
   });
 
+  testWidgets(
+      'missing storage root stops Apply, writes no backup, shows inventory-read failure',
+      (tester) async {
+    final build = _synthBuild(
+      id: 'no-store-1',
+      subclass: 'Prismatic',
+      armor: 'Dawn Chorus',
+      weapon: 'Ergo Sum',
+    );
+    final controller = BuildsMockController(
+      fixture: BuildsMockFixture(
+        sets: const [MockArmorSet(id: 'set_a', name: 'Aion')],
+        builds: [build],
+        held: const [],
+        swaps: const [],
+      ),
+    );
+    final equips = <String>[];
+    final session = await tester.runAsync(signedIn);
+    if (session == null) fail('signedIn returned null');
+    final theme = buildFlapTheme(brightness: Brightness.dark).copyWith(
+      extensions: const [NewUiTokens.dark],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: BuildsMockPage(
+            controller: controller,
+            // Missing storage — gate must fail closed.
+            storageRoot: null,
+            newUiEnabled: true,
+            initialFillInPlansForTest: {
+              build.id: FillInSavedBuildPlan(
+                buildId: build.id,
+                missing: const [],
+                applied: [
+                  FillInAppliedSlot(
+                    slotWire: 'helmet',
+                    label: 'Dawn Chorus',
+                    originalLabel: 'Dawn Chorus',
+                    instanceId: 'inst-helmet',
+                    itemHash: 1001,
+                  ),
+                ],
+              ),
+            },
+            backupStoreFactoryForTest: (_) => memoryBackupStore,
+            optimizeController: BuildsOptimizeController(
+              loadArmorItems: () async => const [],
+              loadWeaponItems: () async => const [],
+            ),
+            fillInCacheLoader: () async => FillInCacheLoadResult.ok(const []),
+            applyPorts: BuildsMockApplyPorts(
+              oauthSession: session,
+              profileClient: FakeProfileClient(
+                characters: const [_warlock],
+                memberships: const [_membership],
+                items: const [
+                  RawInventoryItem(
+                    instanceId: 'inst-helmet',
+                    itemHash: 1001,
+                    bucketHash: 3448274439,
+                    location: 'character',
+                    characterId: '2305843009264904821',
+                  ),
+                ],
+              ),
+              writeClient: createMockWriteClient(
+                equipItems: (ctx, args) async {
+                  equips.addAll(args.itemIds);
+                  return [
+                    for (final id in args.itemIds)
+                      EquipItemResultEntry(
+                        instanceId: id,
+                        equipStatus: kPlatformErrorSuccess,
+                      ),
+                  ];
+                },
+              ),
+            ),
+            wornLoadoutReaderForTest: ({
+              required ports,
+              required target,
+              required nameByHash,
+            }) async =>
+                WornLoadoutReadResult.ok(_wornUnsaved()),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await flushIo(tester);
+    await flushIo(tester);
+    controller.openBuildDetail(build.id);
+    await tester.pump();
+    await flushIo(tester);
+
+    await tester.tap(find.byKey(Key('builds_mock_apply_character_${build.id}')));
+    await tester.pump();
+    await flushIo(tester);
+    await flushIo(tester);
+
+    expectPromptAbsent();
+    expectApplySkipped(equips);
+    await expectBackupStoreEmpty();
+    expect(find.byKey(const Key('new_ui_apply_error')), findsOneWidget);
+    expect(find.textContaining(kWornLoadoutReadFailedReason), findsOneWidget);
+  });
+
   test(
       '0 dismantles and 0 deletions: backup modules never call dismantle/delete APIs',
       () async {

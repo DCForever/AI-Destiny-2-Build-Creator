@@ -1,4 +1,9 @@
+import 'package:destiny2_domain/destiny2_domain.dart';
+import 'package:destiny2_storage/destiny2_storage.dart';
+
 import '../../builds_mock/builds_mock_models.dart';
+import 'saved_build_fingerprint.dart';
+import 'subclass_element.dart';
 import 'worn_item_identity.dart';
 
 /// Armor / weapon slot wire names used by the Apply backup fingerprint.
@@ -47,7 +52,7 @@ class WornLoadout {
       if (!weaponSlot(slot).matches(other.weaponSlot(slot))) return false;
     }
     if (!subclass.matches(other.subclass)) return false;
-    return _identitySetsEqual(fragments, other.fragments);
+    return identitySetsMatch(fragments, other.fragments);
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -118,20 +123,29 @@ class WornLoadout {
   }
 }
 
-bool _identitySetsEqual(
+/// Fragment set equality via [WornItemIdentity.matches] (hash still matches
+/// when one side also has a name). Order does not matter.
+bool identitySetsMatch(
   List<WornItemIdentity> a,
   List<WornItemIdentity> b,
 ) {
-  final ka = <String>{
-    for (final i in a)
-      if (i.matchKey.isNotEmpty) i.matchKey,
-  };
-  final kb = <String>{
-    for (final i in b)
-      if (i.matchKey.isNotEmpty) i.matchKey,
-  };
-  if (ka.length != kb.length) return false;
-  return ka.containsAll(kb);
+  final left = [for (final i in a) if (!i.isEmpty) i];
+  final right = [for (final i in b) if (!i.isEmpty) i];
+  if (left.length != right.length) return false;
+  final used = <int>{};
+  for (final item in left) {
+    var found = false;
+    for (var i = 0; i < right.length; i++) {
+      if (used.contains(i)) continue;
+      if (item.matches(right[i])) {
+        used.add(i);
+        found = true;
+        break;
+      }
+    }
+    if (!found) return false;
+  }
+  return true;
 }
 
 /// Map DIM / matrix weapon slot wire → worn weapon slot.
@@ -151,66 +165,89 @@ String? wornWeaponSlotFromBuildWire(String? wire) {
   }
 }
 
-/// Fingerprint a saved [MockBuild] for same-build comparison vs worn gear.
+/// Fingerprint a saved [MockBuild] from its own slots only (no Fill In / DIM).
+///
+/// Prefer [wornLoadoutFromSavedBuild] for the live Apply path. Returns an empty
+/// armor map when [build.slots] has no armor (matrix-shaped) — that is not a
+/// proven match; [findMatchingSavedBuild] skips null fingerprints.
 WornLoadout wornLoadoutFromMockBuild(MockBuild build) {
-  final armor = <String, WornItemIdentity>{};
-  for (final slot in build.slots) {
-    final wire = slot.slot.trim();
-    if (!kWornArmorSlots.contains(wire)) continue;
-    final name = slot.pieceName.trim();
-    if (name.isEmpty) continue;
-    armor[wire] = WornItemIdentity.fromName(name);
-  }
+  return wornLoadoutFromSavedBuild(build: build) ??
+      WornLoadout(
+        subclass: WornItemIdentity.fromName(
+          build.subclass.trim().isEmpty ? null : build.subclass.trim(),
+        ),
+        fragments: [
+          for (final f in build.fragmentNames)
+            if (f.trim().isNotEmpty) WornItemIdentity.fromName(f),
+        ],
+        mods: [
+          for (final m in build.modNames)
+            if (m.trim().isNotEmpty) WornItemIdentity.fromName(m),
+        ],
+        aspects: [
+          for (final a in build.aspectNames)
+            if (a.trim().isNotEmpty) WornItemIdentity.fromName(a),
+        ],
+      );
+}
 
-  final weapons = <String, WornItemIdentity>{};
-  final exotic = build.exoticWeapon.trim();
-  final exoticSlot =
-      wornWeaponSlotFromBuildWire(build.exoticWeaponSlot) ?? 'kinetic';
-  if (exotic.isNotEmpty) {
-    weapons[exoticSlot] = WornItemIdentity.fromName(exotic);
-  }
-  final remaining = [
-    for (final n in build.usesWeaponNames)
-      if (n.trim().isNotEmpty && n.trim().toLowerCase() != exotic.toLowerCase())
-        n.trim(),
-  ];
-  for (final slot in kWornWeaponSlots) {
-    if (weapons.containsKey(slot)) continue;
-    if (remaining.isEmpty) break;
-    weapons[slot] = WornItemIdentity.fromName(remaining.removeAt(0));
-  }
-
-  final subclassName = build.subclass.trim();
+/// Normalize [worn] subclass to an element label when possible.
+///
+/// Returns null when the worn subclass is non-empty but cannot be mapped —
+/// callers must not treat that as matching a saved element build (except
+/// hash-equal auto-backup [WornLoadout]s compared separately).
+WornLoadout? wornLoadoutWithResolvedSubclass(
+  WornLoadout worn, {
+  Map<int, String> subclassHashToElement = const {},
+}) {
+  final resolved = subclassIdentityForMatch(
+    worn.subclass,
+    hashToElement: subclassHashToElement,
+  );
+  if (resolved == null) return null;
   return WornLoadout(
-    armor: armor,
-    weapons: weapons,
-    subclass: WornItemIdentity.fromName(
-      subclassName.isEmpty ? null : subclassName,
-    ),
-    fragments: [
-      for (final f in build.fragmentNames)
-        if (f.trim().isNotEmpty) WornItemIdentity.fromName(f),
-    ],
-    mods: [
-      for (final m in build.modNames)
-        if (m.trim().isNotEmpty) WornItemIdentity.fromName(m),
-    ],
-    aspects: [
-      for (final a in build.aspectNames)
-        if (a.trim().isNotEmpty) WornItemIdentity.fromName(a),
-    ],
+    armor: worn.armor,
+    weapons: worn.weapons,
+    subclass: resolved,
+    fragments: worn.fragments,
+    mods: worn.mods,
+    aspects: worn.aspects,
   );
 }
 
 /// First saved build (including auto-backups) that matches [worn], else null.
+///
+/// Auto-backups match against stored [WornLoadout] hashes via
+/// [autoBackupWornByBuildId]. Matrix builds use Fill In / DIM slotted gear.
 MockBuild? findMatchingSavedBuild({
   required WornLoadout worn,
   required Iterable<MockBuild> savedBuilds,
+  Map<String, FillInSavedBuildPlan> fillInPlans = const {},
+  CachedDimLoadout? Function(MockBuild build)? dimLoadoutFor,
+  Map<String, WornLoadout> autoBackupWornByBuildId = const {},
+  Map<int, String> subclassHashToElement = const {},
 }) {
   for (final build in savedBuilds) {
-    if (worn.matchesSameBuild(wornLoadoutFromMockBuild(build))) {
-      return build;
+    final stored = autoBackupWornByBuildId[build.id];
+    if (stored != null) {
+      if (worn.matchesSameBuild(stored)) return build;
+      continue;
     }
+
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: build,
+      fillInPlan: fillInPlans[build.id],
+      dimLoadout: dimLoadoutFor?.call(build),
+      subclassHashToElement: subclassHashToElement,
+    );
+    if (fingerprint == null) continue;
+
+    final resolvedWorn = wornLoadoutWithResolvedSubclass(
+      worn,
+      subclassHashToElement: subclassHashToElement,
+    );
+    if (resolvedWorn == null) continue;
+    if (resolvedWorn.matchesSameBuild(fingerprint)) return build;
   }
   return null;
 }

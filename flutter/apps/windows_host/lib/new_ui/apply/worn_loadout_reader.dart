@@ -44,6 +44,7 @@ Future<WornLoadoutReadResult> readWornLoadout({
   Map<int, String> nameByHash = const {},
   Map<int, String> plugNameByHash = const {},
   Set<int> fragmentPlugHashes = const {},
+  Set<int> aspectPlugHashes = const {},
   Set<String> fragmentPlugNames = const {},
 }) async {
   try {
@@ -62,6 +63,7 @@ Future<WornLoadoutReadResult> readWornLoadout({
         nameByHash: nameByHash,
         plugNameByHash: plugNameByHash,
         fragmentPlugHashes: fragmentPlugHashes,
+        aspectPlugHashes: aspectPlugHashes,
         fragmentPlugNames: fragmentPlugNames,
       ),
     );
@@ -71,12 +73,18 @@ Future<WornLoadoutReadResult> readWornLoadout({
 }
 
 /// Pure mapping from equipped inventory rows → [WornLoadout] (testable).
+///
+/// Subclass socket plugs are fragments only when the equipped plug hash is in
+/// [fragmentPlugHashes] (catalog `itemTypeName == Fragment`) or the plug name
+/// is in [fragmentPlugNames]. Aspects use [aspectPlugHashes]. Supers, abilities,
+/// and other plugs are not counted as fragments.
 WornLoadout wornLoadoutFromEquippedItems({
   required Iterable<RawInventoryItem> items,
   required String characterId,
   Map<int, String> nameByHash = const {},
   Map<int, String> plugNameByHash = const {},
   Set<int> fragmentPlugHashes = const {},
+  Set<int> aspectPlugHashes = const {},
   Set<String> fragmentPlugNames = const {},
 }) {
   final armor = <String, WornItemIdentity>{};
@@ -120,24 +128,26 @@ WornLoadout wornLoadoutFromEquippedItems({
       subclass = _identityForItem(item, nameByHash);
       for (final sock in item.socketCapture ?? const <RawSocketCapture>[]) {
         if (sock.equippedPlugHash == 0) continue;
+        final plugHash = sock.equippedPlugHash;
+        final plugName = plugNameByHash[plugHash]?.trim();
         final id = WornItemIdentity(
-          itemHash: sock.equippedPlugHash,
-          name: plugNameByHash[sock.equippedPlugHash],
+          itemHash: plugHash,
+          name: (plugName != null && plugName.isNotEmpty) ? plugName : null,
         );
         final nameKey = (id.name ?? '').trim().toLowerCase();
-        final isFragment = fragmentPlugHashes.contains(sock.equippedPlugHash) ||
+        final isFragment = fragmentPlugHashes.contains(plugHash) ||
             (nameKey.isNotEmpty && fragmentNamesLower.contains(nameKey));
         if (isFragment) {
           fragments.add(id);
-        } else {
+          continue;
+        }
+        if (aspectPlugHashes.contains(plugHash)) {
           aspects.add(id);
         }
       }
     }
   }
 
-  // When fragment classification is unavailable, keep socket plugs that look
-  // like fragment names from the build corpus empty — tests inject hashes.
   return WornLoadout(
     armor: armor,
     weapons: weapons,

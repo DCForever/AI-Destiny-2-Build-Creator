@@ -25,23 +25,15 @@ MockBuild mockBuildFromCharacterBackup(CharacterBackupBuildRecord record) {
         ),
   ];
 
-  String exoticArmor = '';
-  for (final slot in slots) {
-    final name = slot.pieceName.trim();
-    if (name.isNotEmpty) {
-      exoticArmor = name;
-      break;
-    }
-  }
-
-  final weaponNames = <String>[
+  // Do not guess exotic from the first armor/weapon slot — only use an
+  // explicit exotic when the store record carries one (optional fields).
+  final exoticArmor = (record.exoticArmorName ?? '').trim();
+  final exoticWeapon = (record.exoticWeaponName ?? '').trim();
+  final uses = <String>[
     for (final slot in kWornWeaponSlots)
-      if (!worn.weaponSlot(slot).isEmpty) _displayName(worn.weaponSlot(slot)),
-  ];
-  final exoticWeapon = weaponNames.isNotEmpty ? weaponNames.first : '';
-  final uses = weaponNames.length > 1
-      ? weaponNames.sublist(1)
-      : const <String>[];
+      if (!worn.weaponSlot(slot).isEmpty)
+        _displayName(worn.weaponSlot(slot)),
+  ].where((n) => n.trim().toLowerCase() != exoticWeapon.toLowerCase()).toList();
 
   final subclassName = _displayName(worn.subclass);
 

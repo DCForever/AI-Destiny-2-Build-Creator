@@ -29,6 +29,8 @@ class CharacterBackupBuildRecord {
     required this.name,
     required this.createdAt,
     required this.worn,
+    this.exoticArmorName,
+    this.exoticWeaponName,
   });
 
   final String id;
@@ -36,12 +38,20 @@ class CharacterBackupBuildRecord {
   final String createdAt;
   final WornLoadout worn;
 
+  /// Optional exotic labels for browse tiles (never guessed from first slot).
+  final String? exoticArmorName;
+  final String? exoticWeaponName;
+
   Map<String, dynamic> toJson() => <String, dynamic>{
         'id': id,
         'name': name,
         'createdAt': createdAt,
         'source': kAutoBackupSourceLine,
         'worn': worn.toJson(),
+        if (exoticArmorName != null && exoticArmorName!.trim().isNotEmpty)
+          'exoticArmorName': exoticArmorName!.trim(),
+        if (exoticWeaponName != null && exoticWeaponName!.trim().isNotEmpty)
+          'exoticWeaponName': exoticWeaponName!.trim(),
       };
 
   factory CharacterBackupBuildRecord.fromJson(Map<String, dynamic> json) {
@@ -63,6 +73,8 @@ class CharacterBackupBuildRecord {
       worn: WornLoadout.fromJson(
         Map<String, dynamic>.from(wornMap),
       ),
+      exoticArmorName: (json['exoticArmorName'] as String?)?.trim(),
+      exoticWeaponName: (json['exoticWeaponName'] as String?)?.trim(),
     );
   }
 }
@@ -81,6 +93,8 @@ abstract class CharacterBackupStoreApi {
     required String name,
     required WornLoadout worn,
     DateTime? createdAt,
+    String? exoticArmorName,
+    String? exoticWeaponName,
   });
 }
 
@@ -100,6 +114,8 @@ class MemoryCharacterBackupStore implements CharacterBackupStoreApi {
     required String name,
     required WornLoadout worn,
     DateTime? createdAt,
+    String? exoticArmorName,
+    String? exoticWeaponName,
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -114,6 +130,8 @@ class MemoryCharacterBackupStore implements CharacterBackupStoreApi {
       name: trimmed,
       createdAt: now.toIso8601String(),
       worn: worn,
+      exoticArmorName: exoticArmorName,
+      exoticWeaponName: exoticWeaponName,
     );
     _backups.add(record);
     return record;
@@ -164,6 +182,8 @@ class CharacterBackupBuildStore implements CharacterBackupStoreApi {
     required String name,
     required WornLoadout worn,
     DateTime? createdAt,
+    String? exoticArmorName,
+    String? exoticWeaponName,
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
@@ -194,6 +214,8 @@ class CharacterBackupBuildStore implements CharacterBackupStoreApi {
       name: trimmed,
       createdAt: now.toIso8601String(),
       worn: worn,
+      exoticArmorName: exoticArmorName,
+      exoticWeaponName: exoticWeaponName,
     );
     backups.add(record);
     await _writeAtomic(backups: backups);

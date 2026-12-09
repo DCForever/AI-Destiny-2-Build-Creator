@@ -43,6 +43,7 @@ import '../new_ui/apply/apply_backup_name.dart';
 import '../new_ui/apply/apply_backup_prompt_dialog.dart';
 import '../new_ui/apply/auto_backup_build.dart';
 import '../new_ui/apply/character_backup_build_store.dart';
+import '../new_ui/apply/saved_build_fingerprint.dart';
 import '../new_ui/apply/worn_loadout.dart';
 import '../new_ui/apply/worn_loadout_reader.dart';
 import '../new_ui/builds/new_ui_builds_browse.dart';
@@ -200,6 +201,9 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   String _detailTab = 'detail';
   /// In-memory auto-backups projected into the Builds list (never matrix).
   List<MockBuild> _autoBackupBuilds = const [];
+
+  /// Stored worn fingerprints for auto-backups (hashes preserved for match).
+  List<CharacterBackupBuildRecord> _autoBackupRecords = const [];
 
   @override
   void initState() {
@@ -510,6 +514,9 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       final records = await _backupStore(root).loadAll();
       if (!mounted) return;
       setState(() {
+        _autoBackupRecords = List<CharacterBackupBuildRecord>.unmodifiable(
+          records,
+        );
         _autoBackupBuilds = [
           for (final r in records) mockBuildFromCharacterBackup(r),
         ];
@@ -521,6 +528,13 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     } catch (_) {
       if (!mounted) return;
     }
+  }
+
+  Map<String, WornLoadout> _autoBackupWornByBuildId() {
+    return <String, WornLoadout>{
+      for (final r in _autoBackupRecords)
+        '$kAutoBackupBuildIdPrefix${r.id}': r.worn,
+    };
   }
 
   void _mergeAutoBackupsIntoController() {
@@ -677,16 +691,38 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         oauth.tokens == null ||
         profile == null ||
         widget.storageRoot == null) {
-      // Without profile/storage, skip the prompt rather than inventing state.
-      return '';
+      // Brief item 8: cannot read equipped gear → do not treat as saved,
+      // do not write a backup, do not start Apply.
+      setState(() {
+        _applyErrorByBuild[applyBuild.id] = kWornLoadoutReadFailedReason;
+      });
+      return null;
     }
 
     final nameByHash = <int, String>{
       for (final item in _catalogItems)
         if (item.name.trim().isNotEmpty) item.hash: item.name.trim(),
     };
+    final plugNameByHash = <int, String>{
+      for (final item in _catalogItems)
+        if (item.name.trim().isNotEmpty) item.hash: item.name.trim(),
+    };
+    final fragmentPlugHashes = <int>{
+      for (final item in _catalogItems)
+        if ((item.itemTypeName ?? '').trim().toLowerCase() == 'fragment')
+          item.hash,
+    };
+    final aspectPlugHashes = <int>{
+      for (final item in _catalogItems)
+        if ((item.itemTypeName ?? '').trim().toLowerCase() == 'aspect')
+          item.hash,
+    };
     final fragmentNames = <String>{
       for (final b in _controller.fixture.builds) ...b.fragmentNames,
+      for (final item in _catalogItems)
+        if ((item.itemTypeName ?? '').trim().toLowerCase() == 'fragment' &&
+            item.name.trim().isNotEmpty)
+          item.name.trim(),
     };
     final inject = widget.wornLoadoutReaderForTest;
     final read = inject != null
@@ -701,6 +737,9 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
             membership: target.membership,
             characterId: target.characterId,
             nameByHash: nameByHash,
+            plugNameByHash: plugNameByHash,
+            fragmentPlugHashes: fragmentPlugHashes,
+            aspectPlugHashes: aspectPlugHashes,
             fragmentPlugNames: fragmentNames,
           );
     if (!mounted) return null;
@@ -713,9 +752,16 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
 
     final worn = read.loadout!;
+    final subclassHashToElement = subclassHashToElementFromDimLoadouts([
+      for (final b in _controller.fixture.builds) _controller.dimLoadoutFor(b),
+    ]);
     final matched = findMatchingSavedBuild(
       worn: worn,
       savedBuilds: _controller.fixture.builds,
+      fillInPlans: _savedFillInPlans,
+      dimLoadoutFor: _controller.dimLoadoutFor,
+      autoBackupWornByBuildId: _autoBackupWornByBuildId(),
+      subclassHashToElement: subclassHashToElement,
     );
     if (matched != null) {
       final title = newUiMatchedBuildLabel(matched);
@@ -734,10 +780,17 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
 
     try {
       final store = _backupStore(widget.storageRoot!);
-      final record = await store.saveBackup(name: generatedName, worn: worn);
+      final exotic = _exoticNamesFromWorn(worn);
+      final record = await store.saveBackup(
+        name: generatedName,
+        worn: worn,
+        exoticArmorName: exotic.armor,
+        exoticWeaponName: exotic.weapon,
+      );
       if (!mounted) return null;
       final projected = mockBuildFromCharacterBackup(record);
       setState(() {
+        _autoBackupRecords = [record, ..._autoBackupRecords];
         _autoBackupBuilds = [projected, ..._autoBackupBuilds];
       });
       _mergeAutoBackupsIntoController();
@@ -757,6 +810,38 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       });
       return null;
     }
+  }
+
+  ({String? armor, String? weapon}) _exoticNamesFromWorn(WornLoadout worn) {
+    String? armor;
+    for (final slot in kWornArmorSlots) {
+      final id = worn.armorSlot(slot);
+      final hash = id.itemHash;
+      if (hash == null || hash == 0) continue;
+      for (final item in _catalogItems) {
+        if (item.hash == hash && item.isExotic) {
+          armor = (id.name ?? item.name).trim();
+          if (armor.isEmpty) armor = item.name.trim();
+          break;
+        }
+      }
+      if (armor != null) break;
+    }
+    String? weapon;
+    for (final slot in kWornWeaponSlots) {
+      final id = worn.weaponSlot(slot);
+      final hash = id.itemHash;
+      if (hash == null || hash == 0) continue;
+      for (final item in _catalogItems) {
+        if (item.hash == hash && item.isExotic) {
+          weapon = (id.name ?? item.name).trim();
+          if (weapon.isEmpty) weapon = item.name.trim();
+          break;
+        }
+      }
+      if (weapon != null) break;
+    }
+    return (armor: armor, weapon: weapon);
   }
 
   void _showNewUiApplyBackupToast({

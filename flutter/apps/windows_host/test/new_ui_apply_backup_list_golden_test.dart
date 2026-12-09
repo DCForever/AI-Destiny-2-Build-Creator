@@ -37,12 +37,15 @@ void main() {
         id: 'golden-backup-1',
         name: '2026-12-07 1:57 PM Warlock Equipped',
         createdAt: '2026-12-07T21:57:00Z',
+        exoticArmorName: 'Boots of the Assembler',
+        exoticWeaponName: 'Lumina',
         worn: const WornLoadout(
           armor: {
-            'helmet': WornItemIdentity(name: 'Boots of the Assembler'),
+            // Exotic legs (not helmet) — tile uses exoticArmorName, not first slot.
+            'helmet': WornItemIdentity(name: 'Seventh Seraph Hood'),
             'arms': WornItemIdentity(name: 'Seventh Seraph Gloves'),
             'chest': WornItemIdentity(name: 'Seventh Seraph Plate'),
-            'legs': WornItemIdentity(name: 'Seventh Seraph Greaves'),
+            'legs': WornItemIdentity(name: 'Boots of the Assembler'),
             'class_item': WornItemIdentity(name: 'Seventh Seraph Bond'),
           },
           weapons: {
