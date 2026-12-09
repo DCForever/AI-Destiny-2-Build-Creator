@@ -285,7 +285,11 @@ void main() {
     );
 
     await applyWithoutBackup(tester, build.id);
-    expect(equips, ['inst-helmet']);
+    expect(
+      equips,
+      ['inst-helmet'],
+      reason: 'single Apply equips the Fill In helmet pin once',
+    );
 
     final entries = await memoryApplyLog.loadAll();
     expect(entries, hasLength(1));
@@ -308,7 +312,11 @@ void main() {
     );
     expect(find.text('Succeeded'), findsOneWidget);
     expect(find.textContaining('1 equips'), findsOneWidget);
-    expect(find.text('No applies yet'), findsNothing);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_empty')),
+      findsNothing,
+      reason: 'panel lists the one Apply entry, not the empty copy',
+    );
     await tester.pump(const Duration(seconds: 9));
   });
 
@@ -382,11 +390,20 @@ void main() {
     );
     await tester.pump();
 
-    expect(equips, isEmpty);
-    expect(await memoryApplyLog.loadAll(), isEmpty);
+    expect(equips, isEmpty, reason: 'Cancel at backup prompt never equips');
+    final cancelLog = await memoryApplyLog.loadAll();
+    expect(
+      cancelLog,
+      isEmpty,
+      reason: 'Cancel before writes leaves the apply log empty',
+    );
     controller.closeBuildDetail();
     await tester.pump();
-    expect(find.text('No applies yet'), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_empty')),
+      findsOneWidget,
+      reason: 'empty panel copy after Cancel',
+    );
   });
 
   testWidgets('toggle off writes no log file', (tester) async {
@@ -424,9 +441,18 @@ void main() {
     await flushIo(tester);
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(equips, isNotEmpty);
+    expect(
+      equips,
+      isNotEmpty,
+      reason: 'toggle OFF still runs legacy Apply equips',
+    );
     expect(applyLogFactoryCalls, 0);
-    expect(await memoryApplyLog.loadAll(), isEmpty);
+    final offLog = await memoryApplyLog.loadAll();
+    expect(
+      offLog.length,
+      0,
+      reason: 'toggle OFF never appends to the apply log store',
+    );
     expect(find.byKey(const Key('new_ui_recent_applies')), findsNothing);
   });
 
@@ -486,7 +512,11 @@ void main() {
     );
 
     await applyWithoutBackup(tester, build.id);
-    expect(equips, ['inst-helmet']);
+    expect(
+      equips.single,
+      'inst-helmet',
+      reason: 'corrupt log still equips the same helmet pin',
+    );
     expect(throwingLog.appendCalls, 1);
     final after = await tester.runAsync(() => file.readAsBytes());
     expect(after, before);
@@ -494,7 +524,11 @@ void main() {
     controller.closeBuildDetail();
     await tester.pump();
     expect(find.byKey(const Key('new_ui_recent_applies_error')), findsOneWidget);
-    expect(find.text('No applies yet'), findsNothing);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_empty')),
+      findsNothing,
+      reason: 'corrupt log shows error state, not empty copy',
+    );
     await tester.pump(const Duration(seconds: 9));
   });
 
