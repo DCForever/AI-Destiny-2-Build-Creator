@@ -350,13 +350,15 @@ WornItemIdentity _subclassForSavedBuild({
   CachedDimLoadout? dimLoadout,
   Map<int, String> subclassHashToElement = const {},
 }) {
+  // Keep a saved label only when it resolves to an element (or Warlock
+  // subclass item name). Placeholders like "not stated" fall through to DIM.
   final fromBuild = build.subclass.trim();
   if (fromBuild.isNotEmpty) {
     final mapped = subclassIdentityForMatch(
       WornItemIdentity.fromName(fromBuild),
       hashToElement: subclassHashToElement,
     );
-    return mapped ?? WornItemIdentity.fromName(fromBuild);
+    if (mapped != null) return mapped;
   }
   final dimSub = dimLoadout?.subclass;
   if (dimSub != null) {

@@ -1048,6 +1048,189 @@ void main() {
   });
 
   test(
+      'saved subclass not stated falls through to DIM Prismatic Warlock',
+      () {
+    final saved = MockBuild(
+      id: 'not-stated-prismatic',
+      name: 'Not stated matrix',
+      subclass: 'not stated',
+      exoticArmor: 'Boots of the Assembler',
+      exoticWeapon: '',
+      exoticWeaponSlot: null,
+      slots: const [],
+      loop: 'loop',
+      artifact: const MockArtifact(name: '—', season: ''),
+      setBonuses: const [],
+      stats: const [],
+      fragmentNames: const ['Facet of Courage', 'Facet of Dawn'],
+    );
+    final dim = _dimLoadout(
+      subclassHash: 9301,
+      subclassName: 'Prismatic Warlock',
+      items: const [
+        CachedDimItem(
+          hash: 101,
+          name: 'Boots of the Assembler',
+          itemType: 'Helmet',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 102,
+          name: 'Aion Gauntlets',
+          itemType: 'Gauntlets',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 103,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 104,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 105,
+          name: 'Aion Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+      ],
+    );
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+    )!;
+    expect(fingerprint.subclass.name, 'Prismatic');
+
+    final worn = WornLoadout(
+      armor: {
+        'helmet':
+            const WornItemIdentity(itemHash: 101, name: 'Boots of the Assembler'),
+        'arms':
+            const WornItemIdentity(itemHash: 102, name: 'Aion Gauntlets'),
+        'chest': const WornItemIdentity(itemHash: 103, name: 'Aion Chest'),
+        'legs': const WornItemIdentity(itemHash: 104, name: 'Aion Legs'),
+        'class_item': const WornItemIdentity(itemHash: 105, name: 'Aion Bond'),
+      },
+      subclass: WornItemIdentity.fromName('Prismatic'),
+      fragments: const [
+        WornItemIdentity(name: 'Facet of Courage'),
+        WornItemIdentity(name: 'Facet of Dawn'),
+      ],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: worn,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+      )?.id,
+      'not-stated-prismatic',
+    );
+
+    final other = WornLoadout(
+      armor: worn.armor,
+      subclass: worn.subclass,
+      fragments: const [
+        WornItemIdentity(name: 'Facet of Courage'),
+        WornItemIdentity(name: 'Facet of Sacrifice'),
+      ],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: other,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+      ),
+      isNull,
+    );
+  });
+
+  test(
+      'saved Stasis keeps element when DIM subclass is Voidwalker',
+      () {
+    final saved = MockBuild(
+      id: 'stasis-vs-void',
+      name: 'Stasis matrix',
+      subclass: 'Stasis',
+      exoticArmor: 'Osmiomancy Gloves',
+      exoticWeapon: '',
+      exoticWeaponSlot: null,
+      slots: const [],
+      loop: 'loop',
+      artifact: const MockArtifact(name: '—', season: ''),
+      setBonuses: const [],
+      stats: const [],
+      fragmentNames: const ['Whisper of Bonds'],
+    );
+    final dim = _dimLoadout(
+      subclassHash: 9401,
+      subclassName: 'Voidwalker',
+      items: const [
+        CachedDimItem(
+          hash: 101,
+          name: 'Osmiomancy Gloves',
+          itemType: 'Gauntlets',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 102,
+          name: 'Aion Helmet',
+          itemType: 'Helmet',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 103,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 104,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 105,
+          name: 'Aion Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+      ],
+    );
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+    )!;
+    expect(fingerprint.subclass.name, 'Stasis');
+
+    final wornVoid = WornLoadout(
+      armor: {
+        'helmet': const WornItemIdentity(itemHash: 102, name: 'Aion Helmet'),
+        'arms':
+            const WornItemIdentity(itemHash: 101, name: 'Osmiomancy Gloves'),
+        'chest': const WornItemIdentity(itemHash: 103, name: 'Aion Chest'),
+        'legs': const WornItemIdentity(itemHash: 104, name: 'Aion Legs'),
+        'class_item': const WornItemIdentity(itemHash: 105, name: 'Aion Bond'),
+      },
+      subclass: WornItemIdentity.fromName('Void'),
+      fragments: const [WornItemIdentity(name: 'Whisper of Bonds')],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: wornVoid,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+      ),
+      isNull,
+    );
+  });
+
+  test(
       'Shadebinder DIM plugs with Whisper before index 7 include every Whisper',
       () {
     // Empty fragmentNames → DIM path. Shadebinder omits melee so the first
