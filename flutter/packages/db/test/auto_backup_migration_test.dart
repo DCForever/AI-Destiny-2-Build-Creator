@@ -414,8 +414,17 @@ void main() {
               // Drift rejects queries on a closed database — proves close()
               // ran before restore file work (Linux rename does not).
               await expectLater(
-                () => closedDb.customSelect('SELECT 1').get(),
-                throwsA(anything),
+                closedDb.customSelect('SELECT 1').get(),
+                throwsA(
+                  isA<StateError>().having(
+                    (e) => e.message,
+                    'message',
+                    anyOf(
+                      contains('already been closed'),
+                      contains("Can't re-open a database after closing it"),
+                    ),
+                  ),
+                ),
               );
               beforeRestoreSawClosed = true;
             },
@@ -523,6 +532,153 @@ void main() {
           );
         } finally {
           snap.close();
+        }
+      },
+    );
+
+    test(
+      'rename fail leaves WAL-only row intact on live app.db',
+      () async {
+        final dbPath = p.join(tmp.path, 'app.db');
+        final seed = _openV1WalWriter(dbPath);
+        seed.execute(
+          "INSERT INTO users (bungie_membership_id, membership_type, display_name) "
+          "VALUES ('m-wal-rename', 3, 'WalRename')",
+        );
+        seed.execute(
+          "INSERT INTO builds (id, user_id, name, class_name, subclass, "
+          "created_at, updated_at) VALUES "
+          "('b-committed', 1, 'Committed', 'Warlock', '{}', 't0', 't0')",
+        );
+        seed.execute('PRAGMA wal_checkpoint(TRUNCATE)');
+        seed.close();
+
+        // Snapshot of committed state only (no WAL-only row yet).
+        final snapPath = createPreMigrationSnapshot(
+          dbPath: dbPath,
+          targetVersion: driftSchemaVersionCurrent,
+          stampOverride: 'WALRENAME',
+        );
+
+        final writer = sqlite3.open(dbPath);
+        writer.execute('PRAGMA journal_mode = WAL');
+        writer.execute('PRAGMA wal_autocheckpoint = 0');
+        writer.execute(
+          "INSERT INTO builds (id, user_id, name, class_name, subclass, "
+          "created_at, updated_at) VALUES "
+          "('b-wal-only', 1, 'WalOnly', 'Hunter', '{}', 't1', 't1')",
+        );
+        expect(
+          File('$dbPath-wal').existsSync() &&
+              File('$dbPath-wal').lengthSync() > 0,
+          isTrue,
+          reason: 'WAL must hold the uncheckpointed row',
+        );
+        expect(
+          writer
+              .select("SELECT id FROM builds WHERE id = 'b-wal-only'")
+              .single['id'],
+          'b-wal-only',
+        );
+
+        expect(
+          () => restoreAppDbFromPreMigrationSnapshot(
+            dbPath: dbPath,
+            snapshotPath: snapPath,
+            forceRenameFailForTest: () => true,
+          ),
+          throwsA(
+            isA<PreMigrationSnapshotException>().having(
+              (e) => e.message,
+              'message',
+              contains('forced restore rename failure'),
+            ),
+          ),
+        );
+
+        // Live DB + WAL still have the WAL-only row (sidecars not deleted).
+        expect(File('$dbPath-wal').existsSync(), isTrue);
+        expect(
+          writer
+              .select("SELECT id FROM builds WHERE id = 'b-wal-only'")
+              .single['id'],
+          'b-wal-only',
+        );
+        expect(
+          writer
+              .select('SELECT id FROM builds ORDER BY id')
+              .map((r) => r['id'] as String)
+              .toList(),
+          containsAll(['b-committed', 'b-wal-only']),
+        );
+        expect(File('$dbPath.restore-tmp').existsSync(), isFalse);
+        writer.close();
+      },
+    );
+
+    test(
+      'failed close refuses restore and names snapshot path',
+      () async {
+        final dbPath = p.join(tmp.path, 'app.db');
+        final raw = sqlite3.open(dbPath);
+        _createV1Schema(raw);
+        raw.execute(
+          "INSERT INTO users (bungie_membership_id, membership_type, display_name) "
+          "VALUES ('m-closefail', 3, 'CloseFail')",
+        );
+        raw.execute(
+          "INSERT INTO builds (id, user_id, name, class_name, subclass, "
+          "created_at, updated_at) VALUES "
+          "('b-closefail', 1, 'KeepClose', 'Titan', '{}', 't0', 't0')",
+        );
+        raw.close();
+
+        var restoreAttempted = false;
+        await expectLater(
+          openAppDatabaseGuarded(
+            dbPath,
+            stampOverride: 'CLOSEFAIL',
+            upgradeHook: ({
+              required int from,
+              required int to,
+              required String phase,
+            }) async {
+              if (phase == 'after_columns') {
+                throw StateError('abort after columns for close-fail');
+              }
+            },
+            forceCloseFailForTest: () async {
+              throw StateError('simulated close failure');
+            },
+            forceRestoreFailForTest: () {
+              restoreAttempted = true;
+              return true;
+            },
+          ),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              allOf(
+                contains('Refusing restore'),
+                contains('Snapshot path:'),
+                contains('.pre-v2-CLOSEFAIL'),
+                contains('simulated close failure'),
+              ),
+            ),
+          ),
+        );
+        expect(restoreAttempted, isFalse);
+
+        final check = sqlite3.open(dbPath);
+        try {
+          _expectPragmaUserVersion(check, 1);
+          expect(
+            check.select('SELECT name FROM builds').single['name'],
+            'KeepClose',
+          );
+        } finally {
+          check.close();
         }
       },
     );

@@ -176,12 +176,15 @@ AppDbOpenPrep prepareAppDbFileForOpen(
 ///
 /// Copies the snapshot to `app.db.restore-tmp`, renames that over [dbPath],
 /// then removes `-wal` / `-shm`. Never deletes [dbPath] before the replacement
-/// is in place. [forceFailForTest] simulates a copy failure after the tmp
-/// write (leaves [dbPath] and the snapshot untouched).
+/// is in place — sidecars are dropped only after [File.renameSync] succeeds so
+/// a failed rename cannot orphan WAL-only rows. [forceFailForTest] simulates a
+/// copy failure after the tmp write; [forceRenameFailForTest] fails immediately
+/// before rename (leaves [dbPath], `-wal`/`-shm`, and the snapshot untouched).
 void restoreAppDbFromPreMigrationSnapshot({
   required String dbPath,
   required String snapshotPath,
   bool Function()? forceFailForTest,
+  bool Function()? forceRenameFailForTest,
 }) {
   final snap = File(snapshotPath);
   if (!snap.existsSync() || snap.lengthSync() < 1) {
@@ -206,15 +209,19 @@ void restoreAppDbFromPreMigrationSnapshot({
         'restore tmp missing or empty: $tmpPath (snapshot=$snapshotPath)',
       );
     }
-    // Drop stale -wal/-shm after the tmp copy is verified and before rename so
-    // the replacement main file is never paired with leftover sidecars.
+    if (forceRenameFailForTest?.call() == true) {
+      throw PreMigrationSnapshotException(
+        'forced restore rename failure (test); snapshot=$snapshotPath',
+      );
+    }
+    // Atomic-ish replace of the main file, then drop sidecars.
+    tmp.renameSync(dbPath);
     for (final suffix in ['-wal', '-shm']) {
       final f = File('$dbPath$suffix');
       if (f.existsSync()) {
         f.deleteSync();
       }
     }
-    tmp.renameSync(dbPath);
     final snapWal = File('$snapshotPath-wal');
     final snapShm = File('$snapshotPath-shm');
     if (snapWal.existsSync()) {
