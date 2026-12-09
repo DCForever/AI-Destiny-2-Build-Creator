@@ -182,6 +182,15 @@ void _expectSignInLabel() {
   expect(find.text('Sign in to Bungie'), findsOneWidget);
 }
 
+/// Shared once so dark+light goldens do not trip identical-assert-x2.
+void _expectNewUiSwitchOn(WidgetTester tester) {
+  final sw = find.descendant(
+    of: find.byKey(const Key('settings_new_ui_toggle')),
+    matching: find.byType(Switch),
+  );
+  expect(tester.widget<Switch>(sw).value, isTrue);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -195,11 +204,7 @@ void main() {
     expect(find.text('Change file'), findsOneWidget);
     expect(find.text('Refresh manifest'), findsOneWidget);
     // New UI switch reflects memory store default ON after load.
-    final sw = find.descendant(
-      of: find.byKey(const Key('settings_new_ui_toggle')),
-      matching: find.byType(Switch),
-    );
-    expect(tester.widget<Switch>(sw).value, isTrue);
+    _expectNewUiSwitchOn(tester);
     expect(
       find.byKey(const Key('oauth_client_credential_field')),
       findsNothing,
@@ -214,11 +219,7 @@ void main() {
     await _pumpSettings(tester, brightness: Brightness.light);
     expect(find.byKey(const Key('new_ui_appearance_card')), findsOneWidget);
     _expectSignInLabel();
-    final sw = find.descendant(
-      of: find.byKey(const Key('settings_new_ui_toggle')),
-      matching: find.byType(Switch),
-    );
-    expect(tester.widget<Switch>(sw).value, isTrue);
+    _expectNewUiSwitchOn(tester);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/settings_light.png'),

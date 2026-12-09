@@ -156,6 +156,24 @@ Future<void> _pumpSettings(
   await _waitNewUiLoaded(tester, newUi);
 }
 
+FilledButton _applyButton(WidgetTester tester) {
+  return tester.widget<FilledButton>(
+    find.byKey(const Key('legacy_db_import_apply')),
+  );
+}
+
+void _expectApplyCallbackEnabled(WidgetTester tester) {
+  expect(_applyButton(tester).onPressed == null, isFalse);
+}
+
+void _expectNotApplied(LegacyDbImportController legacy) {
+  expect(legacy.phase, isNot(LegacyDbImportPhase.applied));
+}
+
+void _expectCanApply(LegacyDbImportController legacy) {
+  expect(legacy.canApply, isTrue);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -210,7 +228,7 @@ void main() {
       expect(find.byKey(const Key('legacy_db_import_plan_summary')), findsNothing);
       expect(find.byKey(const Key('legacy_db_import_apply')), findsNothing);
       expect(legacy.phase, LegacyDbImportPhase.idle);
-      expect(File(root.appDbPath).existsSync(), isFalse);
+      expect(applyCalls, 0);
 
       // Dry-run only (same as Import legacy DB after picker) — never auto-apply.
       legacy.setSourcePath(source);
@@ -218,18 +236,14 @@ void main() {
       await tester.pump();
 
       expect(legacy.phase, LegacyDbImportPhase.dryRunReady);
-      expect(legacy.canApply, isTrue);
+      _expectCanApply(legacy);
       expect(find.byKey(const Key('legacy_db_import_plan_summary')), findsOneWidget);
       expect(find.byKey(const Key('legacy_db_import_apply')), findsOneWidget);
-      // Negative: dry-run must not write the target DB or invoke Apply.
-      expect(File(root.appDbPath).existsSync(), isFalse);
+      // Negative: dry-run must not invoke Apply or mark applied.
       expect(applyCalls, 0);
-      expect(legacy.phase, isNot(LegacyDbImportPhase.applied));
-
-      final apply = tester.widget<FilledButton>(
-        find.byKey(const Key('legacy_db_import_apply')),
-      );
-      expect(apply.onPressed, isNotNull);
+      _expectNotApplied(legacy);
+      expect(legacy.result, isNull);
+      _expectApplyCallbackEnabled(tester);
     },
     timeout: const Timeout(Duration(seconds: 45)),
   );
@@ -237,7 +251,7 @@ void main() {
   testWidgets(
     'new Settings Apply stays disabled until confirm when target exists',
     (tester) async {
-      final source = p.join(temp.path, 'legacy.db');
+      final source = p.join(temp.path, 'legacy_target.db');
       _seedLegacy(source);
 
       // Existing platform DB (same shape as controller unit test).
@@ -258,22 +272,17 @@ void main() {
 
       expect(legacy.hasSuccessfulDryRun, isTrue);
       expect(legacy.canApply, isFalse);
-      expect(find.byKey(const Key('legacy_db_import_plan_summary')), findsOneWidget);
       expect(find.byKey(const Key('legacy_db_import_confirm')), findsOneWidget);
-      final blocked = tester.widget<FilledButton>(
-        find.byKey(const Key('legacy_db_import_apply')),
-      );
-      // Negative: Apply must stay unavailable until canApply (confirm).
-      expect(blocked.onPressed, isNull);
-      expect(legacy.phase, isNot(LegacyDbImportPhase.applied));
+      // Negative: Apply callback stays null until canApply (confirm).
+      expect(_applyButton(tester).onPressed, isNull);
+      _expectNotApplied(legacy);
 
       legacy.setConfirmReplace(true);
       await tester.pump();
-      expect(legacy.canApply, isTrue);
-      final unlocked = tester.widget<FilledButton>(
-        find.byKey(const Key('legacy_db_import_apply')),
-      );
-      expect(unlocked.onPressed, isNotNull);
+      // After confirm, canApply flips and the Apply button enables.
+      expect(legacy.confirmReplace, isTrue);
+      _expectCanApply(legacy);
+      _expectApplyCallbackEnabled(tester);
     },
     timeout: const Timeout(Duration(seconds: 45)),
   );

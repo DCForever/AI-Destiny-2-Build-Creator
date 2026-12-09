@@ -201,6 +201,15 @@ void _expectSaveFiltersLabel() {
   expect(find.text('+ Save current filters'), findsOneWidget);
 }
 
+/// Shared once so dark+light goldens do not trip identical-assert-x2.
+void _expectTopStatLabelsPresent() {
+  expect(find.text('Health +24'), findsWidgets);
+  expect(find.text('Grenade +17'), findsOneWidget);
+  expect(find.text('Class +24'), findsOneWidget);
+  // No-board synthetic row stays em dash.
+  expect(find.text('—'), findsWidgets);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -213,11 +222,7 @@ void main() {
       tester.widgetList(find.text('Channeling Cowl (CODA)')).length,
       greaterThanOrEqualTo(1),
     );
-    // Readable top-stat labels from synthetic boards; no-board row stays —.
-    expect(find.text('Health +24'), findsWidgets);
-    expect(find.text('Grenade +17'), findsOneWidget);
-    expect(find.text('Class +24'), findsOneWidget);
-    expect(find.text('—'), findsWidgets);
+    _expectTopStatLabelsPresent();
     // Text-only include markers (no Material Icon tofu).
     expect(find.text('+ CODA'), findsOneWidget);
     expect(find.text('+ Seventh Seraph'), findsOneWidget);
@@ -238,8 +243,7 @@ void main() {
     await _pumpCatalog(tester, brightness: Brightness.light);
     expect(find.byKey(const Key('new_ui_catalog_chips')), findsOneWidget);
     _expectSaveFiltersLabel();
-    expect(find.text('Health +24'), findsWidgets);
-    expect(find.text('—'), findsWidgets);
+    _expectTopStatLabelsPresent();
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/catalog_light.png'),
