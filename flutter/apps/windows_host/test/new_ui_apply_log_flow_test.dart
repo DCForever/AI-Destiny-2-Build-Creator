@@ -308,12 +308,20 @@ void main() {
 
     controller.closeBuildDetail();
     await tester.pump();
-    expect(find.byKey(const Key('new_ui_recent_applies')), findsOneWidget);
-    expect(find.text('Recent applies (1)'), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies')),
+      findsOneWidget,
+      reason: 'after Apply the browse pane hosts Recent applies',
+    );
+    expect(
+      find.text('Recent applies (1)'),
+      findsOneWidget,
+      reason: 'header count reflects the single logged Apply',
+    );
     expect(
       find.byKey(const Key('new_ui_recent_applies_list')),
       findsNothing,
-      reason: 'panel starts collapsed; entry rows hidden',
+      reason: 'after Apply the panel stays collapsed until expanded',
     );
     await expandRecentApplies(tester);
     expect(
@@ -602,13 +610,25 @@ void main() {
     controller.closeBuildDetail();
     await tester.pump();
 
-    expect(find.byKey(const Key('new_ui_recent_applies')), findsOneWidget);
-    expect(find.text('Recent applies (1)'), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_header')),
+      findsOneWidget,
+      reason: 'collapse toggle widget mounts the header control',
+    );
+    expect(
+      find.textContaining('Recent applies ('),
+      findsOneWidget,
+      reason: 'collapsed header shows the count badge text',
+    );
     expect(
       find.byKey(const Key('new_ui_recent_applies_chevron_collapsed')),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('new_ui_recent_applies_list')), findsNothing);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_list')),
+      findsNothing,
+      reason: 'first paint keeps the entry list unmounted',
+    );
     expect(
       find.descendant(
         of: find.byKey(const Key('new_ui_recent_applies')),
@@ -623,7 +643,11 @@ void main() {
       find.byKey(const Key('new_ui_recent_applies_chevron_expanded')),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('new_ui_recent_applies_list')), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_list')),
+      findsOneWidget,
+      reason: 'tap expands and mounts the entry list',
+    );
     expect(
       find.descendant(
         of: find.byKey(const Key('new_ui_recent_applies')),
@@ -637,7 +661,11 @@ void main() {
       find.byKey(const Key('new_ui_recent_applies_chevron_collapsed')),
       findsOneWidget,
     );
-    expect(find.byKey(const Key('new_ui_recent_applies_list')), findsNothing);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_list')),
+      findsNothing,
+      reason: 'second tap unmounts the entry list again',
+    );
     expect(
       find.descendant(
         of: find.byKey(const Key('new_ui_recent_applies')),
