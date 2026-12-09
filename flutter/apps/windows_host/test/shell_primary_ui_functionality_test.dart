@@ -379,8 +379,15 @@ void main() {
         isNotNull,
         reason: 'Create should be tappable; auto-adds selected type',
       );
-      // Single-state empty-chips asserts live in builds_library_page_test
-      // (this shell group stays skipped — nav indices are stale).
+      // Document intentional design (not ISSUE-001 hard-disabled expectation).
+      expect(
+        find.byElementPredicate((e) {
+          final key = e.widget.key;
+          return key == const Key('builds_create_types_hint') ||
+              key == const Key('builds_create_synergy_chips');
+        }),
+        findsWidgets,
+      );
 
       final nameField = find.byKey(const Key('builds_create_name'));
       await tester.enterText(nameField, 'Shell UI Build');
@@ -484,8 +491,15 @@ void main() {
       expect(find.byKey(const Key('synergies_edit_name')), findsOneWidget);
       expect(find.byKey(const Key('synergies_save_identity')), findsOneWidget);
       expect(find.byKey(const Key('synergies_delete_button')), findsOneWidget);
-      // Single-state empty-links asserts live in synergies_library_page_test
-      // (this shell group stays skipped — Synergies not in current shell nav).
+      // Links panel present (empty offline).
+      expect(
+        find.byElementPredicate((e) {
+          final key = e.widget.key;
+          return key == const Key('synergies_links_empty') ||
+              key == const Key('synergies_links_list');
+        }),
+        findsWidgets,
+      );
     });
   });
 
@@ -581,8 +595,14 @@ void main() {
 
       await tester.tap(find.byKey(const Key('scope_chip_owned')));
       await _pump(tester);
-      // Single-state owned-empty asserts live in catalog_owned_page_test
-      // (this shell group stays skipped — legacy nav index 4 is out of range).
+      expect(
+        find.byElementPredicate((e) {
+          final key = e.widget.key;
+          return key == const Key('catalog_empty') ||
+              key == const Key('catalog_list');
+        }),
+        findsWidgets,
+      );
 
       await tester.tap(find.byKey(const Key('scope_chip_all')));
       await _pump(tester);
