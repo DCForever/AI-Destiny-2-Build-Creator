@@ -242,24 +242,14 @@ void main() {
           reason: 'WAL must hold uncheckpointed pages before snapshot',
         );
 
-        // Snapshot while writer still open when possible; close afterward so
-        // VACUUM/copy can finish if the open handle blocked the first attempt.
-        AppDbOpenPrep prep;
-        try {
-          prep = prepareAppDbFileForOpen(
-            dbPath,
-            stampOverride: 'TESTSTAMP',
-          );
-        } catch (_) {
-          raw.close();
-          prep = prepareAppDbFileForOpen(
-            dbPath,
-            stampOverride: 'TESTSTAMP',
-          );
-        }
-        try {
-          raw.close();
-        } catch (_) {}
+        // Snapshot while the writer stays open (WAL-only rows must be captured
+        // without closing/checkpointing via a retry). Fail the test if that
+        // path cannot produce a snapshot.
+        final prep = prepareAppDbFileForOpen(
+          dbPath,
+          stampOverride: 'TESTSTAMP',
+        );
+        raw.close();
 
         expect(prep.needsUpgrade, equals(true));
         expect(prep.snapshotPath, contains('.pre-v2-'));
@@ -406,8 +396,7 @@ void main() {
         );
         raw.close();
 
-        // Successful restore after upgrade abort proves the Drift handle was
-        // closed before file replace (otherwise rename/replace fails).
+        var beforeRestoreSawClosed = false;
         await expectLater(
           openAppDatabaseGuarded(
             dbPath,
@@ -421,6 +410,15 @@ void main() {
                 throw StateError('abort for close-before-restore');
               }
             },
+            beforeRestoreForTest: (closedDb) async {
+              // Drift rejects queries on a closed database — proves close()
+              // ran before restore file work (Linux rename does not).
+              await expectLater(
+                () => closedDb.customSelect('SELECT 1').get(),
+                throwsA(anything),
+              );
+              beforeRestoreSawClosed = true;
+            },
           ),
           throwsA(
             isA<StateError>().having(
@@ -430,6 +428,7 @@ void main() {
             ),
           ),
         );
+        expect(beforeRestoreSawClosed, isTrue);
 
         final check = sqlite3.open(dbPath);
         try {
@@ -459,7 +458,7 @@ void main() {
     );
 
     test(
-      'when restore copy fails, app.db or snapshot stays intact; error has path',
+      'when restore copy fails, app.db and snapshot stay intact; error has path',
       () async {
         final dbPath = p.join(tmp.path, 'app.db');
         final raw = sqlite3.open(dbPath);
@@ -475,10 +474,8 @@ void main() {
         );
         raw.close();
 
-        final beforeLen = File(dbPath).lengthSync();
-        Object? err;
-        try {
-          await openAppDatabaseGuarded(
+        await expectLater(
+          openAppDatabaseGuarded(
             dbPath,
             stampOverride: 'RESTOREFAIL',
             forceRestoreFailForTest: () => true,
@@ -491,56 +488,41 @@ void main() {
                 throw StateError('forced failure to enter restore');
               }
             },
-          );
-        } catch (e) {
-          err = e;
-        }
-        expect(
-          err,
-          isA<Object>(),
-          reason: 'restore-copy failure must throw',
+          ),
+          throwsA(
+            predicate(
+              (Object? e) =>
+                  e.toString().contains('Snapshot path:') &&
+                  e.toString().contains('.pre-v2-RESTOREFAIL'),
+            ),
+          ),
         );
-        final msg = err.toString();
-        expect(msg, contains('Snapshot path:'));
-        expect(msg, contains('.pre-v2-RESTOREFAIL'));
 
         final snapPath = p.join(tmp.path, 'app.db.pre-v2-RESTOREFAIL');
-        final appExists = File(dbPath).existsSync();
-        final snapExists =
-            File(snapPath).existsSync() && File(snapPath).lengthSync() > 0;
-        expect(
-          appExists || snapExists,
-          isTrue,
-          reason: 'app.db or snapshot must remain after restore-copy failure',
-        );
-        if (appExists) {
-          expect(File(dbPath).lengthSync(), greaterThan(0));
-          // Prefer asserting pre-failure content when the main file survived.
-          final check = sqlite3.open(dbPath);
-          try {
-            final names = check
-                .select('SELECT name FROM builds')
-                .map((r) => r['name'] as String)
-                .toList();
-            // Either still v1 pre-failure content, or a partial upgrade —
-            // but the row must not be lost when the file still exists.
-            expect(names, contains('StillHere'));
-            expect(File(dbPath).lengthSync(), greaterThanOrEqualTo(beforeLen > 0 ? 1 : 0));
-          } finally {
-            check.close();
-          }
+        expect(File(dbPath).existsSync(), isTrue);
+        expect(File(snapPath).existsSync(), isTrue);
+        expect(File(snapPath).lengthSync(), greaterThan(0));
+        expect(File('$dbPath.restore-tmp').existsSync(), isFalse);
+
+        final check = sqlite3.open(dbPath);
+        try {
+          _expectPragmaUserVersion(check, 1);
+          expect(
+            check.select('SELECT name FROM builds').single['name'],
+            'StillHere',
+          );
+        } finally {
+          check.close();
         }
-        if (snapExists) {
-          expect(File(snapPath).lengthSync(), greaterThan(0));
-          final snap = sqlite3.open(snapPath);
-          try {
-            expect(
-              snap.select('SELECT name FROM builds').single['name'],
-              'StillHere',
-            );
-          } finally {
-            snap.close();
-          }
+
+        final snap = sqlite3.open(snapPath);
+        try {
+          expect(
+            snap.select('SELECT name FROM builds').single['name'],
+            'StillHere',
+          );
+        } finally {
+          snap.close();
         }
       },
     );
@@ -653,6 +635,14 @@ void main() {
         );
         expect(crashed.insertedCount, 0);
         expect(crashed.markerSet, isFalse);
+        expect(
+          crashed.attentionMessage,
+          contains('character_backups import failed'),
+        );
+        expect(
+          await getCharacterBackupsImportAttention(db2),
+          contains('character_backups import failed'),
+        );
         expect(await isCharacterBackupsImportDone(db2), isFalse);
         expect(await listAutoBackupBuilds(db2, user2), isEmpty);
       },
