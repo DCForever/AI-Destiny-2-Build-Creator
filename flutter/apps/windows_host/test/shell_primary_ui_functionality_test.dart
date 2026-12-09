@@ -381,9 +381,12 @@ void main() {
       );
       // Document intentional design (not ISSUE-001 hard-disabled expectation).
       expect(
-        find.byKey(const Key('builds_create_types_hint')).evaluate().isNotEmpty ||
-            find.byKey(const Key('builds_create_synergy_chips')).evaluate().isNotEmpty,
-        isTrue,
+        find.byElementPredicate((e) {
+          final key = e.widget.key;
+          return key == const Key('builds_create_types_hint') ||
+              key == const Key('builds_create_synergy_chips');
+        }),
+        findsWidgets,
       );
 
       final nameField = find.byKey(const Key('builds_create_name'));
@@ -490,9 +493,12 @@ void main() {
       expect(find.byKey(const Key('synergies_delete_button')), findsOneWidget);
       // Links panel present (empty offline).
       expect(
-        find.byKey(const Key('synergies_links_empty')).evaluate().isNotEmpty ||
-            find.byKey(const Key('synergies_links_list')).evaluate().isNotEmpty,
-        isTrue,
+        find.byElementPredicate((e) {
+          final key = e.widget.key;
+          return key == const Key('synergies_links_empty') ||
+              key == const Key('synergies_links_list');
+        }),
+        findsWidgets,
       );
     });
   });
@@ -505,13 +511,10 @@ void main() {
       await _selectNav(tester, Destiny2WindowsApp.setsNavIndex);
 
       // Product search is sets_library_search; sets_search is Offstage compat alias.
+      expect(find.byKey(const Key('sets_library_search')), findsOneWidget);
       expect(
-        find.byKey(const Key('sets_library_search')).evaluate().isNotEmpty ||
-            find
-                .byKey(const Key('sets_search'), skipOffstage: false)
-                .evaluate()
-                .isNotEmpty,
-        isTrue,
+        find.byKey(const Key('sets_search'), skipOffstage: false),
+        findsWidgets,
       );
       expect(find.byKey(const Key('sets_type_filters')), findsOneWidget);
       expect(find.byKey(const Key('sets_type_chip_all')), findsOneWidget);
@@ -593,9 +596,12 @@ void main() {
       await tester.tap(find.byKey(const Key('scope_chip_owned')));
       await _pump(tester);
       expect(
-        find.byKey(const Key('catalog_empty')).evaluate().isNotEmpty ||
-            find.byKey(const Key('catalog_list')).evaluate().isNotEmpty,
-        isTrue,
+        find.byElementPredicate((e) {
+          final key = e.widget.key;
+          return key == const Key('catalog_empty') ||
+              key == const Key('catalog_list');
+        }),
+        findsWidgets,
       );
 
       await tester.tap(find.byKey(const Key('scope_chip_all')));

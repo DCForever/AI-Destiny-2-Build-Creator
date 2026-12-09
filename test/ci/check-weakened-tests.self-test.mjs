@@ -6,6 +6,7 @@
 import {
   analyzeWeakenedDiff,
   failingWeakenedFindings,
+  findTautologicalAssertsInSource,
   isCiGatePath,
   resolveBase,
 } from "../../scripts/ci/check-weakened-tests-lib.mjs";
@@ -568,6 +569,85 @@ ok("nullable isNot(equals) restore (bang id) is clean", () => {
   ) {
     throw new Error(`unexpected pad on restore: ${JSON.stringify(f)}`);
   }
+});
+
+ok("isA<Object>() tautology flagged on added assert", () => {
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1 +1 @@",
+    "-expect(err, isA<StateError>());",
+    "+expect(err, isA<Object>());",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff);
+  if (!f.some((x) => x.kind === "tautological-assert" && x.detail.includes("Object"))) {
+    throw new Error(JSON.stringify(f));
+  }
+});
+
+ok("isA<dynamic>() tautology flagged", () => {
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1 +1 @@",
+    "+expect(x, isA<dynamic>());",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff);
+  if (!f.some((x) => x.kind === "tautological-assert")) {
+    throw new Error(JSON.stringify(f));
+  }
+});
+
+ok("expect(x, anything) tautology flagged", () => {
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1 +1 @@",
+    "+expect(value, anything);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff);
+  if (!f.some((x) => x.detail.includes("anything"))) {
+    throw new Error(JSON.stringify(f));
+  }
+});
+
+ok("OR'd existsSync expect flagged in source scan", () => {
+  const src = `
+void main() {
+  expect(
+    local.existsSync() || golden.existsSync(),
+    isTrue,
+  );
+}
+`;
+  const hits = findTautologicalAssertsInSource(src);
+  if (!hits.some((h) => h.detail.includes("existence"))) {
+    throw new Error(JSON.stringify(hits));
+  }
+});
+
+ok("OR'd evaluate().isNotEmpty expect flagged", () => {
+  const src = `
+expect(
+  find.byKey(const Key('a')).evaluate().isNotEmpty ||
+      find.byKey(const Key('b')).evaluate().isNotEmpty,
+  isTrue,
+);
+`;
+  const hits = findTautologicalAssertsInSource(src);
+  if (!hits.some((h) => h.detail.includes("existence"))) {
+    throw new Error(JSON.stringify(hits));
+  }
+});
+
+ok("non-tautological isA<StateError> passes", () => {
+  const hits = findTautologicalAssertsInSource(
+    "expect(err, isA<StateError>());",
+  );
+  if (hits.length) throw new Error(JSON.stringify(hits));
 });
 
 console.log("weakened-test self-test: ok");
