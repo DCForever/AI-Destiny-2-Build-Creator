@@ -6,9 +6,13 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-/** Const / export names that act as CI allowlists. */
+/**
+ * Const / export array allowlists (name ends with ALLOWLIST).
+ * Anchored at line start so prose/comments cannot open a false array.
+ * Excludes detector regexes like ALLOWLIST_DECL_RE / ALLOWLIST_ENTRY_ADDED_RE.
+ */
 export const ALLOWLIST_DECL_RE =
-  /(?:export\s+)?const\s+[A-Za-z_][\w]*(?:ALLOWLIST|Allowlist|allowlist)\b/;
+  /^\s*(?:export\s+)?const\s+[A-Za-z_][\w]*ALLOWLIST\s*=/;
 
 /** Added line that looks like a new allowlist string entry. */
 export const ALLOWLIST_ENTRY_ADDED_RE =
@@ -102,11 +106,32 @@ export function findWorkflowEditPaths(nameStatus) {
  * @param {string} patch
  * @returns {{ path: string, line: string }[]}
  */
+function adjustBracketDepth(text, depth) {
+  let d = depth;
+  for (const ch of text) {
+    if (ch === "[") d += 1;
+    if (ch === "]") d -= 1;
+  }
+  return d;
+}
+
 export function findAllowlistAdditions(patch) {
   const findings = [];
   let cur = null;
   let inAllowlistArray = false;
   let bracketDepth = 0;
+  /** Waiting for opening `[` after a real allowlist const assignment. */
+  let pendingOpen = false;
+
+  const considerAddedEntry = (line) => {
+    if (!line.startsWith("+") || line.startsWith("+++")) return;
+    if (!inAllowlistArray) return;
+    const added = line.slice(1);
+    if (!added.trim() || /^\s*\/\//.test(added)) return;
+    if (ALLOWLIST_ENTRY_ADDED_RE.test(line)) {
+      findings.push({ path: cur, line: added.trim() });
+    }
+  };
 
   for (const line of (patch || "").split("\n")) {
     const m = line.match(/^diff --git a\/(.+) b\/(.+)$/);
@@ -114,54 +139,57 @@ export function findAllowlistAdditions(patch) {
       cur = normalizePath(m[2]);
       inAllowlistArray = false;
       bracketDepth = 0;
+      pendingOpen = false;
       continue;
     }
     if (line.startsWith("@@")) {
-      // Hunk start: reset array tracking (context may re-open).
       inAllowlistArray = false;
       bracketDepth = 0;
+      pendingOpen = false;
       continue;
     }
     if (!cur || !isScriptsCiPath(cur)) continue;
     if (line.startsWith("---") || line.startsWith("+++")) continue;
 
-    const body = line.startsWith("+") || line.startsWith("-") || line.startsWith(" ")
-      ? line.slice(1)
-      : line;
+    const body =
+      line.startsWith("+") || line.startsWith("-") || line.startsWith(" ")
+        ? line.slice(1)
+        : line;
 
-    if (ALLOWLIST_DECL_RE.test(body) && /\[/.test(body)) {
-      inAllowlistArray = true;
-      bracketDepth = 0;
-      for (const ch of body) {
-        if (ch === "[") bracketDepth += 1;
-        if (ch === "]") bracketDepth -= 1;
-      }
-      if (bracketDepth <= 0) inAllowlistArray = false;
-      continue;
-    }
-
-    if (inAllowlistArray) {
-      for (const ch of body) {
-        if (ch === "[") bracketDepth += 1;
-        if (ch === "]") bracketDepth -= 1;
-      }
-      if (bracketDepth <= 0) {
+    if (ALLOWLIST_DECL_RE.test(body)) {
+      const openIdx = body.indexOf("[");
+      if (openIdx >= 0) {
+        inAllowlistArray = true;
+        pendingOpen = false;
+        bracketDepth = adjustBracketDepth(body.slice(openIdx), 0);
+        considerAddedEntry(line);
+        if (bracketDepth <= 0) inAllowlistArray = false;
+      } else {
+        pendingOpen = true;
         inAllowlistArray = false;
-      }
-      if (line.startsWith("+") && !line.startsWith("+++")) {
-        const added = line.slice(1);
-        // Skip pure comments / blank.
-        if (/^\s*\/\//.test(added) || !added.trim()) {
-          // still count bracket updates above
-        } else if (ALLOWLIST_ENTRY_ADDED_RE.test(line)) {
-          findings.push({ path: cur, line: added.trim() });
-        }
+        bracketDepth = 0;
       }
       continue;
     }
 
-    // One-line: const X_ALLOWLIST = [ "a", "b" ] with additions on same line
-    // is rare; also catch +export const FOO_ALLOWLIST = [ when next lines add.
+    if (pendingOpen) {
+      const openIdx = body.indexOf("[");
+      if (openIdx >= 0) {
+        pendingOpen = false;
+        inAllowlistArray = true;
+        bracketDepth = adjustBracketDepth(body.slice(openIdx), 0);
+        considerAddedEntry(line);
+        if (bracketDepth <= 0) inAllowlistArray = false;
+      }
+      continue;
+    }
+
+    if (!inAllowlistArray) continue;
+    considerAddedEntry(line);
+    bracketDepth = adjustBracketDepth(body, bracketDepth);
+    if (bracketDepth <= 0) {
+      inAllowlistArray = false;
+    }
   }
   return findings;
 }

@@ -47,8 +47,12 @@ export function main(opts = {}) {
   console.log(summary);
   if (!result.ok) {
     console.error("::error::CI-runner gated edits require risk/ci-runner label");
-    process.exitCode = 1;
-    return result;
+    if (opts.throwOnFail) {
+      const err = new Error("ci-runner-gated-edits: fail");
+      err.result = result;
+      throw err;
+    }
+    process.exit(1);
   }
   console.log("ci-runner-gated-edits: ok");
   return result;
