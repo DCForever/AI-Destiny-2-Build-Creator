@@ -86,7 +86,7 @@ Feature specs under `specs/00N-*/` remain the place for implementation slices; t
 **Given** New UI preview is ON and the user is signed in to Apply  
 **When** they press Apply to character and the character’s worn armor/weapons/subclass/fragments do not match any saved build (mods ignored)  
 **Then** one prompt offers Cancel, Apply without backup, or Back up and apply, with generated name `YYYY-MM-DD h:mm AM/PM Warlock Equipped`  
-**And** Back up and apply writes exactly one app-owned backup (Auto backup tag; source “Saved from what you were wearing”) then runs Apply; Cancel writes nothing; a matched worn state skips the prompt and reports no backup needed  
+**And** Back up and apply writes exactly one app-owned backup (Auto backup tag; source “Saved from what you were wearing”) then runs Apply; Cancel writes nothing; a matched worn state skips the prompt and toasts that the character is already saved in that named build while Applying changes  
 **And** when New UI is OFF, Apply behavior is unchanged and no backup file is written  
 **Refs**: DBR-EQP-009
 

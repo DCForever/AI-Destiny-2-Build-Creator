@@ -87,8 +87,8 @@ String applyMatchedNoBackupToast({
   required String matchedBuildName,
 }) {
   final name = matchedBuildName.trim();
-  return "Applied: $equips equips, $moves moves • Current loadout matches "
-      "'$name'; no backup needed";
+  return "Applied: $equips equips, $moves moves • Character already saved in "
+      "build '$name'. Applying changes…";
 }
 
 /// Toast after Apply when a new auto-backup was written first.

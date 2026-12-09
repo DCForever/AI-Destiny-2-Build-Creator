@@ -100,7 +100,7 @@ pages:
                         kind: surface
                         title: Apply backup prompt (New UI)
                         notes: |
-                          Behind settings.new-ui-preview. After signed-in Apply target is known and before Bungie writes, if worn armor/weapons/subclass/fragments do not match a saved build, show one dialog: back up as YYYY-MM-DD h:mm AM/PM Warlock Equipped, Apply without backup, or Cancel. Matched worn state skips the prompt (toast: no backup needed). Backups live in builds/character_backups.json (app-owned; never matrix). Auto backup tag on Builds list. Toggle OFF: legacy Apply unchanged.
+                          Behind settings.new-ui-preview. After signed-in Apply target is known and before Bungie writes, if worn armor/weapons/subclass/fragments do not match a saved build, show one dialog: back up as YYYY-MM-DD h:mm AM/PM Warlock Equipped, Apply without backup, or Cancel. Matched worn state skips the prompt (toast names the build and says Applying changes). Backups live in builds/character_backups.json (app-owned; never matrix). Auto backup tag on Builds list. Toggle OFF: legacy Apply unchanged.
                         rules:
                           - DBR-EQP-009
                           - DAC-P1-007a

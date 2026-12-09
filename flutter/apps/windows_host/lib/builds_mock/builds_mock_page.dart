@@ -840,7 +840,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     );
     if (matched != null) {
       final title = newUiMatchedBuildLabel(matched);
-      return "Current loadout matches '$title'; no backup needed";
+      return "Character already saved in build '$title'. Applying changes…";
     }
 
     final generatedName = formatApplyBackupBuildName(DateTime.now());

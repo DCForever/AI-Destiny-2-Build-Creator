@@ -325,7 +325,7 @@ void main() {
   });
 
   testWidgets(
-      'toggle ON matched worn: no prompt, toast says no backup needed',
+      'toggle ON matched worn: toast names build and says Applying changes',
       (tester) async {
     final build = _synthBuild(
       id: 'match-1',
@@ -361,7 +361,14 @@ void main() {
     expectPromptAbsent();
     await expectBackupStoreEmpty();
     expect(find.byKey(const Key('new_ui_apply_backup_toast')), findsOneWidget);
-    expect(find.textContaining('no backup needed'), findsOneWidget);
+    expect(
+      find.textContaining(
+        "Character already saved in build 'Boots of the Assembler + Lumina'. "
+        'Applying changes…',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('no backup needed'), findsNothing);
     expectApplyStarted(equips);
     // Flush SnackBar timer so the test can end.
     await tester.pump(const Duration(seconds: 9));
