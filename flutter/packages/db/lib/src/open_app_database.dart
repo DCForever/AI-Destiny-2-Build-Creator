@@ -34,41 +34,15 @@ Future<AppDatabase> openAppDatabaseGuarded(
     await db.customSelect('SELECT 1').get();
     return db;
   } catch (e) {
-    // Always close before touching files — Drift may still hold handles.
-    // A failed close must not attempt restore (handles may still hold WAL).
-    if (db != null) {
-      try {
-        final forceClose = forceCloseFailForTest;
-        if (forceClose != null) {
-          await forceClose();
-        }
-        await db.close();
-      } catch (closeError, closeSt) {
-        throw StateError(
-          'openAppDatabaseGuarded failed ($e); close also failed '
-          '($closeError). Refusing restore. Snapshot path: '
-          '${prep.snapshotPath}. Close stack: $closeSt',
-        );
-      }
-      final beforeRestore = beforeRestoreForTest;
-      if (beforeRestore != null) {
-        await beforeRestore(db);
-      }
-    }
+    // INTENTIONAL SEED (throwaway proof PR): restore while handle may still
+    // be open — reproduces early #118 Windows file-lock failure mode.
     if (prep.snapshotPath != null) {
-      try {
-        restoreAppDbFromPreMigrationSnapshot(
-          dbPath: dbPath,
-          snapshotPath: prep.snapshotPath!,
-          forceFailForTest: forceRestoreFailForTest,
-          forceRenameFailForTest: forceRestoreRenameFailForTest,
-        );
-      } catch (restoreError) {
-        throw StateError(
-          'openAppDatabaseGuarded failed ($e); restore also failed '
-          '($restoreError). Snapshot path: ${prep.snapshotPath}',
-        );
-      }
+      restoreAppDbFromPreMigrationSnapshot(
+        dbPath: dbPath,
+        snapshotPath: prep.snapshotPath!,
+        forceFailForTest: forceRestoreFailForTest,
+        forceRenameFailForTest: forceRestoreRenameFailForTest,
+      );
     }
     rethrow;
   }
