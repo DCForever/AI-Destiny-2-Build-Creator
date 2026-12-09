@@ -8,6 +8,7 @@ import {
   failingWeakenedFindings,
   findAddedAssertLinesWithNumbers,
   findSkippedBodyLineRanges,
+  findUnreachableAssertLineRanges,
   findTautologicalAssertsInSource,
   isCiGatePath,
   resolveBase,
@@ -762,6 +763,204 @@ group('x', skip: 'broken', () {
 `;
   const ranges = findSkippedBodyLineRanges(src);
   if (!ranges.length) throw new Error("expected skip:'reason' range");
+});
+
+ok("assert-in-skipped: @Skip annotation body is flagged", () => {
+  const headSrc = [
+    "void main() {",
+    "  @Skip('legacy')",
+    "  test('x', () {",
+    "    expect(value, 1);",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const expectLine =
+    headSrc.split("\n").findIndex((l) => l.includes("expect(value")) + 1;
+  const ranges = findSkippedBodyLineRanges(headSrc);
+  if (!ranges.length) throw new Error("expected @Skip range");
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    `@@ -${expectLine},1 +${expectLine},1 @@`,
+    "-    expect(value, 0);",
+    "+    expect(value, 1);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff, [], { readHeadFile: () => headSrc });
+  if (!f.some((x) => x.kind === "assert-in-skipped-test")) {
+    throw new Error(`expected @Skip assert-in-skipped: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("assert-in-skipped: skip:<expression> body is flagged", () => {
+  const headSrc = [
+    "void main() {",
+    "  test('x', () {",
+    "    expect(value, 1);",
+    "  }, skip: kIsWeb);",
+    "}",
+    "",
+  ].join("\n");
+  // skip in trailing args — body still skipped when skip: expr present.
+  // Rewrite as skip before callback for range finder (Dart named args order).
+  const headSrc2 = [
+    "void main() {",
+    "  test('x', skip: !enabled, () {",
+    "    expect(value, 1);",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const expectLine =
+    headSrc2.split("\n").findIndex((l) => l.includes("expect(value")) + 1;
+  const ranges = findSkippedBodyLineRanges(headSrc2);
+  if (!ranges.length) {
+    throw new Error(`expected skip:expr range, head=${headSrc}`);
+  }
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    `@@ -${expectLine},1 +${expectLine},1 @@`,
+    "-    expect(value, 0);",
+    "+    expect(value, 1);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff, [], { readHeadFile: () => headSrc2 });
+  if (!f.some((x) => x.kind === "assert-in-skipped-test")) {
+    throw new Error(`expected skip:expr assert-in-skipped: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("assert-in-skipped: markTestSkipped before assert is flagged", () => {
+  const headSrc = [
+    "void main() {",
+    "  test('x', () {",
+    "    markTestSkipped('broken');",
+    "    expect(value, 1);",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const expectLine =
+    headSrc.split("\n").findIndex((l) => l.includes("expect(value")) + 1;
+  const dead = findUnreachableAssertLineRanges(headSrc);
+  if (!dead.some((r) => r.reason === "markTestSkipped")) {
+    throw new Error(`expected markTestSkipped range: ${JSON.stringify(dead)}`);
+  }
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    `@@ -${expectLine},1 +${expectLine},1 @@`,
+    "-    expect(value, 0);",
+    "+    expect(value, 1);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff, [], { readHeadFile: () => headSrc });
+  if (
+    !f.some(
+      (x) =>
+        x.kind === "assert-in-skipped-test" && x.detail.includes("markTestSkipped"),
+    )
+  ) {
+    throw new Error(`expected markTestSkipped finding: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("assert-in-skipped: early return; before assert is flagged", () => {
+  const headSrc = [
+    "void main() {",
+    "  test('x', () {",
+    "    return;",
+    "    expect(value, 1);",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const expectLine =
+    headSrc.split("\n").findIndex((l) => l.includes("expect(value")) + 1;
+  const dead = findUnreachableAssertLineRanges(headSrc);
+  if (!dead.some((r) => r.reason === "early-return")) {
+    throw new Error(`expected early-return range: ${JSON.stringify(dead)}`);
+  }
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    `@@ -${expectLine},1 +${expectLine},1 @@`,
+    "-    expect(value, 0);",
+    "+    expect(value, 1);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff, [], { readHeadFile: () => headSrc });
+  if (
+    !f.some(
+      (x) =>
+        x.kind === "assert-in-skipped-test" && x.detail.includes("early-return"),
+    )
+  ) {
+    throw new Error(`expected early-return finding: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("assert-in-skipped: NEW skip: on group that already has asserts", () => {
+  const headSrc = [
+    "void main() {",
+    "  group('legacy',",
+    "      skip: true, () {",
+    "    test('x', () {",
+    "      expect(value, 1);",
+    "    });",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const skipLine =
+    headSrc.split("\n").findIndex((l) => l.includes("skip: true")) + 1;
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    `@@ -${skipLine},1 +${skipLine},1 @@`,
+    "-      // was live",
+    "+      skip: true, () {",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff, [], { readHeadFile: () => headSrc });
+  if (
+    !f.some(
+      (x) =>
+        x.kind === "assert-in-skipped-test" &&
+        x.detail.includes("new skip on group/test"),
+    )
+  ) {
+    throw new Error(`expected new-skip finding: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("live-test control: assert edit without skip/return stays clean", () => {
+  const headSrc = [
+    "void main() {",
+    "  group('live', () {",
+    "    test('x', () {",
+    "      expect(value, 1);",
+    "    });",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const expectLine =
+    headSrc.split("\n").findIndex((l) => l.includes("expect(value")) + 1;
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    `@@ -${expectLine},1 +${expectLine},1 @@`,
+    "-      expect(value, 0);",
+    "+      expect(value, 1);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff, [], { readHeadFile: () => headSrc });
+  if (f.some((x) => x.kind === "assert-in-skipped-test")) {
+    throw new Error(`live control must stay clean: ${JSON.stringify(f)}`);
+  }
 });
 
 console.log("weakened-test self-test: ok");

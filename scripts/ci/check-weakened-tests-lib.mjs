@@ -214,14 +214,104 @@ function countAsserts(line) {
   return n;
 }
 
-const SKIP_ARG_RE =
-  /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*")/;
+/**
+ * skip: true | skip: '…' | skip: "…" | skip: <expression>
+ * (any non-empty skip value — Skeptic #121 follow-up).
+ */
+const SKIP_ARG_RE = /\bskip\s*:\s*(?!\s*[,)])\S/;
+/** Dart `@Skip(...)` annotation immediately before a test/group opener. */
+const AT_SKIP_RE = /@Skip\s*\(/g;
+
+/**
+ * Find the `{` that opens the callback body of a group/test/testWidgets
+ * call starting at `callStart`, or -1 if none.
+ * @param {string} clean
+ * @param {number} callStart
+ * @returns {number}
+ */
+function findTestCallbackBodyOpen(clean, callStart) {
+  const openParen = clean.indexOf("(", callStart);
+  if (openParen < 0) return -1;
+  let i = openParen + 1;
+  let depth = 1;
+  while (i < clean.length && depth > 0) {
+    const ch = clean[i];
+    if (ch === "(") depth += 1;
+    else if (ch === ")") {
+      depth -= 1;
+      if (depth === 0) return -1;
+    } else if (ch === "{" && depth === 1) {
+      return i;
+    }
+    i += 1;
+  }
+  return -1;
+}
+
+/**
+ * Brace-match a `{` at bodyOpen; return end index of matching `}` or -1.
+ * @param {string} clean
+ * @param {number} bodyOpen
+ */
+function findMatchingBraceEnd(clean, bodyOpen) {
+  let brace = 0;
+  for (let j = bodyOpen; j < clean.length; j++) {
+    if (clean[j] === "{") brace += 1;
+    else if (clean[j] === "}") {
+      brace -= 1;
+      if (brace === 0) return j;
+    }
+  }
+  return -1;
+}
+
+function lineNumberAtIndex(clean, index) {
+  return clean.slice(0, index).split("\n").length;
+}
+
+/**
+ * True if `@Skip(...)` sits in the annotation zone immediately before
+ * `callStart` (only whitespace / other `@…` annotations in between).
+ */
+export function hasAtSkipAnnotationBefore(clean, callStart) {
+  const before = clean.slice(0, callStart);
+  // Walk back over whitespace; allow other @Annotations.
+  let i = before.length - 1;
+  while (i >= 0 && /\s/.test(before[i])) i -= 1;
+  if (i < 0) return false;
+  // Must end a prior annotation or be end of @Skip(...).
+  // Find the nearest `@Skip(` whose closing `)` is at/before callStart
+  // with only whitespace between `)` and the opener.
+  AT_SKIP_RE.lastIndex = 0;
+  let m;
+  let lastSkipClose = -1;
+  while ((m = AT_SKIP_RE.exec(before))) {
+    let depth = 0;
+    let k = m.index + m[0].length - 1; // '('
+    for (; k < before.length; k++) {
+      if (before[k] === "(") depth += 1;
+      else if (before[k] === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          lastSkipClose = k;
+          break;
+        }
+      }
+    }
+  }
+  if (lastSkipClose < 0) return false;
+  const between = before.slice(lastSkipClose + 1);
+  // Only whitespace (and other @Foo(...) annotations) allowed.
+  return /^(\s|@\w+\s*\([^)]*\))*\s*$/.test(between);
+}
 
 /**
  * Line ranges (1-based, inclusive) of Dart `group` / `test` / `testWidgets`
- * bodies marked `skip: true` or `skip: '…'` (Skeptic #121).
+ * bodies marked skipped via `skip: …` or `@Skip(...)` (Skeptic #121+).
+ * Each range includes `headerStart` (annotation / call start line) so a newly
+ * added skip: line in the header can be associated with the body.
  * @param {string} src
- * @returns {{ start: number, end: number }[]}
+ * @returns {{ start: number, end: number, headerStart: number }[]}
  */
 export function findSkippedBodyLineRanges(src) {
   const clean = stripComments(src || "");
@@ -230,45 +320,138 @@ export function findSkippedBodyLineRanges(src) {
   let m;
   while ((m = openerRe.exec(clean))) {
     const callStart = m.index;
-    let i = callStart + m[0].length;
-    let depth = 1;
-    let bodyOpen = -1;
-    // Scan args until callback `{` at paren depth 1, or call closes.
-    while (i < clean.length && depth > 0) {
-      const ch = clean[i];
-      if (ch === "(") depth += 1;
-      else if (ch === ")") {
-        depth -= 1;
-        if (depth === 0) break;
-      } else if (ch === "{" && depth === 1) {
-        const args = clean.slice(callStart, i);
-        if (SKIP_ARG_RE.test(args)) {
-          bodyOpen = i;
-        }
-        break;
-      }
-      i += 1;
-    }
+    const bodyOpen = findTestCallbackBodyOpen(clean, callStart);
     if (bodyOpen < 0) continue;
-    let brace = 0;
-    let j = bodyOpen;
-    for (; j < clean.length; j++) {
-      if (clean[j] === "{") brace += 1;
-      else if (clean[j] === "}") {
-        brace -= 1;
-        if (brace === 0) break;
+    const args = clean.slice(callStart, bodyOpen);
+    const atSkipped = hasAtSkipAnnotationBefore(clean, callStart);
+    const skipped = SKIP_ARG_RE.test(args) || atSkipped;
+    if (!skipped) continue;
+    const bodyEnd = findMatchingBraceEnd(clean, bodyOpen);
+    if (bodyEnd < 0) continue;
+    let headerIdx = callStart;
+    if (atSkipped) {
+      // Walk back to the @Skip that annotates this call.
+      const before = clean.slice(0, callStart);
+      AT_SKIP_RE.lastIndex = 0;
+      let am;
+      let last = callStart;
+      while ((am = AT_SKIP_RE.exec(before))) last = am.index;
+      headerIdx = last;
+    }
+    ranges.push({
+      start: lineNumberAtIndex(clean, bodyOpen),
+      end: lineNumberAtIndex(clean, bodyEnd),
+      headerStart: lineNumberAtIndex(clean, headerIdx),
+    });
+  }
+  return ranges;
+}
+
+/**
+ * Line ranges where asserts are unreachable: after `markTestSkipped(` or
+ * an unconditional top-level `return;` inside a test/group body.
+ * @param {string} src
+ * @returns {{ start: number, end: number, reason: string }[]}
+ */
+export function findUnreachableAssertLineRanges(src) {
+  const clean = stripComments(src || "");
+  const ranges = [];
+  const openerRe = /\b(group|testWidgets|test)\s*\(/g;
+  let m;
+  while ((m = openerRe.exec(clean))) {
+    const callStart = m.index;
+    const bodyOpen = findTestCallbackBodyOpen(clean, callStart);
+    if (bodyOpen < 0) continue;
+    const bodyEnd = findMatchingBraceEnd(clean, bodyOpen);
+    if (bodyEnd < 0) continue;
+    const body = clean.slice(bodyOpen, bodyEnd + 1);
+
+    // markTestSkipped(...) — everything after the call is unreachable intent.
+    const markIdx = body.search(/\bmarkTestSkipped\s*\(/);
+    if (markIdx >= 0) {
+      const abs = bodyOpen + markIdx;
+      ranges.push({
+        start: lineNumberAtIndex(clean, abs),
+        end: lineNumberAtIndex(clean, bodyEnd),
+        reason: "markTestSkipped",
+      });
+    }
+
+    // Unconditional early `return;` at brace-depth 1 of the body.
+    let depth = 0;
+    for (let i = 0; i < body.length; i++) {
+      if (body[i] === "{") depth += 1;
+      else if (body[i] === "}") depth -= 1;
+      else if (depth === 1) {
+        const slice = body.slice(i);
+        const ret = slice.match(/^return\s*;/);
+        if (ret) {
+          const abs = bodyOpen + i;
+          ranges.push({
+            start: lineNumberAtIndex(clean, abs),
+            end: lineNumberAtIndex(clean, bodyEnd),
+            reason: "early-return",
+          });
+          break;
+        }
       }
     }
-    if (brace !== 0) continue;
-    const startLine = clean.slice(0, bodyOpen).split("\n").length;
-    const endLine = clean.slice(0, j + 1).split("\n").length;
-    ranges.push({ start: startLine, end: endLine });
   }
   return ranges;
 }
 
 export function lineInSkippedRange(line, ranges) {
   return (ranges || []).some((r) => line >= r.start && line <= r.end);
+}
+
+/**
+ * Map unified-diff added lines that look like skip: to new-file line numbers.
+ * @returns {{ path: string, line: number, text: string }[]}
+ */
+export function findAddedSkipLinesWithNumbers(diff) {
+  const out = [];
+  let cur = null;
+  let newLine = 0;
+  for (const line of (diff || "").split("\n")) {
+    const file = line.match(/^diff --git a\/(.+) b\/(.+)$/);
+    if (file) {
+      cur = file[2];
+      newLine = 0;
+      continue;
+    }
+    const hunk = line.match(/^@@\s+-(\d+)(?:,\d+)?\s+\+(\d+)(?:,\d+)?\s+@@/);
+    if (hunk) {
+      newLine = Number(hunk[2]);
+      continue;
+    }
+    if (!cur || isCiGatePath(cur) || !isTestPath(cur)) continue;
+    if (line.startsWith("+") && !line.startsWith("+++")) {
+      const body = line.slice(1);
+      const clean = stripComments(body);
+      if (SKIP_ARG_RE.test(clean) || /@Skip\b/.test(clean)) {
+        out.push({ path: cur, line: newLine, text: body });
+      }
+      newLine += 1;
+    } else if (line.startsWith("-") && !line.startsWith("---")) {
+      // removed — do not advance newLine
+    } else if (line.startsWith(" ") || line === "") {
+      newLine += 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * Whether a skipped body range (from head) contains any assert.
+ * @param {string} src
+ * @param {{ start: number, end: number }} range
+ */
+export function skippedRangeHasAsserts(src, range) {
+  const lines = (src || "").split("\n");
+  for (let i = range.start - 1; i < range.end && i < lines.length; i++) {
+    if (ASSERT_RE.test(stripComments(lines[i] || ""))) return true;
+  }
+  return false;
 }
 
 /**
@@ -653,21 +836,36 @@ export function analyzeWeakenedDiff(diff, nameStatusLines = [], options = {}) {
     }
   }
 
-  // Assert edits inside skip: true / skip: '…' groups never execute (Skeptic #121).
+  // Assert edits that never execute (Skeptic #121+):
+  // skip: true/'…'/<expr>, @Skip(...), markTestSkipped, early return;.
+  // Also: NEW skip: / @Skip on a group/test that already has asserts.
   if (readHeadFile) {
+    const headCache = new Map();
+    const loadHead = (path) => {
+      if (headCache.has(path)) return headCache.get(path);
+      let headSrc = null;
+      try {
+        headSrc = readHeadFile(path);
+      } catch {
+        headSrc = null;
+      }
+      headCache.set(path, headSrc);
+      return headSrc;
+    };
+
     const added = findAddedAssertLinesWithNumbers(diff);
     const rangesByPath = new Map();
+    const unreachableByPath = new Map();
     for (const hit of added) {
       if (!rangesByPath.has(hit.path)) {
-        let headSrc = null;
-        try {
-          headSrc = readHeadFile(hit.path);
-        } catch {
-          headSrc = null;
-        }
+        const headSrc = loadHead(hit.path);
         rangesByPath.set(
           hit.path,
           headSrc ? findSkippedBodyLineRanges(headSrc) : [],
+        );
+        unreachableByPath.set(
+          hit.path,
+          headSrc ? findUnreachableAssertLineRanges(headSrc) : [],
         );
       }
       const ranges = rangesByPath.get(hit.path) || [];
@@ -677,6 +875,39 @@ export function analyzeWeakenedDiff(diff, nameStatusLines = [], options = {}) {
           kind: "assert-in-skipped-test",
           detail: `assert edited inside skip:true/@Skip body @${hit.line}: ${hit.text.trim().slice(0, 100)}`,
         });
+        continue;
+      }
+      const dead = unreachableByPath.get(hit.path) || [];
+      const deadHit = dead.find(
+        (r) => hit.line >= r.start && hit.line <= r.end,
+      );
+      if (deadHit) {
+        findings.push({
+          path: hit.path,
+          kind: "assert-in-skipped-test",
+          detail: `assert edited after ${deadHit.reason} @${hit.line}: ${hit.text.trim().slice(0, 100)}`,
+        });
+      }
+    }
+
+    // NEW skip: / @Skip added onto a group/test that already has asserts.
+    for (const skipHit of findAddedSkipLinesWithNumbers(diff)) {
+      const headSrc = loadHead(skipHit.path);
+      if (!headSrc) continue;
+      const ranges = findSkippedBodyLineRanges(headSrc);
+      for (const range of ranges) {
+        const headerStart = range.headerStart || range.start;
+        // skip / @Skip lives in the header through the body open line.
+        if (skipHit.line < headerStart || skipHit.line > range.start) {
+          continue;
+        }
+        if (!skippedRangeHasAsserts(headSrc, range)) continue;
+        findings.push({
+          path: skipHit.path,
+          kind: "assert-in-skipped-test",
+          detail: `new skip on group/test that already has asserts @${skipHit.line}: ${skipHit.text.trim().slice(0, 100)}`,
+        });
+        break;
       }
     }
   }
