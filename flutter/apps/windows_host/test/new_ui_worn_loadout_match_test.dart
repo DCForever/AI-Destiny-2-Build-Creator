@@ -53,6 +53,10 @@ WornLoadout _worn({
   );
 }
 
+void _expectNotSameBuild(WornLoadout worn, MockBuild saved) {
+  expect(worn.matchesSameBuild(wornLoadoutFromMockBuild(saved)), isFalse);
+}
+
 void main() {
   final baseSlots = [
     const MockSlotAssignment(
@@ -128,7 +132,7 @@ void main() {
       weapons: {'kinetic': 'Lumina'},
       subclass: 'Solar',
     );
-    expect(worn.matchesSameBuild(wornLoadoutFromMockBuild(saved)), isFalse);
+    _expectNotSameBuild(worn, saved);
     expect(findMatchingSavedBuild(worn: worn, savedBuilds: [saved]), isNull);
   });
 
@@ -150,7 +154,7 @@ void main() {
       weapons: {'kinetic': 'Sunshot'},
       subclass: 'Solar',
     );
-    expect(worn.matchesSameBuild(wornLoadoutFromMockBuild(saved)), isFalse);
+    _expectNotSameBuild(worn, saved);
   });
 
   test('subclass difference is not the same build', () {
@@ -170,7 +174,7 @@ void main() {
       weapons: {'kinetic': 'Lumina'},
       subclass: 'Void',
     );
-    expect(worn.matchesSameBuild(wornLoadoutFromMockBuild(saved)), isFalse);
+    _expectNotSameBuild(worn, saved);
   });
 
   test('fragment difference is not the same build', () {
@@ -192,7 +196,7 @@ void main() {
       subclass: 'Solar',
       fragments: const ['Ember of Benevolence'],
     );
-    expect(worn.matchesSameBuild(wornLoadoutFromMockBuild(saved)), isFalse);
+    _expectNotSameBuild(worn, saved);
   });
 
   test('empty slots match only when both sides empty for that slot', () {

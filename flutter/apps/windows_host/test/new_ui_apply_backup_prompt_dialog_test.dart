@@ -14,6 +14,10 @@ Widget _wrap(Widget child) {
   );
 }
 
+void _expectCancelResult(ApplyBackupPromptResult? result) {
+  expect(result, ApplyBackupPromptResult.cancel);
+}
+
 void main() {
   testWidgets('prompt shows generated name once with required copy',
       (tester) async {
@@ -60,7 +64,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('new_ui_apply_backup_prompt_cancel')));
     await tester.pumpAndSettle();
-    expect(result, ApplyBackupPromptResult.cancel);
+    _expectCancelResult(result);
     // Prompt appears at most once per open.
     expect(find.byKey(const Key('new_ui_apply_backup_prompt')), findsNothing);
   });
@@ -89,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
-    expect(result, ApplyBackupPromptResult.cancel);
+    _expectCancelResult(result);
   });
 
   testWidgets('Back up and apply / Apply without backup return choices',

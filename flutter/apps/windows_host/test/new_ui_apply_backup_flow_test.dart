@@ -262,6 +262,22 @@ void main() {
     await flushIo(tester);
   }
 
+  void expectPromptAbsent() {
+    expect(find.byKey(const Key('new_ui_apply_backup_prompt')), findsNothing);
+  }
+
+  Future<void> expectBackupStoreEmpty() async {
+    expect(await memoryBackupStore.loadAll(), isEmpty);
+  }
+
+  void expectApplyStarted(List<String> equips) {
+    expect(equips, isNotEmpty);
+  }
+
+  void expectApplySkipped(List<String> equips) {
+    expect(equips, isEmpty);
+  }
+
   testWidgets(
       'toggle OFF: Apply does not show backup prompt and writes no backup store',
       (tester) async {
@@ -294,9 +310,9 @@ void main() {
     await flushIo(tester);
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.byKey(const Key('new_ui_apply_backup_prompt')), findsNothing);
-    expect(await memoryBackupStore.loadAll(), isEmpty);
-    expect(equips, isNotEmpty);
+    expectPromptAbsent();
+    await expectBackupStoreEmpty();
+    expectApplyStarted(equips);
   });
 
   testWidgets(
@@ -333,11 +349,11 @@ void main() {
     await flushIo(tester);
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.byKey(const Key('new_ui_apply_backup_prompt')), findsNothing);
-    expect(await memoryBackupStore.loadAll(), isEmpty);
+    expectPromptAbsent();
+    await expectBackupStoreEmpty();
     expect(find.byKey(const Key('new_ui_apply_backup_toast')), findsOneWidget);
     expect(find.textContaining('no backup needed'), findsOneWidget);
-    expect(equips, isNotEmpty);
+    expectApplyStarted(equips);
     // Flush SnackBar timer so the test can end.
     await tester.pump(const Duration(seconds: 9));
   });
@@ -379,16 +395,16 @@ void main() {
       find.byKey(const Key('new_ui_apply_backup_prompt_cancel')),
     );
     await tester.pump();
-    expect(equips, isEmpty);
-    expect(await memoryBackupStore.loadAll(), isEmpty);
+    expectApplySkipped(equips);
+    await expectBackupStoreEmpty();
 
     await tester.tap(find.byKey(Key('builds_mock_apply_character_${build.id}')));
     await tester.pump();
     await flushIo(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();
-    expect(equips, isEmpty);
-    expect(await memoryBackupStore.loadAll(), isEmpty);
+    expectApplySkipped(equips);
+    await expectBackupStoreEmpty();
   });
 
   testWidgets(
@@ -427,8 +443,8 @@ void main() {
     await flushIo(tester);
     await flushIo(tester);
 
-    expect(equips, isNotEmpty);
-    expect(await memoryBackupStore.loadAll(), isEmpty);
+    expectApplyStarted(equips);
+    await expectBackupStoreEmpty();
     expect(find.text('Auto backup'), findsNothing);
   });
 
@@ -468,7 +484,7 @@ void main() {
     await flushIo(tester);
     await flushIo(tester);
 
-    expect(equips, isNotEmpty);
+    expectApplyStarted(equips);
     final records = await memoryBackupStore.loadAll();
     expect(records, hasLength(1));
     expect(records.single.name, contains('Warlock Equipped'));
