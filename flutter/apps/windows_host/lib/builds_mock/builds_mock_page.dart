@@ -777,6 +777,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
           applyBuild: applyBuild,
           outcome: outcome,
           backupOutcome: gateContinue.backupOutcome,
+          // Label from the target captured at Apply start — not live state.
+          characterLabel: formatBuildsMockApplyTargetLabel(target.character),
         );
       }
       // Refresh in case memberships/characters changed mid-session.
@@ -791,6 +793,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     required MockBuild applyBuild,
     required BuildsMockApplyOutcome outcome,
     required String backupOutcome,
+    required String characterLabel,
   }) async {
     final root = widget.storageRoot;
     if (root == null) return;
@@ -803,32 +806,29 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     );
     if (!reachedWrites) return;
 
-    final counts = applyEquipMoveCounts([
-      for (final item in progress.items)
-        (
-          auxiliary: isAuxiliaryApplyRow(item),
-          done: item.state == ApplyItemState.done,
-        ),
-    ]);
-    final characterLabel = _applyTargetLabel?.trim().isNotEmpty == true
-        ? _applyTargetLabel!.trim()
-        : (_applyTarget == null
-            ? '—'
-            : formatBuildsMockApplyTargetLabel(_applyTarget!.character));
-    final entry = ApplyLogEntry(
-      timestamp: DateTime.now().toIso8601String(),
-      buildId: applyBuild.id,
-      buildName: newUiMatchedBuildLabel(applyBuild),
-      characterLabel: characterLabel,
-      result: classifyApplyLogResult(
-        appliedCount: progress.appliedCount,
-        failedCount: progress.failedCount,
-      ),
-      equips: counts.equips,
-      moves: counts.moves,
-      backupOutcome: backupOutcome,
-    );
+    // Counts + entry construction stay inside try so a throw cannot skip
+    // the caller's `_refreshApplyTarget`.
     try {
+      final counts = applyEquipMoveCounts([
+        for (final item in progress.items)
+          (
+            auxiliary: isAuxiliaryApplyRow(item),
+            done: item.state == ApplyItemState.done,
+          ),
+      ]);
+      final entry = ApplyLogEntry(
+        timestamp: DateTime.now().toIso8601String(),
+        buildId: applyBuild.id,
+        buildName: newUiMatchedBuildLabel(applyBuild),
+        characterLabel: characterLabel,
+        result: classifyApplyLogResult(
+          appliedCount: progress.appliedCount,
+          failedCount: progress.failedCount,
+        ),
+        equips: counts.equips,
+        moves: counts.moves,
+        backupOutcome: backupOutcome,
+      );
       await _applyLogStore(root).append(entry);
       if (!mounted) return;
       setState(() {

@@ -195,4 +195,89 @@ void main() {
     expect(root.applyLogPath.contains('warlock'), isFalse);
     expect(root.applyLogPath.contains('matrix'), isFalse);
   });
+
+  test(
+      'failed rename leaves apply_log.json bytes unchanged, removes tmp, '
+      'and does not touch character_backups.json', () async {
+    await Directory(root.buildsDir).create(recursive: true);
+    final logFile = File(root.applyLogPath);
+    final backupsFile = File(root.characterBackupsPath);
+    final validLog = jsonEncode({
+      'schemaVersion': kApplyLogSchemaVersion,
+      'entries': [
+        sample(buildId: 'seed-keep').toJson(),
+      ],
+    });
+    const backupsSeed = '{"schemaVersion":1,"builds":[]}';
+    await logFile.writeAsString(validLog);
+    await backupsFile.writeAsString(backupsSeed);
+    final logBefore = await logFile.readAsBytes();
+    final backupsBefore = await backupsFile.readAsBytes();
+
+    final store = ApplyLogStore(
+      root: root,
+      beforeRename: () async {
+        throw StateError('forced rename failure');
+      },
+    );
+    await expectLater(
+      store.append(sample(buildId: 'must-not-land')),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(
+      await logFile.readAsBytes(),
+      logBefore,
+      reason: 'failed rename must not replace apply_log.json',
+    );
+    expect(
+      await File('${root.applyLogPath}.tmp').exists(),
+      isFalse,
+      reason: 'failed rename must delete the temp sibling',
+    );
+    expect(
+      await backupsFile.exists(),
+      isTrue,
+      reason: 'sibling character_backups.json must remain',
+    );
+    expect(
+      await backupsFile.readAsBytes(),
+      backupsBefore,
+      reason: 'character_backups.json bytes must be untouched',
+    );
+  });
+
+  test(
+      'append throws ApplyLogStoreException when file exceeds maxBytes '
+      'and leaves bytes unchanged', () async {
+    await Directory(root.buildsDir).create(recursive: true);
+    final file = File(root.applyLogPath);
+    // 40 bytes of opaque payload — larger than the tiny maxBytes below.
+    final oversized = List.filled(40, 0x61); // 'a' * 40
+    await file.writeAsBytes(oversized, flush: true);
+    final before = await file.readAsBytes();
+    expect(before.length, greaterThan(16));
+
+    final store = ApplyLogStore(root: root, maxBytes: 16);
+    await expectLater(
+      store.append(sample(buildId: 'too-big')),
+      throwsA(
+        isA<ApplyLogStoreException>().having(
+          (e) => e.message,
+          'message',
+          contains('exceeds size limit'),
+        ),
+      ),
+    );
+    expect(
+      await file.readAsBytes(),
+      before,
+      reason: 'oversized apply_log.json must not be rewritten',
+    );
+    expect(
+      await File('${root.applyLogPath}.tmp').exists(),
+      isFalse,
+      reason: 'size-cap reject must not leave a temp file',
+    );
+  });
 }

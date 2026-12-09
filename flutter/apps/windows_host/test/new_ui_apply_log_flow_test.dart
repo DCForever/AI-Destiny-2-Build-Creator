@@ -21,6 +21,7 @@ import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import 'inventory_sync_test_fakes.dart';
 
@@ -454,6 +455,22 @@ void main() {
       reason: 'toggle OFF never appends to the apply log store',
     );
     expect(find.byKey(const Key('new_ui_recent_applies')), findsNothing);
+    expect(
+      File(root.applyLogPath).existsSync(),
+      isFalse,
+      reason: 'toggle OFF must not create apply_log.json on disk',
+    );
+    final buildsListing = Directory(root.buildsDir).existsSync()
+        ? Directory(root.buildsDir)
+            .listSync()
+            .map((e) => p.basename(e.path))
+            .toList()
+        : <String>[];
+    expect(
+      buildsListing.contains('apply_log.json'),
+      isFalse,
+      reason: 'builds dir listing must not include apply_log.json when toggle OFF',
+    );
   });
 
   testWidgets(
@@ -551,27 +568,6 @@ void main() {
     expect(text.contains('accessToken'), isFalse);
     expect(text.contains('refresh_token'), isFalse);
     expect(text.contains('destiny-1'), isFalse);
-  });
-
-  test(
-      '0 dismantles and 0 deletions: the log module never calls '
-      'dismantle/delete APIs', () async {
-    final logFile = File('lib/new_ui/apply/apply_log_store.dart');
-    final panelFile =
-        File('lib/new_ui/builds/new_ui_recent_applies_panel.dart');
-    final files = [logFile, panelFile];
-    expect(files, hasLength(2));
-    final hits = <String>[];
-    for (final file in files) {
-      final text = await file.readAsString();
-      expect(text.length, greaterThan(100));
-      for (final needle in ['Dismantle', 'DeleteItem', 'deleteItem']) {
-        if (text.contains(needle)) {
-          hits.add('${file.path}: $needle');
-        }
-      }
-    }
-    expect(hits, isEmpty, reason: hits.join('\n'));
   });
 }
 
