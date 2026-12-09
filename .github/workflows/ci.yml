@@ -40,9 +40,9 @@ jobs:
         run: node scripts/ci/check-ci-runner-gated-edits.mjs
         env:
           BASE_REF: origin/${{ github.base_ref || 'main' }}
+          # Event payload only — no curl/gh fallback that can drop labels.
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Self-test Drift onUpgrade addColumn fixtures
         run: node test/ci/check-drift-onupgrade-addcolumn.self-test.mjs
@@ -259,6 +259,8 @@ jobs:
   flutter-db-windows:
     name: flutter · db windows
     runs-on: windows-latest
+    # ~2.2m observed on #119; 2–3× budget with headroom for cold Flutter cache.
+    timeout-minutes: 8
     defaults:
       run:
         working-directory: flutter

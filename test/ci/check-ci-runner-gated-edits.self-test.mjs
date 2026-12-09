@@ -3,7 +3,12 @@
  * Fixtures for scripts/ci/check-ci-runner-gated-edits-lib.mjs.
  * Gate: FLAGS include ci-runner ⇒ require risk/ci-runner.
  * Allowlist detail: blob compare survives default 3-line context.
+ * Labels: event / PR_LABELS only (no curl/gh drop).
+ * Merge-base == HEAD with non-empty diff refuses (same as measure-size-risk).
  */
+import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   analyzeCiRunnerGatedEdits,
   buildLongAllowlistAppendDiffOutsideContext,
@@ -13,7 +18,10 @@ import {
   findAllowlistAdditionsBetween,
   findWorkflowEditPaths,
   hasLabel,
+  resolvePrLabels,
 } from "../../scripts/ci/check-ci-runner-gated-edits-lib.mjs";
+import { main as ciRunnerMain } from "../../scripts/ci/check-ci-runner-gated-edits.mjs";
+import { refuseIfMergeBaseEqualsHeadUnlessEmpty } from "../../scripts/ci/measure-size-risk-lib.mjs";
 
 function ok(name, fn) {
   fn();
@@ -156,6 +164,114 @@ ok("comment-only allowlist line is not an entry addition", () => {
   ].join("\n");
   const adds = findAllowlistAdditions(patch);
   if (adds.length) throw new Error(JSON.stringify(adds));
+});
+
+ok("resolvePrLabels reads event payload (no curl/gh)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ci-runner-labels-"));
+  const eventPath = join(dir, "event.json");
+  writeFileSync(
+    eventPath,
+    JSON.stringify({
+      pull_request: {
+        number: 119,
+        labels: [{ name: "risk/ci-runner" }, { name: "size/small" }],
+      },
+    }),
+  );
+  try {
+    const labels = resolvePrLabels({
+      env: { GITHUB_EVENT_PATH: eventPath },
+      // If curl/gh were still consulted, a throwing sh would drop labels.
+      sh: () => {
+        throw new Error("network lookup must not be required");
+      },
+    });
+    if (!labels.includes("risk/ci-runner") || !labels.includes("size/small")) {
+      throw new Error(`expected event labels, got ${JSON.stringify(labels)}`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+ok("resolvePrLabels keeps PR_LABELS when event absent (no gh fill)", () => {
+  const labels = resolvePrLabels({
+    env: { PR_LABELS: "risk/ci-runner,size/large" },
+    sh: () => {
+      throw new Error("gh must not be called");
+    },
+  });
+  if (!hasLabel(labels, "risk/ci-runner")) {
+    throw new Error(JSON.stringify(labels));
+  }
+});
+
+ok("resolvePrLabels fails closed on unreadable event path", () => {
+  let threw = false;
+  try {
+    resolvePrLabels({
+      env: { GITHUB_EVENT_PATH: "/tmp/does-not-exist-ci-runner-event.json" },
+    });
+  } catch (err) {
+    threw = true;
+    if (!String(err.message || err).includes("GITHUB_EVENT_PATH")) {
+      throw new Error(`unexpected message: ${err}`);
+    }
+  }
+  if (!threw) throw new Error("expected throw on bad event path");
+});
+
+ok("refuse when merge-base equals HEAD and PR diff is non-empty", () => {
+  const sha = "abc111same";
+  let threw = false;
+  let message = "";
+  try {
+    refuseIfMergeBaseEqualsHeadUnlessEmpty({
+      mergeBase: sha,
+      headSha: sha,
+      nameStatus: "M\tscripts/ci/check-ci-runner-gated-edits.mjs",
+    });
+  } catch (err) {
+    threw = true;
+    message = err instanceof Error ? err.message : String(err);
+  }
+  if (!threw) throw new Error("expected refuse for non-empty PR");
+  if (!message.includes("merge-base equals HEAD")) {
+    throw new Error(`message missing refuse reason: ${message}`);
+  }
+});
+
+ok("ci-runner main refuses merge-base == HEAD with non-empty diff", () => {
+  const sha = "deadbeefmergebaseeqhead";
+  let threw = false;
+  let message = "";
+  const sh = (c) => {
+    if (c.startsWith("git rev-parse --verify")) return "origin/main";
+    if (c.startsWith("git merge-base")) return sha;
+    if (c === "git rev-parse HEAD") return sha;
+    if (c.startsWith("git diff --name-status")) {
+      return "M\tscripts/ci/check-ci-runner-gated-edits.mjs";
+    }
+    if (c.startsWith("git diff")) return "";
+    if (c.startsWith("git show")) return "";
+    throw new Error(`unexpected sh: ${c}`);
+  };
+  try {
+    ciRunnerMain({
+      preferredBase: "origin/main",
+      sh,
+      labels: ["risk/ci-runner"],
+      allowlistAdds: [],
+      throwOnFail: true,
+    });
+  } catch (err) {
+    threw = true;
+    message = err instanceof Error ? err.message : String(err);
+  }
+  if (!threw) throw new Error("expected main() to refuse");
+  if (!message.includes("merge-base equals HEAD")) {
+    throw new Error(`expected merge-base refuse, got: ${message}`);
+  }
 });
 
 console.log("check-ci-runner-gated-edits self-test: ok");
