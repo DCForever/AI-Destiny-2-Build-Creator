@@ -259,6 +259,11 @@ void main() {
     await flushIo(tester);
   }
 
+  Future<void> expandRecentApplies(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('new_ui_recent_applies_header')));
+    await tester.pump();
+  }
+
   testWidgets(
       'after one Apply, exactly one entry with the build name, result and '
       'counts, and it shows in the Builds page panel', (tester) async {
@@ -304,6 +309,13 @@ void main() {
     controller.closeBuildDetail();
     await tester.pump();
     expect(find.byKey(const Key('new_ui_recent_applies')), findsOneWidget);
+    expect(find.text('Recent applies (1)'), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_list')),
+      findsNothing,
+      reason: 'panel starts collapsed; entry rows hidden',
+    );
+    await expandRecentApplies(tester);
     expect(
       find.descendant(
         of: find.byKey(const Key('new_ui_recent_applies')),
@@ -400,10 +412,17 @@ void main() {
     );
     controller.closeBuildDetail();
     await tester.pump();
+    expect(find.text('Recent applies (0)'), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_empty')),
+      findsNothing,
+      reason: 'empty copy stays behind collapsed header',
+    );
+    await expandRecentApplies(tester);
     expect(
       find.byKey(const Key('new_ui_recent_applies_empty')),
       findsOneWidget,
-      reason: 'empty panel copy after Cancel',
+      reason: 'empty panel copy after Cancel once expanded',
     );
   });
 
@@ -540,11 +559,92 @@ void main() {
 
     controller.closeBuildDetail();
     await tester.pump();
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_error')),
+      findsNothing,
+      reason: 'error copy stays behind collapsed header',
+    );
+    await expandRecentApplies(tester);
     expect(find.byKey(const Key('new_ui_recent_applies_error')), findsOneWidget);
     expect(
       find.byKey(const Key('new_ui_recent_applies_empty')),
       findsNothing,
       reason: 'corrupt log shows error state, not empty copy',
+    );
+    await tester.pump(const Duration(seconds: 9));
+  });
+
+  testWidgets(
+      'Recent applies panel is collapsed by default and toggles on tap',
+      (tester) async {
+    final build = _synthBuild(
+      id: 'log-collapse',
+      subclass: 'Prismatic',
+      armor: 'Dawn Chorus',
+      weapon: 'Ergo Sum',
+    );
+    final controller = BuildsMockController(
+      fixture: BuildsMockFixture(
+        sets: const [MockArmorSet(id: 'set_a', name: 'Aion')],
+        builds: [build],
+        held: const [],
+        swaps: const [],
+      ),
+    );
+    await pumpPage(
+      tester,
+      controller: controller,
+      newUiEnabled: true,
+      worn: _wornUnsaved(),
+      equipCalls: <String>[],
+    );
+    await applyWithoutBackup(tester, build.id);
+    controller.closeBuildDetail();
+    await tester.pump();
+
+    expect(find.byKey(const Key('new_ui_recent_applies')), findsOneWidget);
+    expect(find.text('Recent applies (1)'), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_chevron_collapsed')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('new_ui_recent_applies_list')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('new_ui_recent_applies')),
+        matching: find.text('Dawn Chorus + Ergo Sum'),
+      ),
+      findsNothing,
+      reason: 'entry rows absent while collapsed',
+    );
+
+    await expandRecentApplies(tester);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_chevron_expanded')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('new_ui_recent_applies_list')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('new_ui_recent_applies')),
+        matching: find.text('Dawn Chorus + Ergo Sum'),
+      ),
+      findsOneWidget,
+    );
+
+    await expandRecentApplies(tester);
+    expect(
+      find.byKey(const Key('new_ui_recent_applies_chevron_collapsed')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('new_ui_recent_applies_list')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('new_ui_recent_applies')),
+        matching: find.text('Dawn Chorus + Ergo Sum'),
+      ),
+      findsNothing,
+      reason: 'second tap collapses and hides entry rows again',
     );
     await tester.pump(const Duration(seconds: 9));
   });

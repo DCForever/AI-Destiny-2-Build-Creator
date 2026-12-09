@@ -4,7 +4,10 @@ import '../apply/apply_log_store.dart';
 import '../theme/new_ui_tokens.dart';
 
 /// "Recent applies" list for the new-UI Builds browse pane.
-class NewUiRecentAppliesPanel extends StatelessWidget {
+///
+/// Collapsed by default (in-memory only; resets on page open). Header toggles
+/// expansion; empty / error / entry rows render only when expanded.
+class NewUiRecentAppliesPanel extends StatefulWidget {
   const NewUiRecentAppliesPanel({
     super.key,
     required this.entries,
@@ -15,6 +18,20 @@ class NewUiRecentAppliesPanel extends StatelessWidget {
   final List<ApplyLogEntry> entries;
   final bool loadError;
   final void Function(String buildId)? onOpenBuild;
+
+  @override
+  State<NewUiRecentAppliesPanel> createState() =>
+      _NewUiRecentAppliesPanelState();
+}
+
+class _NewUiRecentAppliesPanelState extends State<NewUiRecentAppliesPanel> {
+  bool _expanded = false;
+
+  void _toggleExpanded() {
+    setState(() => _expanded = !_expanded);
+  }
+
+  String get _headerTitle => 'Recent applies (${widget.entries.length})';
 
   @override
   Widget build(BuildContext context) {
@@ -34,63 +51,159 @@ class NewUiRecentAppliesPanel extends StatelessWidget {
           borderRadius: BorderRadius.circular(2),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(NewUiTokens.spaceMd),
+          padding: EdgeInsets.fromLTRB(
+            NewUiTokens.spaceMd,
+            NewUiTokens.spaceSm,
+            NewUiTokens.spaceMd,
+            _expanded ? NewUiTokens.spaceMd : NewUiTokens.spaceSm,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'Recent applies',
-                key: const Key('new_ui_recent_applies_title'),
-                style: TextStyle(
-                  color: tokens.foreground,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  height: 1.2,
-                ),
+              _CollapseHeader(
+                title: _headerTitle,
+                expanded: _expanded,
+                onToggle: _toggleExpanded,
               ),
-              const SizedBox(height: NewUiTokens.spaceSm),
-              if (loadError)
-                Text(
-                  'Could not read apply log',
-                  key: const Key('new_ui_recent_applies_error'),
-                  style: TextStyle(
-                    color: tokens.muted,
-                    fontSize: 11.5,
-                    height: 1.3,
-                  ),
-                )
-              else if (entries.isEmpty)
-                Text(
-                  'No applies yet',
-                  key: const Key('new_ui_recent_applies_empty'),
-                  style: TextStyle(
-                    color: tokens.muted,
-                    fontSize: 11.5,
-                    height: 1.3,
-                  ),
-                )
-              else
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 148),
-                  child: ListView.separated(
-                    key: const Key('new_ui_recent_applies_list'),
-                    shrinkWrap: true,
-                    itemCount: entries.length,
-                    separatorBuilder: (_, __) => SizedBox(
-                      height: 1,
-                      child: ColoredBox(color: tokens.hairline),
+              if (_expanded) ...[
+                const SizedBox(height: NewUiTokens.spaceSm),
+                if (widget.loadError)
+                  Text(
+                    'Could not read apply log',
+                    key: const Key('new_ui_recent_applies_error'),
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 11.5,
+                      height: 1.3,
                     ),
-                    itemBuilder: (context, index) {
-                      final entry = entries[index];
-                      return _ApplyLogRow(
-                        entry: entry,
-                        onOpenBuild: onOpenBuild,
-                      );
-                    },
+                  )
+                else if (widget.entries.isEmpty)
+                  Text(
+                    'No applies yet',
+                    key: const Key('new_ui_recent_applies_empty'),
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 11.5,
+                      height: 1.3,
+                    ),
+                  )
+                else
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 148),
+                    child: ListView.separated(
+                      key: const Key('new_ui_recent_applies_list'),
+                      shrinkWrap: true,
+                      itemCount: widget.entries.length,
+                      separatorBuilder: (_, __) => SizedBox(
+                        height: 1,
+                        child: ColoredBox(color: tokens.hairline),
+                      ),
+                      itemBuilder: (context, index) {
+                        final entry = widget.entries[index];
+                        return _ApplyLogRow(
+                          entry: entry,
+                          onOpenBuild: widget.onOpenBuild,
+                        );
+                      },
+                    ),
                   ),
-                ),
+              ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CollapseHeader extends StatefulWidget {
+  const _CollapseHeader({
+    required this.title,
+    required this.expanded,
+    required this.onToggle,
+  });
+
+  final String title;
+  final bool expanded;
+  final VoidCallback onToggle;
+
+  @override
+  State<_CollapseHeader> createState() => _CollapseHeaderState();
+}
+
+class _CollapseHeaderState extends State<_CollapseHeader> {
+  bool _showFocusRing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    return Semantics(
+      button: true,
+      expanded: widget.expanded,
+      label: widget.title,
+      child: FocusableActionDetector(
+        onShowFocusHighlight: (show) {
+          if (show == _showFocusRing) return;
+          setState(() => _showFocusRing = show);
+        },
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onToggle();
+              return null;
+            },
+          ),
+        },
+        mouseCursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          key: const Key('new_ui_recent_applies_header'),
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onToggle,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(2),
+              color: _showFocusRing
+                  ? tokens.signal.withValues(alpha: 0.12)
+                  : null,
+              border: Border.all(
+                color: _showFocusRing ? tokens.signal : Colors.transparent,
+                width: 1,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: NewUiTokens.spaceXs,
+                horizontal: 2,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    widget.expanded ? Icons.expand_more : Icons.chevron_right,
+                    key: Key(
+                      widget.expanded
+                          ? 'new_ui_recent_applies_chevron_expanded'
+                          : 'new_ui_recent_applies_chevron_collapsed',
+                    ),
+                    size: 16,
+                    color: tokens.muted,
+                  ),
+                  const SizedBox(width: NewUiTokens.spaceXs),
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      key: const Key('new_ui_recent_applies_title'),
+                      style: TextStyle(
+                        color: tokens.foreground,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

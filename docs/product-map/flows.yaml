@@ -786,8 +786,8 @@ flows:
     priority: P2
     notes: >
       Settings New UI ON → Apply that reaches Bungie writes → append apply_log.json
-      (cap 20) → Builds browse Recent applies panel. Cancel before writes / toggle
-      OFF write nothing.
+      (cap 20) → Builds browse Recent applies panel (collapsed by default; expand
+      to see entries). Cancel before writes / toggle OFF write nothing.
     phases:
       - id: gate
         title: New UI preview gate

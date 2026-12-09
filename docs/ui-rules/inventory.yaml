@@ -115,7 +115,7 @@ pages:
                         kind: surface
                         title: Recent applies log (New UI)
                         notes: |
-                          Behind settings.new-ui-preview. Builds browse shows a Recent applies panel (newest first, hard cap 20) from builds/apply_log.json. One entry per Apply that reached Bungie writes (success/partial/failure). Cancel before writes and toggle OFF write nothing. Corrupt log left untouched; never blocks Apply. No instance ids / tokens. Tapping a build name opens it when still present.
+                          Behind settings.new-ui-preview. Builds browse shows a Recent applies panel (newest first, hard cap 20) from builds/apply_log.json. Panel is collapsible and collapsed by default (in-memory only; resets on page open); header shows count. One entry per Apply that reached Bungie writes (success/partial/failure). Cancel before writes and toggle OFF write nothing. Corrupt log left untouched; never blocks Apply. No instance ids / tokens. Tapping a build name opens it when still present.
                         rules:
                           - DBR-EQP-010
                           - DAC-P1-007b

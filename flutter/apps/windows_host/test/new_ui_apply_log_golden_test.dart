@@ -17,7 +17,7 @@ import 'package:google_fonts/google_fonts.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('recent applies panel dark golden', (tester) async {
+  Future<void> pumpBrowse(WidgetTester tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     neonMono(color: const Color(0xFFFFFFFF), fontSize: 12);
     await GoogleFonts.pendingFonts();
@@ -94,15 +94,49 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
+  }
+
+  testWidgets('recent applies panel dark golden (collapsed default)',
+      (tester) async {
+    await pumpBrowse(tester);
 
     expect(find.byKey(const Key('new_ui_recent_applies')), findsOneWidget);
-    expect(find.text('Recent applies'), findsOneWidget);
-    expect(find.text('Dawn Chorus + Ergo Sum'), findsOneWidget);
-    expect(find.text('No applies yet'), findsNothing);
+    expect(find.text('Recent applies (2)'), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_recent_applies_list')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('new_ui_recent_applies')),
+        matching: find.text('Dawn Chorus + Ergo Sum'),
+      ),
+      findsNothing,
+    );
 
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/apply_log_recent_dark.png'),
+    );
+  });
+
+  testWidgets('recent applies panel expanded dark golden', (tester) async {
+    await pumpBrowse(tester);
+
+    await tester.tap(find.byKey(const Key('new_ui_recent_applies_header')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 40));
+
+    expect(find.byKey(const Key('new_ui_recent_applies_list')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('new_ui_recent_applies')),
+        matching: find.text('Dawn Chorus + Ergo Sum'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('No applies yet'), findsNothing);
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/new_ui/apply_log_recent_expanded_dark.png'),
     );
   });
 }
