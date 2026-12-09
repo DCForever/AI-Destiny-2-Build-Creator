@@ -650,4 +650,22 @@ ok("non-tautological isA<StateError> passes", () => {
   if (hits.length) throw new Error(JSON.stringify(hits));
 });
 
+ok("same-operand || !operand tautology flagged", () => {
+  const hits = findTautologicalAssertsInSource(
+    "expect(controller.hasSoftMisses || !controller.hasSoftMisses, isTrue);",
+  );
+  if (!hits.some((h) => h.detail.includes("same-operand"))) {
+    throw new Error(JSON.stringify(hits));
+  }
+});
+
+ok("distinct operands with || ! are not same-operand tautology", () => {
+  const hits = findTautologicalAssertsInSource(
+    "expect(a.existsSync() || !b.existsSync(), isTrue);",
+  );
+  if (hits.some((h) => h.detail.includes("same-operand"))) {
+    throw new Error(JSON.stringify(hits));
+  }
+});
+
 console.log("weakened-test self-test: ok");

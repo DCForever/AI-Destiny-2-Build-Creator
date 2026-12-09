@@ -1,20 +1,21 @@
 /**
- * Gate: allowlist widening in scripts/ci and .github/workflows edits require
- * the risk/ci-runner PR label (Skeptic findings from auto-backup #117/#118).
+ * Gate: when measure-size-risk FLAGS include ci-runner, the PR must carry
+ * the risk/ci-runner label (Skeptic #117/#118 + #119 YELLOW must-fixes).
+ * Allowlist widening detail uses base/head blob compare (not hunk context).
  * Self-tests: test/ci/check-ci-runner-gated-edits.self-test.mjs
  */
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { isCiGatePath } from "./measure-size-risk-lib.mjs";
 
 /**
  * Const / export array allowlists (name ends with ALLOWLIST).
  * Anchored at line start so prose/comments cannot open a false array.
- * Excludes detector regexes like ALLOWLIST_DECL_RE / ALLOWLIST_ENTRY_ADDED_RE.
  */
 export const ALLOWLIST_DECL_RE =
   /^\s*(?:export\s+)?const\s+[A-Za-z_][\w]*ALLOWLIST\s*=/;
 
-/** Added line that looks like a new allowlist string entry. */
+/** Added line that looks like a new allowlist string entry (diff form). */
 export const ALLOWLIST_ENTRY_ADDED_RE =
   /^\+\s*(?:\/\/.*)?["'`][^"'`]+["'`]\s*,?\s*(?:\/\/.*)?$/;
 
@@ -32,8 +33,6 @@ export function isScriptsCiPath(path) {
 
 /**
  * Resolve PR labels from env / event / live GitHub API / optional gh.
- * Live API matters: labels added after synchronize are missing from the
- * event payload, and workflows often omit the `labeled` trigger.
  */
 export function resolvePrLabels(opts = {}) {
   const env = opts.env || process.env;
@@ -67,9 +66,6 @@ export function resolvePrLabels(opts = {}) {
       // fall through
     }
   }
-  // Live label fetch via Actions GITHUB_TOKEN so late-applied risk/ci-runner
-  // is visible without waiting for a labeled-event re-run. Token stays in env
-  // ($GITHUB_TOKEN); never interpolated into argv/logs from JS.
   const repo = env.GITHUB_REPOSITORY;
   if (repo && prNumber && (env.GITHUB_TOKEN || env.GH_TOKEN)) {
     try {
@@ -84,7 +80,7 @@ export function resolvePrLabels(opts = {}) {
         }
       }
     } catch {
-      // offline / no token / no pull-requests:read
+      // offline / no token
     }
   }
   try {
@@ -106,7 +102,7 @@ export function hasLabel(labels, name) {
 }
 
 /**
- * Parse name-status for workflow path edits.
+ * Parse name-status for workflow path edits (reporting detail).
  * @param {string} nameStatus
  * @returns {string[]}
  */
@@ -127,12 +123,6 @@ export function findWorkflowEditPaths(nameStatus) {
   return [...new Set(out)];
 }
 
-/**
- * Detect added allowlist entries in a unified diff of scripts/ci files.
- * Tracks whether the current hunk is inside an *ALLOWLIST* const array.
- * @param {string} patch
- * @returns {{ path: string, line: string }[]}
- */
 function adjustBracketDepth(text, depth) {
   let d = depth;
   for (const ch of text) {
@@ -142,12 +132,79 @@ function adjustBracketDepth(text, depth) {
   return d;
 }
 
+/**
+ * Extract string entries from every `const …ALLOWLIST = [ … ]` in source.
+ * Returns JSON-quoted strings for stable Set compare.
+ * @param {string} src
+ * @returns {string[]}
+ */
+export function extractAllowlistEntries(src) {
+  const entries = [];
+  const lines = (src || "").split("\n");
+  let inArray = false;
+  let depth = 0;
+  let openedThisLine = false;
+
+  for (const line of lines) {
+    openedThisLine = false;
+    if (!inArray && ALLOWLIST_DECL_RE.test(line)) {
+      const openIdx = line.indexOf("[");
+      if (openIdx >= 0) {
+        inArray = true;
+        openedThisLine = true;
+        depth = adjustBracketDepth(line.slice(openIdx), 0);
+      } else {
+        // `const FOO_ALLOWLIST =` then `[` on a later line
+        inArray = true;
+        depth = 0;
+        continue;
+      }
+    } else if (inArray && depth === 0 && line.includes("[")) {
+      openedThisLine = true;
+      depth = adjustBracketDepth(line, 0);
+    }
+
+    if (inArray) {
+      if (/^\s*["'`]/.test(line) && !/^\s*\/\//.test(line)) {
+        const m = line.match(/["'`]([^"'`]+)["'`]/);
+        if (m) entries.push(JSON.stringify(m[1]));
+      }
+      if (!openedThisLine) {
+        depth = adjustBracketDepth(line, depth);
+      }
+      if (depth <= 0) inArray = false;
+    }
+  }
+  return entries;
+}
+
+/**
+ * Compare base vs head source blobs for new ALLOWLIST string entries.
+ * Independent of unified-diff context window.
+ * @returns {{ path: string, line: string }[]}
+ */
+export function findAllowlistAdditionsBetween(baseSrc, headSrc, path) {
+  const base = new Set(extractAllowlistEntries(baseSrc || ""));
+  const findings = [];
+  for (const entry of extractAllowlistEntries(headSrc || "")) {
+    if (!base.has(entry)) {
+      findings.push({ path: normalizePath(path), line: entry });
+    }
+  }
+  return findings;
+}
+
+/**
+ * Diff-hunk detector (needs declaration in hunk OR -U large context).
+ * Prefer findAllowlistAdditionsBetween for CI.
+ * @param {string} patch
+ * @returns {{ path: string, line: string }[]}
+ */
 export function findAllowlistAdditions(patch) {
   const findings = [];
   let cur = null;
   let inAllowlistArray = false;
   let bracketDepth = 0;
-  /** Waiting for opening `[` after a real allowlist const assignment. */
   let pendingOpen = false;
 
   const considerAddedEntry = (line) => {
@@ -214,24 +271,79 @@ export function findAllowlistAdditions(patch) {
     if (!inAllowlistArray) continue;
     considerAddedEntry(line);
     bracketDepth = adjustBracketDepth(body, bracketDepth);
-    if (bracketDepth <= 0) {
-      inAllowlistArray = false;
-    }
+    if (bracketDepth <= 0) inAllowlistArray = false;
   }
   return findings;
 }
 
 /**
- * @param {{ nameStatus?: string, patch?: string, labels?: string[] }} input
+ * Build a default-context (3-line) unified diff that appends one entry near
+ * the end of a long allowlist — declaration is outside the hunk.
+ * Used to prove hunk-only detection fails and blob compare succeeds.
+ */
+export function buildLongAllowlistAppendDiffOutsideContext() {
+  const entries = [];
+  for (let i = 0; i < 40; i++) {
+    entries.push(`  "flutter/path/file_${String(i).padStart(2, "0")}.dart",`);
+  }
+  // Default -U3 hunk around the closing of the array: no decl in context.
+  return [
+    "diff --git a/scripts/ci/check-new-ui-guards-lib.mjs b/scripts/ci/check-new-ui-guards-lib.mjs",
+    "--- a/scripts/ci/check-new-ui-guards-lib.mjs",
+    "+++ b/scripts/ci/check-new-ui-guards-lib.mjs",
+    "@@ -48,3 +48,4 @@",
+    ` ${entries[37]}`,
+    ` ${entries[38]}`,
+    ` ${entries[39]}`,
+    '+  "flutter/packages/db/lib/destiny2_db.dart",',
+    " ];",
+  ].join("\n");
+}
+
+export function buildLongAllowlistBaseAndHeadSources() {
+  const lines = [
+    "export const NEW_UI_OUTSIDE_ALLOWLIST = [",
+  ];
+  for (let i = 0; i < 40; i++) {
+    lines.push(
+      `  "flutter/path/file_${String(i).padStart(2, "0")}.dart",`,
+    );
+  }
+  const base = [...lines, "];"].join("\n");
+  const head = [
+    ...lines,
+    '  "flutter/packages/db/lib/destiny2_db.dart",',
+    "];",
+  ].join("\n");
+  return { base, head };
+}
+
+/**
+ * @param {{
+ *   flags?: string[],
+ *   allPaths?: string[],
+ *   nameStatus?: string,
+ *   patch?: string,
+ *   allowlistAdds?: { path: string, line: string }[],
+ *   labels?: string[],
+ * }} input
  */
 export function analyzeCiRunnerGatedEdits(input = {}) {
-  const workflowPaths = findWorkflowEditPaths(input.nameStatus || "");
-  const allowlistAdds = findAllowlistAdditions(input.patch || "");
   const labels = input.labels || [];
   const hasCiRunner = hasLabel(labels, "risk/ci-runner");
-  const gated =
-    workflowPaths.length > 0 || allowlistAdds.length > 0;
+  let flags = [...(input.flags || [])];
+  if (!flags.length && input.allPaths) {
+    if (input.allPaths.some((p) => isCiGatePath(p))) {
+      flags = ["ci-runner"];
+    }
+  }
+  const gated = flags.includes("ci-runner");
+  const workflowPaths = findWorkflowEditPaths(input.nameStatus || "");
+  const allowlistAdds =
+    input.allowlistAdds ||
+    findAllowlistAdditions(input.patch || "");
   return {
+    flags,
     workflowPaths,
     allowlistAdds,
     labels,
@@ -247,6 +359,7 @@ export function formatCiRunnerGatedSummary(result) {
     "",
     `Labels: ${(result.labels || []).join(", ") || "(none)"}`,
     `Has \`risk/ci-runner\`: **${result.hasCiRunner ? "yes" : "no"}**`,
+    `FLAGS include ci-runner: **${result.gated ? "yes" : "no"}**`,
     "",
   ];
   if (result.workflowPaths.length) {
@@ -259,7 +372,7 @@ export function formatCiRunnerGatedSummary(result) {
   }
   if (result.allowlistAdds.length) {
     lines.push(
-      `Allowlist additions:\n${result.allowlistAdds
+      `Allowlist additions (blob compare):\n${result.allowlistAdds
         .map((f) => `- \`${f.path}\`: ${f.line}`)
         .join("\n")}`,
       "",
@@ -269,13 +382,13 @@ export function formatCiRunnerGatedSummary(result) {
   }
   if (!result.ok) {
     lines.push(
-      "FAIL: allowlist widening and/or `.github/workflows/*` edits require the `risk/ci-runner` label.",
+      "FAIL: measure-size-risk FLAGS include `ci-runner` but PR lacks the `risk/ci-runner` label.",
       "",
     );
   } else if (result.gated) {
-    lines.push("OK: gated edits present and `risk/ci-runner` label set.", "");
+    lines.push("OK: ci-runner flag present and `risk/ci-runner` label set.", "");
   } else {
-    lines.push("OK: no gated edits.", "");
+    lines.push("OK: no ci-runner flag.", "");
   }
   return lines.join("\n");
 }

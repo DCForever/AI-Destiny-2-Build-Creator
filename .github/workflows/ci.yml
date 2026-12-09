@@ -36,7 +36,7 @@ jobs:
       - name: Self-test CI-runner gated-edit fixtures
         run: node test/ci/check-ci-runner-gated-edits.self-test.mjs
 
-      - name: Require risk/ci-runner for allowlist or workflow edits
+      - name: Require risk/ci-runner when FLAGS include ci-runner
         run: node scripts/ci/check-ci-runner-gated-edits.mjs
         env:
           BASE_REF: origin/${{ github.base_ref || 'main' }}

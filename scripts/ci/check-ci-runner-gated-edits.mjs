@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * CI entry: allowlist / workflow edits require risk/ci-runner.
+ * CI entry: FLAGS include ci-runner ⇒ require risk/ci-runner label.
+ * Allowlist detail via base/head blob compare (-U-independent).
  * Self-tests: test/ci/check-ci-runner-gated-edits.self-test.mjs
  */
 import { execSync } from "node:child_process";
@@ -8,10 +9,47 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   analyzeCiRunnerGatedEdits,
+  findAllowlistAdditionsBetween,
   formatCiRunnerGatedSummary,
+  isScriptsCiPath,
   resolvePrLabels,
 } from "./check-ci-runner-gated-edits-lib.mjs";
-import { resolveBase, resolveMergeBase } from "./measure-size-risk-lib.mjs";
+import {
+  isCiGatePath,
+  resolveBase,
+  resolveMergeBase,
+} from "./measure-size-risk-lib.mjs";
+
+function parseAllPaths(nameStatus) {
+  const allPaths = [];
+  for (const line of nameStatus.split("\n")) {
+    if (!line.trim()) continue;
+    const parts = line.split("\t");
+    for (let i = 1; i < parts.length; i++) allPaths.push(parts[i]);
+  }
+  return [...new Set(allPaths)];
+}
+
+function blobAllowlistAdds(base, allPaths, sh) {
+  const findings = [];
+  for (const path of allPaths) {
+    if (!isScriptsCiPath(path)) continue;
+    let baseSrc = "";
+    let headSrc = "";
+    try {
+      baseSrc = sh(`git show ${base}:${path} 2>/dev/null`);
+    } catch {
+      baseSrc = "";
+    }
+    try {
+      headSrc = sh(`git show HEAD:${path} 2>/dev/null`);
+    } catch {
+      continue;
+    }
+    findings.push(...findAllowlistAdditionsBetween(baseSrc, headSrc, path));
+  }
+  return findings;
+}
 
 export function main(opts = {}) {
   const preferred =
@@ -23,30 +61,37 @@ export function main(opts = {}) {
   const preferredResolved = resolveBase(preferred);
   const base = resolveMergeBase(preferredResolved, { sh });
   const nameStatus = sh(`git diff --name-status ${base}...HEAD`);
-  // Limit patch to scripts/ci (allowlists) — workflows detected via name-status.
-  const paths = [];
-  for (const line of nameStatus.split("\n")) {
-    if (!line.trim()) continue;
-    const parts = line.split("\t");
-    for (let i = 1; i < parts.length; i++) {
-      if (parts[i].startsWith("scripts/ci/")) paths.push(parts[i]);
-    }
-  }
-  const unique = [...new Set(paths)];
-  const patch = unique.length
+  const allPaths = parseAllPaths(nameStatus);
+  const flags = allPaths.some((p) => isCiGatePath(p)) ? ["ci-runner"] : [];
+  // Large context for any remaining hunk-based callers; blob compare is source of truth.
+  const scriptPaths = allPaths.filter((p) => isScriptsCiPath(p));
+  const patch = scriptPaths.length
     ? sh(
-        `git diff ${base}...HEAD -- ${unique.map((p) => JSON.stringify(p)).join(" ")}`,
+        `git diff -U100000 ${base}...HEAD -- ${scriptPaths
+          .map((p) => JSON.stringify(p))
+          .join(" ")}`,
       )
     : "";
+  const allowlistAdds =
+    opts.allowlistAdds || blobAllowlistAdds(base, allPaths, sh);
   const labels = opts.labels || resolvePrLabels({ sh });
-  const result = analyzeCiRunnerGatedEdits({ nameStatus, patch, labels });
+  const result = analyzeCiRunnerGatedEdits({
+    flags: opts.flags || flags,
+    allPaths,
+    nameStatus,
+    patch,
+    allowlistAdds,
+    labels,
+  });
   const summary = formatCiRunnerGatedSummary(result);
   if (process.env.GITHUB_STEP_SUMMARY) {
     writeFileSync(process.env.GITHUB_STEP_SUMMARY, summary, { flag: "a" });
   }
   console.log(summary);
   if (!result.ok) {
-    console.error("::error::CI-runner gated edits require risk/ci-runner label");
+    console.error(
+      "::error::ci-runner FLAG set without risk/ci-runner label",
+    );
     if (opts.throwOnFail) {
       const err = new Error("ci-runner-gated-edits: fail");
       err.result = result;

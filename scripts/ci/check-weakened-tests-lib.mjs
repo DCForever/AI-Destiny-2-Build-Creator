@@ -56,6 +56,12 @@ export const TAUTOLOGY_ANYTHING_RE =
  */
 export const TAUTOLOGY_OR_EXISTS_RE =
   /\bexpect\s*\(\s*[^;]*?(?:\.existsSync\s*\(|\.evaluate\s*\(\s*\)\s*\.\s*isNotEmpty)[^;]*?\|\|[^;]*?(?:\.existsSync\s*\(|\.evaluate\s*\(\s*\)\s*\.\s*isNotEmpty)[^;]*?,\s*(?:isTrue|true|equals\s*\(\s*true\s*\))/;
+/**
+ * Same-operand tautology: `x || !x` / `foo.bar || !foo.bar` (always true).
+ * Captures dotted receivers; optional whitespace around `||` / `!`.
+ */
+export const TAUTOLOGY_SAME_OPERAND_OR_NOT_RE =
+  /(\w[\w.!?]*)\s*\|\|\s*!\s*\1\b/;
 const REAL_IMPORT_RE =
   /(?:^|[;\n])\s*(?:import|export)\s+['"]([^'"]+)['"]/gm;
 
@@ -159,6 +165,9 @@ export function classifyTautologicalAssert(text) {
   if (TAUTOLOGY_ANYTHING_RE.test(clean)) return "expect(..., anything)";
   if (TAUTOLOGY_OR_EXISTS_RE.test(clean)) {
     return "or-ed existence / isNotEmpty checks";
+  }
+  if (TAUTOLOGY_SAME_OPERAND_OR_NOT_RE.test(clean)) {
+    return "same-operand || !operand";
   }
   return null;
 }

@@ -194,9 +194,10 @@ void main() {
     try {
       tmp.deleteSync(recursive: true);
     } on FileSystemException {
-      // Windows: intentional close-fail fixtures may leave SQLite handles
-      // open (restore correctly refused). Do not fail the suite on temp
-      // cleanup — production paths still close before restore.
+      // Windows only: intentional close-fail fixtures may leave SQLite
+      // handles open (restore correctly refused). Linux cleanup failures
+      // must still fail the suite.
+      if (!Platform.isWindows) rethrow;
     }
   });
 

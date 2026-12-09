@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 /**
  * Fixtures for scripts/ci/check-ci-runner-gated-edits-lib.mjs.
- * Reproduces #117 allowlist widening (737b24b7) and ci.yml branch-filter
- * removal (be1d4178): fail without risk/ci-runner, pass with it.
+ * Gate: FLAGS include ci-runner ⇒ require risk/ci-runner.
+ * Allowlist detail: blob compare survives default 3-line context.
  */
 import {
   analyzeCiRunnerGatedEdits,
+  buildLongAllowlistAppendDiffOutsideContext,
+  buildLongAllowlistBaseAndHeadSources,
+  extractAllowlistEntries,
   findAllowlistAdditions,
+  findAllowlistAdditionsBetween,
   findWorkflowEditPaths,
   hasLabel,
 } from "../../scripts/ci/check-ci-runner-gated-edits-lib.mjs";
@@ -38,15 +42,37 @@ const ALLOWLIST_WIDEN_DIFF = [
   "+];",
 ].join("\n");
 
-ok("737b24b7-shaped allowlist widening is detected", () => {
+ok("737b24b7-shaped allowlist widening is detected in hunk", () => {
   const adds = findAllowlistAdditions(ALLOWLIST_WIDEN_DIFF);
   if (adds.length < 2) {
     throw new Error(`expected ≥2 allowlist adds, got ${JSON.stringify(adds)}`);
   }
-  if (!adds.some((a) => a.line.includes("host_bootstrap.dart"))) {
-    throw new Error(JSON.stringify(adds));
+});
+
+ok("default-U3 long allowlist append: hunk detector returns []", () => {
+  const diff = buildLongAllowlistAppendDiffOutsideContext();
+  const adds = findAllowlistAdditions(diff);
+  if (adds.length !== 0) {
+    throw new Error(
+      `expected [] when decl is outside -U3 context, got ${JSON.stringify(adds)}`,
+    );
   }
-  if (!adds.some((a) => a.line.includes("destiny2_db.dart"))) {
+});
+
+ok("same long allowlist append: blob compare finds the new entry", () => {
+  const { base, head } = buildLongAllowlistBaseAndHeadSources();
+  if (extractAllowlistEntries(base).length !== 40) {
+    throw new Error(`base entries ${extractAllowlistEntries(base).length}`);
+  }
+  const adds = findAllowlistAdditionsBetween(
+    base,
+    head,
+    "scripts/ci/check-new-ui-guards-lib.mjs",
+  );
+  if (adds.length !== 1) {
+    throw new Error(`expected 1 add, got ${JSON.stringify(adds)}`);
+  }
+  if (!adds[0].line.includes("destiny2_db.dart")) {
     throw new Error(JSON.stringify(adds));
   }
 });
@@ -58,30 +84,26 @@ ok("be1d4178-shaped workflow edit is detected", () => {
   }
 });
 
-ok("allowlist widen + workflow edit fail without risk/ci-runner", () => {
+ok("ci-runner FLAG without label fails", () => {
   const r = analyzeCiRunnerGatedEdits({
-    nameStatus: "M\t.github/workflows/ci.yml\nM\tscripts/ci/check-new-ui-guards-lib.mjs",
-    patch: ALLOWLIST_WIDEN_DIFF,
+    flags: ["ci-runner"],
     labels: [],
   });
   if (r.ok) throw new Error("expected fail without label");
   if (!r.gated) throw new Error("expected gated");
-  if (r.allowlistAdds.length < 1) throw new Error("expected allowlist");
-  if (r.workflowPaths.length < 1) throw new Error("expected workflow");
 });
 
-ok("same gated edits pass with risk/ci-runner", () => {
+ok("ci-runner FLAG with risk/ci-runner passes", () => {
   const r = analyzeCiRunnerGatedEdits({
-    nameStatus: "M\t.github/workflows/ci.yml\nM\tscripts/ci/check-new-ui-guards-lib.mjs",
-    patch: ALLOWLIST_WIDEN_DIFF,
+    flags: ["ci-runner"],
     labels: ["risk/ci-runner", "size/large"],
   });
   if (!r.ok) throw new Error("expected ok with label");
-  if (!r.hasCiRunner) throw new Error("hasCiRunner");
 });
 
-ok("unrelated scripts/ci edit without allowlist/workflow is ok", () => {
+ok("scripts/ci edit (any) fails without risk/ci-runner via allPaths", () => {
   const r = analyzeCiRunnerGatedEdits({
+    allPaths: ["scripts/ci/check-bungie-writes.mjs"],
     nameStatus: "M\tscripts/ci/check-bungie-writes.mjs",
     patch: [
       "diff --git a/scripts/ci/check-bungie-writes.mjs b/scripts/ci/check-bungie-writes.mjs",
@@ -93,7 +115,25 @@ ok("unrelated scripts/ci edit without allowlist/workflow is ok", () => {
     ].join("\n"),
     labels: [],
   });
-  if (!r.ok) throw new Error(`unexpected fail: ${JSON.stringify(r)}`);
+  if (r.ok) throw new Error(`expected fail for scripts/ci gate path: ${JSON.stringify(r)}`);
+  if (!r.gated) throw new Error("expected gated from allPaths/isCiGatePath");
+});
+
+ok("test/ci edit also gates without label", () => {
+  const r = analyzeCiRunnerGatedEdits({
+    allPaths: ["test/ci/measure-size-risk.self-test.mjs"],
+    labels: [],
+  });
+  if (r.ok) throw new Error("expected fail for test/ci");
+});
+
+ok("non-gate path without ci-runner flag is ok", () => {
+  const r = analyzeCiRunnerGatedEdits({
+    flags: [],
+    allPaths: ["flutter/packages/domain/lib/x.dart"],
+    labels: [],
+  });
+  if (!r.ok) throw new Error(JSON.stringify(r));
   if (r.gated) throw new Error("should not be gated");
 });
 
