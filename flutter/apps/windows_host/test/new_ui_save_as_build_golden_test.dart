@@ -56,7 +56,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byKey(const Key('new_ui_save_as_build_dialog')), findsOneWidget);
-    expect(find.text('Save as build'), findsWidgets);
+    expect(find.text('Save as build'), findsOneWidget);
 
     await expectLater(
       find.byType(MaterialApp),
