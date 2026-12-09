@@ -2702,7 +2702,8 @@ surfaces:
     notes: >
       Behind settings.new-ui-preview. Focus-stat chips (top 3 by value, 100+
       marker), subclass chip, signal-rule sidebar selection, subclass filter
-      chip row, compact Grid/List. Legacy cards unchanged when toggle OFF.
+      chip row, compact Grid/List, Recent applies panel (last 20). Legacy cards
+      unchanged when toggle OFF.
     status: active
     platforms:
       flutter-windows:
@@ -2785,6 +2786,26 @@ surfaces:
         status: done
         route: /builds
         notes: "new_ui/apply/* + builds_mock_page hook behind newUiEnabled"
+  - id: shell.nav.builds.new-ui-apply-log
+    title: Recent applies log (New UI)
+    kind: surface
+    area: shell
+    parent: shell.nav.builds.new-ui-list
+    rules:
+      - DBR-EQP-010
+      - DAC-P1-007b
+    notes: >
+      Behind settings.new-ui-preview. Builds browse shows a Recent applies panel
+      (newest first, hard cap 20) from builds/apply_log.json. One entry per Apply
+      that reached Bungie writes (success/partial/failure). Cancel before writes
+      and toggle OFF write nothing. Corrupt log left untouched; never blocks Apply.
+      No instance ids / tokens. Tapping a build name opens it when still present.
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /builds
+        notes: "new_ui/apply/apply_log_store + recent_applies panel behind newUiEnabled"
   - id: settings.manifest
     title: Manifest card
     kind: surface

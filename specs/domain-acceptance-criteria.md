@@ -1,7 +1,7 @@
 # Domain Acceptance Criteria — Destiny 2 Builds
 
 **Created**: 2026-07-10  
-**Updated**: 2026-12-09 (DAC-P1-007a Apply backup prompt)  
+**Updated**: 2026-12-09 (DAC-P1-007b Apply log last 20)  
 **Status**: Canonical domain layer  
 **Source**: Clarification session 2026-07-09 → 2026-07-10; product reconciliation 2026-07-14; Set minimum occupancy 2026-07-29; **Obsidian product packs re-sync 2026-07-29**
 
@@ -89,6 +89,14 @@ Feature specs under `specs/00N-*/` remain the place for implementation slices; t
 **And** Back up and apply writes exactly one app-owned backup (Auto backup tag; source “Saved from what you were wearing”) then runs Apply; Cancel writes nothing; a matched worn state skips the prompt and toasts that the character is already saved in that named build while Applying changes  
 **And** when New UI is OFF, Apply behavior is unchanged and no backup file is written  
 **Refs**: DBR-EQP-009
+
+### DAC-P1-007b — Apply log visible on Builds (last 20)
+
+**Given** New UI preview is ON  
+**When** an Apply reaches Bungie writes and finishes (success, partial, or failure)  
+**Then** exactly one entry is prepended to the app-owned apply log (hard cap 20; oldest dropped) and the Builds page shows it under Recent applies (build name, local time, character, result, equips/moves, backup outcome)  
+**And** Cancel at the backup prompt, cancelled sign-in, or Apply that never started writes leave no entry; toggle OFF writes no log file; a corrupt log is left untouched and does not fail Apply  
+**Refs**: DBR-EQP-010
 
 ### DAC-P1-008 — DIM export
 

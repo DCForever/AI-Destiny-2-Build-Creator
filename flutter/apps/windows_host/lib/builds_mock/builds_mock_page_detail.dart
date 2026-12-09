@@ -12,12 +12,21 @@ extension _BuildsMockDetail on _BuildsMockPageState {
 
   Widget _buildNewUiBrowse(BuildContext context) {
     final builds = _controller.visibleBuilds;
+    final existingIds = {for (final b in builds) b.id};
     return NewUiBuildsBrowse(
       builds: builds,
       cardLayout: _controller.cardLayout,
       onCardLayoutChanged: _controller.setCardLayout,
       bulkFillInAction:
           widget.bulkFillInEnabled ? _bulkFillInAction(context) : null,
+      recentApplies: NewUiRecentAppliesPanel(
+        entries: _applyLogEntries,
+        loadError: _applyLogLoadError,
+        onOpenBuild: (buildId) {
+          if (!existingIds.contains(buildId)) return;
+          _controller.openBuildDetail(buildId);
+        },
+      ),
       cardBuilder: (build, {required bool compact}) {
         return _newUiBrowseCardFor(build, compact: compact);
       },

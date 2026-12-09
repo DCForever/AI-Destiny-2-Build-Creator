@@ -70,6 +70,10 @@ void main() {
         root.characterBackupsPath,
         p.join(fakeBase, 'builds', 'character_backups.json'),
       );
+      expect(
+        root.applyLogPath,
+        p.join(fakeBase, 'builds', 'apply_log.json'),
+      );
     });
 
     test('rawTablePath uses sanitized version', () {

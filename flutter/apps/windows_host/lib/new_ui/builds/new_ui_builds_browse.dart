@@ -16,6 +16,7 @@ class NewUiBuildsBrowse extends StatelessWidget {
     required this.onCardLayoutChanged,
     required this.cardBuilder,
     this.bulkFillInAction,
+    this.recentApplies,
   });
 
   final List<MockBuild> builds;
@@ -23,6 +24,9 @@ class NewUiBuildsBrowse extends StatelessWidget {
   final ValueChanged<BuildsMockCardLayout> onCardLayoutChanged;
   final Widget Function(MockBuild build, {required bool compact}) cardBuilder;
   final Widget? bulkFillInAction;
+
+  /// Optional "Recent applies" panel (New UI Apply log).
+  final Widget? recentApplies;
 
   static const double _kGridTwoColBreakpoint = 900;
 
@@ -79,6 +83,7 @@ class NewUiBuildsBrowse extends StatelessWidget {
             ],
           ),
         ),
+        if (recentApplies != null) recentApplies!,
         const SizedBox(height: NewUiTokens.spaceSm),
         Expanded(child: _body()),
       ],

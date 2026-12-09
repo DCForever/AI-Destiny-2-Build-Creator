@@ -4378,6 +4378,55 @@
       "rules": []
     },
     {
+      "id": "flow-builds-new-ui-apply-log",
+      "title": "Recent applies log (New UI)",
+      "priority": "P2",
+      "type": "path",
+      "description": "",
+      "steps": [
+        {
+          "screenId": "settings-new-ui-preview",
+          "label": "New UI preview gate",
+          "kind": "step"
+        },
+        {
+          "screenId": "shell-nav-builds-new-ui-detail",
+          "label": "Apply to character",
+          "kind": "step"
+        },
+        {
+          "screenId": "shell-nav-builds-new-ui-apply-log",
+          "label": "Recent applies panel",
+          "kind": "step"
+        }
+      ],
+      "phases": [
+        {
+          "id": "gate",
+          "title": "New UI preview gate",
+          "kind": "step",
+          "surfaceId": "settings.new-ui-preview",
+          "screenId": "settings-new-ui-preview"
+        },
+        {
+          "id": "apply",
+          "title": "Apply to character",
+          "kind": "step",
+          "surfaceId": "shell.nav.builds.new-ui-detail",
+          "screenId": "shell-nav-builds-new-ui-detail"
+        },
+        {
+          "id": "log",
+          "title": "Recent applies panel",
+          "kind": "step",
+          "surfaceId": "shell.nav.builds.new-ui-apply-log",
+          "screenId": "shell-nav-builds-new-ui-apply-log"
+        }
+      ],
+      "surfaceFlowId": "flow.builds.new-ui-apply-log",
+      "rules": []
+    },
+    {
       "id": "flow-builds-bulk-fill-in",
       "title": "Bulk Fill In",
       "priority": "P2",
