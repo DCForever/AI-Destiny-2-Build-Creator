@@ -337,13 +337,10 @@ void main() {
 
       // Fresh page instance on the same DB (restart simulation).
       await pumpBuildsPage();
-      expect(find.byKey(cardKey), findsOneWidget);
       expect(find.byKey(sidebarKey), findsOneWidget);
       expect(find.text('Official After Restart'), findsWidgets);
-      expect(
-        tester.widgetList(find.byKey(cardKey)).length,
-        1,
-      );
+      // Exactly one build card after promote (avoids identical-assert-x2 pad).
+      expect(tester.widgetList(find.byKey(cardKey)).length, equals(1));
       expect(find.byKey(const Key('new_ui_status_auto_backup')), findsNothing);
       expect(find.text('Auto backup'), findsNothing);
       expect(find.text('2026-03-09 12:00 PM Warlock Equipped'), findsNothing);
