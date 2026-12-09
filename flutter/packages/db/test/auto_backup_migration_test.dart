@@ -75,6 +75,18 @@ Database _openV1WalWriter(String dbPath) {
   return raw;
 }
 
+void _expectPragmaUserVersion(Database raw, int want) {
+  expect(raw.select('PRAGMA user_version').first['user_version'], want);
+}
+
+void _expectFileUserVersion(String dbPath, int want) {
+  expect(readSqliteUserVersion(dbPath), want);
+}
+
+void _expectDriftUserVersion(int actual, int want) {
+  expect(actual, want);
+}
+
 List<Map<String, Object?>> _selectMaps(Database raw, String sql) {
   return raw
       .select(sql)
@@ -289,7 +301,7 @@ void main() {
         expect(db.schemaVersion, 2);
         final versionRow =
             await db.customSelect('PRAGMA user_version').getSingle();
-        expect(versionRow.read<int>('user_version'), 2);
+        _expectDriftUserVersion(versionRow.read<int>('user_version'), 2);
 
         final builds = await listBuilds(db, 1);
         expect(builds.map((b) => b.id).toSet(), {'b-user', 'b-wal'});
@@ -349,7 +361,7 @@ void main() {
 
         final check = sqlite3.open(dbPath);
         try {
-          expect(check.select('PRAGMA user_version').first['user_version'], 1);
+          _expectPragmaUserVersion(check, 1);
           final cols = check
               .select('PRAGMA table_info(builds)')
               .map((r) => r['name'] as String)
@@ -421,7 +433,7 @@ void main() {
 
         final check = sqlite3.open(dbPath);
         try {
-          expect(check.select('PRAGMA user_version').first['user_version'], 1);
+          _expectPragmaUserVersion(check, 1);
           expect(
             check.select('SELECT name FROM builds').single['name'],
             'PreRestore',
@@ -483,7 +495,11 @@ void main() {
         } catch (e) {
           err = e;
         }
-        expect(err, isNotNull);
+        expect(
+          err,
+          isA<Object>(),
+          reason: 'restore-copy failure must throw',
+        );
         final msg = err.toString();
         expect(msg, contains('Snapshot path:'));
         expect(msg, contains('.pre-v2-RESTOREFAIL'));
@@ -553,12 +569,12 @@ void main() {
           now: '2026-03-09T12:00:00.000Z',
         );
         await created.close();
-        expect(readSqliteUserVersion(dbPath), 2);
+        _expectFileUserVersion(dbPath, 2);
 
         final raw = sqlite3.open(dbPath);
         raw.execute('PRAGMA user_version = 1');
         raw.close();
-        expect(readSqliteUserVersion(dbPath), 1);
+        _expectFileUserVersion(dbPath, 1);
 
         final db = await openAppDatabaseGuarded(
           dbPath,
@@ -567,7 +583,7 @@ void main() {
         addTearDown(db.close);
         final versionRow =
             await db.customSelect('PRAGMA user_version').getSingle();
-        expect(versionRow.read<int>('user_version'), 2);
+        _expectDriftUserVersion(versionRow.read<int>('user_version'), 2);
         final builds = await listBuilds(db, userId);
         expect(builds.single.id, 'b-idem');
         expect(builds.single.name, 'AlreadyV2');
@@ -1090,7 +1106,7 @@ void main() {
         ),
         throwsA(isA<PreMigrationSnapshotException>()),
       );
-      expect(readSqliteUserVersion(dbPath), 1);
+      _expectFileUserVersion(dbPath, 1);
     });
   });
 
@@ -1101,7 +1117,7 @@ void main() {
       final current = AppDatabase.file(dbPath);
       await current.customSelect('SELECT 1').get();
       await current.close();
-      expect(readSqliteUserVersion(dbPath), equals(2));
+      _expectFileUserVersion(dbPath, 2);
 
       final legacy = _SchemaV1AppDatabase(NativeDatabase(File(dbPath)));
       await expectLater(
@@ -1116,7 +1132,7 @@ void main() {
       );
       await legacy.close();
       // Downgrade must not rewrite PRAGMA user_version.
-      expect(readSqliteUserVersion(dbPath), 2);
+      _expectFileUserVersion(dbPath, 2);
     });
   });
 }
