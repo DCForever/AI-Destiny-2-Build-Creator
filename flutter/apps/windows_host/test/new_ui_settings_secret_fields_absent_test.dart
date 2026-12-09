@@ -10,6 +10,7 @@ import 'package:destiny2_windows_host/auth/windows_oauth_session.dart';
 import 'package:destiny2_windows_host/new_ui/settings/new_ui_settings_page.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/settings/bulk_fill_in_enabled_controller.dart';
+import 'package:destiny2_windows_host/settings/legacy_db_import_controller.dart';
 import 'package:destiny2_windows_host/settings/new_ui_enabled_controller.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
@@ -50,8 +51,10 @@ void main() {
         storageRoot: root,
         store: _MemBulk(),
       );
+      final legacy = LegacyDbImportController(storageRoot: root);
       addTearDown(newUi.dispose);
       addTearDown(bulk.dispose);
+      addTearDown(legacy.dispose);
 
       final session = WindowsOAuthSession(
         clientId: 'test-client',
@@ -86,10 +89,15 @@ void main() {
               inventorySyncing: false,
               onSyncInventory: () {},
               matrixPathLabel: '',
+              matrixStatus: 'No path set',
               onChangeMatrixFile: () {},
+              dimArmorStatus: 'not imported yet',
+              dimWeaponsStatus: 'not imported yet',
               onImportDimArmorCsv: () {},
               onImportDimWeaponsCsv: () {},
               onImportLegacyDb: () {},
+              legacyImport: legacy,
+              onApplyLegacyDb: () {},
               bulkFillIn: bulk,
               newUi: newUi,
               onBulkFillInChanged: (_) {},

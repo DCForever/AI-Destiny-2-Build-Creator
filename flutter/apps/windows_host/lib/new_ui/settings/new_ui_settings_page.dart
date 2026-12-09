@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../auth/windows_oauth_session.dart';
 import '../../settings/bulk_fill_in_enabled_controller.dart';
+import '../../settings/legacy_db_import_controller.dart';
 import '../../settings/new_ui_enabled_controller.dart';
 import '../theme/new_ui_button_style.dart';
 import '../theme/new_ui_tokens.dart';
@@ -22,10 +23,15 @@ class NewUiSettingsPage extends StatelessWidget {
     required this.inventorySyncing,
     required this.onSyncInventory,
     required this.matrixPathLabel,
+    required this.matrixStatus,
     required this.onChangeMatrixFile,
+    required this.dimArmorStatus,
+    required this.dimWeaponsStatus,
     required this.onImportDimArmorCsv,
     required this.onImportDimWeaponsCsv,
     required this.onImportLegacyDb,
+    required this.legacyImport,
+    required this.onApplyLegacyDb,
     required this.bulkFillIn,
     required this.newUi,
     required this.onBulkFillInChanged,
@@ -46,10 +52,15 @@ class NewUiSettingsPage extends StatelessWidget {
   final bool inventorySyncing;
   final VoidCallback onSyncInventory;
   final String matrixPathLabel;
+  final String matrixStatus;
   final VoidCallback onChangeMatrixFile;
+  final String dimArmorStatus;
+  final String dimWeaponsStatus;
   final VoidCallback onImportDimArmorCsv;
   final VoidCallback onImportDimWeaponsCsv;
   final VoidCallback onImportLegacyDb;
+  final LegacyDbImportController legacyImport;
+  final VoidCallback onApplyLegacyDb;
   final BulkFillInEnabledController bulkFillIn;
   final NewUiEnabledController newUi;
   final ValueChanged<bool> onBulkFillInChanged;
@@ -95,18 +106,26 @@ class NewUiSettingsPage extends StatelessWidget {
                 children: [
                   NewUiAccountPanel(session: session),
                   const SizedBox(height: NewUiTokens.spaceMd),
-                  _InventoryCard(
-                    signedIn: inventorySignedIn,
-                    lastSyncLabel: inventoryLastSyncLabel,
-                    syncing: inventorySyncing,
-                    onSync: onSyncInventory,
-                    onImportDimArmorCsv: onImportDimArmorCsv,
-                    onImportDimWeaponsCsv: onImportDimWeaponsCsv,
-                    onImportLegacyDb: onImportLegacyDb,
+                  ListenableBuilder(
+                    listenable: legacyImport,
+                    builder: (context, _) => _InventoryCard(
+                      signedIn: inventorySignedIn,
+                      lastSyncLabel: inventoryLastSyncLabel,
+                      syncing: inventorySyncing,
+                      onSync: onSyncInventory,
+                      dimArmorStatus: dimArmorStatus,
+                      dimWeaponsStatus: dimWeaponsStatus,
+                      onImportDimArmorCsv: onImportDimArmorCsv,
+                      onImportDimWeaponsCsv: onImportDimWeaponsCsv,
+                      onImportLegacyDb: onImportLegacyDb,
+                      legacyImport: legacyImport,
+                      onApplyLegacyDb: onApplyLegacyDb,
+                    ),
                   ),
                   const SizedBox(height: NewUiTokens.spaceMd),
                   _MatrixCard(
                     pathLabel: matrixPathLabel,
+                    status: matrixStatus,
                     onChangeFile: onChangeMatrixFile,
                   ),
                 ],
@@ -170,22 +189,37 @@ class _InventoryCard extends StatelessWidget {
     required this.lastSyncLabel,
     required this.syncing,
     required this.onSync,
+    required this.dimArmorStatus,
+    required this.dimWeaponsStatus,
     required this.onImportDimArmorCsv,
     required this.onImportDimWeaponsCsv,
     required this.onImportLegacyDb,
+    required this.legacyImport,
+    required this.onApplyLegacyDb,
   });
 
   final bool signedIn;
   final String lastSyncLabel;
   final bool syncing;
   final VoidCallback onSync;
+  final String dimArmorStatus;
+  final String dimWeaponsStatus;
   final VoidCallback onImportDimArmorCsv;
   final VoidCallback onImportDimWeaponsCsv;
   final VoidCallback onImportLegacyDb;
+  final LegacyDbImportController legacyImport;
+  final VoidCallback onApplyLegacyDb;
 
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
+    final legacy = legacyImport;
+    final plan = legacy.plan;
+    final legacyError = legacy.errorMessage;
+    final showLegacyError = legacyError != null &&
+        legacyError.isNotEmpty &&
+        legacy.phase == LegacyDbImportPhase.error;
+    final busy = legacy.isBusy;
     return NewUiSettingsCard(
       key: const Key('new_ui_inventory_card'),
       title: 'INVENTORY SYNC',
@@ -229,11 +263,99 @@ class _InventoryCard extends StatelessWidget {
               ),
               _Outlined(
                 keyName: 'new_ui_import_legacy_db',
-                label: 'Import legacy DB',
-                onPressed: onImportLegacyDb,
+                label: busy && legacy.phase == LegacyDbImportPhase.dryRunning
+                    ? 'Dry-run…'
+                    : 'Import legacy DB',
+                onPressed: busy ? null : onImportLegacyDb,
               ),
             ],
           ),
+          const SizedBox(height: NewUiTokens.spaceSm),
+          Text(
+            'DIM armor: $dimArmorStatus',
+            key: const Key('new_ui_dim_armor_status'),
+            style: TextStyle(color: tokens.muted, fontSize: 11.5),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'DIM weapons: $dimWeaponsStatus',
+            key: const Key('new_ui_dim_weapons_status'),
+            style: TextStyle(color: tokens.muted, fontSize: 11.5),
+          ),
+          if (plan != null) ...[
+            const SizedBox(height: NewUiTokens.spaceSm),
+            SelectableText(
+              plan.summaryText,
+              key: const Key('legacy_db_import_plan_summary'),
+              style: TextStyle(color: tokens.foreground, fontSize: 11.5),
+            ),
+          ],
+          if (showLegacyError) ...[
+            const SizedBox(height: NewUiTokens.spaceSm),
+            Text(
+              legacyError,
+              key: const Key('legacy_db_import_error'),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
+            ),
+          ],
+          if (legacy.hasSuccessfulDryRun && plan?.targetExists == true) ...[
+            const SizedBox(height: NewUiTokens.spaceSm),
+            CheckboxListTile(
+              key: const Key('legacy_db_import_confirm'),
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              value: legacy.confirmReplace,
+              onChanged: busy
+                  ? null
+                  : (v) => legacy.setConfirmReplace(v ?? false),
+              title: Text(
+                'I understand existing platform app.db will be backed up '
+                'and replaced',
+                style: TextStyle(color: tokens.foreground, fontSize: 11.5),
+              ),
+              controlAffinity: ListTileControlAffinity.leading,
+            ),
+          ],
+          if (legacy.hasSuccessfulDryRun) ...[
+            const SizedBox(height: NewUiTokens.spaceSm),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton(
+                key: const Key('legacy_db_import_apply'),
+                onPressed:
+                    (!legacy.canApply || busy) ? null : onApplyLegacyDb,
+                style: newUiFilledButtonStyle(
+                  context,
+                  background: tokens.signal,
+                  foreground: tokens.panel,
+                  disabledBackground: tokens.hairlineStrong,
+                ),
+                child: Text(
+                  legacy.phase == LegacyDbImportPhase.applying
+                      ? 'Applying…'
+                      : 'Apply import',
+                  style: newUiButtonLabelStyle(
+                    context,
+                    color: tokens.panel,
+                  ),
+                ),
+              ),
+            ),
+          ],
+          if (legacy.phase == LegacyDbImportPhase.applied &&
+              legacy.result != null) ...[
+            const SizedBox(height: NewUiTokens.spaceSm),
+            Text(
+              'Import applied to ${legacy.result!.targetPath}'
+              '${legacy.result!.backupPath != null ? '\nBackup: ${legacy.result!.backupPath}' : ''}'
+              '\nRestart the app to use the imported database.',
+              key: const Key('legacy_db_import_success'),
+              style: TextStyle(color: tokens.foreground, fontSize: 11.5),
+            ),
+          ],
           if (!signedIn) ...[
             const SizedBox(height: NewUiTokens.spaceSm),
             Text(
@@ -278,9 +400,14 @@ class _Outlined extends StatelessWidget {
 }
 
 class _MatrixCard extends StatelessWidget {
-  const _MatrixCard({required this.pathLabel, required this.onChangeFile});
+  const _MatrixCard({
+    required this.pathLabel,
+    required this.status,
+    required this.onChangeFile,
+  });
 
   final String pathLabel;
+  final String status;
   final VoidCallback onChangeFile;
 
   @override
@@ -313,6 +440,12 @@ class _MatrixCard extends StatelessWidget {
                 style: newUiMonoStyle(context, color: tokens.foreground),
               ),
             ),
+          ),
+          const SizedBox(height: NewUiTokens.spaceSm),
+          Text(
+            status,
+            key: const Key('new_ui_matrix_status'),
+            style: TextStyle(color: tokens.muted, fontSize: 11.5),
           ),
           const SizedBox(height: NewUiTokens.spaceMd),
           Align(

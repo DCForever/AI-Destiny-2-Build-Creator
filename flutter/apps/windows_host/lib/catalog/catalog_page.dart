@@ -1828,7 +1828,13 @@ class _CatalogPageState extends State<CatalogPage> {
       for (final item in _bridge.annotatedBase)
         if (item.ownedCount > 0 &&
             itemMatchesBrowseMode(item, CatalogBrowseMode.armor))
-          newUiCatalogRowFromItem(item),
+          newUiCatalogRowFromItem(
+            item,
+            ownedCopies: _bridge.instancesFor(
+              item.hash,
+              treatAsArmor: true,
+            ),
+          ),
     ];
   }
 
@@ -1887,6 +1893,7 @@ class _CatalogPageState extends State<CatalogPage> {
         onSaveFilters: _newUiSaveFilters,
         loading: _loading,
         error: _error?.toString(),
+        actionMessage: _actionMessage,
       );
     }
 

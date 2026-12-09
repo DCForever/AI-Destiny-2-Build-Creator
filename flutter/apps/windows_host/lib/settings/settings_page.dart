@@ -156,6 +156,9 @@ class _SettingsPageState extends State<SettingsPage> {
     _bulkFillIn.addListener(_onGateChanged);
     _newUi.addListener(_onGateChanged);
     _matrixPath.addListener(_onGateChanged);
+    _dimArmorImport.addListener(_onGateChanged);
+    _dimWeaponsImport.addListener(_onGateChanged);
+    _legacyImport.addListener(_onGateChanged);
     widget.services.inventorySync.addListener(_onGateChanged);
     _loadStatus();
   }
@@ -178,6 +181,9 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void dispose() {
     widget.services.inventorySync.removeListener(_onGateChanged);
+    _legacyImport.removeListener(_onGateChanged);
+    _dimWeaponsImport.removeListener(_onGateChanged);
+    _dimArmorImport.removeListener(_onGateChanged);
     _matrixPath.removeListener(_onGateChanged);
     _bulkFillIn.removeListener(_onGateChanged);
     _newUi.removeListener(_onGateChanged);
@@ -366,9 +372,12 @@ class _SettingsPageState extends State<SettingsPage> {
           sync.syncNow();
         },
         matrixPathLabel: _matrixPath.pathField,
+        matrixStatus: _matrixPath.displayStatus,
         onChangeMatrixFile: () {
           _changeMatrixFile();
         },
+        dimArmorStatus: _dimArmorImport.displayStatus,
+        dimWeaponsStatus: _dimWeaponsImport.displayStatus,
         onImportDimArmorCsv: () {
           _importDimArmorCsv();
         },
@@ -377,6 +386,10 @@ class _SettingsPageState extends State<SettingsPage> {
         },
         onImportLegacyDb: () {
           _importLegacyDb();
+        },
+        legacyImport: _legacyImport,
+        onApplyLegacyDb: () {
+          _legacyImport.apply();
         },
         bulkFillIn: _bulkFillIn,
         newUi: _newUi,

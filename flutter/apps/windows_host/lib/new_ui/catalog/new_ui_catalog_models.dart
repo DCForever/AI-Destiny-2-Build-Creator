@@ -1,13 +1,13 @@
 import 'package:destiny2_app/destiny2_app.dart';
+import 'package:destiny2_db/destiny2_db.dart';
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 
 /// One owned-armor aggregate row for the new-UI Catalog table.
 ///
-/// Live [newUiCatalogRowFromItem] sets [topStat] to `—`: [CatalogItem] aggregates
-/// have no per-piece armor boards (those live on instance projections only), so
-/// we do not invent stats. Goldens use the same mapping.
+/// [topStat] comes from owned instance boards when available (see
+/// [newUiTopStatFromOwnedCopies]); otherwise `—`. Never invents stats.
 class NewUiCatalogOwnedRow {
   const NewUiCatalogOwnedRow({
     required this.hash,
@@ -61,20 +61,74 @@ class NewUiCatalogCollectionRow {
   }
 }
 
-/// Map a catalog definition to a new-UI owned row (aggregates only).
-NewUiCatalogOwnedRow newUiCatalogRowFromItem(CatalogItem item) {
+/// Map a catalog definition to a new-UI owned row.
+///
+/// [ownedCopies] are [OwnedCatalogBridge.instancesFor] projections for this
+/// hash (`treatAsArmor: true`). TOP STAT uses the best resolved board; no board
+/// → `—`. Instance IDs are never shown.
+NewUiCatalogOwnedRow newUiCatalogRowFromItem(
+  CatalogItem item, {
+  Iterable<CatalogInstanceProjection> ownedCopies = const [],
+}) {
   return NewUiCatalogOwnedRow(
     hash: item.hash,
     itemName: item.name,
     slot: (item.slot ?? '').trim().isEmpty ? '—' : item.slot!.trim(),
     setName: newUiSetNameFromItem(item),
-    topStat: '—',
+    topStat: newUiTopStatFromOwnedCopies(ownedCopies),
     ownedCount: item.ownedCount,
     isExotic: item.isExotic,
     element: item.element,
     classType: item.classType,
     linkedSynergyIds: item.linkedSynergyIds,
   );
+}
+
+/// TOP STAT label from owned armor copies: `"Name +N"` or `—`.
+///
+/// Picks the copy with the highest board [ArmorBaseStatBoard.total], then the
+/// highest stat on that board. Ties follow [armorBaseStatKeys] order. Does not
+/// invent boards or expose instance IDs.
+String newUiTopStatFromOwnedCopies(
+  Iterable<CatalogInstanceProjection> ownedCopies,
+) {
+  ArmorBaseStatBoard? best;
+  for (final inst in ownedCopies) {
+    final board = inst.armorStats;
+    if (board == null || !board.hasAny) continue;
+    if (best == null) {
+      best = board;
+      continue;
+    }
+    final bestTotal = best.total ?? _boardTotal(best);
+    final nextTotal = board.total ?? _boardTotal(board);
+    if (nextTotal > bestTotal) best = board;
+  }
+  if (best == null) return '—';
+  return _topStatLabel(best);
+}
+
+int _boardTotal(ArmorBaseStatBoard board) {
+  var sum = 0;
+  for (final v in board.stats.values) {
+    sum += v;
+  }
+  return sum;
+}
+
+String _topStatLabel(ArmorBaseStatBoard board) {
+  String? name;
+  var value = -1;
+  for (final key in armorBaseStatKeys) {
+    final v = board.stats[key];
+    if (v == null) continue;
+    if (v > value) {
+      value = v;
+      name = key;
+    }
+  }
+  if (name == null || value < 0) return '—';
+  return '$name +$value';
 }
 
 /// Set label for chips / rail: paren suffix, else frame, else Exotic.

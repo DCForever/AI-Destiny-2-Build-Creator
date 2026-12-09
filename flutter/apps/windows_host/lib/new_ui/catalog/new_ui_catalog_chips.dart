@@ -71,16 +71,13 @@ class _Chip extends StatelessWidget {
     final included = state == FacetChipState.include;
     final excluded = state == FacetChipState.exclude;
     final border = included || excluded ? tokens.signal : tokens.hairlineStrong;
+    // Text +/− marker only — Material Icons tofu in flutter_tester goldens
+    // (same text-only approach as the Settings secrets notice).
     final prefix = included
         ? '+ '
         : excluded
             ? '− '
             : '';
-    final icon = included
-        ? Icons.add
-        : excluded
-            ? Icons.remove
-            : null;
     return Material(
       color: included || excluded ? tokens.signalDim : Colors.transparent,
       child: InkWell(
@@ -95,23 +92,14 @@ class _Chip extends StatelessWidget {
             border: Border.all(color: border),
             borderRadius: BorderRadius.circular(2),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 12, color: tokens.signal),
-                const SizedBox(width: 2),
-              ],
-              Text(
-                '$prefix$label',
-                style: TextStyle(
-                  color: tokens.foreground,
-                  fontSize: 11.5,
-                  fontWeight:
-                      included || excluded ? FontWeight.w600 : FontWeight.w400,
-                ),
-              ),
-            ],
+          child: Text(
+            '$prefix$label',
+            style: TextStyle(
+              color: tokens.foreground,
+              fontSize: 11.5,
+              fontWeight:
+                  included || excluded ? FontWeight.w600 : FontWeight.w400,
+            ),
           ),
         ),
       ),

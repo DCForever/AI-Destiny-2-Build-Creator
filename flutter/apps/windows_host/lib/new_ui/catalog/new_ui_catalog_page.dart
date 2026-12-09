@@ -32,6 +32,7 @@ class NewUiCatalogPage extends StatefulWidget {
     this.onSaveFilters,
     this.loading = false,
     this.error,
+    this.actionMessage,
   });
 
   final List<NewUiCatalogOwnedRow> rows;
@@ -51,6 +52,9 @@ class NewUiCatalogPage extends StatefulWidget {
   final VoidCallback? onSaveFilters;
   final bool loading;
   final String? error;
+
+  /// Host Catalog action toast (sign-in / save / apply errors).
+  final String? actionMessage;
 
   @override
   State<NewUiCatalogPage> createState() => _NewUiCatalogPageState();
@@ -172,6 +176,15 @@ class _NewUiCatalogPageState extends State<NewUiCatalogPage> {
                     visibleCount: filtered.length,
                     totalCount: widget.rows.length,
                   ),
+                  if (widget.actionMessage != null &&
+                      widget.actionMessage!.isNotEmpty) ...[
+                    const SizedBox(height: NewUiTokens.spaceSm),
+                    Text(
+                      widget.actionMessage!,
+                      key: const Key('new_ui_catalog_action_message'),
+                      style: TextStyle(color: tokens.signal, fontSize: 12),
+                    ),
+                  ],
                   const SizedBox(height: NewUiTokens.spaceMd),
                   Expanded(
                     child: widget.loading

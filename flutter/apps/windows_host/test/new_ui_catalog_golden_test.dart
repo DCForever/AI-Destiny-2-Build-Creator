@@ -12,14 +12,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// topStat is `—` to match live [newUiCatalogRowFromItem] (no aggregate boards).
+/// Synthetic boards → readable TOP STAT labels; one row stays `—` (no board).
 const _synthRows = <NewUiCatalogOwnedRow>[
   NewUiCatalogOwnedRow(
     hash: 1,
     itemName: 'Channeling Cowl (CODA)',
     slot: 'Helmet',
     setName: 'CODA',
-    topStat: '—',
+    topStat: 'Health +24',
     ownedCount: 3,
   ),
   NewUiCatalogOwnedRow(
@@ -27,7 +27,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Channeling Wraps (CODA)',
     slot: 'Gauntlets',
     setName: 'CODA',
-    topStat: '—',
+    topStat: 'Melee +22',
     ownedCount: 2,
   ),
   NewUiCatalogOwnedRow(
@@ -35,7 +35,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Channeling Robes (CODA)',
     slot: 'Chest',
     setName: 'CODA',
-    topStat: '—',
+    topStat: 'Grenade +17',
     ownedCount: 2,
   ),
   NewUiCatalogOwnedRow(
@@ -43,7 +43,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Channeling Treads (CODA)',
     slot: 'Legs',
     setName: 'CODA',
-    topStat: '—',
+    topStat: 'Class +24',
     ownedCount: 1,
   ),
   NewUiCatalogOwnedRow(
@@ -51,7 +51,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Bond Judgment (CODA)',
     slot: 'Class item',
     setName: 'CODA',
-    topStat: '—',
+    topStat: 'Super +19',
     ownedCount: 1,
   ),
   NewUiCatalogOwnedRow(
@@ -59,7 +59,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Hood',
     slot: 'Helmet',
     setName: 'Seventh Seraph',
-    topStat: '—',
+    topStat: 'Weapons +21',
     ownedCount: 1,
   ),
   NewUiCatalogOwnedRow(
@@ -67,7 +67,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Gloves',
     slot: 'Gauntlets',
     setName: 'Seventh Seraph',
-    topStat: '—',
+    topStat: 'Health +18',
     ownedCount: 1,
   ),
   NewUiCatalogOwnedRow(
@@ -75,7 +75,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Robes',
     slot: 'Chest',
     setName: 'Seventh Seraph',
-    topStat: '—',
+    topStat: 'Grenade +20',
     ownedCount: 2,
   ),
   NewUiCatalogOwnedRow(
@@ -83,7 +83,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Boots',
     slot: 'Legs',
     setName: 'Seventh Seraph',
-    topStat: '—',
+    topStat: 'Class +23',
     ownedCount: 2,
   ),
   NewUiCatalogOwnedRow(
@@ -91,6 +91,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Bond',
     slot: 'Class item',
     setName: 'Seventh Seraph',
+    // No resolved board on any owned copy → em dash.
     topStat: '—',
     ownedCount: 1,
   ),
@@ -212,6 +213,21 @@ void main() {
       tester.widgetList(find.text('Channeling Cowl (CODA)')).length,
       greaterThanOrEqualTo(1),
     );
+    // Readable top-stat labels from synthetic boards; no-board row stays —.
+    expect(find.text('Health +24'), findsWidgets);
+    expect(find.text('Grenade +17'), findsOneWidget);
+    expect(find.text('Class +24'), findsOneWidget);
+    expect(find.text('—'), findsWidgets);
+    // Text-only include markers (no Material Icon tofu).
+    expect(find.text('+ CODA'), findsOneWidget);
+    expect(find.text('+ Seventh Seraph'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('new_ui_catalog_chips')),
+        matching: find.byType(Icon),
+      ),
+      findsNothing,
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/catalog_dark.png'),
@@ -222,6 +238,8 @@ void main() {
     await _pumpCatalog(tester, brightness: Brightness.light);
     expect(find.byKey(const Key('new_ui_catalog_chips')), findsOneWidget);
     _expectSaveFiltersLabel();
+    expect(find.text('Health +24'), findsWidgets);
+    expect(find.text('—'), findsWidgets);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/catalog_light.png'),
