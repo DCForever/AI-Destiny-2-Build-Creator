@@ -152,7 +152,7 @@ void main() {
 
     final result = await maybeImportCharacterBackups(db: db, root: root);
     expect(result.insertedCount, 1);
-    expect(await getAppMeta(db, kMetaCharacterBackupsImportDone), '1');
+    expect(await isCharacterBackupsImportDone(db), equals(true));
 
     final listed = await listAutoBackupBuilds(db, await resolveAutoBackupUserId(db));
     expect(listed.length, 1);

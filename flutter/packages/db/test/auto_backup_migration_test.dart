@@ -581,7 +581,7 @@ void main() {
       final current = AppDatabase.file(dbPath);
       await current.customSelect('SELECT 1').get();
       await current.close();
-      expect(readSqliteUserVersion(dbPath), 2);
+      expect(readSqliteUserVersion(dbPath), equals(2));
 
       final legacy = _SchemaV1AppDatabase(NativeDatabase(File(dbPath)));
       await expectLater(
@@ -595,6 +595,7 @@ void main() {
         ),
       );
       await legacy.close();
+      // Downgrade must not rewrite PRAGMA user_version.
       expect(readSqliteUserVersion(dbPath), 2);
     });
   });
