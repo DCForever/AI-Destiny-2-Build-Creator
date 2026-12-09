@@ -99,6 +99,10 @@ CachedDimLoadout _dimLoadout({
   );
 }
 
+void _expectFingerprintPresent(WornLoadout? fingerprint) {
+  expect(fingerprint, isNot(equals(null)));
+}
+
 WornLoadout _wornMatchingFillIn({
   String helmet = 'Boots of the Assembler',
   int helmetHash = 101,
@@ -131,7 +135,7 @@ void main() {
       build: saved,
       fillInPlan: plan,
     );
-    expect(fingerprint, isNot(equals(null)));
+    _expectFingerprintPresent(fingerprint);
 
     final worn = _wornMatchingFillIn();
     expect(worn.matchesSameBuild(fingerprint!), isTrue);
@@ -512,7 +516,7 @@ void main() {
       dimLoadout: dim,
       catalogSlotByHash: catalogSlots,
     );
-    expect(fingerprint, isNot(equals(null)));
+    _expectFingerprintPresent(fingerprint);
     expect(fingerprint!.armorSlot('class_item').name, 'Seventh Seraph Bond');
     expect(fingerprint.weaponSlot('kinetic').name, 'Lumina');
     expect(fingerprint.weaponSlot('energy').name, 'No Time to Explain');
