@@ -41,6 +41,7 @@ import 'builds_mock_presentation.dart';
 import 'builds_mock_stats_from_armor.dart';
 import '../new_ui/apply/apply_backup_name.dart';
 import '../new_ui/apply/apply_backup_prompt_dialog.dart';
+import '../new_ui/apply/apply_log_store.dart';
 import '../new_ui/apply/auto_backup_build.dart';
 import '../new_ui/apply/character_backup_build_store.dart';
 import '../new_ui/apply/saved_build_fingerprint.dart';
@@ -50,6 +51,7 @@ import '../new_ui/apply/worn_loadout_reader.dart';
 import '../new_ui/builds/new_ui_builds_browse.dart';
 import '../new_ui/builds/new_ui_builds_rail.dart';
 import '../new_ui/builds/new_ui_builds_workspace.dart';
+import '../new_ui/builds/new_ui_recent_applies_panel.dart';
 import '../new_ui/detail/new_ui_build_detail_page.dart';
 import '../new_ui/detail/new_ui_weapons_tab.dart';
 import '../new_ui/detail/new_ui_set_bonus_descriptions.dart';
@@ -86,6 +88,7 @@ class BuildsMockPage extends StatefulWidget {
     this.wornLoadoutReaderForTest,
     this.initialFillInPlansForTest,
     this.backupStoreFactoryForTest,
+    this.applyLogStoreFactoryForTest,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -166,6 +169,10 @@ class BuildsMockPage extends StatefulWidget {
   final CharacterBackupStoreApi Function(StorageRoot root)?
       backupStoreFactoryForTest;
 
+  /// Test inject: apply log store factory (in-memory for widget tests).
+  final ApplyLogStoreApi Function(StorageRoot root)?
+      applyLogStoreFactoryForTest;
+
   @override
   State<BuildsMockPage> createState() => _BuildsMockPageState();
 }
@@ -215,6 +222,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   /// Stored worn fingerprints for auto-backups (hashes preserved for match).
   List<CharacterBackupBuildRecord> _autoBackupRecords = const [];
 
+  /// Newest-first Apply log rows for the Builds browse panel (New UI only).
+  List<ApplyLogEntry> _applyLogEntries = const [];
+  bool _applyLogLoadError = false;
+
   @override
   void initState() {
     super.initState();
@@ -258,6 +269,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       _loadOptimizeOverlays(root);
       if (widget.newUiEnabled) {
         _loadCharacterBackups(root);
+        _loadApplyLog(root);
       }
     }
     _optimize.refreshArmorCsv();
@@ -556,6 +568,35 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     return CharacterBackupBuildStore(root: root);
   }
 
+  ApplyLogStoreApi _applyLogStore(StorageRoot root) {
+    final factory = widget.applyLogStoreFactoryForTest;
+    if (factory != null) return factory(root);
+    return ApplyLogStore(root: root);
+  }
+
+  Future<void> _loadApplyLog(StorageRoot root) async {
+    try {
+      final entries = await _applyLogStore(root).loadAll();
+      if (!mounted) return;
+      setState(() {
+        _applyLogLoadError = false;
+        _applyLogEntries = List<ApplyLogEntry>.unmodifiable(entries);
+      });
+    } on ApplyLogStoreException {
+      if (!mounted) return;
+      setState(() {
+        _applyLogLoadError = true;
+        _applyLogEntries = const [];
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _applyLogLoadError = true;
+        _applyLogEntries = const [];
+      });
+    }
+  }
+
   Future<void> _loadCharacterBackups(StorageRoot root) async {
     try {
       final records = await _backupStore(root).loadAll();
@@ -687,7 +728,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         if (!mounted) return;
       }
 
-      String? backupToastSuffix;
+      _NewUiApplyBackupGateContinue? gateContinue;
       if (widget.newUiEnabled) {
         final gate = await _runNewUiApplyBackupGate(
           applyBuild: applyBuild,
@@ -696,7 +737,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         );
         if (!mounted) return;
         if (gate == null) return; // cancelled, read failed, or store error
-        backupToastSuffix = gate;
+        gateContinue = gate;
       }
 
       final outcome = await runBuildsMockApplyToCharacter(
@@ -722,13 +763,22 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         }
       });
       if (widget.newUiEnabled &&
-          backupToastSuffix != null &&
+          gateContinue != null &&
           outcome.error == null &&
           outcome.progress != null &&
           !outcome.progress!.running) {
         _showNewUiApplyBackupToast(
           progress: outcome.progress!,
-          suffix: backupToastSuffix,
+          suffix: gateContinue.toastSuffix,
+        );
+      }
+      if (widget.newUiEnabled && gateContinue != null) {
+        await _tryAppendApplyLog(
+          applyBuild: applyBuild,
+          outcome: outcome,
+          backupOutcome: gateContinue.backupOutcome,
+          // Label from the target captured at Apply start — not live state.
+          characterLabel: formatBuildsMockApplyTargetLabel(target.character),
         );
       }
       // Refresh in case memberships/characters changed mid-session.
@@ -738,11 +788,68 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
   }
 
-  /// New UI backup gate. Returns toast suffix, or null when Apply must stop.
-  ///
-  /// Empty string suffix = apply without backup (no extra toast line needed
-  /// beyond matched/backed-up cases — callers pass non-null to continue).
-  Future<String?> _runNewUiApplyBackupGate({
+  /// Best-effort Apply log write. Never fails Apply; never rewrites a corrupt file.
+  Future<void> _tryAppendApplyLog({
+    required MockBuild applyBuild,
+    required BuildsMockApplyOutcome outcome,
+    required String backupOutcome,
+    required String characterLabel,
+  }) async {
+    final root = widget.storageRoot;
+    if (root == null) return;
+    final progress = outcome.progress;
+    if (progress == null || progress.running) return;
+    final reachedWrites = applyProgressReachedWrites(
+      progress,
+      inventoryMissingReason: kApplyLiveInventoryMissingReason,
+      inventoryReadFailedReason: kApplyLiveInventoryReadFailedReason,
+    );
+    if (!reachedWrites) return;
+
+    // Counts + entry construction stay inside try so a throw cannot skip
+    // the caller's `_refreshApplyTarget`.
+    try {
+      final counts = applyEquipMoveCounts([
+        for (final item in progress.items)
+          (
+            auxiliary: isAuxiliaryApplyRow(item),
+            done: item.state == ApplyItemState.done,
+          ),
+      ]);
+      final entry = ApplyLogEntry(
+        timestamp: DateTime.now().toIso8601String(),
+        buildId: applyBuild.id,
+        buildName: newUiMatchedBuildLabel(applyBuild),
+        characterLabel: characterLabel,
+        result: classifyApplyLogResult(
+          appliedCount: progress.appliedCount,
+          failedCount: progress.failedCount,
+        ),
+        equips: counts.equips,
+        moves: counts.moves,
+        backupOutcome: backupOutcome,
+      );
+      await _applyLogStore(root).append(entry);
+      if (!mounted) return;
+      setState(() {
+        _applyLogLoadError = false;
+        final next = <ApplyLogEntry>[entry, ..._applyLogEntries];
+        if (next.length > kApplyLogMaxEntries) {
+          next.removeRange(kApplyLogMaxEntries, next.length);
+        }
+        _applyLogEntries = List<ApplyLogEntry>.unmodifiable(next);
+      });
+    } on ApplyLogStoreException {
+      // Corrupt / unsupported: leave file alone; show panel error; Apply ok.
+      if (!mounted) return;
+      setState(() => _applyLogLoadError = true);
+    } catch (_) {
+      if (!mounted) return;
+    }
+  }
+
+  /// New UI backup gate. Returns continue payload, or null when Apply must stop.
+  Future<_NewUiApplyBackupGateContinue?> _runNewUiApplyBackupGate({
     required MockBuild applyBuild,
     required BuildsMockApplyPorts ports,
     required BuildsMockApplyTarget target,
@@ -840,7 +947,11 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     );
     if (matched != null) {
       final title = newUiMatchedBuildLabel(matched);
-      return "Character already saved in build '$title'. Applying changes…";
+      return _NewUiApplyBackupGateContinue(
+        toastSuffix:
+            "Character already saved in build '$title'. Applying changes…",
+        backupOutcome: applyLogAlreadySavedOutcome(title),
+      );
     }
 
     final generatedName = formatApplyBackupBuildName(DateTime.now());
@@ -851,7 +962,12 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     );
     if (!mounted) return null;
     if (choice == ApplyBackupPromptResult.cancel) return null;
-    if (choice == ApplyBackupPromptResult.applyWithoutBackup) return '';
+    if (choice == ApplyBackupPromptResult.applyWithoutBackup) {
+      return const _NewUiApplyBackupGateContinue(
+        toastSuffix: '',
+        backupOutcome: kApplyLogNoBackupOutcome,
+      );
+    }
 
     try {
       final store = _backupStore(widget.storageRoot!);
@@ -869,7 +985,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         _autoBackupBuilds = [projected, ..._autoBackupBuilds];
       });
       _mergeAutoBackupsIntoController();
-      return "Backed up as '$generatedName'";
+      return _NewUiApplyBackupGateContinue(
+        toastSuffix: "Backed up as '$generatedName'",
+        backupOutcome: applyLogBackedUpOutcome(generatedName),
+      );
     } on CharacterBackupBuildStoreException catch (e) {
       if (!mounted) return null;
       setState(() {
@@ -1212,4 +1331,15 @@ class _CapControl extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Backup-gate continue payload for New UI Apply (toast + apply-log outcome).
+class _NewUiApplyBackupGateContinue {
+  const _NewUiApplyBackupGateContinue({
+    required this.toastSuffix,
+    required this.backupOutcome,
+  });
+
+  final String toastSuffix;
+  final String backupOutcome;
 }

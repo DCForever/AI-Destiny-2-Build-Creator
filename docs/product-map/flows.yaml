@@ -780,6 +780,25 @@ flows:
         title: Backup prompt / matched skip
         surface: shell.nav.builds.new-ui-apply-backup
 
+  - id: flow.builds.new-ui-apply-log
+    title: Recent applies log (New UI)
+    type: path
+    priority: P2
+    notes: >
+      Settings New UI ON → Apply that reaches Bungie writes → append apply_log.json
+      (cap 20) → Builds browse Recent applies panel (collapsed by default; expand
+      to see entries). Cancel before writes / toggle OFF write nothing.
+    phases:
+      - id: gate
+        title: New UI preview gate
+        surface: settings.new-ui-preview
+      - id: apply
+        title: Apply to character
+        surface: shell.nav.builds.new-ui-detail
+      - id: log
+        title: Recent applies panel
+        surface: shell.nav.builds.new-ui-apply-log
+
   - id: flow.builds.bulk-fill-in
     title: Bulk Fill In
     type: path

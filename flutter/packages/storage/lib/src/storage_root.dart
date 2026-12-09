@@ -28,6 +28,7 @@ import 'version_dir.dart';
 /// settings/bulk_fill_in_enabled.txt
 /// settings/new_ui_enabled.txt
 /// builds/character_backups.json
+/// builds/apply_log.json
 /// ```
 class StorageRoot {
   /// Absolute or root-relative base directory for all app storage.
@@ -157,6 +158,13 @@ class StorageRoot {
   /// Written via `.tmp` + rename; in-memory list only — never matrix.
   String get characterBackupsPath =>
       p.join(buildsDir, 'character_backups.json');
+
+  /// Apply-to-character recent log (New UI).
+  ///
+  /// Exact path: `{basePath}/builds/apply_log.json`
+  /// Written via `.tmp` + rename; capped newest-first list — never matrix.
+  /// Corrupt / unsupported schema is left in place (no `.bak-*` copies).
+  String get applyLogPath => p.join(buildsDir, 'apply_log.json');
 
   /// Pre-bulk Fill In undo snapshot directory.
   ///
