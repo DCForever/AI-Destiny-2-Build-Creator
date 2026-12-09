@@ -379,14 +379,14 @@ void main() {
         isNotNull,
         reason: 'Create should be tappable; auto-adds selected type',
       );
-      // Document intentional design (not ISSUE-001 hard-disabled expectation).
+      // Empty draft chips → hint only (chips appear after Add / auto-add).
       expect(
-        find.byElementPredicate((e) {
-          final key = e.widget.key;
-          return key == const Key('builds_create_types_hint') ||
-              key == const Key('builds_create_synergy_chips');
-        }),
-        findsWidgets,
+        find.byKey(const Key('builds_create_types_hint')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('builds_create_synergy_chips')),
+        findsNothing,
       );
 
       final nameField = find.byKey(const Key('builds_create_name'));
@@ -491,15 +491,9 @@ void main() {
       expect(find.byKey(const Key('synergies_edit_name')), findsOneWidget);
       expect(find.byKey(const Key('synergies_save_identity')), findsOneWidget);
       expect(find.byKey(const Key('synergies_delete_button')), findsOneWidget);
-      // Links panel present (empty offline).
-      expect(
-        find.byElementPredicate((e) {
-          final key = e.widget.key;
-          return key == const Key('synergies_links_empty') ||
-              key == const Key('synergies_links_list');
-        }),
-        findsWidgets,
-      );
+      // Offline create has no evidence links → empty panel, not the list.
+      expect(find.byKey(const Key('synergies_links_empty')), findsOneWidget);
+      expect(find.byKey(const Key('synergies_links_list')), findsNothing);
     });
   });
 
@@ -595,14 +589,9 @@ void main() {
 
       await tester.tap(find.byKey(const Key('scope_chip_owned')));
       await _pump(tester);
-      expect(
-        find.byElementPredicate((e) {
-          final key = e.widget.key;
-          return key == const Key('catalog_empty') ||
-              key == const Key('catalog_list');
-        }),
-        findsWidgets,
-      );
+      // No inventory seeded → owned scope is empty (not the all-scope list).
+      expect(find.byKey(const Key('catalog_empty')), findsOneWidget);
+      expect(find.byKey(const Key('catalog_list')), findsNothing);
 
       await tester.tap(find.byKey(const Key('scope_chip_all')));
       await _pump(tester);
