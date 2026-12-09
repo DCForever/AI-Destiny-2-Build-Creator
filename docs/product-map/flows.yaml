@@ -731,6 +731,36 @@ flows:
         title: Build detail (New UI)
         surface: shell.nav.builds.new-ui-detail
 
+  - id: flow.catalog.new-ui
+    title: Catalog New UI preview
+    type: path
+    priority: P2
+    notes: >
+      Settings New UI ON → Catalog uses rail + chips + owned table.
+      DBD-41 off hides the collections rail. Toggle OFF keeps legacy Catalog.
+    phases:
+      - id: gate
+        title: New UI preview gate
+        surface: settings.new-ui-preview
+      - id: browse
+        title: Catalog (New UI)
+        surface: catalog.new-ui
+
+  - id: flow.settings.new-ui
+    title: Settings New UI preview
+    type: path
+    priority: P2
+    notes: >
+      Settings New UI ON → two-column Settings cards; toggle still persists
+      settings/new_ui_enabled.txt from both layouts. Toggle OFF keeps legacy.
+    phases:
+      - id: gate
+        title: New UI preview gate
+        surface: settings.new-ui-preview
+      - id: layout
+        title: Settings (New UI)
+        surface: settings.new-ui-layout
+
   - id: flow.builds.bulk-fill-in
     title: Bulk Fill In
     type: path

@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../host_bootstrap.dart';
+import '../new_ui/catalog/new_ui_catalog_models.dart';
+import '../new_ui/catalog/new_ui_catalog_page.dart';
 import '../widgets/entity_icon.dart';
 import 'armor_detail_projection.dart';
 import 'owned_catalog_bridge.dart';
@@ -40,6 +42,7 @@ class CatalogPage extends StatefulWidget {
     this.savedFilterCollectionsEnabled = kCatalogShowSavedFilterCollections,
     this.seedQuery,
     this.seedQueryToken = 0,
+    this.newUiEnabled = false,
   });
 
   final AppServices services;
@@ -68,6 +71,9 @@ class CatalogPage extends StatefulWidget {
 
   /// Bumped by the shell whenever [seedQuery] should be applied or cleared.
   final int seedQueryToken;
+
+  /// When true, render the new-UI Catalog board (rail + chips + owned table).
+  final bool newUiEnabled;
 
   @override
   State<CatalogPage> createState() => _CatalogPageState();
@@ -1793,8 +1799,56 @@ class _CatalogPageState extends State<CatalogPage> {
     );
   }
 
+  List<NewUiCatalogOwnedRow> _newUiOwnedArmorRows() {
+    return [
+      for (final item in _bridge.annotatedBase)
+        if (item.ownedCount > 0 &&
+            itemMatchesBrowseMode(item, CatalogBrowseMode.armor))
+          newUiCatalogRowFromItem(item),
+    ];
+  }
+
+  List<NewUiCatalogCollectionRow> _newUiCollectionRows() {
+    return [
+      for (final item in _filterCollectionItems)
+        NewUiCatalogCollectionRow.fromItem(
+          item,
+          matchCount: _results.length,
+        ),
+    ];
+  }
+
+  Future<void> _newUiSaveFilters() async {
+    final name = 'Saved filters ${DateTime.now().millisecondsSinceEpoch}';
+    final err = await _saveFilterCollection(name);
+    if (!mounted) return;
+    if (err != null) {
+      setState(() => _actionMessage = err);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.newUiEnabled) {
+      return NewUiCatalogPage(
+        rows: _newUiOwnedArmorRows(),
+        collections: _newUiCollectionRows(),
+        savedFilterCollectionsEnabled: widget.savedFilterCollectionsEnabled,
+        queryController: _queryController,
+        onQueryChanged: _onQueryChanged,
+        setFacet: _archetypes,
+        onSetFacetChanged: (next) {
+          setState(() => _archetypes = next);
+          _applyBrowse();
+        },
+        activeCollectionId: _activeFilterCollectionId,
+        onApplyCollection: _applyFilterCollection,
+        onSaveFilters: _newUiSaveFilters,
+        loading: _loading,
+        error: _error?.toString(),
+      );
+    }
+
     final palette = FlapPalette.of(context);
     // Vex Network Interface posture (docs/ui-mocks/vex-design-system-docs.html):
     // soft zones, dense filters inside modules, air between regions, cyan ≤2 hits.

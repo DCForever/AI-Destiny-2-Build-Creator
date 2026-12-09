@@ -4255,6 +4255,80 @@
       "rules": []
     },
     {
+      "id": "flow-catalog-new-ui",
+      "title": "Catalog New UI preview",
+      "priority": "P2",
+      "type": "path",
+      "description": "",
+      "steps": [
+        {
+          "screenId": "settings-new-ui-preview",
+          "label": "New UI preview gate",
+          "kind": "step"
+        },
+        {
+          "screenId": "catalog-new-ui",
+          "label": "Catalog (New UI)",
+          "kind": "step"
+        }
+      ],
+      "phases": [
+        {
+          "id": "gate",
+          "title": "New UI preview gate",
+          "kind": "step",
+          "surfaceId": "settings.new-ui-preview",
+          "screenId": "settings-new-ui-preview"
+        },
+        {
+          "id": "browse",
+          "title": "Catalog (New UI)",
+          "kind": "step",
+          "surfaceId": "catalog.new-ui",
+          "screenId": "catalog-new-ui"
+        }
+      ],
+      "surfaceFlowId": "flow.catalog.new-ui",
+      "rules": []
+    },
+    {
+      "id": "flow-settings-new-ui",
+      "title": "Settings New UI preview",
+      "priority": "P2",
+      "type": "path",
+      "description": "",
+      "steps": [
+        {
+          "screenId": "settings-new-ui-preview",
+          "label": "New UI preview gate",
+          "kind": "step"
+        },
+        {
+          "screenId": "settings-new-ui-layout",
+          "label": "Settings (New UI)",
+          "kind": "step"
+        }
+      ],
+      "phases": [
+        {
+          "id": "gate",
+          "title": "New UI preview gate",
+          "kind": "step",
+          "surfaceId": "settings.new-ui-preview",
+          "screenId": "settings-new-ui-preview"
+        },
+        {
+          "id": "layout",
+          "title": "Settings (New UI)",
+          "kind": "step",
+          "surfaceId": "settings.new-ui-layout",
+          "screenId": "settings-new-ui-layout"
+        }
+      ],
+      "surfaceFlowId": "flow.settings.new-ui",
+      "rules": []
+    },
+    {
       "id": "flow-builds-bulk-fill-in",
       "title": "Bulk Fill In",
       "priority": "P2",

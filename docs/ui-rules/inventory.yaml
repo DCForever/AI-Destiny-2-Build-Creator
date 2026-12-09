@@ -989,6 +989,12 @@ pages:
               - BR-SET-011
               - DO-ARM-008
               - DO-ARM-009
+          - id: catalog.new-ui
+            kind: surface
+            title: Catalog (New UI preview)
+            notes: |
+              Behind settings.new-ui-preview. Saved filter collections left rail (DBD-41 kill switch), include/exclude set chips with icon+text, ruled owned-armor table (item/slot/set/top stat/owned aggregates; no instance IDs). Find in Catalog seedQuery still applies. Legacy Catalog unchanged when toggle OFF.
+            rules: []
       - id: catalog.composition-aid
         kind: surface
         title: Catalog as composition aid (not primary job)
@@ -1830,11 +1836,17 @@ pages:
                 kind: field
                 title: Manifest version / status
                 rules: []
+          - id: settings.new-ui-layout
+            kind: surface
+            title: Settings (New UI preview)
+            notes: |
+              Behind settings.new-ui-preview. Two-column cards (account/inventory/ matrix | features/appearance/manifest). Sign in primary, sign out separate; no credential fields. Features rows only for real gates (Bulk Fill In + New UI). Legacy Settings unchanged when toggle OFF.
+            rules: []
           - id: settings.new-ui-preview
             kind: field
             title: New UI (preview) gate
             notes: |
-              SwitchListTile default OFF. Persists settings/new_ui_enabled.txt (1/0). Gates new-UI shell (left rail) and Builds list/cards (focus-stat chips). Missing/blank/unrecognized file reads OFF. Detail claims stay PR 3+.
+              SwitchListTile default OFF. Persists settings/new_ui_enabled.txt (1/0). Gates new-UI shell (left rail), Builds list/cards, build detail tabs, Catalog (rail + chips + owned table), and Settings (two-column cards). Missing/blank/unrecognized file reads OFF.
             rules: []
           - id: settings.status
             kind: surface
@@ -4997,6 +5009,38 @@ pages:
         rules: []
         atlas:
           - shell-nav-builds-new-ui-detail
+  - id: flow-flow-catalog-new-ui
+    label: Catalog New UI preview
+    description: Flow flow.catalog.new-ui
+    nodes:
+      - id: flow.catalog.new-ui.gate
+        kind: surface
+        title: New UI preview gate
+        rules: []
+        atlas:
+          - settings-new-ui-preview
+      - id: flow.catalog.new-ui.browse
+        kind: surface
+        title: Catalog (New UI)
+        rules: []
+        atlas:
+          - catalog-new-ui
+  - id: flow-flow-settings-new-ui
+    label: Settings New UI preview
+    description: Flow flow.settings.new-ui
+    nodes:
+      - id: flow.settings.new-ui.gate
+        kind: surface
+        title: New UI preview gate
+        rules: []
+        atlas:
+          - settings-new-ui-preview
+      - id: flow.settings.new-ui.layout
+        kind: surface
+        title: Settings (New UI)
+        rules: []
+        atlas:
+          - settings-new-ui-layout
   - id: flow-flow-builds-bulk-fill-in
     label: Bulk Fill In
     description: Flow flow.builds.bulk-fill-in

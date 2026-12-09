@@ -1,10 +1,12 @@
 import 'package:destiny2_app/destiny2_app.dart';
+import 'package:destiny2_bungie/destiny2_bungie.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
-
+import 'package:flutter/scheduler.dart';
 
 import '../host_bootstrap.dart';
+import '../new_ui/settings/new_ui_settings_page.dart';
 import 'bulk_fill_in_enabled_controller.dart';
 import 'dim_csv_import_card.dart';
 import 'dim_csv_import_controller.dart';
@@ -146,23 +148,34 @@ class _SettingsPageState extends State<SettingsPage> {
       );
       _ownsNewUi = true;
     }
-    _bulkFillIn.addListener(_onBulkFillIn);
-    _newUi.addListener(_onNewUi);
+    _bulkFillIn.addListener(_onGateChanged);
+    _newUi.addListener(_onGateChanged);
+    _matrixPath.addListener(_onGateChanged);
+    widget.services.inventorySync.addListener(_onGateChanged);
     _loadStatus();
   }
 
-  void _onBulkFillIn() {
-    if (mounted) setState(() {});
-  }
-
-  void _onNewUi() {
-    if (mounted) setState(() {});
+  /// Rebuild after gate/sync/matrix changes without marking dirty mid-build
+  /// (IndexedStack keeps Settings alive beside Catalog).
+  void _onGateChanged() {
+    if (!mounted) return;
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.idle ||
+        phase == SchedulerPhase.postFrameCallbacks) {
+      setState(() {});
+      return;
+    }
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
   void dispose() {
-    _bulkFillIn.removeListener(_onBulkFillIn);
-    _newUi.removeListener(_onNewUi);
+    widget.services.inventorySync.removeListener(_onGateChanged);
+    _matrixPath.removeListener(_onGateChanged);
+    _bulkFillIn.removeListener(_onGateChanged);
+    _newUi.removeListener(_onGateChanged);
     if (_ownsLegacyImport) {
       _legacyImport.dispose();
     }
@@ -288,6 +301,53 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_newUi.enabled) {
+      final sync = widget.services.inventorySync;
+      return NewUiSettingsPage(
+        session: widget.services.oauthSession,
+        inventorySignedIn: sync.isSignedIn,
+        inventoryLastSyncLabel: formatLastSyncLabel(
+          lastFullSyncAt: sync.lastFullSyncAt,
+        ),
+        inventorySyncing: sync.isSyncing,
+        onSyncInventory: () {
+          sync.syncNow();
+        },
+        matrixPathLabel: _matrixPath.pathField,
+        onChangeMatrixFile: () {
+          // Same probe path as the legacy card (matrix file stays read-only).
+          _matrixPath.load();
+          widget.onWarlockMatrixPathSaved?.call(
+            _matrixPath.pathField.trim().isEmpty
+                ? null
+                : _matrixPath.pathField.trim(),
+          );
+        },
+        onImportDimCsv: () {
+          _dimArmorImport.reloadCache();
+        },
+        bulkFillIn: _bulkFillIn,
+        newUi: _newUi,
+        onBulkFillInChanged: (value) {
+          widget.onBulkFillInEnabledChanged?.call(value);
+        },
+        onNewUiChanged: (value) {
+          widget.onNewUiEnabledChanged?.call(value);
+        },
+        themeMode: widget.themeMode,
+        onThemeModeChanged: widget.onThemeModeChanged ?? (_) {},
+        manifestStatus: _status,
+        manifestLoading: _loading,
+        manifestRefreshing: _refreshing,
+        manifestError: _refreshError ?? _error,
+        manifestMessage: _refreshMessage,
+        onRefreshManifest: _refreshManifest,
+      );
+    }
+    return _buildLegacySettings(context);
+  }
+
+  Widget _buildLegacySettings(BuildContext context) {
     final busy = _loading || _refreshing;
 
     return Scaffold(
@@ -345,8 +405,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SizedBox(height: 24),
           Text(
-            // Old UI keeps "Builds"; new-UI preview uses "Features".
-            _newUi.enabled ? 'Features' : 'Builds',
+            'Builds',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),

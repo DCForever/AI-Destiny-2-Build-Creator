@@ -1,0 +1,175 @@
+/// New-UI Settings goldens (toggle ON). Synthetic / memory stores only.
+@Tags(['ui_polish_golden'])
+library;
+
+import 'package:destiny2_bungie/destiny2_bungie.dart';
+import 'package:destiny2_manifest/destiny2_manifest.dart';
+import 'package:destiny2_storage/destiny2_storage.dart';
+import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
+import 'package:destiny2_windows_host/auth/browser_launcher.dart';
+import 'package:destiny2_windows_host/auth/token_store.dart';
+import 'package:destiny2_windows_host/auth/windows_oauth_session.dart';
+import 'package:destiny2_windows_host/new_ui/settings/new_ui_settings_page.dart';
+import 'package:destiny2_windows_host/new_ui/shell/new_ui_shell.dart';
+import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
+import 'package:destiny2_windows_host/settings/bulk_fill_in_enabled_controller.dart';
+import 'package:destiny2_windows_host/settings/new_ui_enabled_controller.dart';
+import 'package:destiny2_windows_host/theme/flap_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _MemNewUi implements NewUiEnabledSettingStore {
+  bool value = true;
+  @override
+  String get settingPath => 'memory://new_ui_enabled.txt';
+  @override
+  Future<bool> load() async => value;
+  @override
+  Future<void> save(bool enabled) async => value = enabled;
+}
+
+class _MemBulk implements BulkFillInEnabledSettingStore {
+  bool? value = false;
+  @override
+  String get settingPath => 'memory://bulk';
+  @override
+  Future<bool> load() async => value ?? false;
+  @override
+  Future<void> save(bool enabled) async => value = enabled;
+}
+
+Future<void> _pumpSettings(
+  WidgetTester tester, {
+  required Brightness brightness,
+}) async {
+  final binding = tester.binding;
+  await binding.setSurfaceSize(const Size(1440, 900));
+  binding.platformDispatcher.views.first.devicePixelRatio = 1.0;
+  addTearDown(() async {
+    await binding.setSurfaceSize(null);
+  });
+
+  final tokens =
+      brightness == Brightness.dark ? NewUiTokens.dark : NewUiTokens.light;
+  final base = buildFlapTheme(brightness: brightness);
+  final flap = base.extension<FlapPalette>()!;
+  final theme = ThemeData(
+    useMaterial3: base.useMaterial3,
+    brightness: brightness,
+    colorScheme: base.colorScheme,
+    scaffoldBackgroundColor: base.scaffoldBackgroundColor,
+    appBarTheme: base.appBarTheme,
+    textTheme: base.textTheme,
+    primaryTextTheme: base.primaryTextTheme,
+    splashFactory: NoSplash.splashFactory,
+    extensions: <ThemeExtension<dynamic>>[flap, tokens],
+  );
+
+  final root = StorageRoot(basePath: '/tmp/new-ui-settings-golden');
+  final newUi = NewUiEnabledController(
+    storageRoot: root,
+    store: _MemNewUi(),
+  );
+  final bulk = BulkFillInEnabledController(
+    storageRoot: root,
+    store: _MemBulk(),
+  );
+  addTearDown(newUi.dispose);
+  addTearDown(bulk.dispose);
+
+  final session = WindowsOAuthSession(
+    clientId: 'test-client',
+    redirectUri: 'https://127.0.0.1:8765/callback',
+    tokenStore: MemoryTokenStore(),
+    oauthClient: BungieOAuthClient(
+      clientId: 'test-client',
+      redirectUri: 'https://127.0.0.1:8765/callback',
+      transport: (_) async => throw StateError('unused'),
+    ),
+    browserLauncher: FakeBrowserLauncher(),
+  );
+
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      darkTheme: theme,
+      themeMode: brightness == Brightness.dark
+          ? ThemeMode.dark
+          : ThemeMode.light,
+      home: Scaffold(
+        body: NewUiShell(
+          selectedIndex: 3,
+          onDestinationSelected: (_) {},
+          child: NewUiSettingsPage(
+            session: session,
+            inventorySignedIn: false,
+            inventoryLastSyncLabel: 'Never',
+            inventorySyncing: false,
+            onSyncInventory: () {},
+            matrixPathLabel: r'...\warlock-matrix.json',
+            onChangeMatrixFile: () {},
+            onImportDimCsv: () {},
+            bulkFillIn: bulk,
+            newUi: newUi,
+            onBulkFillInChanged: (_) {},
+            onNewUiChanged: (_) {},
+            themeMode: brightness == Brightness.dark
+                ? ThemeMode.dark
+                : ThemeMode.light,
+            onThemeModeChanged: (_) {},
+            manifestStatus: const ManifestStatus(
+              cachedVersion: '245114.26.10.13.2000-1-bnet.66137',
+              remoteVersion: '245114.26.10.13.2000-1-bnet.66137',
+              isStale: false,
+              entityCache: EntityCacheMeta(
+                manifestVersion: '245114.26.10.13.2000-1-bnet.66137',
+                builtAt: '2026-10-24T00:00:00Z',
+                counts: {
+                  'legendary-armor': 40,
+                  'exotic-armor': 16,
+                  'weapons': 10,
+                  'exotic-weapons': 5,
+                },
+              ),
+            ),
+            manifestLoading: false,
+            manifestRefreshing: false,
+            onRefreshManifest: () {},
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('new_ui settings dark golden', (tester) async {
+    await _pumpSettings(tester, brightness: Brightness.dark);
+    expect(find.byKey(const Key('new_ui_settings_page')), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_account_panel')), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_features_card')), findsOneWidget);
+    expect(
+      find.byKey(const Key('oauth_client_credential_field')),
+      findsNothing,
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/new_ui/settings_dark.png'),
+    );
+  }, timeout: const Timeout(Duration(seconds: 60)));
+
+  testWidgets('new_ui settings light golden', (tester) async {
+    await _pumpSettings(tester, brightness: Brightness.light);
+    expect(find.byKey(const Key('new_ui_settings_page')), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_appearance_card')), findsOneWidget);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/new_ui/settings_light.png'),
+    );
+  }, timeout: const Timeout(Duration(seconds: 60)));
+}
