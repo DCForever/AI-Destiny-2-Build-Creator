@@ -299,7 +299,13 @@ void main() {
     controller.closeBuildDetail();
     await tester.pump();
     expect(find.byKey(const Key('new_ui_recent_applies')), findsOneWidget);
-    expect(find.text('Dawn Chorus + Ergo Sum'), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('new_ui_recent_applies')),
+        matching: find.text('Dawn Chorus + Ergo Sum'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Succeeded'), findsOneWidget);
     expect(find.textContaining('1 equips'), findsOneWidget);
     expect(find.text('No applies yet'), findsNothing);
