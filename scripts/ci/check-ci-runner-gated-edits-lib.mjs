@@ -4,7 +4,6 @@
  * Allowlist widening detail uses base/head blob compare (not hunk context).
  * Self-tests: test/ci/check-ci-runner-gated-edits.self-test.mjs
  */
-import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { isCiGatePath } from "./measure-size-risk-lib.mjs";
 
@@ -32,15 +31,14 @@ export function isScriptsCiPath(path) {
 }
 
 /**
- * Resolve PR labels from env / event / live GitHub API / optional gh.
+ * Resolve PR labels from workflow env / event payload only.
+ * Does not curl or `gh … || true` — a lookup failure must not quietly
+ * drop labels (Skeptic #119 should-fix). CI sets PR_LABELS from
+ * `github.event.pull_request.labels.*.name`.
  */
 export function resolvePrLabels(opts = {}) {
   const env = opts.env || process.env;
   const readFile = opts.readFile || readFileSync;
-  const sh =
-    opts.sh ||
-    ((c) =>
-      execSync(c, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim());
   const labels = new Set();
   if (env.PR_LABELS) {
     for (const s of env.PR_LABELS.split(",")) {
@@ -48,7 +46,6 @@ export function resolvePrLabels(opts = {}) {
       if (t) labels.add(t);
     }
   }
-  let prNumber = env.PR_NUMBER || env.GITHUB_PR_NUMBER || "";
   if (env.GITHUB_EVENT_PATH) {
     try {
       const event = JSON.parse(readFile(env.GITHUB_EVENT_PATH, "utf8"));
@@ -57,42 +54,13 @@ export function resolvePrLabels(opts = {}) {
       for (const l of fromEvent) {
         if (l?.name) labels.add(l.name);
       }
-      if (!prNumber) {
-        prNumber = String(
-          event.pull_request?.number || event.issue?.number || "",
-        );
-      }
-    } catch {
-      // fall through
-    }
-  }
-  const repo = env.GITHUB_REPOSITORY;
-  if (repo && prNumber && (env.GITHUB_TOKEN || env.GH_TOKEN)) {
-    try {
-      const raw = sh(
-        `curl -sS -H "Authorization: Bearer \${GITHUB_TOKEN:-\$GH_TOKEN}" -H "Accept: application/vnd.github+json" ` +
-          `"https://api.github.com/repos/${repo}/issues/${prNumber}/labels"`,
+    } catch (err) {
+      throw new Error(
+        `Failed to read PR labels from GITHUB_EVENT_PATH (${env.GITHUB_EVENT_PATH}): ${
+          err instanceof Error ? err.message : String(err)
+        }`,
       );
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) {
-        for (const l of arr) {
-          if (l?.name) labels.add(l.name);
-        }
-      }
-    } catch {
-      // offline / no token
     }
-  }
-  try {
-    const raw = sh(
-      `gh pr view ${prNumber || ""} --json labels -q '.labels[].name' 2>/dev/null || true`,
-    );
-    for (const line of raw.split("\n")) {
-      const t = line.trim();
-      if (t) labels.add(t);
-    }
-  } catch {
-    // gh unavailable
   }
   return [...labels];
 }

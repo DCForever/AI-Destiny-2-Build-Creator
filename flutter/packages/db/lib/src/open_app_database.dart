@@ -36,13 +36,15 @@ Future<AppDatabase> openAppDatabaseGuarded(
   } catch (e) {
     // Always close before touching files — Drift may still hold handles.
     // A failed close must not attempt restore (handles may still hold WAL).
+    // Test hook [forceCloseFailForTest] runs *after* a real close so fixtures
+    // do not leak SQLite handles (Windows file locks / tearDown deletes).
     if (db != null) {
       try {
+        await db.close();
         final forceClose = forceCloseFailForTest;
         if (forceClose != null) {
           await forceClose();
         }
-        await db.close();
       } catch (closeError, closeSt) {
         throw StateError(
           'openAppDatabaseGuarded failed ($e); close also failed '

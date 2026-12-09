@@ -191,14 +191,9 @@ void main() {
 
   tearDown(() {
     if (!tmp.existsSync()) return;
-    try {
-      tmp.deleteSync(recursive: true);
-    } on FileSystemException {
-      // Windows only: intentional close-fail fixtures may leave SQLite
-      // handles open (restore correctly refused). Linux cleanup failures
-      // must still fail the suite.
-      if (!Platform.isWindows) rethrow;
-    }
+    // Close-fail fixtures close for real before simulating failure — no
+    // leaked handles. Cleanup failures must fail on every OS.
+    tmp.deleteSync(recursive: true);
   });
 
   group('(a) migration preserves rows + snapshot includes WAL', () {
@@ -586,6 +581,24 @@ void main() {
               .single['id'],
           'b-wal-only',
         );
+
+        // Main file alone (no -wal sidecar) must not see the WAL-only row.
+        final mainOnlyPath = p.join(tmp.path, 'app-main-only.db');
+        File(dbPath).copySync(mainOnlyPath);
+        final mainOnly = sqlite3.open(mainOnlyPath);
+        try {
+          final ids = mainOnly
+              .select('SELECT id FROM builds ORDER BY id')
+              .map((r) => r['id'] as String)
+              .toList();
+          expect(
+            ids,
+            equals(['b-committed']),
+            reason: 'app.db without -wal must omit the WAL-only insert',
+          );
+        } finally {
+          mainOnly.close();
+        }
 
         expect(
           () => restoreAppDbFromPreMigrationSnapshot(

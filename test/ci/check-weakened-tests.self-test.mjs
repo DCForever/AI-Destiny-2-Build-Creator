@@ -6,6 +6,8 @@
 import {
   analyzeWeakenedDiff,
   failingWeakenedFindings,
+  findAddedAssertLinesWithNumbers,
+  findSkippedBodyLineRanges,
   findTautologicalAssertsInSource,
   isCiGatePath,
   resolveBase,
@@ -659,6 +661,27 @@ ok("same-operand || !operand tautology flagged", () => {
   }
 });
 
+ok("same-operand !x || x tautology flagged", () => {
+  const hits = findTautologicalAssertsInSource(
+    "expect(!controller.hasSoftMisses || controller.hasSoftMisses, isTrue);",
+  );
+  if (!hits.some((h) => h.detail.includes("same-operand"))) {
+    throw new Error(JSON.stringify(hits));
+  }
+});
+
+ok("same-operand (a) || !(a) and !(a) || (a) flagged", () => {
+  for (const src of [
+    "expect((ready) || !(ready), isTrue);",
+    "expect(!(ready) || (ready), isTrue);",
+  ]) {
+    const hits = findTautologicalAssertsInSource(src);
+    if (!hits.some((h) => h.detail.includes("same-operand"))) {
+      throw new Error(`${src} => ${JSON.stringify(hits)}`);
+    }
+  }
+});
+
 ok("distinct operands with || ! are not same-operand tautology", () => {
   const hits = findTautologicalAssertsInSource(
     "expect(a.existsSync() || !b.existsSync(), isTrue);",
@@ -666,6 +689,79 @@ ok("distinct operands with || ! are not same-operand tautology", () => {
   if (hits.some((h) => h.detail.includes("same-operand"))) {
     throw new Error(JSON.stringify(hits));
   }
+});
+
+ok("assert edited inside skip:true group is flagged", () => {
+  const headSrc = [
+    "void main() {",
+    "  group('legacy',",
+    "      skip: true, () {",
+    "    testWidgets('x', (tester) async {",
+    "      expect(find.byKey(const Key('a')), findsOneWidget);",
+    "    });",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const expectLine =
+    headSrc.split("\n").findIndex((l) => l.includes("expect(find.byKey")) + 1;
+  const diff = [
+    "diff --git a/flutter/apps/windows_host/test/shell_primary_ui_functionality_test.dart b/flutter/apps/windows_host/test/shell_primary_ui_functionality_test.dart",
+    "--- a/flutter/apps/windows_host/test/shell_primary_ui_functionality_test.dart",
+    "+++ b/flutter/apps/windows_host/test/shell_primary_ui_functionality_test.dart",
+    `@@ -${expectLine},1 +${expectLine},1 @@`,
+    "-      expect(find.byKey(const Key('old')), findsWidgets);",
+    "+      expect(find.byKey(const Key('a')), findsOneWidget);",
+  ].join("\n");
+  const ranges = findSkippedBodyLineRanges(headSrc);
+  if (!ranges.length) throw new Error("expected skipped range");
+  const f = analyzeWeakenedDiff(diff, [], {
+    readHeadFile: () => headSrc,
+  });
+  if (!f.some((x) => x.kind === "assert-in-skipped-test")) {
+    throw new Error(
+      `expected assert-in-skipped-test, ranges=${JSON.stringify(ranges)} added=${JSON.stringify(findAddedAssertLinesWithNumbers(diff))} findings=${JSON.stringify(f)}`,
+    );
+  }
+});
+
+ok("assert edited inside non-skipped test is not assert-in-skipped", () => {
+  const headSrc = [
+    "void main() {",
+    "  group('live', () {",
+    "    testWidgets('x', (tester) async {",
+    "      expect(find.byKey(const Key('a')), findsOneWidget);",
+    "    });",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const expectLine =
+    headSrc.split("\n").findIndex((l) => l.includes("expect(find.byKey")) + 1;
+  const diff = [
+    "diff --git a/flutter/apps/windows_host/test/builds_library_page_test.dart b/flutter/apps/windows_host/test/builds_library_page_test.dart",
+    "--- a/flutter/apps/windows_host/test/builds_library_page_test.dart",
+    "+++ b/flutter/apps/windows_host/test/builds_library_page_test.dart",
+    `@@ -${expectLine},1 +${expectLine},1 @@`,
+    "-      expect(find.byKey(const Key('old')), findsWidgets);",
+    "+      expect(find.byKey(const Key('a')), findsOneWidget);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff, [], {
+    readHeadFile: () => headSrc,
+  });
+  if (f.some((x) => x.kind === "assert-in-skipped-test")) {
+    throw new Error(`must not flag live test: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("skip: 'reason' group body is a skipped range", () => {
+  const src = `
+group('x', skip: 'broken', () {
+  expect(1, 1);
+});
+`;
+  const ranges = findSkippedBodyLineRanges(src);
+  if (!ranges.length) throw new Error("expected skip:'reason' range");
 });
 
 console.log("weakened-test self-test: ok");

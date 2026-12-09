@@ -1,6 +1,9 @@
 /**
- * Lint: Drift onUpgrade must not call addColumn outside a transaction(
- * unless routed through an if-missing helper (*IfMissing* / _addColumnIfMissing).
+ * Lint: Drift / SQLite addColumn (and ALTER TABLE … ADD COLUMN via
+ * customStatement) in flutter/packages/db must sit inside transaction(
+ * or an *IfMissing helper / if-missing contains-guard.
+ * Catches tear-offs (`.forEach(m.addColumn)`), helpers outside onUpgrade,
+ * and customStatement SQL — not only bare `m.addColumn(` in onUpgrade.
  * Self-tests: test/ci/check-drift-onupgrade-addcolumn.self-test.mjs
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -53,9 +56,149 @@ function lineNumberAt(src, index) {
 }
 
 /**
- * Find `onUpgrade:` / `onUpgrade (` callback bodies (brace-matched).
- * @returns {{ start: number, end: number, body: string }[]}
+ * True if index `pos` inside `body` sits within a `transaction(` call's
+ * argument list / callback (paren-matched from each transaction().
  */
+export function isInsideTransactionCall(body, pos) {
+  return isInsideMatchingCall(body, pos, /\btransaction\s*\(/g);
+}
+
+/**
+ * True if `pos` sits inside a call whose callee matches `*IfMissing(`.
+ */
+export function isInsideIfMissingCall(body, pos) {
+  return isInsideMatchingCall(body, pos, /\w*IfMissing\s*\(/gi);
+}
+
+/**
+ * True if `pos` sits inside a function/method named `*IfMissing`.
+ */
+export function isInsideIfMissingFunction(body, pos) {
+  const re =
+    /\b(?:Future(?:\s*<[^>]*>)?\s+)?(?:void\s+)?(\w*IfMissing)\s*\([^)]*\)\s*(?:async\s*)?\{/gi;
+  let m;
+  while ((m = re.exec(body))) {
+    const openBrace = m.index + m[0].length - 1;
+    if (openBrace >= pos) continue;
+    let depth = 0;
+    for (let i = openBrace; i < body.length; i++) {
+      if (body[i] === "{") depth += 1;
+      else if (body[i] === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          if (pos > openBrace && pos < i) return true;
+          break;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function isInsideMatchingCall(body, pos, re) {
+  let m;
+  const local = new RegExp(re.source, re.flags.includes("g") ? re.flags : `${re.flags}g`);
+  while ((m = local.exec(body))) {
+    const open = m.index + m[0].length - 1; // '('
+    if (open >= pos) continue;
+    let depth = 0;
+    for (let i = open; i < body.length; i++) {
+      if (body[i] === "(") depth += 1;
+      else if (body[i] === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          if (pos > open && pos < i) return true;
+          break;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * True if the addColumn / ADD COLUMN site at `pos` is if-missing guarded:
+ * - inside `*IfMissing(` args or `*IfMissing` function body
+ * - or preceding ~240 chars open an `if (` + contains/missing column check
+ */
+export function isIfMissingGuarded(body, pos) {
+  if (isInsideIfMissingCall(body, pos)) return true;
+  if (isInsideIfMissingFunction(body, pos)) return true;
+  const windowStart = Math.max(0, pos - 240);
+  const before = body.slice(windowStart, pos);
+  if (/_?addColumnIfMissing\s*\(\s*$/i.test(before)) return true;
+  if (/\w*IfMissing\s*\(\s*$/i.test(before)) return true;
+  // Inline: if (!cols.contains(...)) { ... addColumn
+  if (
+    /if\s*\(\s*!?\s*[\w.]*contain/i.test(before) &&
+    /\{[^}]*$/s.test(before)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/** Call form: `m.addColumn(` / `addColumn(`. */
+const ADD_COLUMN_CALL_RE = /\b(?:\w+\.)?addColumn\s*\(/g;
+/**
+ * Tear-off form: `m.addColumn` not followed by `(` (e.g. `.forEach(m.addColumn)`).
+ * `\baddColumn\b` does not match inside `addColumnIfMissing`.
+ */
+const ADD_COLUMN_TEAROFF_RE = /\b(?:\w+\.)?addColumn\b(?!\s*\()/g;
+/** `customStatement('… ADD COLUMN …')` (single-line string args). */
+const CUSTOM_STATEMENT_ADD_COLUMN_RE =
+  /\bcustomStatement\s*\(\s*(['"`])(?:\\.|(?!\1)[\s\S])*?\bADD\s+COLUMN\b(?:\\.|(?!\1)[\s\S])*?\1/gi;
+
+/**
+ * Collect bare addColumn / ADD COLUMN sites in a source file.
+ * @param {string} src
+ * @param {string} [filePath]
+ * @returns {{ path: string, line: number, detail: string }[]}
+ */
+export function findBareAddColumns(src, filePath = "") {
+  const findings = [];
+  const clean = stripComments(src);
+  const consider = (pos, detail) => {
+    if (isInsideTransactionCall(clean, pos)) return;
+    if (isIfMissingGuarded(clean, pos)) return;
+    findings.push({
+      path: filePath,
+      line: lineNumberAt(clean, pos),
+      detail,
+    });
+  };
+
+  ADD_COLUMN_CALL_RE.lastIndex = 0;
+  let m;
+  while ((m = ADD_COLUMN_CALL_RE.exec(clean))) {
+    consider(m.index, m[0].trim());
+  }
+
+  ADD_COLUMN_TEAROFF_RE.lastIndex = 0;
+  while ((m = ADD_COLUMN_TEAROFF_RE.exec(clean))) {
+    // Skip if this position was already covered as a call (`addColumn(`).
+    const after = clean.slice(m.index + m[0].length).match(/^\s*\(/);
+    if (after) continue;
+    consider(m.index, m[0].trim() + " (tear-off)");
+  }
+
+  CUSTOM_STATEMENT_ADD_COLUMN_RE.lastIndex = 0;
+  while ((m = CUSTOM_STATEMENT_ADD_COLUMN_RE.exec(clean))) {
+    consider(m.index, "customStatement(... ADD COLUMN ...)");
+  }
+
+  return findings;
+}
+
+/**
+ * @deprecated Prefer findBareAddColumns (whole-file). Kept for callers that
+ * still pass onUpgrade-shaped fixtures; now delegates to whole-file scan.
+ */
+export function findBareOnUpgradeAddColumns(src, filePath = "") {
+  return findBareAddColumns(src, filePath);
+}
+
+/** @deprecated onUpgrade-only scan removed; kept for import stability. */
 export function findOnUpgradeBodies(src) {
   const clean = stripComments(src);
   const bodies = [];
@@ -63,12 +206,7 @@ export function findOnUpgradeBodies(src) {
   let m;
   while ((m = re.exec(clean))) {
     let i = m.index + m[0].length;
-    // Skip to first `{` of the callback (may be after Migrator m, ... ) async {
     while (i < clean.length && clean[i] !== "{") {
-      // Stop if we hit another top-level property before a body.
-      if (clean[i] === "," && !/[(\[]/.test(clean.slice(m.index, i))) {
-        // no body yet — keep scanning for `{`
-      }
       i += 1;
       if (i - m.index > 400) break;
     }
@@ -91,82 +229,6 @@ export function findOnUpgradeBodies(src) {
     }
   }
   return bodies;
-}
-
-/**
- * True if index `pos` inside `body` sits within a `transaction(` call's
- * argument list / callback (paren-matched from each transaction().
- */
-export function isInsideTransactionCall(body, pos) {
-  const re = /\btransaction\s*\(/g;
-  let m;
-  while ((m = re.exec(body))) {
-    const open = m.index + m[0].length - 1; // '('
-    if (open >= pos) continue;
-    let depth = 0;
-    for (let i = open; i < body.length; i++) {
-      if (body[i] === "(") depth += 1;
-      else if (body[i] === ")") {
-        depth -= 1;
-        if (depth === 0) {
-          if (pos > open && pos < i) return true;
-          break;
-        }
-      }
-    }
-  }
-  return false;
-}
-
-/**
- * True if the addColumn call at `pos` is inside an if-missing style guard:
- * - call target / nearby identifier matches /IfMissing/i
- * - or preceding ~200 chars contain `if (` + contains/missing column check
- *   wrapping the call (simple heuristic: line or prior stmt references
- *   `_addColumnIfMissing` / `addColumnIfMissing` / `*IfMissing(`).
- */
-export function isIfMissingGuarded(body, pos) {
-  const windowStart = Math.max(0, pos - 240);
-  const before = body.slice(windowStart, pos);
-  if (/_?addColumnIfMissing\s*\(\s*$/i.test(before)) return true;
-  if (/\w*IfMissing\s*\(\s*$/i.test(before)) return true;
-  // Inline: if (!cols.contains(...)) { ... addColumn
-  if (
-    /if\s*\(\s*!?\s*[\w.]*contain/i.test(before) &&
-    /\{[^}]*$/s.test(before)
-  ) {
-    return true;
-  }
-  return false;
-}
-
-const ADD_COLUMN_RE = /\b(?:m\.)?addColumn\s*\(/g;
-
-/**
- * @param {string} src
- * @param {string} [filePath]
- * @returns {{ path: string, line: number, detail: string }[]}
- */
-export function findBareOnUpgradeAddColumns(src, filePath = "") {
-  const findings = [];
-  const clean = stripComments(src);
-  const bodies = findOnUpgradeBodies(clean);
-  for (const { start, body } of bodies) {
-    ADD_COLUMN_RE.lastIndex = 0;
-    let m;
-    while ((m = ADD_COLUMN_RE.exec(body))) {
-      const pos = m.index;
-      if (isInsideTransactionCall(body, pos)) continue;
-      if (isIfMissingGuarded(body, pos)) continue;
-      const abs = start + pos;
-      findings.push({
-        path: filePath,
-        line: lineNumberAt(clean, abs),
-        detail: m[0].trim(),
-      });
-    }
-  }
-  return findings;
 }
 
 export function listDartFilesUnder(root) {
@@ -217,7 +279,7 @@ export function scanDriftOnUpgradeAddColumns(opts = {}) {
       } catch {
         continue;
       }
-      for (const f of findBareOnUpgradeAddColumns(src, file)) {
+      for (const f of findBareAddColumns(src, file)) {
         findings.push(f);
       }
     }

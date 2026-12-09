@@ -16,6 +16,7 @@ import {
 } from "./check-ci-runner-gated-edits-lib.mjs";
 import {
   isCiGatePath,
+  refuseIfMergeBaseEqualsHeadUnlessEmpty,
   resolveBase,
   resolveMergeBase,
 } from "./measure-size-risk-lib.mjs";
@@ -60,7 +61,15 @@ export function main(opts = {}) {
       execSync(c, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim());
   const preferredResolved = resolveBase(preferred);
   const base = resolveMergeBase(preferredResolved, { sh });
+  const headSha = sh("git rev-parse HEAD");
   const nameStatus = sh(`git diff --name-status ${base}...HEAD`);
+  // Same fail-closed rule as measure-size-risk: misconfigured BASE_REF must
+  // not quietly yield an empty/wrong gate diff.
+  refuseIfMergeBaseEqualsHeadUnlessEmpty({
+    mergeBase: base,
+    headSha,
+    nameStatus,
+  });
   const allPaths = parseAllPaths(nameStatus);
   const flags = allPaths.some((p) => isCiGatePath(p)) ? ["ci-runner"] : [];
   // Large context for any remaining hunk-based callers; blob compare is source of truth.
