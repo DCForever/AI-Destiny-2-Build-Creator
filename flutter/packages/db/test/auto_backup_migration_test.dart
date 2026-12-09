@@ -190,8 +190,14 @@ void main() {
   });
 
   tearDown(() {
-    if (tmp.existsSync()) {
+    if (!tmp.existsSync()) return;
+    try {
       tmp.deleteSync(recursive: true);
+    } on FileSystemException {
+      // Windows only: intentional close-fail fixtures may leave SQLite
+      // handles open (restore correctly refused). Linux cleanup failures
+      // must still fail the suite.
+      if (!Platform.isWindows) rethrow;
     }
   });
 

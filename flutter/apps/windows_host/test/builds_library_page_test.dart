@@ -432,10 +432,32 @@ void main() {
     );
     await _pumpFrames(tester);
 
+    // Seed a designated melee synergy with an unmet weapon link so coverage
+    // reports a soft miss (never a hard block).
+    final uid = await controller.resolveLibraryUserId();
+    await createUserSynergy(
+      services.db,
+      uid,
+      const CreateSynergyCommand(
+        id: 'syn-soft-fork',
+        name: 'Melee Loop',
+        type: 'melee',
+        subType: 'Base',
+        links: [
+          SynergyLinkWrite(
+            id: 'link-soft-fork',
+            kind: 'weapon',
+            displayName: 'Needed Gun',
+            itemHash: 777001,
+          ),
+        ],
+      ),
+    );
+
     await controller.createBuild(
       name: 'Fork Me',
       className: GuardianClass.hunter,
-      synergyTypes: const [DraftSynergyType(type: 'melee')],
+      synergyTypes: const [DraftSynergyType(type: 'melee', subType: 'Base')],
     );
     await _pumpFrames(tester);
 
@@ -460,6 +482,12 @@ void main() {
     controller.setEditSubclass(const SubclassKit());
     await _pumpFrames(tester);
 
+    // Soft miss alone does not hard-block (unmet melee weapon link).
+    await controller.refreshSoftCoverage();
+    await _pumpFrames(tester);
+    expect(controller.hasSoftMisses, isTrue);
+    expect(controller.identitySaveHardBlocked, isFalse);
+
     final pending = await controller.updateSelectedIdentity(
       setPinnedSuper: true,
       pinnedSuper: 'Golden Gun',
@@ -478,8 +506,6 @@ void main() {
     expect(controller.lastForkedFromId, srcId);
     expect(controller.selected!.build.pinnedSuper, 'Golden Gun');
 
-    // Soft miss alone does not hard-block.
-    expect(controller.hasSoftMisses || !controller.hasSoftMisses, isTrue);
     controller.setEditSubclass(const SubclassKit(aspects: ['Flow State']));
     expect(
       controller.composeHardBlocks

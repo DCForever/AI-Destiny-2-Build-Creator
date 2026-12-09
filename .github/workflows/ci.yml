@@ -5,9 +5,12 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+    # labeled: risk/ci-runner (and peers) applied after open must re-run gates
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   # Thin shared CI: size/risk + weakened-test. contents:read only; no secrets.
@@ -29,6 +32,23 @@ jobs:
         run: node scripts/ci/measure-size-risk.mjs
         env:
           BASE_REF: origin/${{ github.base_ref || 'main' }}
+
+      - name: Self-test CI-runner gated-edit fixtures
+        run: node test/ci/check-ci-runner-gated-edits.self-test.mjs
+
+      - name: Require risk/ci-runner when FLAGS include ci-runner
+        run: node scripts/ci/check-ci-runner-gated-edits.mjs
+        env:
+          BASE_REF: origin/${{ github.base_ref || 'main' }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Self-test Drift onUpgrade addColumn fixtures
+        run: node test/ci/check-drift-onupgrade-addcolumn.self-test.mjs
+
+      - name: Ban bare onUpgrade addColumn outside transaction
+        run: node scripts/ci/check-drift-onupgrade-addcolumn.mjs
 
       - name: Self-test Bungie write-surface scanner
         run: node test/ci/check-bungie-writes.self-test.mjs
@@ -235,6 +255,36 @@ jobs:
           set -euo pipefail
           flutter test
 
+  # Windows file-lock coverage for Drift restore/delete paths (Skeptic #118).
+  flutter-db-windows:
+    name: flutter · db windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - name: Checkout
+        # actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      # Pin matches flutter-test job (3.44.9 stable).
+      - name: Setup Flutter
+        # subosito/flutter-action@v2 (pinned to v2.23.0)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: "3.44.9"
+          channel: stable
+          cache: true
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Dart db package tests (Windows)
+        working-directory: flutter/packages/db
+        run: dart test
+
   gitleaks:
     name: gitleaks
     runs-on: ubuntu-latest
@@ -277,7 +327,7 @@ jobs:
     name: do not request review when red
     runs-on: ubuntu-latest
     if: always()
-    needs: [quality, flutter-test, gitleaks, size-risk, weakened-tests]
+    needs: [quality, flutter-test, flutter-db-windows, gitleaks, size-risk, weakened-tests]
     steps:
       - name: Block review request when required checks failed
         run: |
@@ -286,6 +336,7 @@ jobs:
           for entry in \
             "quality=${{ needs.quality.result }}" \
             "flutter-test=${{ needs.flutter-test.result }}" \
+            "flutter-db-windows=${{ needs.flutter-db-windows.result }}" \
             "gitleaks=${{ needs.gitleaks.result }}" \
             "size-risk=${{ needs.size-risk.result }}" \
             "weakened-tests=${{ needs.weakened-tests.result }}"

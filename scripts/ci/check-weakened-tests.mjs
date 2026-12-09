@@ -1,12 +1,15 @@
 #!/usr/bin/env node
-/** CI entry: weakened-test heuristic. */
+/** CI entry: weakened-test heuristic + tautological Dart assert scan. */
 import { execSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   analyzeWeakenedDiff,
   deletedProductionPaths,
   failingWeakenedFindings,
   resolveBase,
+  scanDartTestsForTautologies,
 } from "./check-weakened-tests-lib.mjs";
 
 const preferred = process.argv[2] || process.env.BASE_REF || "origin/main";
@@ -26,6 +29,13 @@ const findings = analyzeWeakenedDiff(diff, nameStatus, {
     }
   },
 });
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const tautologyTree = scanDartTestsForTautologies({
+  root: join(repoRoot, "flutter"),
+});
+for (const t of tautologyTree) {
+  findings.push(t);
+}
 const blocking = failingWeakenedFindings(findings);
 const lines = [
   "## Weakened-test heuristic",

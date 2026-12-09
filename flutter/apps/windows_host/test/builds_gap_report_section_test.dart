@@ -271,9 +271,14 @@ void main() {
         ),
       );
       expect(
-        local.existsSync() || golden.existsSync(),
+        local.existsSync(),
         isTrue,
-        reason: 'Linux golden file must exist after matchesGoldenFile',
+        reason: 'Linux golden at package-resolved path after matchesGoldenFile',
+      );
+      expect(
+        golden.existsSync(),
+        isTrue,
+        reason: 'Linux golden at test/goldens relative path after matchesGoldenFile',
       );
     }
   });

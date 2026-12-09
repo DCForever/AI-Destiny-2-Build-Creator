@@ -3,6 +3,7 @@
  * Self-tests: test/ci/check-weakened-tests.self-test.mjs
  */
 import { execSync } from "node:child_process";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 
 export function stripComments(src) {
   let out = "";
@@ -45,6 +46,22 @@ const TRIVIAL_PAD_RE =
  */
 const NULLABLE_ISNOT_EQUALS_PAD_RE =
   /\bexpect\s*\(\s*[A-Za-z_][\w.]*\?\.\w[\w.]*\s*,\s*isNot\s*\(\s*equals\s*\(/;
+/** Tautological matchers that never meaningfully constrain the value. */
+export const TAUTOLOGY_ISA_RE = /\bisA\s*<\s*(?:Object|dynamic)\s*>\s*\(/;
+export const TAUTOLOGY_ANYTHING_RE =
+  /\bexpect\s*\(\s*[^,]+,\s*anything\s*\)/;
+/**
+ * Existence / isNotEmpty checks OR'd inside an expect — either side alone
+ * can pass without proving the intended state (Skeptic #117/#118).
+ */
+export const TAUTOLOGY_OR_EXISTS_RE =
+  /\bexpect\s*\(\s*[^;]*?(?:\.existsSync\s*\(|\.evaluate\s*\(\s*\)\s*\.\s*isNotEmpty)[^;]*?\|\|[^;]*?(?:\.existsSync\s*\(|\.evaluate\s*\(\s*\)\s*\.\s*isNotEmpty)[^;]*?,\s*(?:isTrue|true|equals\s*\(\s*true\s*\))/;
+/**
+ * Same-operand tautology: `x || !x` / `foo.bar || !foo.bar` (always true).
+ * Captures dotted receivers; optional whitespace around `||` / `!`.
+ */
+export const TAUTOLOGY_SAME_OPERAND_OR_NOT_RE =
+  /(\w[\w.!?]*)\s*\|\|\s*!\s*\1\b/;
 const REAL_IMPORT_RE =
   /(?:^|[;\n])\s*(?:import|export)\s+['"]([^'"]+)['"]/gm;
 
@@ -131,6 +148,62 @@ export function normalizeAssertForPadCompare(line) {
     .replace(/\breason\s*:\s*['"][^'"]*['"]/g, "")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Classify tautological Dart assert snippets (single line or short multi-line).
+ * @returns {string|null} detail kind or null
+ */
+export function classifyTautologicalAssert(text) {
+  const clean = stripComments(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return null;
+  if (TAUTOLOGY_ISA_RE.test(clean)) {
+    if (/\bisA\s*<\s*Object\s*>/.test(clean)) return "isA<Object>()";
+    if (/\bisA\s*<\s*dynamic\s*>/.test(clean)) return "isA<dynamic>()";
+    return "isA<Object|dynamic>()";
+  }
+  if (TAUTOLOGY_ANYTHING_RE.test(clean)) return "expect(..., anything)";
+  if (TAUTOLOGY_OR_EXISTS_RE.test(clean)) {
+    return "or-ed existence / isNotEmpty checks";
+  }
+  if (TAUTOLOGY_SAME_OPERAND_OR_NOT_RE.test(clean)) {
+    return "same-operand || !operand";
+  }
+  return null;
+}
+
+/**
+ * Scan a full Dart test source for tautological asserts.
+ * Joins expect( ... ) spanning a few lines so OR'd finders are caught.
+ * @returns {{ line: number, detail: string, snippet: string }[]}
+ */
+export function findTautologicalAssertsInSource(src) {
+  const clean = stripComments(src || "");
+  const findings = [];
+  const lines = clean.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const start = lines[i];
+    if (!/\bexpect\s*\(/.test(start) && !/\bisA\s*</.test(start)) continue;
+    let chunk = start;
+    let end = i;
+    // Pull a few following lines until we likely closed the expect.
+    while (end + 1 < lines.length && end - i < 8) {
+      const opens = (chunk.match(/\(/g) || []).length;
+      const closes = (chunk.match(/\)/g) || []).length;
+      if (opens > 0 && closes >= opens) break;
+      end += 1;
+      chunk += ` ${lines[end]}`;
+    }
+    const detail = classifyTautologicalAssert(chunk);
+    if (detail) {
+      findings.push({
+        line: i + 1,
+        detail,
+        snippet: chunk.trim().slice(0, 160),
+      });
+    }
+  }
+  return findings;
 }
 
 function countAsserts(line) {
@@ -390,6 +463,16 @@ export function analyzeWeakenedDiff(diff, nameStatusLines = [], options = {}) {
     const padNorms = new Map();
     for (const al of st.addedAssertLines) {
       const clean = stripComments(al);
+      if (!ASSERT_RE.test(clean) && !TAUTOLOGY_ISA_RE.test(clean)) continue;
+      const tautology = classifyTautologicalAssert(clean);
+      if (tautology) {
+        findings.push({
+          path,
+          kind: "tautological-assert",
+          detail: tautology,
+        });
+        continue;
+      }
       if (!ASSERT_RE.test(clean)) continue;
       if (
         PAD_REASON_RE.test(clean) ||
@@ -477,4 +560,62 @@ export function analyzeWeakenedDiff(diff, nameStatusLines = [], options = {}) {
 /** retired-test is review-noted but non-blocking. */
 export function failingWeakenedFindings(findings) {
   return findings.filter((f) => f.kind !== "retired-test");
+}
+
+/**
+ * Full-tree scan of Dart tests for tautological asserts (CI + self-test proof).
+ * @param {{ root?: string, readFile?: (path: string, enc?: string) => string }} [opts]
+ */
+export function scanDartTestsForTautologies(opts = {}) {
+  const root = (opts.root || "flutter").replace(/\\/g, "/");
+  const readFile = opts.readFile || ((p) => readFileSync(p, "utf8"));
+  const files = [];
+  const walk = (dir) => {
+    let entries;
+    try {
+      entries = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const name of entries) {
+      const p = `${dir}/${name}`.replace(/\\/g, "/");
+      let st;
+      try {
+        st = statSync(p);
+      } catch {
+        continue;
+      }
+      if (st.isDirectory()) {
+        if (
+          name === ".dart_tool" ||
+          name === "build" ||
+          name === "node_modules"
+        ) {
+          continue;
+        }
+        walk(p);
+        continue;
+      }
+      if (/_test\.dart$/i.test(name)) files.push(p);
+    }
+  };
+  walk(root);
+  const findings = [];
+  for (const path of files) {
+    let src;
+    try {
+      src = readFile(path, "utf8");
+    } catch {
+      continue;
+    }
+    if (!src) continue;
+    for (const hit of findTautologicalAssertsInSource(src)) {
+      findings.push({
+        path,
+        kind: "tautological-assert",
+        detail: `${hit.detail} @${hit.line}: ${hit.snippet}`,
+      });
+    }
+  }
+  return findings;
 }
