@@ -335,6 +335,71 @@ CREATE TABLE build_variants (
       expect(cols, contains('subclass_kit'));
     });
 
+    // Partial-upgrade bug: artifact_hash present but artifact_name missing
+    // (e.g. second ALTER failed) must still add artifact_name on rerun.
+    test(
+      'adds artifact_name when artifact_hash already present (partial upgrade)',
+      () async {
+        raw.execute('''
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  bungie_membership_id TEXT NOT NULL UNIQUE,
+  membership_type INTEGER NOT NULL,
+  display_name TEXT NOT NULL DEFAULT '',
+  last_sync_at TEXT
+);
+CREATE TABLE builds (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  class_name TEXT NOT NULL,
+  subclass TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE build_variants (
+  id TEXT PRIMARY KEY,
+  build_id TEXT NOT NULL REFERENCES builds(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  is_default INTEGER NOT NULL DEFAULT 0,
+  exotic_weapon_hash INTEGER,
+  exotic_weapon_name TEXT,
+  notes TEXT,
+  artifact_hash INTEGER,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+INSERT INTO users (id, bungie_membership_id, membership_type, display_name)
+VALUES (1, 'm1', 3, 'T');
+INSERT INTO builds (id, user_id, name, class_name, subclass, created_at, updated_at)
+VALUES ('b1', 1, 'Build', 'Hunter', '{}', 't', 't');
+INSERT INTO build_variants (
+  id, build_id, name, is_default, artifact_hash, created_at, updated_at
+) VALUES ('v1', 'b1', 'Default', 1, 9001, 't', 't');
+''');
+
+        final before = await ex.columnNames('build_variants');
+        expect(before, contains('artifact_hash'));
+        expect(before, isNot(contains('artifact_name')));
+
+        await applyEnsureUpgrades(ex);
+
+        final after = await ex.columnNames('build_variants');
+        expect(after, contains('artifact_name'));
+        expect(after, contains('artifact_hash'));
+
+        final row = raw
+            .select(
+              'SELECT id, artifact_hash, artifact_name FROM build_variants WHERE id = ?',
+              ['v1'],
+            )
+            .single;
+        expect(row['id'], 'v1');
+        expect(row['artifact_hash'], 9001);
+        expect(row['artifact_name'], isNull);
+      },
+    );
+
     test('variant_subclass_kit seeds kit pieces from builds.subclass', () async {
       raw.execute('''
 CREATE TABLE users (

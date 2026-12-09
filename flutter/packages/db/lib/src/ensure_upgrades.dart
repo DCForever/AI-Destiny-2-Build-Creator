@@ -260,25 +260,27 @@ Future<void> _ensureSetOptimizerColumns(EnsureUpgradeExecutor ex) async {
 }
 
 Future<void> _ensureVariantArtifactColumns(EnsureUpgradeExecutor ex) async {
-  if (!await ex.tableExists('build_variants')) return;
-  final cols = await ex.columnNames('build_variants');
-  if (!cols.contains('artifact_hash')) {
-    await ex.exec(
-      'ALTER TABLE build_variants ADD COLUMN artifact_hash INTEGER',
-    );
-    await ex.exec(
-      'ALTER TABLE build_variants ADD COLUMN artifact_name TEXT',
-    );
-  }
-  if (!cols.contains('artifact_config')) {
-    // Re-read in case artifact_hash branch ran; config may still be missing alone
-    final cols2 = await ex.columnNames('build_variants');
-    if (!cols2.contains('artifact_config')) {
-      await ex.exec(
+  // Check each column independently: a prior partial upgrade may have
+  // artifact_hash without artifact_name (second ALTER failed / interrupted).
+  await _addColumnIfMissing(
+    ex,
+    table: 'build_variants',
+    column: 'artifact_hash',
+    alterSql: 'ALTER TABLE build_variants ADD COLUMN artifact_hash INTEGER',
+  );
+  await _addColumnIfMissing(
+    ex,
+    table: 'build_variants',
+    column: 'artifact_name',
+    alterSql: 'ALTER TABLE build_variants ADD COLUMN artifact_name TEXT',
+  );
+  await _addColumnIfMissing(
+    ex,
+    table: 'build_variants',
+    column: 'artifact_config',
+    alterSql:
         "ALTER TABLE build_variants ADD COLUMN artifact_config TEXT NOT NULL DEFAULT '[]'",
-      );
-    }
-  }
+  );
 }
 
 /// Add `build_variants.subclass_kit` and seed kit pieces from legacy builds.subclass.
