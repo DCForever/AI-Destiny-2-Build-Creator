@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * CI entry: bare Drift onUpgrade addColumn outside transaction / if-missing.
+ * CI entry: bare Drift addColumn / customStatement ADD COLUMN outside
+ * transaction / if-missing (whole flutter/packages/db package).
  * Self-tests: test/ci/check-drift-onupgrade-addcolumn.self-test.mjs
  */
 import { writeFileSync } from "node:fs";
@@ -17,16 +18,16 @@ export function main(opts = {}) {
   );
   const findings = scanDriftOnUpgradeAddColumns({ roots });
   const lines = [
-    "## Drift onUpgrade addColumn lint",
+    "## Drift addColumn / ADD COLUMN lint",
     "",
     findings.length
       ? findings
           .map(
             (f) =>
-              `- bare \`${f.detail}\` in onUpgrade outside transaction/if-missing: \`${f.path}:${f.line}\``,
+              `- bare \`${f.detail}\` outside transaction/if-missing: \`${f.path}:${f.line}\``,
           )
           .join("\n")
-      : "No bare onUpgrade addColumn outside transaction / if-missing.",
+      : "No bare addColumn / customStatement ADD COLUMN outside transaction / if-missing.",
     "",
   ];
   const summary = lines.join("\n");
@@ -35,7 +36,7 @@ export function main(opts = {}) {
   }
   console.log(summary);
   if (findings.length) {
-    console.error("::error::Drift onUpgrade bare addColumn lint failed");
+    console.error("::error::Drift bare addColumn lint failed");
     process.exitCode = 1;
     return findings;
   }
