@@ -31,8 +31,9 @@ export function isScriptsCiPath(path) {
 }
 
 /**
- * Resolve PR labels from env / event / optional gh (same contract as
- * check-new-ui-guards-lib.resolvePrLabels, minus the [new-ui] subject bootstrap).
+ * Resolve PR labels from env / event / live GitHub API / optional gh.
+ * Live API matters: labels added after synchronize are missing from the
+ * event payload, and workflows often omit the `labeled` trigger.
  */
 export function resolvePrLabels(opts = {}) {
   const env = opts.env || process.env;
@@ -48,6 +49,7 @@ export function resolvePrLabels(opts = {}) {
       if (t) labels.add(t);
     }
   }
+  let prNumber = env.PR_NUMBER || env.GITHUB_PR_NUMBER || "";
   if (env.GITHUB_EVENT_PATH) {
     try {
       const event = JSON.parse(readFile(env.GITHUB_EVENT_PATH, "utf8"));
@@ -56,13 +58,38 @@ export function resolvePrLabels(opts = {}) {
       for (const l of fromEvent) {
         if (l?.name) labels.add(l.name);
       }
+      if (!prNumber) {
+        prNumber = String(
+          event.pull_request?.number || event.issue?.number || "",
+        );
+      }
     } catch {
       // fall through
     }
   }
+  // Live label fetch via Actions GITHUB_TOKEN so late-applied risk/ci-runner
+  // is visible without waiting for a labeled-event re-run. Token stays in env
+  // ($GITHUB_TOKEN); never interpolated into argv/logs from JS.
+  const repo = env.GITHUB_REPOSITORY;
+  if (repo && prNumber && (env.GITHUB_TOKEN || env.GH_TOKEN)) {
+    try {
+      const raw = sh(
+        `curl -sS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" ` +
+          `"https://api.github.com/repos/${repo}/issues/${prNumber}/labels"`,
+      );
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        for (const l of arr) {
+          if (l?.name) labels.add(l.name);
+        }
+      }
+    } catch {
+      // offline / no token / no pull-requests:read
+    }
+  }
   try {
     const raw = sh(
-      `gh pr view --json labels -q '.labels[].name' 2>/dev/null || true`,
+      `gh pr view ${prNumber || ""} --json labels -q '.labels[].name' 2>/dev/null || true`,
     );
     for (const line of raw.split("\n")) {
       const t = line.trim();

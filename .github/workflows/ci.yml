@@ -5,9 +5,12 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+    # labeled: risk/ci-runner (and peers) applied after open must re-run gates
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   # Thin shared CI: size/risk + weakened-test. contents:read only; no secrets.
@@ -37,6 +40,9 @@ jobs:
         run: node scripts/ci/check-ci-runner-gated-edits.mjs
         env:
           BASE_REF: origin/${{ github.base_ref || 'main' }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Self-test Drift onUpgrade addColumn fixtures
         run: node test/ci/check-drift-onupgrade-addcolumn.self-test.mjs
