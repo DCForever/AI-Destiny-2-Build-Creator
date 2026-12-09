@@ -207,6 +207,13 @@ class SynergyLinks extends Table {
 }
 
 /// Product `builds`.
+///
+/// [origin] is `user` (official / promoted) or `auto_backup` (Apply backup).
+/// Auto-backup rows carry [backupId] (UNIQUE), [backupCreatedAt],
+/// [sourceCharacterId], [wornLoadoutJson], [originalBackupName], and [notes].
+///
+/// Unique index on [backupId] is created in onUpgrade / ensure* (not
+/// `@TableIndex`) so legacy import of pre-v2 files does not fail createAll.
 class Builds extends Table {
   TextColumn get id => text()();
   IntColumn get userId => integer()();
@@ -219,6 +226,18 @@ class Builds extends Table {
   TextColumn get exoticWeaponName => text().nullable()();
   TextColumn get pinnedSuper => text().nullable()();
   TextColumn get softStatTargets => text().nullable()();
+  /// `user` | `auto_backup` — default official user build.
+  TextColumn get origin => text().withDefault(const Constant('user'))();
+  /// Stable id from character_backups.json / DB-backed saves (UNIQUE).
+  TextColumn get backupId => text().nullable()();
+  TextColumn get backupCreatedAt => text().nullable()();
+  TextColumn get sourceCharacterId => text().nullable()();
+  /// Serialized worn loadout JSON for same-build match (auto_backup).
+  TextColumn get wornLoadoutJson => text().nullable()();
+  /// Auto-generated name at backup time (untouched check).
+  TextColumn get originalBackupName => text().nullable()();
+  /// Free-form build notes (DBR-BLD-006); empty for untouched auto-backups.
+  TextColumn get notes => text().nullable()();
   TextColumn get createdAt => text()();
   TextColumn get updatedAt => text()();
 
@@ -229,6 +248,15 @@ class Builds extends Table {
   List<String> get customConstraints => [
         'FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE',
       ];
+}
+
+/// App-level key/value meta (import markers, banner prefs). Not user library.
+class AppMeta extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
 }
 
 /// Product `build_tags`.

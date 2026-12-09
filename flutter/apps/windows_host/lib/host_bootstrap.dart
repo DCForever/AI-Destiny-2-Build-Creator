@@ -111,8 +111,11 @@ class HostBootstrap {
         );
     await root.ensureLayout();
 
-    final db = database ?? AppDatabase.file(root.appDbPath);
-    // Touch the connection so schema create + ensure* upgrades run once.
+    // File opens go through openAppDatabaseGuarded so a pre-vN snapshot is
+    // taken before Drift upgrades, and a mid-migration failure restores it.
+    final db = database ?? await openAppDatabaseGuarded(root.appDbPath);
+    // Touch the connection so schema create + ensure* upgrades run once
+    // (already touched inside openAppDatabaseGuarded for file opens).
     await db.customSelect('SELECT 1').get();
 
     final refresh = manifestRefresh ??

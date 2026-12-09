@@ -87,6 +87,12 @@ Future<User?> getUserByMembership(
 /// Synthetic host user used for offline library demos — never a Bungie account.
 const String kLocalLibraryMembershipId = 'local-library';
 
+/// Stable owner of Apply auto-backup builds (never switches to a Bungie user).
+///
+/// Keeps auto-backups listed/cleanable across inventory sync — they must not
+/// move to [findLastSyncedBungieUser] after the first sync.
+const String kAutoBackupLibraryMembershipId = 'auto-backup-library';
+
 /// Most recently inventory-synced Bungie user row (excludes [kLocalLibraryMembershipId]).
 ///
 /// Used when OAuth access has expired: Bungie **Public** clients do not receive

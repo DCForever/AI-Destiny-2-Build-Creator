@@ -4,8 +4,8 @@ import 'package:test/test.dart';
 
 void main() {
   group('version table (US2)', () {
-    test('current Drift schemaVersion is 1', () {
-      expect(driftSchemaVersionCurrent, 1);
+    test('current Drift schemaVersion is 2', () {
+      expect(driftSchemaVersionCurrent, 2);
       final db = AppDatabase.memory();
       expect(db.schemaVersion, driftSchemaVersionCurrent);
       return db.close();
@@ -16,7 +16,7 @@ void main() {
         ensureStepCatalog.map((s) => s.id).toList(),
         expectedEnsureStepIds,
       );
-      expect(ensureStepCount, 14);
+      expect(ensureStepCount, 15);
       expect(
         ensureStepCatalog.map((s) => s.productFunction).toList(),
         [
@@ -34,6 +34,7 @@ void main() {
           'ensureVariantSubclassKitColumn',
           'ensureWeaponRollTargetsTables',
           'ensureCatalogFilterCollectionsTable',
+          'ensureBuildsAutoBackupColumns',
         ],
       );
       for (final step in ensureStepCatalog) {

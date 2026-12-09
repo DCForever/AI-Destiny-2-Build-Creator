@@ -4268,6 +4268,48 @@ class $BuildsTable extends Builds with TableInfo<$BuildsTable, Build> {
   late final GeneratedColumn<String> softStatTargets = GeneratedColumn<String>(
       'soft_stat_targets', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+      'origin', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('user'));
+  static const VerificationMeta _backupIdMeta =
+      const VerificationMeta('backupId');
+  @override
+  late final GeneratedColumn<String> backupId = GeneratedColumn<String>(
+      'backup_id', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _backupCreatedAtMeta =
+      const VerificationMeta('backupCreatedAt');
+  @override
+  late final GeneratedColumn<String> backupCreatedAt = GeneratedColumn<String>(
+      'backup_created_at', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _sourceCharacterIdMeta =
+      const VerificationMeta('sourceCharacterId');
+  @override
+  late final GeneratedColumn<String> sourceCharacterId =
+      GeneratedColumn<String>('source_character_id', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _wornLoadoutJsonMeta =
+      const VerificationMeta('wornLoadoutJson');
+  @override
+  late final GeneratedColumn<String> wornLoadoutJson = GeneratedColumn<String>(
+      'worn_loadout_json', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _originalBackupNameMeta =
+      const VerificationMeta('originalBackupName');
+  @override
+  late final GeneratedColumn<String> originalBackupName =
+      GeneratedColumn<String>('original_backup_name', aliasedName, true,
+          type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+      'notes', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -4293,6 +4335,13 @@ class $BuildsTable extends Builds with TableInfo<$BuildsTable, Build> {
         exoticWeaponName,
         pinnedSuper,
         softStatTargets,
+        origin,
+        backupId,
+        backupCreatedAt,
+        sourceCharacterId,
+        wornLoadoutJson,
+        originalBackupName,
+        notes,
         createdAt,
         updatedAt
       ];
@@ -4371,6 +4420,42 @@ class $BuildsTable extends Builds with TableInfo<$BuildsTable, Build> {
           softStatTargets.isAcceptableOrUnknown(
               data['soft_stat_targets']!, _softStatTargetsMeta));
     }
+    if (data.containsKey('origin')) {
+      context.handle(_originMeta,
+          origin.isAcceptableOrUnknown(data['origin']!, _originMeta));
+    }
+    if (data.containsKey('backup_id')) {
+      context.handle(_backupIdMeta,
+          backupId.isAcceptableOrUnknown(data['backup_id']!, _backupIdMeta));
+    }
+    if (data.containsKey('backup_created_at')) {
+      context.handle(
+          _backupCreatedAtMeta,
+          backupCreatedAt.isAcceptableOrUnknown(
+              data['backup_created_at']!, _backupCreatedAtMeta));
+    }
+    if (data.containsKey('source_character_id')) {
+      context.handle(
+          _sourceCharacterIdMeta,
+          sourceCharacterId.isAcceptableOrUnknown(
+              data['source_character_id']!, _sourceCharacterIdMeta));
+    }
+    if (data.containsKey('worn_loadout_json')) {
+      context.handle(
+          _wornLoadoutJsonMeta,
+          wornLoadoutJson.isAcceptableOrUnknown(
+              data['worn_loadout_json']!, _wornLoadoutJsonMeta));
+    }
+    if (data.containsKey('original_backup_name')) {
+      context.handle(
+          _originalBackupNameMeta,
+          originalBackupName.isAcceptableOrUnknown(
+              data['original_backup_name']!, _originalBackupNameMeta));
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+          _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -4414,6 +4499,20 @@ class $BuildsTable extends Builds with TableInfo<$BuildsTable, Build> {
           .read(DriftSqlType.string, data['${effectivePrefix}pinned_super']),
       softStatTargets: attachedDatabase.typeMapping.read(
           DriftSqlType.string, data['${effectivePrefix}soft_stat_targets']),
+      origin: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}origin'])!,
+      backupId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}backup_id']),
+      backupCreatedAt: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}backup_created_at']),
+      sourceCharacterId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}source_character_id']),
+      wornLoadoutJson: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}worn_loadout_json']),
+      originalBackupName: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}original_backup_name']),
+      notes: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}notes']),
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping
@@ -4439,6 +4538,23 @@ class Build extends DataClass implements Insertable<Build> {
   final String? exoticWeaponName;
   final String? pinnedSuper;
   final String? softStatTargets;
+
+  /// `user` | `auto_backup` — default official user build.
+  final String origin;
+
+  /// Stable id from character_backups.json / DB-backed saves (UNIQUE).
+  final String? backupId;
+  final String? backupCreatedAt;
+  final String? sourceCharacterId;
+
+  /// Serialized worn loadout JSON for same-build match (auto_backup).
+  final String? wornLoadoutJson;
+
+  /// Auto-generated name at backup time (untouched check).
+  final String? originalBackupName;
+
+  /// Free-form build notes (DBR-BLD-006); empty for untouched auto-backups.
+  final String? notes;
   final String createdAt;
   final String updatedAt;
   const Build(
@@ -4453,6 +4569,13 @@ class Build extends DataClass implements Insertable<Build> {
       this.exoticWeaponName,
       this.pinnedSuper,
       this.softStatTargets,
+      required this.origin,
+      this.backupId,
+      this.backupCreatedAt,
+      this.sourceCharacterId,
+      this.wornLoadoutJson,
+      this.originalBackupName,
+      this.notes,
       required this.createdAt,
       required this.updatedAt});
   @override
@@ -4480,6 +4603,25 @@ class Build extends DataClass implements Insertable<Build> {
     }
     if (!nullToAbsent || softStatTargets != null) {
       map['soft_stat_targets'] = Variable<String>(softStatTargets);
+    }
+    map['origin'] = Variable<String>(origin);
+    if (!nullToAbsent || backupId != null) {
+      map['backup_id'] = Variable<String>(backupId);
+    }
+    if (!nullToAbsent || backupCreatedAt != null) {
+      map['backup_created_at'] = Variable<String>(backupCreatedAt);
+    }
+    if (!nullToAbsent || sourceCharacterId != null) {
+      map['source_character_id'] = Variable<String>(sourceCharacterId);
+    }
+    if (!nullToAbsent || wornLoadoutJson != null) {
+      map['worn_loadout_json'] = Variable<String>(wornLoadoutJson);
+    }
+    if (!nullToAbsent || originalBackupName != null) {
+      map['original_backup_name'] = Variable<String>(originalBackupName);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
     }
     map['created_at'] = Variable<String>(createdAt);
     map['updated_at'] = Variable<String>(updatedAt);
@@ -4511,6 +4653,24 @@ class Build extends DataClass implements Insertable<Build> {
       softStatTargets: softStatTargets == null && nullToAbsent
           ? const Value.absent()
           : Value(softStatTargets),
+      origin: Value(origin),
+      backupId: backupId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backupId),
+      backupCreatedAt: backupCreatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backupCreatedAt),
+      sourceCharacterId: sourceCharacterId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceCharacterId),
+      wornLoadoutJson: wornLoadoutJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(wornLoadoutJson),
+      originalBackupName: originalBackupName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originalBackupName),
+      notes:
+          notes == null && nullToAbsent ? const Value.absent() : Value(notes),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -4531,6 +4691,15 @@ class Build extends DataClass implements Insertable<Build> {
       exoticWeaponName: serializer.fromJson<String?>(json['exoticWeaponName']),
       pinnedSuper: serializer.fromJson<String?>(json['pinnedSuper']),
       softStatTargets: serializer.fromJson<String?>(json['softStatTargets']),
+      origin: serializer.fromJson<String>(json['origin']),
+      backupId: serializer.fromJson<String?>(json['backupId']),
+      backupCreatedAt: serializer.fromJson<String?>(json['backupCreatedAt']),
+      sourceCharacterId:
+          serializer.fromJson<String?>(json['sourceCharacterId']),
+      wornLoadoutJson: serializer.fromJson<String?>(json['wornLoadoutJson']),
+      originalBackupName:
+          serializer.fromJson<String?>(json['originalBackupName']),
+      notes: serializer.fromJson<String?>(json['notes']),
       createdAt: serializer.fromJson<String>(json['createdAt']),
       updatedAt: serializer.fromJson<String>(json['updatedAt']),
     );
@@ -4550,6 +4719,13 @@ class Build extends DataClass implements Insertable<Build> {
       'exoticWeaponName': serializer.toJson<String?>(exoticWeaponName),
       'pinnedSuper': serializer.toJson<String?>(pinnedSuper),
       'softStatTargets': serializer.toJson<String?>(softStatTargets),
+      'origin': serializer.toJson<String>(origin),
+      'backupId': serializer.toJson<String?>(backupId),
+      'backupCreatedAt': serializer.toJson<String?>(backupCreatedAt),
+      'sourceCharacterId': serializer.toJson<String?>(sourceCharacterId),
+      'wornLoadoutJson': serializer.toJson<String?>(wornLoadoutJson),
+      'originalBackupName': serializer.toJson<String?>(originalBackupName),
+      'notes': serializer.toJson<String?>(notes),
       'createdAt': serializer.toJson<String>(createdAt),
       'updatedAt': serializer.toJson<String>(updatedAt),
     };
@@ -4567,6 +4743,13 @@ class Build extends DataClass implements Insertable<Build> {
           Value<String?> exoticWeaponName = const Value.absent(),
           Value<String?> pinnedSuper = const Value.absent(),
           Value<String?> softStatTargets = const Value.absent(),
+          String? origin,
+          Value<String?> backupId = const Value.absent(),
+          Value<String?> backupCreatedAt = const Value.absent(),
+          Value<String?> sourceCharacterId = const Value.absent(),
+          Value<String?> wornLoadoutJson = const Value.absent(),
+          Value<String?> originalBackupName = const Value.absent(),
+          Value<String?> notes = const Value.absent(),
           String? createdAt,
           String? updatedAt}) =>
       Build(
@@ -4591,6 +4774,21 @@ class Build extends DataClass implements Insertable<Build> {
         softStatTargets: softStatTargets.present
             ? softStatTargets.value
             : this.softStatTargets,
+        origin: origin ?? this.origin,
+        backupId: backupId.present ? backupId.value : this.backupId,
+        backupCreatedAt: backupCreatedAt.present
+            ? backupCreatedAt.value
+            : this.backupCreatedAt,
+        sourceCharacterId: sourceCharacterId.present
+            ? sourceCharacterId.value
+            : this.sourceCharacterId,
+        wornLoadoutJson: wornLoadoutJson.present
+            ? wornLoadoutJson.value
+            : this.wornLoadoutJson,
+        originalBackupName: originalBackupName.present
+            ? originalBackupName.value
+            : this.originalBackupName,
+        notes: notes.present ? notes.value : this.notes,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
       );
@@ -4618,6 +4816,21 @@ class Build extends DataClass implements Insertable<Build> {
       softStatTargets: data.softStatTargets.present
           ? data.softStatTargets.value
           : this.softStatTargets,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      backupId: data.backupId.present ? data.backupId.value : this.backupId,
+      backupCreatedAt: data.backupCreatedAt.present
+          ? data.backupCreatedAt.value
+          : this.backupCreatedAt,
+      sourceCharacterId: data.sourceCharacterId.present
+          ? data.sourceCharacterId.value
+          : this.sourceCharacterId,
+      wornLoadoutJson: data.wornLoadoutJson.present
+          ? data.wornLoadoutJson.value
+          : this.wornLoadoutJson,
+      originalBackupName: data.originalBackupName.present
+          ? data.originalBackupName.value
+          : this.originalBackupName,
+      notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -4637,6 +4850,13 @@ class Build extends DataClass implements Insertable<Build> {
           ..write('exoticWeaponName: $exoticWeaponName, ')
           ..write('pinnedSuper: $pinnedSuper, ')
           ..write('softStatTargets: $softStatTargets, ')
+          ..write('origin: $origin, ')
+          ..write('backupId: $backupId, ')
+          ..write('backupCreatedAt: $backupCreatedAt, ')
+          ..write('sourceCharacterId: $sourceCharacterId, ')
+          ..write('wornLoadoutJson: $wornLoadoutJson, ')
+          ..write('originalBackupName: $originalBackupName, ')
+          ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4656,6 +4876,13 @@ class Build extends DataClass implements Insertable<Build> {
       exoticWeaponName,
       pinnedSuper,
       softStatTargets,
+      origin,
+      backupId,
+      backupCreatedAt,
+      sourceCharacterId,
+      wornLoadoutJson,
+      originalBackupName,
+      notes,
       createdAt,
       updatedAt);
   @override
@@ -4673,6 +4900,13 @@ class Build extends DataClass implements Insertable<Build> {
           other.exoticWeaponName == this.exoticWeaponName &&
           other.pinnedSuper == this.pinnedSuper &&
           other.softStatTargets == this.softStatTargets &&
+          other.origin == this.origin &&
+          other.backupId == this.backupId &&
+          other.backupCreatedAt == this.backupCreatedAt &&
+          other.sourceCharacterId == this.sourceCharacterId &&
+          other.wornLoadoutJson == this.wornLoadoutJson &&
+          other.originalBackupName == this.originalBackupName &&
+          other.notes == this.notes &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -4689,6 +4923,13 @@ class BuildsCompanion extends UpdateCompanion<Build> {
   final Value<String?> exoticWeaponName;
   final Value<String?> pinnedSuper;
   final Value<String?> softStatTargets;
+  final Value<String> origin;
+  final Value<String?> backupId;
+  final Value<String?> backupCreatedAt;
+  final Value<String?> sourceCharacterId;
+  final Value<String?> wornLoadoutJson;
+  final Value<String?> originalBackupName;
+  final Value<String?> notes;
   final Value<String> createdAt;
   final Value<String> updatedAt;
   final Value<int> rowid;
@@ -4704,6 +4945,13 @@ class BuildsCompanion extends UpdateCompanion<Build> {
     this.exoticWeaponName = const Value.absent(),
     this.pinnedSuper = const Value.absent(),
     this.softStatTargets = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.backupId = const Value.absent(),
+    this.backupCreatedAt = const Value.absent(),
+    this.sourceCharacterId = const Value.absent(),
+    this.wornLoadoutJson = const Value.absent(),
+    this.originalBackupName = const Value.absent(),
+    this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4720,6 +4968,13 @@ class BuildsCompanion extends UpdateCompanion<Build> {
     this.exoticWeaponName = const Value.absent(),
     this.pinnedSuper = const Value.absent(),
     this.softStatTargets = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.backupId = const Value.absent(),
+    this.backupCreatedAt = const Value.absent(),
+    this.sourceCharacterId = const Value.absent(),
+    this.wornLoadoutJson = const Value.absent(),
+    this.originalBackupName = const Value.absent(),
+    this.notes = const Value.absent(),
     required String createdAt,
     required String updatedAt,
     this.rowid = const Value.absent(),
@@ -4742,6 +4997,13 @@ class BuildsCompanion extends UpdateCompanion<Build> {
     Expression<String>? exoticWeaponName,
     Expression<String>? pinnedSuper,
     Expression<String>? softStatTargets,
+    Expression<String>? origin,
+    Expression<String>? backupId,
+    Expression<String>? backupCreatedAt,
+    Expression<String>? sourceCharacterId,
+    Expression<String>? wornLoadoutJson,
+    Expression<String>? originalBackupName,
+    Expression<String>? notes,
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
     Expression<int>? rowid,
@@ -4758,6 +5020,14 @@ class BuildsCompanion extends UpdateCompanion<Build> {
       if (exoticWeaponName != null) 'exotic_weapon_name': exoticWeaponName,
       if (pinnedSuper != null) 'pinned_super': pinnedSuper,
       if (softStatTargets != null) 'soft_stat_targets': softStatTargets,
+      if (origin != null) 'origin': origin,
+      if (backupId != null) 'backup_id': backupId,
+      if (backupCreatedAt != null) 'backup_created_at': backupCreatedAt,
+      if (sourceCharacterId != null) 'source_character_id': sourceCharacterId,
+      if (wornLoadoutJson != null) 'worn_loadout_json': wornLoadoutJson,
+      if (originalBackupName != null)
+        'original_backup_name': originalBackupName,
+      if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -4776,6 +5046,13 @@ class BuildsCompanion extends UpdateCompanion<Build> {
       Value<String?>? exoticWeaponName,
       Value<String?>? pinnedSuper,
       Value<String?>? softStatTargets,
+      Value<String>? origin,
+      Value<String?>? backupId,
+      Value<String?>? backupCreatedAt,
+      Value<String?>? sourceCharacterId,
+      Value<String?>? wornLoadoutJson,
+      Value<String?>? originalBackupName,
+      Value<String?>? notes,
       Value<String>? createdAt,
       Value<String>? updatedAt,
       Value<int>? rowid}) {
@@ -4791,6 +5068,13 @@ class BuildsCompanion extends UpdateCompanion<Build> {
       exoticWeaponName: exoticWeaponName ?? this.exoticWeaponName,
       pinnedSuper: pinnedSuper ?? this.pinnedSuper,
       softStatTargets: softStatTargets ?? this.softStatTargets,
+      origin: origin ?? this.origin,
+      backupId: backupId ?? this.backupId,
+      backupCreatedAt: backupCreatedAt ?? this.backupCreatedAt,
+      sourceCharacterId: sourceCharacterId ?? this.sourceCharacterId,
+      wornLoadoutJson: wornLoadoutJson ?? this.wornLoadoutJson,
+      originalBackupName: originalBackupName ?? this.originalBackupName,
+      notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -4833,6 +5117,27 @@ class BuildsCompanion extends UpdateCompanion<Build> {
     if (softStatTargets.present) {
       map['soft_stat_targets'] = Variable<String>(softStatTargets.value);
     }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (backupId.present) {
+      map['backup_id'] = Variable<String>(backupId.value);
+    }
+    if (backupCreatedAt.present) {
+      map['backup_created_at'] = Variable<String>(backupCreatedAt.value);
+    }
+    if (sourceCharacterId.present) {
+      map['source_character_id'] = Variable<String>(sourceCharacterId.value);
+    }
+    if (wornLoadoutJson.present) {
+      map['worn_loadout_json'] = Variable<String>(wornLoadoutJson.value);
+    }
+    if (originalBackupName.present) {
+      map['original_backup_name'] = Variable<String>(originalBackupName.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<String>(createdAt.value);
     }
@@ -4859,6 +5164,13 @@ class BuildsCompanion extends UpdateCompanion<Build> {
           ..write('exoticWeaponName: $exoticWeaponName, ')
           ..write('pinnedSuper: $pinnedSuper, ')
           ..write('softStatTargets: $softStatTargets, ')
+          ..write('origin: $origin, ')
+          ..write('backupId: $backupId, ')
+          ..write('backupCreatedAt: $backupCreatedAt, ')
+          ..write('sourceCharacterId: $sourceCharacterId, ')
+          ..write('wornLoadoutJson: $wornLoadoutJson, ')
+          ..write('originalBackupName: $originalBackupName, ')
+          ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -7420,6 +7732,195 @@ class CatalogFilterCollectionsCompanion
   }
 }
 
+class $AppMetaTable extends AppMeta with TableInfo<$AppMetaTable, AppMetaData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppMetaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+      'key', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+      'value', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'app_meta';
+  @override
+  VerificationContext validateIntegrity(Insertable<AppMetaData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+          _keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+          _valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  AppMetaData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppMetaData(
+      key: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}key'])!,
+      value: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}value'])!,
+    );
+  }
+
+  @override
+  $AppMetaTable createAlias(String alias) {
+    return $AppMetaTable(attachedDatabase, alias);
+  }
+}
+
+class AppMetaData extends DataClass implements Insertable<AppMetaData> {
+  final String key;
+  final String value;
+  const AppMetaData({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  AppMetaCompanion toCompanion(bool nullToAbsent) {
+    return AppMetaCompanion(
+      key: Value(key),
+      value: Value(value),
+    );
+  }
+
+  factory AppMetaData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppMetaData(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  AppMetaData copyWith({String? key, String? value}) => AppMetaData(
+        key: key ?? this.key,
+        value: value ?? this.value,
+      );
+  AppMetaData copyWithCompanion(AppMetaCompanion data) {
+    return AppMetaData(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppMetaData(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppMetaData &&
+          other.key == this.key &&
+          other.value == this.value);
+}
+
+class AppMetaCompanion extends UpdateCompanion<AppMetaData> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const AppMetaCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AppMetaCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  })  : key = Value(key),
+        value = Value(value);
+  static Insertable<AppMetaData> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AppMetaCompanion copyWith(
+      {Value<String>? key, Value<String>? value, Value<int>? rowid}) {
+    return AppMetaCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppMetaCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7446,6 +7947,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $WeaponRollTargetActiveTable(this);
   late final $CatalogFilterCollectionsTable catalogFilterCollections =
       $CatalogFilterCollectionsTable(this);
+  late final $AppMetaTable appMeta = $AppMetaTable(this);
   late final Index idxInventoryUserHash = Index('idx_inventory_user_hash',
       'CREATE INDEX idx_inventory_user_hash ON inventory_items (user_id, item_hash)');
   late final Index idxInventoryUserBucket = Index('idx_inventory_user_bucket',
@@ -7500,6 +8002,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         weaponRollTargets,
         weaponRollTargetActive,
         catalogFilterCollections,
+        appMeta,
         idxInventoryUserHash,
         idxInventoryUserBucket,
         idxInventoryUserLocation,
@@ -9544,6 +10047,13 @@ typedef $$BuildsTableCreateCompanionBuilder = BuildsCompanion Function({
   Value<String?> exoticWeaponName,
   Value<String?> pinnedSuper,
   Value<String?> softStatTargets,
+  Value<String> origin,
+  Value<String?> backupId,
+  Value<String?> backupCreatedAt,
+  Value<String?> sourceCharacterId,
+  Value<String?> wornLoadoutJson,
+  Value<String?> originalBackupName,
+  Value<String?> notes,
   required String createdAt,
   required String updatedAt,
   Value<int> rowid,
@@ -9560,6 +10070,13 @@ typedef $$BuildsTableUpdateCompanionBuilder = BuildsCompanion Function({
   Value<String?> exoticWeaponName,
   Value<String?> pinnedSuper,
   Value<String?> softStatTargets,
+  Value<String> origin,
+  Value<String?> backupId,
+  Value<String?> backupCreatedAt,
+  Value<String?> sourceCharacterId,
+  Value<String?> wornLoadoutJson,
+  Value<String?> originalBackupName,
+  Value<String?> notes,
   Value<String> createdAt,
   Value<String> updatedAt,
   Value<int> rowid,
@@ -9611,6 +10128,31 @@ class $$BuildsTableFilterComposer
   ColumnFilters<String> get softStatTargets => $composableBuilder(
       column: $table.softStatTargets,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get origin => $composableBuilder(
+      column: $table.origin, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get backupId => $composableBuilder(
+      column: $table.backupId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get backupCreatedAt => $composableBuilder(
+      column: $table.backupCreatedAt,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sourceCharacterId => $composableBuilder(
+      column: $table.sourceCharacterId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get wornLoadoutJson => $composableBuilder(
+      column: $table.wornLoadoutJson,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get originalBackupName => $composableBuilder(
+      column: $table.originalBackupName,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -9666,6 +10208,31 @@ class $$BuildsTableOrderingComposer
       column: $table.softStatTargets,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get origin => $composableBuilder(
+      column: $table.origin, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get backupId => $composableBuilder(
+      column: $table.backupId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get backupCreatedAt => $composableBuilder(
+      column: $table.backupCreatedAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sourceCharacterId => $composableBuilder(
+      column: $table.sourceCharacterId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get wornLoadoutJson => $composableBuilder(
+      column: $table.wornLoadoutJson,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get originalBackupName => $composableBuilder(
+      column: $table.originalBackupName,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+      column: $table.notes, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -9715,6 +10282,27 @@ class $$BuildsTableAnnotationComposer
   GeneratedColumn<String> get softStatTargets => $composableBuilder(
       column: $table.softStatTargets, builder: (column) => column);
 
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<String> get backupId =>
+      $composableBuilder(column: $table.backupId, builder: (column) => column);
+
+  GeneratedColumn<String> get backupCreatedAt => $composableBuilder(
+      column: $table.backupCreatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceCharacterId => $composableBuilder(
+      column: $table.sourceCharacterId, builder: (column) => column);
+
+  GeneratedColumn<String> get wornLoadoutJson => $composableBuilder(
+      column: $table.wornLoadoutJson, builder: (column) => column);
+
+  GeneratedColumn<String> get originalBackupName => $composableBuilder(
+      column: $table.originalBackupName, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
   GeneratedColumn<String> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -9756,6 +10344,13 @@ class $$BuildsTableTableManager extends RootTableManager<
             Value<String?> exoticWeaponName = const Value.absent(),
             Value<String?> pinnedSuper = const Value.absent(),
             Value<String?> softStatTargets = const Value.absent(),
+            Value<String> origin = const Value.absent(),
+            Value<String?> backupId = const Value.absent(),
+            Value<String?> backupCreatedAt = const Value.absent(),
+            Value<String?> sourceCharacterId = const Value.absent(),
+            Value<String?> wornLoadoutJson = const Value.absent(),
+            Value<String?> originalBackupName = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
             Value<String> createdAt = const Value.absent(),
             Value<String> updatedAt = const Value.absent(),
             Value<int> rowid = const Value.absent(),
@@ -9772,6 +10367,13 @@ class $$BuildsTableTableManager extends RootTableManager<
             exoticWeaponName: exoticWeaponName,
             pinnedSuper: pinnedSuper,
             softStatTargets: softStatTargets,
+            origin: origin,
+            backupId: backupId,
+            backupCreatedAt: backupCreatedAt,
+            sourceCharacterId: sourceCharacterId,
+            wornLoadoutJson: wornLoadoutJson,
+            originalBackupName: originalBackupName,
+            notes: notes,
             createdAt: createdAt,
             updatedAt: updatedAt,
             rowid: rowid,
@@ -9788,6 +10390,13 @@ class $$BuildsTableTableManager extends RootTableManager<
             Value<String?> exoticWeaponName = const Value.absent(),
             Value<String?> pinnedSuper = const Value.absent(),
             Value<String?> softStatTargets = const Value.absent(),
+            Value<String> origin = const Value.absent(),
+            Value<String?> backupId = const Value.absent(),
+            Value<String?> backupCreatedAt = const Value.absent(),
+            Value<String?> sourceCharacterId = const Value.absent(),
+            Value<String?> wornLoadoutJson = const Value.absent(),
+            Value<String?> originalBackupName = const Value.absent(),
+            Value<String?> notes = const Value.absent(),
             required String createdAt,
             required String updatedAt,
             Value<int> rowid = const Value.absent(),
@@ -9804,6 +10413,13 @@ class $$BuildsTableTableManager extends RootTableManager<
             exoticWeaponName: exoticWeaponName,
             pinnedSuper: pinnedSuper,
             softStatTargets: softStatTargets,
+            origin: origin,
+            backupId: backupId,
+            backupCreatedAt: backupCreatedAt,
+            sourceCharacterId: sourceCharacterId,
+            wornLoadoutJson: wornLoadoutJson,
+            originalBackupName: originalBackupName,
+            notes: notes,
             createdAt: createdAt,
             updatedAt: updatedAt,
             rowid: rowid,
@@ -11187,6 +11803,126 @@ typedef $$CatalogFilterCollectionsTableProcessedTableManager
         ),
         CatalogFilterCollectionRow,
         PrefetchHooks Function()>;
+typedef $$AppMetaTableCreateCompanionBuilder = AppMetaCompanion Function({
+  required String key,
+  required String value,
+  Value<int> rowid,
+});
+typedef $$AppMetaTableUpdateCompanionBuilder = AppMetaCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<int> rowid,
+});
+
+class $$AppMetaTableFilterComposer
+    extends Composer<_$AppDatabase, $AppMetaTable> {
+  $$AppMetaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+      column: $table.key, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnFilters(column));
+}
+
+class $$AppMetaTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppMetaTable> {
+  $$AppMetaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+      column: $table.key, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get value => $composableBuilder(
+      column: $table.value, builder: (column) => ColumnOrderings(column));
+}
+
+class $$AppMetaTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppMetaTable> {
+  $$AppMetaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$AppMetaTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $AppMetaTable,
+    AppMetaData,
+    $$AppMetaTableFilterComposer,
+    $$AppMetaTableOrderingComposer,
+    $$AppMetaTableAnnotationComposer,
+    $$AppMetaTableCreateCompanionBuilder,
+    $$AppMetaTableUpdateCompanionBuilder,
+    (AppMetaData, BaseReferences<_$AppDatabase, $AppMetaTable, AppMetaData>),
+    AppMetaData,
+    PrefetchHooks Function()> {
+  $$AppMetaTableTableManager(_$AppDatabase db, $AppMetaTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppMetaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AppMetaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AppMetaTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AppMetaCompanion(
+            key: key,
+            value: value,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String key,
+            required String value,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              AppMetaCompanion.insert(
+            key: key,
+            value: value,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$AppMetaTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $AppMetaTable,
+    AppMetaData,
+    $$AppMetaTableFilterComposer,
+    $$AppMetaTableOrderingComposer,
+    $$AppMetaTableAnnotationComposer,
+    $$AppMetaTableCreateCompanionBuilder,
+    $$AppMetaTableUpdateCompanionBuilder,
+    (AppMetaData, BaseReferences<_$AppDatabase, $AppMetaTable, AppMetaData>),
+    AppMetaData,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11226,4 +11962,6 @@ class $AppDatabaseManager {
   $$CatalogFilterCollectionsTableTableManager get catalogFilterCollections =>
       $$CatalogFilterCollectionsTableTableManager(
           _db, _db.catalogFilterCollections);
+  $$AppMetaTableTableManager get appMeta =>
+      $$AppMetaTableTableManager(_db, _db.appMeta);
 }
