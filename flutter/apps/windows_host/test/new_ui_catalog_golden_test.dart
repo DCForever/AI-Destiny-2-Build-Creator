@@ -2,7 +2,6 @@
 @Tags(['ui_polish_golden'])
 library;
 
-import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:destiny2_windows_host/new_ui/catalog/new_ui_catalog_models.dart';
 import 'package:destiny2_windows_host/new_ui/catalog/new_ui_catalog_page.dart';
@@ -11,14 +10,16 @@ import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+/// topStat is `—` to match live [newUiCatalogRowFromItem] (no aggregate boards).
 const _synthRows = <NewUiCatalogOwnedRow>[
   NewUiCatalogOwnedRow(
     hash: 1,
     itemName: 'Channeling Cowl (CODA)',
     slot: 'Helmet',
     setName: 'CODA',
-    topStat: 'Health +24',
+    topStat: '—',
     ownedCount: 3,
   ),
   NewUiCatalogOwnedRow(
@@ -26,7 +27,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Channeling Wraps (CODA)',
     slot: 'Gauntlets',
     setName: 'CODA',
-    topStat: 'Grenade +17',
+    topStat: '—',
     ownedCount: 2,
   ),
   NewUiCatalogOwnedRow(
@@ -34,7 +35,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Channeling Robes (CODA)',
     slot: 'Chest',
     setName: 'CODA',
-    topStat: 'Class +24',
+    topStat: '—',
     ownedCount: 2,
   ),
   NewUiCatalogOwnedRow(
@@ -42,7 +43,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Channeling Treads (CODA)',
     slot: 'Legs',
     setName: 'CODA',
-    topStat: 'Health +17',
+    topStat: '—',
     ownedCount: 1,
   ),
   NewUiCatalogOwnedRow(
@@ -50,7 +51,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Bond Judgment (CODA)',
     slot: 'Class item',
     setName: 'CODA',
-    topStat: 'Grenade +24',
+    topStat: '—',
     ownedCount: 1,
   ),
   NewUiCatalogOwnedRow(
@@ -58,7 +59,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Hood',
     slot: 'Helmet',
     setName: 'Seventh Seraph',
-    topStat: 'Class +12',
+    topStat: '—',
     ownedCount: 1,
   ),
   NewUiCatalogOwnedRow(
@@ -66,7 +67,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Gloves',
     slot: 'Gauntlets',
     setName: 'Seventh Seraph',
-    topStat: 'Health +19',
+    topStat: '—',
     ownedCount: 1,
   ),
   NewUiCatalogOwnedRow(
@@ -74,7 +75,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Robes',
     slot: 'Chest',
     setName: 'Seventh Seraph',
-    topStat: 'Grenade +12',
+    topStat: '—',
     ownedCount: 2,
   ),
   NewUiCatalogOwnedRow(
@@ -82,7 +83,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Boots',
     slot: 'Legs',
     setName: 'Seventh Seraph',
-    topStat: 'Class +19',
+    topStat: '—',
     ownedCount: 2,
   ),
   NewUiCatalogOwnedRow(
@@ -90,7 +91,7 @@ const _synthRows = <NewUiCatalogOwnedRow>[
     itemName: 'Seventh Seraph Bond',
     slot: 'Class item',
     setName: 'Seventh Seraph',
-    topStat: 'Health +12',
+    topStat: '—',
     ownedCount: 1,
   ),
 ];
@@ -125,9 +126,11 @@ const _synthCollections = <NewUiCatalogCollectionRow>[
 Future<void> _pumpCatalog(
   WidgetTester tester, {
   required Brightness brightness,
-  bool collectionsEnabled = true,
-  FacetFilter? initialFacet,
 }) async {
+  GoogleFonts.config.allowRuntimeFetching = false;
+  // Preload JetBrains Mono before first paint (rail counts / mono labels).
+  neonMono(color: const Color(0xFFFFFFFF), fontSize: 12);
+  await GoogleFonts.pendingFonts();
   final binding = tester.binding;
   await binding.setSurfaceSize(const Size(1440, 900));
   binding.platformDispatcher.views.first.devicePixelRatio = 1.0;
@@ -169,7 +172,7 @@ Future<void> _pumpCatalog(
           child: NewUiCatalogPage(
             rows: _synthRows,
             collections: _synthCollections,
-            savedFilterCollectionsEnabled: collectionsEnabled,
+            savedFilterCollectionsEnabled: true,
             queryController: query,
             onQueryChanged: (_) {},
             activeCollectionId: 'c1',
@@ -179,17 +182,22 @@ Future<void> _pumpCatalog(
     ),
   );
   await tester.pump();
+  // JetBrains Mono loads async via google_fonts; wait so rail counts are
+  // readable letters (not tofu) in the golden.
+  await GoogleFonts.pendingFonts();
+  await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
 
-  // Seed include chips to match mockup (CODA + Seventh Seraph).
-  if (initialFacet == null) {
-    await tester.tap(find.byKey(const Key('new_ui_catalog_chip_CODA')));
-    await tester.pump();
-    await tester.tap(
-      find.byKey(const Key('new_ui_catalog_chip_Seventh Seraph')),
-    );
-    await tester.pump();
-  }
+  await tester.tap(find.byKey(const Key('new_ui_catalog_chip_CODA')));
+  await tester.pump();
+  await tester.tap(
+    find.byKey(const Key('new_ui_catalog_chip_Seventh Seraph')),
+  );
+  await tester.pump();
+}
+
+void _expectSaveFiltersLabel() {
+  expect(find.text('+ Save current filters'), findsOneWidget);
 }
 
 void main() {
@@ -197,9 +205,9 @@ void main() {
 
   testWidgets('new_ui catalog dark golden', (tester) async {
     await _pumpCatalog(tester, brightness: Brightness.dark);
-    expect(find.byKey(const Key('new_ui_catalog_page')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_catalog_rail')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_catalog_table')), findsOneWidget);
+    _expectSaveFiltersLabel();
     expect(
       tester.widgetList(find.text('Channeling Cowl (CODA)')).length,
       greaterThanOrEqualTo(1),
@@ -212,8 +220,8 @@ void main() {
 
   testWidgets('new_ui catalog light golden', (tester) async {
     await _pumpCatalog(tester, brightness: Brightness.light);
-    expect(find.byKey(const Key('new_ui_catalog_page')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_catalog_chips')), findsOneWidget);
+    _expectSaveFiltersLabel();
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/catalog_light.png'),

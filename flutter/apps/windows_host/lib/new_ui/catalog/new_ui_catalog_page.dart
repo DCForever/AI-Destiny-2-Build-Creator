@@ -10,8 +10,8 @@ import 'new_ui_catalog_table.dart';
 /// New-UI Catalog board: optional collections rail + set chips + owned table.
 ///
 /// When [setFacet] is null, chips keep local include/exclude state (goldens /
-/// unit tests). Host Catalog passes [_archetypes]-backed facet so collections
-/// and chips share one filter.
+/// unit tests). Host Catalog passes set + client facets so collections and
+/// chips share one filter path.
 class NewUiCatalogPage extends StatefulWidget {
   const NewUiCatalogPage({
     super.key,
@@ -22,6 +22,11 @@ class NewUiCatalogPage extends StatefulWidget {
     required this.onQueryChanged,
     this.setFacet,
     this.onSetFacetChanged,
+    this.slots = const FacetFilter(),
+    this.elements = const FacetFilter(),
+    this.classNames = const FacetFilter(),
+    this.synergies = const FacetFilter(),
+    this.exotic,
     this.activeCollectionId,
     this.onApplyCollection,
     this.onSaveFilters,
@@ -36,6 +41,11 @@ class NewUiCatalogPage extends StatefulWidget {
   final ValueChanged<String> onQueryChanged;
   final FacetFilter? setFacet;
   final ValueChanged<FacetFilter>? onSetFacetChanged;
+  final FacetFilter slots;
+  final FacetFilter elements;
+  final FacetFilter classNames;
+  final FacetFilter synergies;
+  final bool? exotic;
   final String? activeCollectionId;
   final ValueChanged<String>? onApplyCollection;
   final VoidCallback? onSaveFilters;
@@ -67,6 +77,11 @@ class _NewUiCatalogPageState extends State<NewUiCatalogPage> {
       rows: widget.rows,
       setFacet: _facet,
       query: widget.queryController.text,
+      slots: widget.slots,
+      elements: widget.elements,
+      classNames: widget.classNames,
+      synergies: widget.synergies,
+      exotic: widget.exotic,
     );
     final labels = newUiCatalogChipLabels(widget.rows);
     final showRail = widget.savedFilterCollectionsEnabled;

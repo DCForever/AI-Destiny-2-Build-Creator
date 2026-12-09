@@ -16,6 +16,7 @@ import 'legacy_db_import_card.dart';
 import 'legacy_db_import_controller.dart';
 import 'new_ui_enabled_controller.dart';
 import 'oauth_account_card.dart';
+import 'open_file_path_picker.dart';
 import 'warlock_matrix_path_card.dart';
 import 'warlock_matrix_path_controller.dart';
 
@@ -37,9 +38,13 @@ class SettingsPage extends StatefulWidget {
     this.onNewUiEnabledChanged,
     this.themeMode = ThemeMode.light,
     this.onThemeModeChanged,
+    this.openFilePicker,
   });
 
   final AppServices services;
+
+  /// Injectable open-file picker (tests). Defaults to [defaultOpenFilePathPicker].
+  final OpenFilePathPicker? openFilePicker;
 
   /// Optional injectable importer controller (tests).
   final LegacyDbImportController? legacyImportController;
@@ -299,6 +304,53 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  OpenFilePathPicker get _pickFile =>
+      widget.openFilePicker ?? defaultOpenFilePathPicker;
+
+  /// Same browse + Save path as [WarlockMatrixPathCard].
+  Future<void> _changeMatrixFile() async {
+    final path = await _pickFile(
+      extensions: const <String>['json'],
+      label: 'JSON',
+    );
+    if (path == null || !mounted) return;
+    _matrixPath.setPathField(path);
+    await _matrixPath.save(onSaved: widget.onWarlockMatrixPathSaved);
+  }
+
+  /// Same browse + Import path as [DimCsvImportCard] (armor).
+  Future<void> _importDimArmorCsv() async {
+    final path = await _pickFile(
+      extensions: const <String>['csv'],
+      label: 'CSV',
+    );
+    if (path == null || !mounted) return;
+    _dimArmorImport.setSourcePath(path);
+    await _dimArmorImport.importFromPath();
+  }
+
+  /// Same browse + Import path as [DimCsvImportCard] (weapons).
+  Future<void> _importDimWeaponsCsv() async {
+    final path = await _pickFile(
+      extensions: const <String>['csv'],
+      label: 'CSV',
+    );
+    if (path == null || !mounted) return;
+    _dimWeaponsImport.setSourcePath(path);
+    await _dimWeaponsImport.importFromPath();
+  }
+
+  /// Same browse + dry-run/apply entry as [LegacyDbImportCard] (path fill).
+  Future<void> _importLegacyDb() async {
+    final path = await _pickFile(
+      extensions: const <String>['db'],
+      label: 'SQLite DB',
+    );
+    if (path == null || !mounted) return;
+    _legacyImport.setSourcePath(path);
+    await _legacyImport.dryRun();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_newUi.enabled) {
@@ -315,16 +367,16 @@ class _SettingsPageState extends State<SettingsPage> {
         },
         matrixPathLabel: _matrixPath.pathField,
         onChangeMatrixFile: () {
-          // Same probe path as the legacy card (matrix file stays read-only).
-          _matrixPath.load();
-          widget.onWarlockMatrixPathSaved?.call(
-            _matrixPath.pathField.trim().isEmpty
-                ? null
-                : _matrixPath.pathField.trim(),
-          );
+          _changeMatrixFile();
         },
-        onImportDimCsv: () {
-          _dimArmorImport.reloadCache();
+        onImportDimArmorCsv: () {
+          _importDimArmorCsv();
+        },
+        onImportDimWeaponsCsv: () {
+          _importDimWeaponsCsv();
+        },
+        onImportLegacyDb: () {
+          _importLegacyDb();
         },
         bulkFillIn: _bulkFillIn,
         newUi: _newUi,

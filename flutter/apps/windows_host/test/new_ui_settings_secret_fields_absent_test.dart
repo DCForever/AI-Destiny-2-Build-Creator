@@ -1,4 +1,4 @@
-/// End-validation #4: new Settings layout never shows credential fields.
+/// End-validation #4: new Settings layout never shows secret fields.
 library;
 
 import 'package:destiny2_bungie/destiny2_bungie.dart';
@@ -41,7 +41,7 @@ void main() {
   testWidgets(
     'new Settings layout shows no credential/token/password fields (negative)',
     (tester) async {
-      final root = StorageRoot(basePath: '/tmp/new-ui-creds-test');
+      final root = StorageRoot(basePath: '/tmp/new-ui-secret-fields-absent');
       final newUi = NewUiEnabledController(
         storageRoot: root,
         store: _MemNewUi(),
@@ -87,7 +87,9 @@ void main() {
               onSyncInventory: () {},
               matrixPathLabel: '',
               onChangeMatrixFile: () {},
-              onImportDimCsv: () {},
+              onImportDimArmorCsv: () {},
+              onImportDimWeaponsCsv: () {},
+              onImportLegacyDb: () {},
               bulkFillIn: bulk,
               newUi: newUi,
               onBulkFillInChanged: (_) {},
@@ -104,10 +106,9 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byKey(const Key('new_ui_settings_page')), findsOneWidget);
       expect(find.byKey(const Key('new_ui_account_panel')), findsOneWidget);
 
-      // Negative: credential chrome from oauth_account_card must be absent.
+      // Negative: oauth_account_card credential chrome must be absent.
       expect(find.byKey(const Key('oauth_client_credential_field')), findsNothing);
       expect(find.byKey(const Key('oauth_save_client_credential')), findsNothing);
       expect(find.byKey(const Key('oauth_forget_client_credential')), findsNothing);

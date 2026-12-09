@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../auth/windows_oauth_session.dart';
+import '../theme/new_ui_button_style.dart';
 import '../theme/new_ui_tokens.dart';
 
 /// New-UI Bungie account panel: Sign in primary, Sign out separate.
 ///
 /// Calls [WindowsOAuthSession.signIn] / [WindowsOAuthSession.signOut] only.
 /// Does not edit `oauth_account_card.dart` and never shows credential fields.
+/// Sign-in uses text only (no Material Icons glyph — those tofu in goldens
+/// independently of Inter/Orbitron label faces).
 class NewUiAccountPanel extends StatelessWidget {
   const NewUiAccountPanel({super.key, required this.session});
 
@@ -61,37 +64,44 @@ class NewUiAccountPanel extends StatelessWidget {
               const SizedBox(height: NewUiTokens.spaceMd),
               Row(
                 children: [
-                  FilledButton.icon(
+                  FilledButton(
                     key: const Key('oauth_sign_in'),
                     onPressed: (!configured || busy || signedIn)
                         ? null
                         : () async {
                             await session.signIn();
                           },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: tokens.signal,
-                      foregroundColor: tokens.panel,
-                      disabledBackgroundColor: tokens.hairlineStrong,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(2),
+                    style: newUiFilledButtonStyle(
+                      context,
+                      background: tokens.signal,
+                      foreground: tokens.panel,
+                      disabledBackground: tokens.hairlineStrong,
+                    ),
+                    child: Text(
+                      busy ? 'Signing in…' : 'Sign in to Bungie',
+                      style: newUiButtonLabelStyle(
+                        context,
+                        color: tokens.panel,
                       ),
                     ),
-                    icon: const Icon(Icons.vpn_key_outlined, size: 16),
-                    label: Text(busy ? 'Signing in…' : 'Sign in to Bungie'),
                   ),
                   const SizedBox(width: NewUiTokens.spaceSm),
                   OutlinedButton(
                     key: const Key('oauth_sign_out'),
                     onPressed:
                         signedIn && !busy ? () => session.signOut() : null,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: tokens.foreground,
-                      side: BorderSide(color: tokens.hairlineStrong),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(2),
+                    style: newUiOutlinedButtonStyle(
+                      context,
+                      foreground: tokens.foreground,
+                      border: tokens.hairlineStrong,
+                    ),
+                    child: Text(
+                      'Sign out',
+                      style: newUiButtonLabelStyle(
+                        context,
+                        color: tokens.foreground,
                       ),
                     ),
-                    child: const Text('Sign out'),
                   ),
                 ],
               ),
@@ -103,26 +113,14 @@ class NewUiAccountPanel extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(NewUiTokens.spaceMd),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.verified_user_outlined,
-                        size: 16,
-                        color: tokens.signal,
-                      ),
-                      const SizedBox(width: NewUiTokens.spaceSm),
-                      Expanded(
-                        child: Text(
-                          'Secrets and tokens stay on this PC. This screen '
-                          'never displays them.',
-                          key: const Key('new_ui_secrets_notice'),
-                          style: TextStyle(
-                            color: tokens.muted,
-                            fontSize: 11.5,
-                          ),
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    'Secrets and tokens stay on this PC. This screen '
+                    'never displays them.',
+                    key: const Key('new_ui_secrets_notice'),
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 11.5,
+                    ),
                   ),
                 ),
               ),

@@ -17,6 +17,7 @@ import 'package:destiny2_windows_host/settings/new_ui_enabled_controller.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class _MemNewUi implements NewUiEnabledSettingStore {
   bool value = true;
@@ -42,6 +43,10 @@ Future<void> _pumpSettings(
   WidgetTester tester, {
   required Brightness brightness,
 }) async {
+  GoogleFonts.config.allowRuntimeFetching = false;
+  // Preload JetBrains Mono before first paint (matrix path mono label).
+  neonMono(color: const Color(0xFFFFFFFF), fontSize: 12);
+  await GoogleFonts.pendingFonts();
   final binding = tester.binding;
   await binding.setSurfaceSize(const Size(1440, 900));
   binding.platformDispatcher.views.first.devicePixelRatio = 1.0;
@@ -109,7 +114,9 @@ Future<void> _pumpSettings(
             onSyncInventory: () {},
             matrixPathLabel: r'...\warlock-matrix.json',
             onChangeMatrixFile: () {},
-            onImportDimCsv: () {},
+            onImportDimArmorCsv: () {},
+            onImportDimWeaponsCsv: () {},
+            onImportLegacyDb: () {},
             bulkFillIn: bulk,
             newUi: newUi,
             onBulkFillInChanged: (_) {},
@@ -142,7 +149,14 @@ Future<void> _pumpSettings(
     ),
   );
   await tester.pump();
+  // JetBrains Mono (matrix path) loads async; wait so path glyphs are letters.
+  await GoogleFonts.pendingFonts();
+  await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
+}
+
+void _expectSignInLabel() {
+  expect(find.text('Sign in to Bungie'), findsOneWidget);
 }
 
 void main() {
@@ -150,9 +164,13 @@ void main() {
 
   testWidgets('new_ui settings dark golden', (tester) async {
     await _pumpSettings(tester, brightness: Brightness.dark);
-    expect(find.byKey(const Key('new_ui_settings_page')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_account_panel')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_features_card')), findsOneWidget);
+    _expectSignInLabel();
+    expect(find.text('Sync Inventory'), findsOneWidget);
+    expect(find.text('Import DIM CSV'), findsOneWidget);
+    expect(find.text('Change file'), findsOneWidget);
+    expect(find.text('Refresh manifest'), findsOneWidget);
     expect(
       find.byKey(const Key('oauth_client_credential_field')),
       findsNothing,
@@ -165,8 +183,8 @@ void main() {
 
   testWidgets('new_ui settings light golden', (tester) async {
     await _pumpSettings(tester, brightness: Brightness.light);
-    expect(find.byKey(const Key('new_ui_settings_page')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_appearance_card')), findsOneWidget);
+    _expectSignInLabel();
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/settings_light.png'),

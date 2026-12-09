@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/new_ui_button_style.dart';
 import '../theme/new_ui_tokens.dart';
 import 'new_ui_catalog_models.dart';
 
@@ -55,10 +56,10 @@ class NewUiCatalogRail extends StatelessWidget {
                   Text(
                     '${collections.length}',
                     key: const Key('new_ui_catalog_rail_count'),
-                    style: TextStyle(
+                    style: newUiMonoStyle(
+                      context,
                       color: tokens.muted,
                       fontSize: 10,
-                      fontFamily: 'monospace',
                     ),
                   ),
                 ],
@@ -148,10 +149,10 @@ class NewUiCatalogRail extends StatelessWidget {
                                 const SizedBox(width: NewUiTokens.spaceXs),
                                 Text(
                                   '${c.matchCount}',
-                                  style: TextStyle(
+                                  style: newUiMonoStyle(
+                                    context,
                                     color: tokens.muted,
                                     fontSize: 11,
-                                    fontFamily: 'monospace',
                                   ),
                                 ),
                               ],
@@ -169,17 +170,22 @@ class NewUiCatalogRail extends StatelessWidget {
               child: OutlinedButton(
                 key: const Key('new_ui_catalog_save_filters'),
                 onPressed: onSave,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: tokens.foreground,
-                  side: BorderSide(color: tokens.hairlineStrong),
-                  padding: const EdgeInsets.symmetric(
-                    vertical: NewUiTokens.spaceSm,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(2),
+                style: newUiOutlinedButtonStyle(
+                  context,
+                  foreground: tokens.foreground,
+                  border: tokens.hairlineStrong,
+                ).copyWith(
+                  padding: WidgetStateProperty.all(
+                    const EdgeInsets.symmetric(vertical: NewUiTokens.spaceSm),
                   ),
                 ),
-                child: const Text('+ Save current filters'),
+                child: Text(
+                  '+ Save current filters',
+                  style: newUiButtonLabelStyle(
+                    context,
+                    color: tokens.foreground,
+                  ),
+                ),
               ),
             ),
           ],

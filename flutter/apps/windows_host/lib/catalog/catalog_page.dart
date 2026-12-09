@@ -100,6 +100,9 @@ class _CatalogPageState extends State<CatalogPage> {
   FacetFilter _classNames = emptyFacet();
   FacetFilter _archetypes = emptyFacet();
   FacetFilter _synergies = emptyFacet();
+  /// New-UI set chips (armor). Persisted as collection `archetypes` when
+  /// saving from the new Catalog layout (armor mode has no archetype facet).
+  FacetFilter _setFacet = emptyFacet();
   bool? _exotic; // null = off, true = only, false = exclude
   final List<CatalogGroupDimension> _groupBy = [];
 
@@ -263,6 +266,9 @@ class _CatalogPageState extends State<CatalogPage> {
     }
     if (oldWidget.seedQueryToken != widget.seedQueryToken) {
       _applySeedQuery(widget.seedQuery);
+    }
+    if (oldWidget.newUiEnabled != widget.newUiEnabled) {
+      _reloadFilterCollections();
     }
   }
 
@@ -1279,6 +1285,10 @@ class _CatalogPageState extends State<CatalogPage> {
     if (notify && mounted) setState(() {});
   }
 
+  /// New-UI Catalog is armor-only; list/save armor collections when gated on.
+  String get _filterCollectionsBrowseMode =>
+      widget.newUiEnabled ? CatalogBrowseMode.armor.name : _browseModeWire;
+
   Future<void> _reloadFilterCollections() async {
     final uid = _bridge.userId;
     if (uid == null) {
@@ -1290,7 +1300,7 @@ class _CatalogPageState extends State<CatalogPage> {
       final list = await listCatalogFilterCollectionsUseCase(
         widget.services.db,
         userId: uid,
-        browseMode: _browseModeWire,
+        browseMode: _filterCollectionsBrowseMode,
       );
       if (!mounted) return;
       setState(() => _filterCollections = list);
@@ -1413,6 +1423,11 @@ class _CatalogPageState extends State<CatalogPage> {
     _classNames = normalizeFacet(client.classNames);
     _archetypes = normalizeFacet(client.archetypes);
     _synergies = normalizeFacet(client.synergies);
+    // New-UI set chips reuse the collection archetypes field (armor has no
+    // archetype facet in the legacy chrome).
+    if (widget.newUiEnabled) {
+      _setFacet = normalizeFacet(client.archetypes);
+    }
     _sortKeys = sortKeys.isEmpty
         ? List<CatalogSortKey>.from(kDefaultWeaponSortKeys)
         : sortKeys;
@@ -1468,10 +1483,12 @@ class _CatalogPageState extends State<CatalogPage> {
         widget.services.db,
         userId: uid,
         name: name,
-        browseMode: _browseModeWire,
-        scope: _scope == CatalogScope.owned
+        browseMode: _filterCollectionsBrowseMode,
+        scope: widget.newUiEnabled
             ? kCatalogScopeOwned
-            : kCatalogScopeAll,
+            : (_scope == CatalogScope.owned
+                ? kCatalogScopeOwned
+                : kCatalogScopeAll),
         query: _queryController.text.trim().isEmpty
             ? null
             : _queryController.text.trim(),
@@ -1479,11 +1496,18 @@ class _CatalogPageState extends State<CatalogPage> {
         elements: _facetToSelection(_elements),
         ammos: _facetToSelection(_ammos),
         slots: _facetToSelection(_slots),
-        archetypes: _facetToSelection(_archetypes),
+        // New UI: persist set-chip choices in archetypes (armor has no type facet).
+        archetypes: _facetToSelection(
+          widget.newUiEnabled ? _setFacet : _archetypes,
+        ),
         classNames: _facetToSelection(_classNames),
         synergies: _facetToSelection(_synergies),
-        sortKeys: _sortKeys.map((k) => k.name).toList(),
-        groupBy: _groupBy.map((d) => d.name).toList(),
+        sortKeys: widget.newUiEnabled
+            ? const <String>[]
+            : _sortKeys.map((k) => k.name).toList(),
+        groupBy: widget.newUiEnabled
+            ? const <String>[]
+            : _groupBy.map((d) => d.name).toList(),
       );
       if (!mounted) return null;
       setState(() {
@@ -1809,18 +1833,31 @@ class _CatalogPageState extends State<CatalogPage> {
   }
 
   List<NewUiCatalogCollectionRow> _newUiCollectionRows() {
+    final owned = _newUiOwnedArmorRows();
     return [
-      for (final item in _filterCollectionItems)
-        NewUiCatalogCollectionRow.fromItem(
-          item,
-          matchCount: _results.length,
+      for (final c in _filterCollections)
+        NewUiCatalogCollectionRow(
+          id: c.id,
+          name: c.name,
+          summary: _summarizeFilterCollection(c),
+          matchCount: newUiCollectionMatchCount(
+            ownedArmorRows: owned,
+            collection: c,
+          ),
         ),
     ];
   }
 
   Future<void> _newUiSaveFilters() async {
-    final name = 'Saved filters ${DateTime.now().millisecondsSinceEpoch}';
-    final err = await _saveFilterCollection(name);
+    final name = await showCatalogFilterCollectionNameDialog(
+      context: context,
+      title: 'Save collection',
+      confirmLabel: 'Save',
+      initialName: '',
+    );
+    if (!mounted) return;
+    if (name == null || name.trim().isEmpty) return;
+    final err = await _saveFilterCollection(name.trim());
     if (!mounted) return;
     if (err != null) {
       setState(() => _actionMessage = err);
@@ -1836,11 +1873,15 @@ class _CatalogPageState extends State<CatalogPage> {
         savedFilterCollectionsEnabled: widget.savedFilterCollectionsEnabled,
         queryController: _queryController,
         onQueryChanged: _onQueryChanged,
-        setFacet: _archetypes,
+        setFacet: _setFacet,
         onSetFacetChanged: (next) {
-          setState(() => _archetypes = next);
-          _applyBrowse();
+          setState(() => _setFacet = next);
         },
+        slots: _slots,
+        elements: _elements,
+        classNames: _classNames,
+        synergies: _synergies,
+        exotic: _exotic,
         activeCollectionId: _activeFilterCollectionId,
         onApplyCollection: _applyFilterCollection,
         onSaveFilters: _newUiSaveFilters,

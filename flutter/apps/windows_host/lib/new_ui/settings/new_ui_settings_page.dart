@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../auth/windows_oauth_session.dart';
 import '../../settings/bulk_fill_in_enabled_controller.dart';
 import '../../settings/new_ui_enabled_controller.dart';
+import '../theme/new_ui_button_style.dart';
 import '../theme/new_ui_tokens.dart';
 import 'new_ui_account_panel.dart';
 
@@ -22,7 +23,9 @@ class NewUiSettingsPage extends StatelessWidget {
     required this.onSyncInventory,
     required this.matrixPathLabel,
     required this.onChangeMatrixFile,
-    required this.onImportDimCsv,
+    required this.onImportDimArmorCsv,
+    required this.onImportDimWeaponsCsv,
+    required this.onImportLegacyDb,
     required this.bulkFillIn,
     required this.newUi,
     required this.onBulkFillInChanged,
@@ -44,7 +47,9 @@ class NewUiSettingsPage extends StatelessWidget {
   final VoidCallback onSyncInventory;
   final String matrixPathLabel;
   final VoidCallback onChangeMatrixFile;
-  final VoidCallback onImportDimCsv;
+  final VoidCallback onImportDimArmorCsv;
+  final VoidCallback onImportDimWeaponsCsv;
+  final VoidCallback onImportLegacyDb;
   final BulkFillInEnabledController bulkFillIn;
   final NewUiEnabledController newUi;
   final ValueChanged<bool> onBulkFillInChanged;
@@ -95,7 +100,9 @@ class NewUiSettingsPage extends StatelessWidget {
                     lastSyncLabel: inventoryLastSyncLabel,
                     syncing: inventorySyncing,
                     onSync: onSyncInventory,
-                    onImportDimCsv: onImportDimCsv,
+                    onImportDimArmorCsv: onImportDimArmorCsv,
+                    onImportDimWeaponsCsv: onImportDimWeaponsCsv,
+                    onImportLegacyDb: onImportLegacyDb,
                   ),
                   const SizedBox(height: NewUiTokens.spaceMd),
                   _MatrixCard(
@@ -157,28 +164,24 @@ class NewUiSettingsPage extends StatelessWidget {
   }
 }
 
-ButtonStyle _outlineStyle(NewUiTokens tokens) {
-  return OutlinedButton.styleFrom(
-    foregroundColor: tokens.foreground,
-    side: BorderSide(color: tokens.hairlineStrong),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
-  );
-}
-
 class _InventoryCard extends StatelessWidget {
   const _InventoryCard({
     required this.signedIn,
     required this.lastSyncLabel,
     required this.syncing,
     required this.onSync,
-    required this.onImportDimCsv,
+    required this.onImportDimArmorCsv,
+    required this.onImportDimWeaponsCsv,
+    required this.onImportLegacyDb,
   });
 
   final bool signedIn;
   final String lastSyncLabel;
   final bool syncing;
   final VoidCallback onSync;
-  final VoidCallback onImportDimCsv;
+  final VoidCallback onImportDimArmorCsv;
+  final VoidCallback onImportDimWeaponsCsv;
+  final VoidCallback onImportLegacyDb;
 
   @override
   Widget build(BuildContext context) {
@@ -209,17 +212,25 @@ class _InventoryCard extends StatelessWidget {
             spacing: NewUiTokens.spaceSm,
             runSpacing: NewUiTokens.spaceSm,
             children: [
-              OutlinedButton(
-                key: const Key('inventory_sync_now'),
+              _Outlined(
+                keyName: 'inventory_sync_now',
+                label: syncing ? 'Syncing…' : 'Sync Inventory',
                 onPressed: signedIn && !syncing ? onSync : null,
-                style: _outlineStyle(tokens),
-                child: Text(syncing ? 'Syncing…' : 'Sync Inventory'),
               ),
-              OutlinedButton(
-                key: const Key('new_ui_import_dim_csv'),
-                onPressed: onImportDimCsv,
-                style: _outlineStyle(tokens),
-                child: const Text('Import DIM CSV'),
+              _Outlined(
+                keyName: 'new_ui_import_dim_csv',
+                label: 'Import DIM CSV',
+                onPressed: onImportDimArmorCsv,
+              ),
+              _Outlined(
+                keyName: 'new_ui_import_dim_weapons_csv',
+                label: 'Import DIM Weapons CSV',
+                onPressed: onImportDimWeaponsCsv,
+              ),
+              _Outlined(
+                keyName: 'new_ui_import_legacy_db',
+                label: 'Import legacy DB',
+                onPressed: onImportLegacyDb,
               ),
             ],
           ),
@@ -231,6 +242,36 @@ class _InventoryCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _Outlined extends StatelessWidget {
+  const _Outlined({
+    required this.keyName,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String keyName;
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    return OutlinedButton(
+      key: Key(keyName),
+      onPressed: onPressed,
+      style: newUiOutlinedButtonStyle(
+        context,
+        foreground: tokens.foreground,
+        border: tokens.hairlineStrong,
+      ),
+      child: Text(
+        label,
+        style: newUiButtonLabelStyle(context, color: tokens.foreground),
       ),
     );
   }
@@ -269,22 +310,17 @@ class _MatrixCard extends StatelessWidget {
                 key: const Key('warlock_matrix_path_field'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: tokens.foreground,
-                  fontSize: 12,
-                  fontFamily: 'monospace',
-                ),
+                style: newUiMonoStyle(context, color: tokens.foreground),
               ),
             ),
           ),
           const SizedBox(height: NewUiTokens.spaceMd),
           Align(
             alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              key: const Key('warlock_matrix_browse'),
+            child: _Outlined(
+              keyName: 'warlock_matrix_browse',
+              label: 'Change file',
               onPressed: onChangeFile,
-              style: _outlineStyle(tokens),
-              child: const Text('Change file'),
             ),
           ),
         ],
@@ -543,11 +579,10 @@ class _ManifestCard extends StatelessWidget {
           const SizedBox(height: NewUiTokens.spaceMd),
           Align(
             alignment: Alignment.centerLeft,
-            child: OutlinedButton(
-              key: const Key('refresh_manifest'),
+            child: _Outlined(
+              keyName: 'refresh_manifest',
+              label: refreshing ? 'Refreshing…' : 'Refresh manifest',
               onPressed: (loading || refreshing) ? null : onRefresh,
-              style: _outlineStyle(tokens),
-              child: Text(refreshing ? 'Refreshing…' : 'Refresh manifest'),
             ),
           ),
         ],

@@ -1,215 +1,161 @@
-/// End-validation #3: New UI toggle works from both Settings layouts.
+/// End-validation #3: New UI toggle works from both real Settings layouts.
 library;
 
-import 'package:destiny2_bungie/destiny2_bungie.dart';
-import 'package:destiny2_storage/destiny2_storage.dart';
-import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
-import 'package:destiny2_windows_host/auth/browser_launcher.dart';
-import 'package:destiny2_windows_host/auth/token_store.dart';
-import 'package:destiny2_windows_host/auth/windows_oauth_session.dart';
-import 'package:destiny2_windows_host/new_ui/settings/new_ui_settings_page.dart';
-import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
-import 'package:destiny2_windows_host/settings/bulk_fill_in_enabled_controller.dart';
+import 'dart:io';
+
+import 'package:destiny2_windows_host/host_bootstrap.dart';
 import 'package:destiny2_windows_host/settings/new_ui_enabled_controller.dart';
-import 'package:destiny2_windows_host/theme/flap_theme.dart';
+import 'package:destiny2_windows_host/settings/settings_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Mirrors production `settings/new_ui_enabled.txt` (`1`/`0`) in memory.
-class _FileBackedStore implements NewUiEnabledSettingStore {
-  bool? value;
-  String fileContents = '';
+import 'support/ui_polish_golden_harness.dart';
+import 'test_material_theme.dart';
 
-  @override
-  String get settingPath => 'settings/new_ui_enabled.txt';
-
-  @override
-  Future<bool> load() async => value ?? false;
-
-  @override
-  Future<void> save(bool enabled) async {
-    value = enabled;
-    fileContents = enabled ? '1' : '0';
-  }
+Future<void> _pumpFrames(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.pump(const Duration(milliseconds: 50));
 }
 
-class _MemoryBulk implements BulkFillInEnabledSettingStore {
-  bool? value = false;
-  @override
-  String get settingPath => 'memory://bulk';
-  @override
-  Future<bool> load() async => value ?? false;
-  @override
-  Future<void> save(bool enabled) async => value = enabled;
-}
-
-WindowsOAuthSession _session() {
-  return WindowsOAuthSession(
-    clientId: 'test-client',
-    redirectUri: 'https://127.0.0.1:8765/callback',
-    tokenStore: MemoryTokenStore(),
-    oauthClient: BungieOAuthClient(
-      clientId: 'test-client',
-      redirectUri: 'https://127.0.0.1:8765/callback',
-      transport: (_) async => throw StateError('unused'),
-    ),
-    browserLauncher: FakeBrowserLauncher(),
+Future<void> _flushIo(WidgetTester tester) async {
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 40)),
   );
+}
+
+Future<void> _waitUntil(
+  WidgetTester tester,
+  bool Function() ready, {
+  required String label,
+}) async {
+  for (var i = 0; i < 50; i++) {
+    if (ready()) return;
+    await _flushIo(tester);
+    await tester.pump();
+  }
+  fail('$label never became ready');
+}
+
+Future<String> _readSetting(WidgetTester tester, File file) async {
+  final contents = await tester.runAsync(() async {
+    if (!file.existsSync()) return '';
+    return file.readAsStringSync();
+  });
+  return contents ?? '';
+}
+
+Finder _newUiSwitch() {
+  return find.descendant(
+    of: find.byKey(const Key('settings_new_ui_toggle')),
+    matching: find.byType(Switch),
+  );
+}
+
+/// Legacy Settings chrome is up (oauth card) and new layout is not.
+void _expectLegacySettingsVisible() {
+  expect(find.byKey(const Key('settings_oauth_card')), findsOneWidget);
+  expect(find.byKey(const Key('new_ui_settings_page')), findsNothing);
+}
+
+/// New Settings chrome is up and legacy oauth card is gone.
+void _expectNewSettingsVisible() {
+  expect(find.byKey(const Key('new_ui_settings_page')), findsOneWidget);
+  expect(find.byKey(const Key('settings_oauth_card')), findsNothing);
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late Directory tempDir;
+  late AppServices services;
+  late NewUiEnabledController newUi;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('new_ui_toggle_');
+    services = await openOfflineServices(tempDir);
+    newUi = NewUiEnabledController(storageRoot: services.storageRoot);
+  });
+
+  tearDown(() async {
+    newUi.dispose();
+    await services.dispose();
+    if (await tempDir.exists()) {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
   testWidgets(
     'New UI toggle from old and new Settings layouts persists setting file',
     (tester) async {
-      final store = _FileBackedStore();
-      final root = StorageRoot(basePath: '/tmp/new-ui-toggle-layouts');
-      final controller = NewUiEnabledController(
-        storageRoot: root,
-        store: store,
-      );
-      final bulk = BulkFillInEnabledController(
-        storageRoot: root,
-        store: _MemoryBulk(),
-      );
-      addTearDown(controller.dispose);
-      addTearDown(bulk.dispose);
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(controller.enabled, isFalse);
-      expect(store.settingPath, 'settings/new_ui_enabled.txt');
-
-      final session = _session();
-      final base = buildFlapTheme(brightness: Brightness.dark);
-      final flap = base.extension<FlapPalette>()!;
-      final theme = ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        colorScheme: base.colorScheme,
-        extensions: <ThemeExtension<dynamic>>[flap, NewUiTokens.dark],
-      );
-
-      await tester.binding.setSurfaceSize(const Size(1200, 800));
+      await tester.binding.setSurfaceSize(const Size(1200, 2200));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      // Old-layout stand-in: SwitchListTile with the production key.
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: Scaffold(
-            body: ListView(
-              children: [
-                const Card(
-                  key: Key('settings_oauth_card'),
-                  child: Text('legacy oauth'),
-                ),
-                SwitchListTile(
-                  key: const Key('settings_new_ui_toggle'),
-                  title: const Text('New UI (preview)'),
-                  value: controller.enabled,
-                  onChanged: (v) async {
-                    await controller.setEnabled(v);
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(find.byKey(const Key('settings_oauth_card')), findsOneWidget);
-      // Negative: new layout must not be showing while toggle is OFF.
-      expect(find.byKey(const Key('new_ui_settings_page')), findsNothing);
+      final settingFile = File(services.storageRoot.newUiEnabledSettingPath);
 
-      final legacyTile = tester.widget<SwitchListTile>(
-        find.byKey(const Key('settings_new_ui_toggle')),
-      );
-      expect(legacyTile.onChanged, isNotNull);
-      await tester.runAsync(() => controller.setEnabled(true));
-      await tester.pump();
-      expect(controller.enabled, isTrue);
-      expect(store.fileContents, '1');
+      final armor = fakeDimArmor();
+      final weapons = fakeDimWeapons();
+      final matrix = fakeMatrixPath(services);
+      addTearDown(armor.dispose);
+      addTearDown(weapons.dispose);
+      addTearDown(matrix.dispose);
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: theme,
-          home: Scaffold(
-            body: NewUiSettingsPage(
-              session: session,
-              inventorySignedIn: false,
-              inventoryLastSyncLabel: 'Never',
-              inventorySyncing: false,
-              onSyncInventory: () {},
-              matrixPathLabel: r'...\warlock-matrix.json',
-              onChangeMatrixFile: () {},
-              onImportDimCsv: () {},
-              bulkFillIn: bulk,
-              newUi: controller,
-              onBulkFillInChanged: (_) {},
-              onNewUiChanged: (_) {},
-              themeMode: ThemeMode.dark,
-              onThemeModeChanged: (_) {},
-              manifestStatus: null,
-              manifestLoading: false,
-              manifestRefreshing: false,
-              onRefreshManifest: () {},
-            ),
+          theme: testMaterialTheme(),
+          home: SettingsPage(
+            services: services,
+            dimArmorImportController: armor,
+            dimWeaponsImportController: weapons,
+            warlockMatrixPathController: matrix,
+            newUiEnabledController: newUi,
+            themeMode: ThemeMode.dark,
+            onThemeModeChanged: (_) {},
           ),
         ),
       );
-      await tester.pump();
-      expect(find.byKey(const Key('new_ui_settings_page')), findsOneWidget);
-      // Negative: legacy oauth card chrome is not part of the new layout.
-      expect(find.byKey(const Key('settings_oauth_card')), findsNothing);
-      expect(find.byKey(const Key('oauth_client_credential_field')), findsNothing);
-
-      final sw = find.descendant(
-        of: find.byKey(const Key('settings_new_ui_toggle')),
-        matching: find.byType(Switch),
+      await _pumpFrames(tester);
+      await _waitUntil(
+        tester,
+        () => !newUi.loading,
+        label: 'NewUiEnabledController initial load',
       );
-      expect(sw, findsOneWidget);
-      expect(tester.widget<Switch>(sw).onChanged, isNotNull);
+      await _pumpFrames(tester);
 
-      await tester.runAsync(() => controller.setEnabled(false));
+      expect(newUi.enabled, isFalse);
+      _expectLegacySettingsVisible();
+
+      // Tap the real legacy Settings Switch (not a stand-in, not setEnabled).
+      final legacySwitch = _newUiSwitch();
+      expect(legacySwitch, findsOneWidget);
+      await tester.ensureVisible(legacySwitch);
       await tester.pump();
-      expect(controller.enabled, isFalse);
-      expect(store.fileContents, '0');
-
-      await tester.runAsync(() => controller.setEnabled(true));
-      await tester.pump();
-      expect(controller.enabled, isTrue);
-      expect(store.fileContents, '1');
-
-      await tester.runAsync(() => controller.setEnabled(false));
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: Scaffold(
-            body: ListView(
-              children: [
-                const Card(
-                  key: Key('settings_oauth_card'),
-                  child: Text('legacy oauth'),
-                ),
-                SwitchListTile(
-                  key: const Key('settings_new_ui_toggle'),
-                  title: const Text('New UI (preview)'),
-                  value: controller.enabled,
-                  onChanged: (v) => controller.setEnabled(v),
-                ),
-              ],
-            ),
-          ),
-        ),
+      await tester.tap(legacySwitch);
+      await _waitUntil(
+        tester,
+        () => newUi.enabled,
+        label: 'New UI enabled after legacy tap',
       );
+      await _pumpFrames(tester);
+
+      expect(await _readSetting(tester, settingFile), '1');
+      _expectNewSettingsVisible();
+
+      // Tap the real new-layout Switch to turn the preview off again.
+      final newLayoutSwitch = _newUiSwitch();
+      expect(newLayoutSwitch, findsOneWidget);
+      await tester.ensureVisible(newLayoutSwitch);
       await tester.pump();
-      // Negative: with file restored to OFF, new layout must not remain mounted.
-      expect(find.byKey(const Key('new_ui_settings_page')), findsNothing);
-      expect(find.byKey(const Key('settings_oauth_card')), findsOneWidget);
-      expect(store.fileContents, '0');
+      await tester.tap(newLayoutSwitch);
+      await _waitUntil(
+        tester,
+        () => !newUi.enabled,
+        label: 'New UI disabled after new-layout tap',
+      );
+      await _pumpFrames(tester);
+
+      expect(await _readSetting(tester, settingFile), '0');
+      _expectLegacySettingsVisible();
     },
-    timeout: const Timeout(Duration(seconds: 45)),
   );
 }
