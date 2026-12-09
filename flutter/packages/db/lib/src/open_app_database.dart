@@ -18,7 +18,9 @@ Future<AppDatabase> openAppDatabaseGuarded(
   String? stampOverride,
   bool Function()? forceSnapshotFailForTest,
   bool Function()? forceRestoreFailForTest,
+  bool Function()? forceRestoreRenameFailForTest,
   Future<void> Function(AppDatabase closedDb)? beforeRestoreForTest,
+  Future<void> Function()? forceCloseFailForTest,
 }) async {
   final prep = prepareAppDbFileForOpen(
     dbPath,
@@ -33,10 +35,21 @@ Future<AppDatabase> openAppDatabaseGuarded(
     return db;
   } catch (e) {
     // Always close before touching files — Drift may still hold handles.
+    // A failed close must not attempt restore (handles may still hold WAL).
     if (db != null) {
       try {
+        final forceClose = forceCloseFailForTest;
+        if (forceClose != null) {
+          await forceClose();
+        }
         await db.close();
-      } catch (_) {}
+      } catch (closeError, closeSt) {
+        throw StateError(
+          'openAppDatabaseGuarded failed ($e); close also failed '
+          '($closeError). Refusing restore. Snapshot path: '
+          '${prep.snapshotPath}. Close stack: $closeSt',
+        );
+      }
       final beforeRestore = beforeRestoreForTest;
       if (beforeRestore != null) {
         await beforeRestore(db);
@@ -48,6 +61,7 @@ Future<AppDatabase> openAppDatabaseGuarded(
           dbPath: dbPath,
           snapshotPath: prep.snapshotPath!,
           forceFailForTest: forceRestoreFailForTest,
+          forceRenameFailForTest: forceRestoreRenameFailForTest,
         );
       } catch (restoreError) {
         throw StateError(
