@@ -18,6 +18,13 @@ class BuildRecord {
     this.softStatTargets = const {},
     this.tagIds = const [],
     this.synergyTypes = const [],
+    this.origin = 'user',
+    this.backupId,
+    this.backupCreatedAt,
+    this.sourceCharacterId,
+    this.wornLoadoutJson,
+    this.originalBackupName,
+    this.notes,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -37,8 +44,19 @@ class BuildRecord {
   final Map<String, Object?> softStatTargets;
   final List<String> tagIds;
   final List<SynergyTypeDesignationRecord> synergyTypes;
+
+  /// `user` | `auto_backup`.
+  final String origin;
+  final String? backupId;
+  final String? backupCreatedAt;
+  final String? sourceCharacterId;
+  final String? wornLoadoutJson;
+  final String? originalBackupName;
+  final String? notes;
   final String createdAt;
   final String updatedAt;
+
+  bool get isAutoBackup => origin == 'auto_backup';
 }
 
 class SynergyTypeDesignationRecord {

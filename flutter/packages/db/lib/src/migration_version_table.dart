@@ -7,8 +7,25 @@ library;
 
 /// Current Drift [schemaVersion] for [AppDatabase].
 ///
-/// Unchanged from DART-013: full current product column set via `onCreate`.
-const int driftSchemaVersionCurrent = 1;
+/// v1 = DART-013 greenfield create-all. v2 = auto-backup origin columns +
+/// [AppMeta] (Apply backups as real builds).
+const int driftSchemaVersionCurrent = 2;
+
+/// Previous schema version before auto-backup columns (for pre-vN snapshots).
+const int driftSchemaVersionBeforeAutoBackup = 1;
+
+/// Build.origin values.
+const String kBuildOriginUser = 'user';
+const String kBuildOriginAutoBackup = 'auto_backup';
+
+/// [AppMeta] keys.
+const String kMetaCharacterBackupsImportDone = 'character_backups_import_done';
+const String kMetaCharacterBackupsImportAttention =
+    'character_backups_import_attention';
+const String kMetaAutoBackupBannerLastShown =
+    'auto_backup_cleanup_banner_last_shown';
+const String kMetaAutoBackupBannerEnabled =
+    'auto_backup_cleanup_banner_enabled';
 
 /// One row in the logical migration / ensure version table.
 class EnsureStepInfo {
@@ -128,6 +145,14 @@ const List<EnsureStepInfo> ensureStepCatalog = [
     description:
         'CREATE catalog_filter_collections (FEAT-20260807-004 named filter presets)',
   ),
+  EnsureStepInfo(
+    id: 'builds_auto_backup',
+    productFunction: 'ensureBuildsAutoBackupColumns',
+    targetTable: 'builds',
+    description:
+        'ADD origin/backup_*/worn_loadout_json/original_backup_name/notes; '
+        'CREATE app_meta; UNIQUE INDEX idx_builds_backup_id',
+  ),
 ];
 
 /// Expected step ids (for tests / completeness checks).
@@ -146,4 +171,5 @@ const List<String> expectedEnsureStepIds = [
   'variant_subclass_kit',
   'weapon_roll_targets',
   'catalog_filter_collections',
+  'builds_auto_backup',
 ];

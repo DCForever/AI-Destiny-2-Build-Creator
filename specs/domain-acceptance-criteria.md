@@ -1,7 +1,7 @@
 # Domain Acceptance Criteria — Destiny 2 Builds
 
 **Created**: 2026-07-10  
-**Updated**: 2026-12-09 (DAC-P1-007b Apply log last 20)  
+**Updated**: 2026-12-09 (DAC-P1-007c auto-backups in app.db)  
 **Status**: Canonical domain layer  
 **Source**: Clarification session 2026-07-09 → 2026-07-10; product reconciliation 2026-07-14; Set minimum occupancy 2026-07-29; **Obsidian product packs re-sync 2026-07-29**
 
@@ -97,6 +97,16 @@ Feature specs under `specs/00N-*/` remain the place for implementation slices; t
 **Then** exactly one entry is prepended to the app-owned apply log (hard cap 20; oldest dropped) and the Builds page shows it under Recent applies (build name, local time, character, result, equips/moves, backup outcome)  
 **And** Cancel at the backup prompt, cancelled sign-in, or Apply that never started writes leave no entry; toggle OFF writes no log file; a corrupt log is left untouched and does not fail Apply  
 **Refs**: DBR-EQP-010
+
+### DAC-P1-007c — Auto-backups live in app.db; promote and cleanup
+
+**Given** New UI preview is ON and Drift `app.db` is available  
+**When** the app opens after the schema bump  
+**Then** a pre-vN snapshot is taken before migration; a one-time import moves `character_backups.json` into builds as `origin=auto_backup` (marker in the same transaction); the JSON and `.bak-*` files stay byte-identical; corrupt/oversize/wrong-schema files import nothing, leave the marker unset, and show Settings attention  
+**And** after the marker, Back up and apply writes a DB auto-backup only (never JSON/`.bak-*`) and still cancels Apply if that write fails  
+**And** Builds lists DB auto-backups with an Auto backup mark beside matrix builds; **Save as build** promotes to `origin=user` (optional rename) keeping notes/variants/tags/synergies  
+**And** Settings cleanup lists auto-backups, selects only untouched ones, and deletes only re-checked untouched ids in a transaction (DB only); the weekly banner shows at most once per 7 days when enabled and ≥1 untouched backup exists  
+**Refs**: DBR-EQP-011
 
 ### DAC-P1-008 — DIM export
 
