@@ -611,7 +611,11 @@ void main() {
               .toList(),
           containsAll(['b-committed', 'b-wal-only']),
         );
-        expect(File('$dbPath.restore-tmp').existsSync(), isFalse);
+        expect(
+          File(p.join(tmp.path, 'app.db.restore-tmp')).existsSync(),
+          equals(false),
+          reason: 'failed rename must clean restore-tmp',
+        );
         writer.close();
       },
     );
