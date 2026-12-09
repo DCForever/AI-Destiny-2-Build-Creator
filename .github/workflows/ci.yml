@@ -3,8 +3,10 @@ name: CI
 on:
   push:
     branches: [main, master]
+  # No base-branch filter: stacked PRs (base = cursor/* feature branch) must
+  # still run CI so BASE_REF=origin/${{ github.base_ref }} matches the stack
+  # parent. Filtering to main/master left child PRs without checks.
   pull_request:
-    branches: [main, master]
 
 permissions:
   contents: read
