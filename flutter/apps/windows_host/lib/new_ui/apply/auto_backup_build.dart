@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:destiny2_db/destiny2_db.dart';
+
 import '../../builds_mock/builds_mock_models.dart';
 import 'character_backup_build_store.dart';
 import 'worn_item_identity.dart';
@@ -12,6 +16,44 @@ bool isAutoBackupBuild(MockBuild build) {
   final note = (build.note ?? '').trim();
   final loop = build.loop.trim();
   return note == kAutoBackupSourceLine || loop == kAutoBackupSourceLine;
+}
+
+/// Project a Drift library build (promoted or user) without Auto-backup markers.
+MockBuild mockBuildFromLibraryBuildRecord(BuildRecord build) {
+  WornLoadout worn = const WornLoadout();
+  final raw = build.wornLoadoutJson;
+  if (raw != null && raw.trim().isNotEmpty) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        worn = WornLoadout.fromJson(
+          Map<String, dynamic>.from(
+            decoded.map((k, v) => MapEntry(k.toString(), v)),
+          ),
+        );
+      }
+    } catch (_) {}
+  }
+  final backupKey = (build.backupId ?? '').trim().isNotEmpty
+      ? build.backupId!.trim()
+      : build.id.replaceFirst(kAutoBackupBuildIdPrefix, '');
+  final record = CharacterBackupBuildRecord(
+    id: backupKey,
+    name: build.name,
+    createdAt: build.backupCreatedAt ?? build.createdAt,
+    worn: worn,
+    exoticArmorName: build.exoticArmorName,
+    exoticWeaponName: build.exoticWeaponName,
+  );
+  final projected = mockBuildFromCharacterBackup(record).copyWith(id: build.id);
+  if (build.origin != kBuildOriginUser) return projected;
+  // Promoted: clear Auto-backup markers so the badge stays gone after restart.
+  // copyWith cannot clear note via null — use empty string.
+  final notes = (build.notes ?? '').trim();
+  return projected.copyWith(
+    loop: '',
+    note: notes.isEmpty ? '' : notes,
+  );
 }
 
 /// Project a stored backup into an in-memory [MockBuild] for the Builds list.

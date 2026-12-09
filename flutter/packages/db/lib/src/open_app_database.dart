@@ -14,6 +14,7 @@ Future<AppDatabase> openAppDatabaseGuarded(
   DateTime? utcNow,
   String? stampOverride,
   bool Function()? forceSnapshotFailForTest,
+  bool Function()? forceRestoreFailForTest,
 }) async {
   final prep = prepareAppDbFileForOpen(
     dbPath,
@@ -21,16 +22,29 @@ Future<AppDatabase> openAppDatabaseGuarded(
     stampOverride: stampOverride,
     forceFailForTest: forceSnapshotFailForTest,
   );
+  AppDatabase? db;
   try {
-    final db = AppDatabase.file(dbPath, upgradeHook: upgradeHook);
+    db = AppDatabase.file(dbPath, upgradeHook: upgradeHook);
     await db.customSelect('SELECT 1').get();
     return db;
   } catch (e) {
+    // Always close before touching files — Drift may still hold handles.
+    if (db != null) {
+      await db.close();
+    }
     if (prep.snapshotPath != null) {
-      restoreAppDbFromPreMigrationSnapshot(
-        dbPath: dbPath,
-        snapshotPath: prep.snapshotPath!,
-      );
+      try {
+        restoreAppDbFromPreMigrationSnapshot(
+          dbPath: dbPath,
+          snapshotPath: prep.snapshotPath!,
+          forceFailForTest: forceRestoreFailForTest,
+        );
+      } catch (restoreError) {
+        throw StateError(
+          'openAppDatabaseGuarded failed ($e); restore also failed '
+          '($restoreError). Snapshot path: ${prep.snapshotPath}',
+        );
+      }
     }
     rethrow;
   }

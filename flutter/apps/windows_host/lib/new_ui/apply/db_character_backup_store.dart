@@ -52,13 +52,22 @@ class DbCharacterBackupStore implements CharacterBackupStoreApi {
     if (backupId.isEmpty) {
       throw StateError('backup id factory returned empty');
     }
-    final existing = await getBuildByBackupId(db, backupId);
-    if (existing != null) {
-      throw CharacterBackupBuildStoreException('duplicate backup id: $backupId');
-    }
-
     final iso = now.toIso8601String();
+    // Marker + duplicate checks inside the wrapper so any Drift failure still
+    // becomes CharacterBackupBuildStoreException (cancels Apply).
     try {
+      if (await isCharacterBackupsImportDone(db) == false) {
+        // Routing should not call DB store pre-marker; fail closed.
+        throw CharacterBackupBuildStoreException(
+          'character_backups DB write before import marker',
+        );
+      }
+      final existing = await getBuildByBackupId(db, backupId);
+      if (existing != null) {
+        throw CharacterBackupBuildStoreException(
+          'duplicate backup id: $backupId',
+        );
+      }
       await insertAutoBackupBuild(
         db,
         userId,
@@ -82,6 +91,8 @@ class DbCharacterBackupStore implements CharacterBackupStoreApi {
         ),
         now: iso,
       );
+    } on CharacterBackupBuildStoreException {
+      rethrow;
     } catch (e) {
       throw CharacterBackupBuildStoreException(
         'character_backups DB write failed: $e',

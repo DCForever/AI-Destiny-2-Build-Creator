@@ -1,4 +1,6 @@
 import 'package:destiny2_db/destiny2_db.dart';
+import 'package:destiny2_windows_host/new_ui/apply/auto_backup_build.dart';
+import 'package:destiny2_windows_host/new_ui/apply/character_backup_build_store.dart';
 import 'package:destiny2_windows_host/new_ui/builds/new_ui_auto_backup_cleanup_banner.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_save_as_build_dialog.dart';
 import 'package:destiny2_windows_host/new_ui/settings/new_ui_auto_backup_cleanup_page.dart';
@@ -135,6 +137,42 @@ void main() {
     );
     await tester.pump();
     expect(dismissed, isTrue);
+  });
+
+  testWidgets('promote then re-pump lists build without Auto-backup badge',
+      (tester) async {
+    final userId = await ensureAutoBackupUserId(db);
+    const now = '2026-03-09T12:00:00.000Z';
+    await insertAutoBackupBuild(
+      db,
+      userId,
+      const AutoBackupInsert(
+        backupId: 'prom',
+        name: '2026-03-09 12:00 PM Warlock Equipped',
+        createdAt: now,
+        wornLoadoutJson: '{}',
+      ),
+      now: now,
+    );
+    final buildId = autoBackupBuildId('prom');
+    await promoteAutoBackupToUserBuild(
+      db,
+      userId,
+      buildId,
+      newName: 'Official After Restart',
+      now: '2026-03-09T13:00:00.000Z',
+    );
+
+    // Simulate restart: fresh projection from DB.
+    final listed = await listBuilds(db, userId);
+    final projected = [
+      for (final b in listed) mockBuildFromLibraryBuildRecord(b),
+    ];
+    expect(projected, hasLength(1));
+    expect(projected.single.id, buildId);
+    expect(projected.single.name, 'Official After Restart');
+    expect(isAutoBackupBuild(projected.single), isFalse);
+    expect(projected.single.loop, isNot(kAutoBackupSourceLine));
   });
 
   testWidgets('Save as build dialog returns optional rename (dark)',

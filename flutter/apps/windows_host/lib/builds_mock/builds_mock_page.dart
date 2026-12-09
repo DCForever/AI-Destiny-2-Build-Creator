@@ -225,6 +225,9 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   /// In-memory auto-backups projected into the Builds list (never matrix).
   List<MockBuild> _autoBackupBuilds = const [];
 
+  /// Promoted / other origin=user rows owned by the auto-backup library user.
+  List<MockBuild> _dbLibraryUserBuilds = const [];
+
   /// Stored worn fingerprints for auto-backups (hashes preserved for match).
   List<CharacterBackupBuildRecord> _autoBackupRecords = const [];
 
@@ -630,6 +633,15 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       }
       final store = await _resolveBackupStore(root);
       final records = await store.loadAll();
+      var libraryUserBuilds = const <MockBuild>[];
+      if (services != null) {
+        final userId = await resolveAutoBackupUserId(services.db);
+        final listed = await listBuilds(services.db, userId);
+        libraryUserBuilds = [
+          for (final b in listed)
+            if (b.origin == kBuildOriginUser) mockBuildFromLibraryBuildRecord(b),
+        ];
+      }
       if (!mounted) return;
       setState(() {
         _autoBackupRecords = List<CharacterBackupBuildRecord>.unmodifiable(
@@ -638,6 +650,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         _autoBackupBuilds = [
           for (final r in records) mockBuildFromCharacterBackup(r),
         ];
+        _dbLibraryUserBuilds =
+            List<MockBuild>.unmodifiable(libraryUserBuilds);
       });
       _mergeAutoBackupsIntoController();
     } on CharacterBackupBuildStoreException {
@@ -752,20 +766,13 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         for (final b in _autoBackupBuilds)
           if (b.id != build.id) b,
       ];
+      _dbLibraryUserBuilds = [
+        updated,
+        for (final b in _dbLibraryUserBuilds)
+          if (b.id != build.id) b,
+      ];
     });
-    final fix = _controller.fixture;
-    final builds = [
-      for (final b in fix.builds) b.id == build.id ? updated : b,
-    ];
-    _controller.adoptFixture(
-      BuildsMockFixture(
-        sets: fix.sets,
-        builds: List<MockBuild>.unmodifiable(builds),
-        held: fix.held,
-        swaps: fix.swaps,
-      ),
-      showMockBanner: _controller.showMockBanner,
-    );
+    _mergeAutoBackupsIntoController();
   }
 
   Map<String, WornLoadout> _autoBackupWornByBuildId() {
@@ -778,12 +785,17 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   void _mergeAutoBackupsIntoController() {
     if (!widget.newUiEnabled) return;
     final fix = _controller.fixture;
+    final libraryIds = <String>{
+      for (final b in _autoBackupBuilds) b.id,
+      for (final b in _dbLibraryUserBuilds) b.id,
+    };
     final matrixOnly = [
       for (final b in fix.builds)
-        if (!isAutoBackupBuild(b)) b,
+        if (!isAutoBackupBuild(b) && !libraryIds.contains(b.id)) b,
     ];
     final merged = <MockBuild>[
       ..._autoBackupBuilds,
+      ..._dbLibraryUserBuilds,
       ...matrixOnly,
     ];
     final sameLength = merged.length == fix.builds.length;

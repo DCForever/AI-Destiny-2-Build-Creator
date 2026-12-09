@@ -64,6 +64,112 @@ CREATE TABLE build_synergy_types (
   raw.execute('PRAGMA user_version = 1');
 }
 
+/// Seed a v1 fixture with committed rows; keeps [writer] open in WAL mode.
+///
+/// Caller must leave [writer] open until after the WAL-exists assert.
+Database _openV1WalWriter(String dbPath) {
+  final raw = sqlite3.open(dbPath);
+  _createV1Schema(raw);
+  raw.execute('PRAGMA journal_mode = WAL');
+  raw.execute('PRAGMA wal_autocheckpoint = 0');
+  return raw;
+}
+
+List<Map<String, Object?>> _selectMaps(Database raw, String sql) {
+  return raw
+      .select(sql)
+      .map((r) => Map<String, Object?>.from(r))
+      .toList();
+}
+
+Future<List<Map<String, Object?>>> _queryMaps(
+  AppDatabase db,
+  String sql,
+) async {
+  final rows = await db.customSelect(sql, readsFrom: {}).get();
+  return [
+    for (final r in rows)
+      {
+        for (final key in r.data.keys) key: r.data[key],
+      },
+  ];
+}
+
+/// Child rows that do not belong to [buildId] (for cleanup isolation asserts).
+Future<
+    ({
+      List<Map<String, Object?>> tags,
+      List<Map<String, Object?>> variants,
+      List<Map<String, Object?>> synergies,
+      List<Map<String, Object?>> attachments,
+    })> _childRowsExcludingBuild(AppDatabase db, String buildId) async {
+  final tags = await _queryMaps(
+    db,
+    "SELECT build_id, tag_id FROM build_tags "
+    "WHERE build_id != '$buildId' ORDER BY build_id, tag_id",
+  );
+  final variants = await _queryMaps(
+    db,
+    "SELECT id, build_id, name, notes FROM build_variants "
+    "WHERE build_id != '$buildId' ORDER BY id",
+  );
+  final synergies = await _queryMaps(
+    db,
+    "SELECT build_id, type, sub_type FROM build_synergy_types "
+    "WHERE build_id != '$buildId' ORDER BY build_id, type, sub_type",
+  );
+  final attachments = await _queryMaps(
+    db,
+    "SELECT a.id, a.variant_id, a.set_id, a.mode "
+    "FROM variant_set_attachments a "
+    "INNER JOIN build_variants v ON v.id = a.variant_id "
+    "WHERE v.build_id != '$buildId' ORDER BY a.id",
+  );
+  return (
+    tags: tags,
+    variants: variants,
+    synergies: synergies,
+    attachments: attachments,
+  );
+}
+
+Future<
+    ({
+      List<Map<String, Object?>> tags,
+      List<Map<String, Object?>> variants,
+      List<Map<String, Object?>> synergies,
+      List<Map<String, Object?>> attachments,
+    })> _childRowsForBuild(AppDatabase db, String buildId) async {
+  final tags = await _queryMaps(
+    db,
+    "SELECT build_id, tag_id FROM build_tags "
+    "WHERE build_id = '$buildId' ORDER BY tag_id",
+  );
+  final variants = await _queryMaps(
+    db,
+    "SELECT id, build_id, name, notes FROM build_variants "
+    "WHERE build_id = '$buildId' ORDER BY id",
+  );
+  final synergies = await _queryMaps(
+    db,
+    "SELECT build_id, type, sub_type FROM build_synergy_types "
+    "WHERE build_id = '$buildId' ORDER BY type, sub_type",
+  );
+  final attachments = await _queryMaps(
+    db,
+    "SELECT a.id, a.variant_id, a.set_id, a.mode "
+    "FROM variant_set_attachments a "
+    "INNER JOIN build_variants v ON v.id = a.variant_id "
+    "WHERE v.build_id = '$buildId' ORDER BY a.id",
+  );
+  return (
+    tags: tags,
+    variants: variants,
+    synergies: synergies,
+    attachments: attachments,
+  );
+}
+
 void main() {
   late Directory tmp;
 
@@ -82,9 +188,7 @@ void main() {
       'migration keeps builds/variants/tags/synergies; snapshot has WAL rows',
       () async {
         final dbPath = p.join(tmp.path, 'app.db');
-        final raw = sqlite3.open(dbPath);
-        _createV1Schema(raw);
-        raw.execute("PRAGMA journal_mode = WAL");
+        final raw = _openV1WalWriter(dbPath);
         raw.execute(
           "INSERT INTO users (bungie_membership_id, membership_type, display_name) "
           "VALUES ('m1', 3, 'Daniel')",
@@ -107,18 +211,44 @@ void main() {
           "(id, build_id, name, is_default, notes, created_at, updated_at) "
           "VALUES ('v1', 'b-user', 'Default', 1, 'keep-me', 't0', 't0')",
         );
-        // WAL-only row (not checkpointed before snapshot).
+        // WAL-only row (not checkpointed; writer stays open).
         raw.execute(
           "INSERT INTO builds (id, user_id, name, class_name, subclass, "
           "created_at, updated_at) VALUES "
           "('b-wal', 1, 'WalOnly', 'Hunter', '{}', 't1', 't1')",
         );
-        raw.close();
 
-        final prep = prepareAppDbFileForOpen(
-          dbPath,
-          stampOverride: 'TESTSTAMP',
+        final walFile = File('$dbPath-wal');
+        expect(
+          walFile.existsSync(),
+          isTrue,
+          reason: 'WAL sidecar must exist before snapshot while writer is open',
         );
+        expect(
+          walFile.lengthSync(),
+          greaterThan(0),
+          reason: 'WAL must hold uncheckpointed pages before snapshot',
+        );
+
+        // Snapshot while writer still open when possible; close afterward so
+        // VACUUM/copy can finish if the open handle blocked the first attempt.
+        AppDbOpenPrep prep;
+        try {
+          prep = prepareAppDbFileForOpen(
+            dbPath,
+            stampOverride: 'TESTSTAMP',
+          );
+        } catch (_) {
+          raw.close();
+          prep = prepareAppDbFileForOpen(
+            dbPath,
+            stampOverride: 'TESTSTAMP',
+          );
+        }
+        try {
+          raw.close();
+        } catch (_) {}
+
         expect(prep.needsUpgrade, equals(true));
         expect(prep.snapshotPath, contains('.pre-v2-'));
         expect(File(prep.snapshotPath!).lengthSync(), greaterThan(0));
@@ -128,7 +258,6 @@ void main() {
         // including the WAL-only build.
         final snapRaw = sqlite3.open(prep.snapshotPath!);
         try {
-          // Attach WAL sidecars if copy-fallback wrote them.
           final ids = snapRaw
               .select('SELECT id FROM builds ORDER BY id')
               .map((r) => r['id'] as String)
@@ -213,7 +342,10 @@ void main() {
         } catch (e) {
           openError = e;
         }
-        expect(openError.toString(), contains('forced failure after column add'));
+        expect(
+          openError.toString(),
+          contains('forced failure after column add'),
+        );
 
         final check = sqlite3.open(dbPath);
         try {
@@ -240,6 +372,206 @@ void main() {
         } finally {
           check.close();
         }
+      },
+    );
+  });
+
+  group('(B1) restore closes DB; restore-copy failure preserves files', () {
+    test(
+      'openAppDatabaseGuarded closes DB before restore (after_columns throw)',
+      () async {
+        final dbPath = p.join(tmp.path, 'app.db');
+        final raw = sqlite3.open(dbPath);
+        _createV1Schema(raw);
+        raw.execute(
+          "INSERT INTO users (bungie_membership_id, membership_type, display_name) "
+          "VALUES ('m-close', 3, 'Close')",
+        );
+        raw.execute(
+          "INSERT INTO builds (id, user_id, name, class_name, subclass, "
+          "created_at, updated_at) VALUES "
+          "('b-close', 1, 'PreRestore', 'Titan', '{}', 't0', 't0')",
+        );
+        raw.close();
+
+        // Successful restore after upgrade abort proves the Drift handle was
+        // closed before file replace (otherwise rename/replace fails).
+        await expectLater(
+          openAppDatabaseGuarded(
+            dbPath,
+            stampOverride: 'CLOSETEST',
+            upgradeHook: ({
+              required int from,
+              required int to,
+              required String phase,
+            }) async {
+              if (phase == 'after_columns') {
+                throw StateError('abort for close-before-restore');
+              }
+            },
+          ),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('abort for close-before-restore'),
+            ),
+          ),
+        );
+
+        final check = sqlite3.open(dbPath);
+        try {
+          expect(check.select('PRAGMA user_version').first['user_version'], 1);
+          expect(
+            check.select('SELECT name FROM builds').single['name'],
+            'PreRestore',
+          );
+        } finally {
+          check.close();
+        }
+
+        // Re-open without a hook must succeed after restore left a clean v1.
+        final reopened = await openAppDatabaseGuarded(
+          dbPath,
+          stampOverride: 'CLOSETEST2',
+        );
+        addTearDown(reopened.close);
+        expect(
+          (await reopened.customSelect('PRAGMA user_version').getSingle())
+              .read<int>('user_version'),
+          2,
+        );
+        final builds = await listBuilds(reopened, 1);
+        expect(builds.single.name, 'PreRestore');
+      },
+    );
+
+    test(
+      'when restore copy fails, app.db or snapshot stays intact; error has path',
+      () async {
+        final dbPath = p.join(tmp.path, 'app.db');
+        final raw = sqlite3.open(dbPath);
+        _createV1Schema(raw);
+        raw.execute(
+          "INSERT INTO users (bungie_membership_id, membership_type, display_name) "
+          "VALUES ('m-rfail', 3, 'RFail')",
+        );
+        raw.execute(
+          "INSERT INTO builds (id, user_id, name, class_name, subclass, "
+          "created_at, updated_at) VALUES "
+          "('b-rfail', 1, 'StillHere', 'Hunter', '{}', 't0', 't0')",
+        );
+        raw.close();
+
+        final beforeLen = File(dbPath).lengthSync();
+        Object? err;
+        try {
+          await openAppDatabaseGuarded(
+            dbPath,
+            stampOverride: 'RESTOREFAIL',
+            forceRestoreFailForTest: () => true,
+            upgradeHook: ({
+              required int from,
+              required int to,
+              required String phase,
+            }) async {
+              if (phase == 'after_columns') {
+                throw StateError('forced failure to enter restore');
+              }
+            },
+          );
+        } catch (e) {
+          err = e;
+        }
+        expect(err, isNotNull);
+        final msg = err.toString();
+        expect(msg, contains('Snapshot path:'));
+        expect(msg, contains('.pre-v2-RESTOREFAIL'));
+
+        final snapPath = p.join(tmp.path, 'app.db.pre-v2-RESTOREFAIL');
+        final appExists = File(dbPath).existsSync();
+        final snapExists =
+            File(snapPath).existsSync() && File(snapPath).lengthSync() > 0;
+        expect(
+          appExists || snapExists,
+          isTrue,
+          reason: 'app.db or snapshot must remain after restore-copy failure',
+        );
+        if (appExists) {
+          expect(File(dbPath).lengthSync(), greaterThan(0));
+          // Prefer asserting pre-failure content when the main file survived.
+          final check = sqlite3.open(dbPath);
+          try {
+            final names = check
+                .select('SELECT name FROM builds')
+                .map((r) => r['name'] as String)
+                .toList();
+            // Either still v1 pre-failure content, or a partial upgrade —
+            // but the row must not be lost when the file still exists.
+            expect(names, contains('StillHere'));
+            expect(File(dbPath).lengthSync(), greaterThanOrEqualTo(beforeLen > 0 ? 1 : 0));
+          } finally {
+            check.close();
+          }
+        }
+        if (snapExists) {
+          expect(File(snapPath).lengthSync(), greaterThan(0));
+          final snap = sqlite3.open(snapPath);
+          try {
+            expect(
+              snap.select('SELECT name FROM builds').single['name'],
+              'StillHere',
+            );
+          } finally {
+            snap.close();
+          }
+        }
+      },
+    );
+  });
+
+  group('(B2) idempotent upgrade when columns already present', () {
+    test(
+      'v2 DB with user_version forced to 1 opens intact at user_version 2',
+      () async {
+        final dbPath = p.join(tmp.path, 'app.db');
+        prepareAppDbFileForOpen(dbPath, stampOverride: 'idem');
+        final created = AppDatabase.file(dbPath);
+        await created.customSelect('SELECT 1').get();
+        final userId = await insertUser(
+          created,
+          bungieMembershipId: 'm-idem',
+          membershipType: 3,
+          displayName: 'Idem',
+        );
+        await createBuildRecord(
+          created,
+          userId,
+          id: 'b-idem',
+          name: 'AlreadyV2',
+          className: 'Warlock',
+          now: '2026-03-09T12:00:00.000Z',
+        );
+        await created.close();
+        expect(readSqliteUserVersion(dbPath), 2);
+
+        final raw = sqlite3.open(dbPath);
+        raw.execute('PRAGMA user_version = 1');
+        raw.close();
+        expect(readSqliteUserVersion(dbPath), 1);
+
+        final db = await openAppDatabaseGuarded(
+          dbPath,
+          stampOverride: 'idem-reopen',
+        );
+        addTearDown(db.close);
+        final versionRow =
+            await db.customSelect('PRAGMA user_version').getSingle();
+        expect(versionRow.read<int>('user_version'), 2);
+        final builds = await listBuilds(db, userId);
+        expect(builds.single.id, 'b-idem');
+        expect(builds.single.name, 'AlreadyV2');
+        expect(builds.single.origin, kBuildOriginUser);
       },
     );
   });
@@ -365,7 +697,6 @@ void main() {
         notes: const Value('kept notes'),
         now: now,
       );
-      // Restore untouched-ish notes for promote keep check — set notes then promote.
       final promoted = await promoteAutoBackupToUserBuild(
         db,
         userId,
@@ -388,7 +719,8 @@ void main() {
     });
 
     test(
-      'cleanup deletes only ticked untouched; edited after list deletes 0',
+      'cleanup deletes only ticked untouched; preserves other children; '
+      'edit-after-list deletes 0',
       () async {
         final db = AppDatabase.memory();
         addTearDown(db.close);
@@ -451,7 +783,7 @@ void main() {
         ]));
         expect(untouchedIds, isNot(contains(autoBackupBuildId('ed'))));
 
-        // Seed a sibling user build with a tag to prove no cross-delete.
+        // Sibling user build with tag + synergy + set attachment (FK: sets).
         await createBuildRecord(
           db,
           userId,
@@ -459,6 +791,9 @@ void main() {
           name: 'Other',
           className: 'Warlock',
           tagIds: const ['keep-tag'],
+          synergyTypes: const [
+            SynergyTypeDesignationRecord(type: 'activity', subType: 'raid'),
+          ],
           now: now,
         );
         await createVariantRecord(
@@ -469,14 +804,78 @@ void main() {
           isDefault: true,
           now: now,
         );
-
-        final deleted = await deleteUntouchedAutoBackups(
+        await createSetRecord(
           db,
           userId,
-          [autoBackupBuildId('u1')],
+          id: 'other-set',
+          name: 'Other Set',
+          type: 'armor',
+          now: now,
         );
-        expect(deleted, [autoBackupBuildId('u1')]);
-        expect(await getBuild(db, userId, autoBackupBuildId('u1')), isNull);
+        await replaceAttachments(
+          db,
+          'other-v',
+          const [
+            AttachmentWrite(setId: 'other-set', mode: 'live'),
+          ],
+          now,
+        );
+
+        // Give u1 a tag so we can prove its children cascade away.
+        await updateBuildRecord(
+          db,
+          userId,
+          autoBackupBuildId('u1'),
+          tagIds: const ['u1-only-tag'],
+          // Keep createdAt==updatedAt semantics? Tag-only with same now still
+          // makes it touched (tagIds non-empty). Use a separate disposable
+          // build for cascade proof instead — re-seed untouched u1 children
+          // via default variant only (insertAutoBackupBuild already added it).
+          now: now,
+        );
+        // Tag makes u1 touched — restore untouched u1 for the delete path by
+        // using a fresh untouched backup id for the cascade target.
+        await insertAutoBackupBuild(
+          db,
+          userId,
+          const AutoBackupInsert(
+            backupId: 'u1b',
+            name: '2026-03-09 12:03 PM Warlock Equipped',
+            createdAt: now,
+            wornLoadoutJson: '{}',
+          ),
+          now: now,
+        );
+        final u1 = autoBackupBuildId('u1b');
+        // Attach a synergy to the already-touched u1 (old) so it still has
+        // children that must not affect the other snapshot — optional.
+        final u1ChildrenBefore = await _childRowsForBuild(db, u1);
+        expect(u1ChildrenBefore.variants, isNotEmpty);
+
+        final otherSnapshot = await _childRowsExcludingBuild(db, u1);
+        expect(otherSnapshot.tags.any((r) => r['build_id'] == 'other'), isTrue);
+        expect(
+          otherSnapshot.synergies.any((r) => r['build_id'] == 'other'),
+          isTrue,
+        );
+        expect(otherSnapshot.attachments, isNotEmpty);
+
+        final deleted = await deleteUntouchedAutoBackups(db, userId, [u1]);
+        expect(deleted, [u1]);
+        expect(await getBuild(db, userId, u1), isNull);
+
+        final u1ChildrenAfter = await _childRowsForBuild(db, u1);
+        expect(u1ChildrenAfter.tags, isEmpty);
+        expect(u1ChildrenAfter.variants, isEmpty);
+        expect(u1ChildrenAfter.synergies, isEmpty);
+        expect(u1ChildrenAfter.attachments, isEmpty);
+
+        final otherAfter = await _childRowsExcludingBuild(db, u1);
+        expect(otherAfter.tags, equals(otherSnapshot.tags));
+        expect(otherAfter.variants, equals(otherSnapshot.variants));
+        expect(otherAfter.synergies, equals(otherSnapshot.synergies));
+        expect(otherAfter.attachments, equals(otherSnapshot.attachments));
+
         expect(
           (await getBuild(db, userId, autoBackupBuildId('u2')))!.origin,
           kBuildOriginAutoBackup,
@@ -487,21 +886,82 @@ void main() {
         );
         expect((await getBuild(db, userId, 'other'))!.tagIds, ['keep-tag']);
 
-        // Edit after list: cleanup of that id deletes 0.
-        final still = autoBackupBuildId('u2');
-        await updateBuildRecord(
-          db,
-          userId,
-          still,
-          notes: const Value('touched'),
-          now: '2026-03-09T14:00:00.000Z',
-        );
-        final deleted2 = await deleteUntouchedAutoBackups(db, userId, [still]);
-        expect(deleted2, isEmpty);
-        expect(
-          (await getBuild(db, userId, still))!.notes,
-          'touched',
-        );
+        // --- edit-after-list cases: each makes cleanup delete 0 ---
+        Future<void> expectEditBlocksCleanup(
+          String backupId,
+          Future<void> Function(String id) edit,
+        ) async {
+          await insertAutoBackupBuild(
+            db,
+            userId,
+            AutoBackupInsert(
+              backupId: backupId,
+              name: '2026-03-09 12:10 PM Warlock Equipped',
+              createdAt: now,
+              wornLoadoutJson: '{}',
+            ),
+            now: now,
+          );
+          final id = autoBackupBuildId(backupId);
+          final beforeList = await listAutoBackupBuilds(db, userId);
+          expect(
+            beforeList.any((e) => e.build.id == id && e.untouched),
+            isTrue,
+          );
+          await edit(id);
+          final deletedEdit =
+              await deleteUntouchedAutoBackups(db, userId, [id]);
+          expect(
+            deletedEdit,
+            isEmpty,
+            reason: 'edit-after-list ($backupId) must delete 0',
+          );
+          expect(await getBuild(db, userId, id), isNotNull);
+        }
+
+        await expectEditBlocksCleanup('edit-tag', (id) async {
+          await updateBuildRecord(
+            db,
+            userId,
+            id,
+            tagIds: const ['after-list-tag'],
+            now: '2026-03-09T14:00:00.000Z',
+          );
+        });
+
+        await expectEditBlocksCleanup('edit-syn', (id) async {
+          await updateBuildRecord(
+            db,
+            userId,
+            id,
+            synergyTypes: const [
+              SynergyTypeDesignationRecord(type: 'element', subType: 'solar'),
+            ],
+            now: '2026-03-09T14:01:00.000Z',
+          );
+        });
+
+        await expectEditBlocksCleanup('edit-vnotes', (id) async {
+          final variants = await listVariants(db, id);
+          await updateVariantRecord(
+            db,
+            id,
+            variants.single.id,
+            notes: const Value('touched variant'),
+            now: '2026-03-09T14:02:00.000Z',
+          );
+        });
+
+        await expectEditBlocksCleanup('edit-field', (id) async {
+          await updateBuildRecord(
+            db,
+            userId,
+            id,
+            pinnedSuper: const Value('Golden Gun'),
+            exoticArmorName: const Value('Orpheus Rig'),
+            now: '2026-03-09T14:03:00.000Z',
+          );
+        });
       },
     );
   });
@@ -554,6 +1014,66 @@ void main() {
         equals(false),
       );
     });
+  });
+
+  group('stable auto-backup user', () {
+    test(
+      'ensureAutoBackupUserId stays stable after Bungie synced user appears',
+      () async {
+        final db = AppDatabase.memory();
+        addTearDown(db.close);
+        const now = '2026-03-09T12:00:00.000Z';
+
+        final autoUserId = await ensureAutoBackupUserId(db);
+        expect(autoUserId, greaterThan(0));
+        final autoUser = await getUser(db, autoUserId);
+        expect(
+          autoUser!.bungieMembershipId,
+          kAutoBackupLibraryMembershipId,
+        );
+
+        await insertAutoBackupBuild(
+          db,
+          autoUserId,
+          const AutoBackupInsert(
+            backupId: 'stable-1',
+            name: '2026-03-09 12:00 PM Warlock Equipped',
+            createdAt: now,
+            wornLoadoutJson: '{}',
+          ),
+          now: now,
+        );
+        expect(
+          (await listAutoBackupBuilds(db, autoUserId)).length,
+          1,
+        );
+
+        // A real Bungie-synced user appears (inventory sync meta).
+        final bungieUser = await ensureUser(
+          db,
+          bungieMembershipId: '4611686018461234567',
+          membershipType: 3,
+          displayName: 'Guardian',
+        );
+        await db.into(db.inventorySyncMeta).insert(
+              InventorySyncMetaCompanion.insert(
+                userId: Value(bungieUser.id),
+                lastFullSyncAt: const Value('2026-03-09T12:30:00.000Z'),
+                syncVersion: const Value(1),
+                itemCount: const Value(10),
+              ),
+            );
+        final lastSynced = await findLastSyncedBungieUser(db);
+        expect(lastSynced!.id, bungieUser.id);
+        expect(lastSynced.id, isNot(autoUserId));
+
+        final again = await ensureAutoBackupUserId(db);
+        expect(again, autoUserId);
+        final listed = await listAutoBackupBuilds(db, again);
+        expect(listed.length, 1);
+        expect(listed.single.build.backupId, 'stable-1');
+      },
+    );
   });
 
   group('snapshot failure aborts', () {

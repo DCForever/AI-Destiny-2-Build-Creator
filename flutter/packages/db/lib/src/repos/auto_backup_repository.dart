@@ -3,7 +3,22 @@ import '../migration_version_table.dart';
 import 'app_meta_repository.dart';
 import 'build_repository.dart';
 import 'library_records.dart';
+import 'user_repository.dart';
 import 'variant_repository.dart';
+
+/// Resolve the stable library user that owns all auto-backup builds.
+///
+/// Always [kAutoBackupLibraryMembershipId] — never the last-synced Bungie user —
+/// so backups stay listed/cleanable after inventory sync.
+Future<int> ensureAutoBackupUserId(AppDatabase db) async {
+  final user = await ensureUser(
+    db,
+    bungieMembershipId: kAutoBackupLibraryMembershipId,
+    membershipType: 0,
+    displayName: 'Auto-backups',
+  );
+  return user.id;
+}
 
 /// One character backup ready to insert as `origin=auto_backup`.
 class AutoBackupInsert {

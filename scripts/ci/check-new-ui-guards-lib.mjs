@@ -8,27 +8,12 @@ import { readFileSync } from "node:fs";
 /** Production files outside new_ui/ that new-ui PRs may change. */
 export const NEW_UI_OUTSIDE_ALLOWLIST = [
   "flutter/apps/windows_host/lib/app.dart",
-  "flutter/apps/windows_host/lib/host_bootstrap.dart",
   "flutter/apps/windows_host/lib/settings/settings_page.dart",
   "flutter/apps/windows_host/lib/settings/new_ui_enabled_controller.dart",
   "flutter/apps/windows_host/lib/catalog/catalog_page.dart",
   "flutter/packages/storage/lib/src/storage_root.dart",
   "flutter/packages/storage/lib/src/new_ui_enabled_setting.dart",
   "flutter/packages/storage/lib/destiny2_storage.dart",
-  // Auto-backup builds in app.db (schema + open guard + repos).
-  "flutter/packages/db/lib/destiny2_db.dart",
-  "flutter/packages/db/lib/src/app_database.dart",
-  "flutter/packages/db/lib/src/app_database.g.dart",
-  "flutter/packages/db/lib/src/ensure_upgrades.dart",
-  "flutter/packages/db/lib/src/migration_version_table.dart",
-  "flutter/packages/db/lib/src/open_app_database.dart",
-  "flutter/packages/db/lib/src/pre_migration_snapshot.dart",
-  "flutter/packages/db/lib/src/repos/app_meta_repository.dart",
-  "flutter/packages/db/lib/src/repos/auto_backup_repository.dart",
-  "flutter/packages/db/lib/src/repos/build_repository.dart",
-  "flutter/packages/db/lib/src/repos/library_records.dart",
-  "flutter/packages/db/lib/src/schema_notes.dart",
-  "flutter/packages/db/lib/src/tables.dart",
 ];
 
 /** Prefix/glob allow for builds_mock entry files. */

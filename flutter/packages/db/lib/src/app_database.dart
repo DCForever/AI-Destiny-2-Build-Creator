@@ -58,8 +58,9 @@ class AppDatabase extends _$AppDatabase {
   });
 
   /// Invoked during [onUpgrade] phases for tests (`before`, `after_columns`,
-  /// `after_meta`, `after_all`). Throw to abort; Drift rolls back the
-  /// migration transaction so [schemaVersion] stays at [from].
+  /// `after_meta`, `after_all`). Throw to abort the upgrade path; SQLite may
+  /// still leave ADD COLUMN changes — [openAppDatabaseGuarded] restores the
+  /// pre-vN snapshot so [schemaVersion] and rows match the old file.
   final AppDatabaseUpgradeHook? upgradeHook;
 
   /// In-memory DB for unit tests (native / VM only).
@@ -113,24 +114,19 @@ class AppDatabase extends _$AppDatabase {
             await hook(from: from, to: to, phase: 'before');
           }
           if (from < 2) {
-            await m.addColumn(builds, builds.origin);
-            await m.addColumn(builds, builds.backupId);
-            await m.addColumn(builds, builds.backupCreatedAt);
-            await m.addColumn(builds, builds.sourceCharacterId);
-            await m.addColumn(builds, builds.wornLoadoutJson);
-            await m.addColumn(builds, builds.originalBackupName);
-            await m.addColumn(builds, builds.notes);
-            if (hook != null) {
-              await hook(from: from, to: to, phase: 'after_columns');
-            }
-            await m.createTable(appMeta);
-            await customStatement(
-              'CREATE UNIQUE INDEX IF NOT EXISTS idx_builds_backup_id '
-              'ON builds (backup_id)',
-            );
-            if (hook != null) {
-              await hook(from: from, to: to, phase: 'after_meta');
-            }
+            // Idempotent + transactional: heal columns/index/table even when
+            // an older binary previously rewrote user_version down to 1.
+            await transaction(() async {
+              await ensureBuildsAutoBackupColumns(
+                DriftEnsureUpgradeExecutor(this),
+              );
+              if (hook != null) {
+                await hook(from: from, to: to, phase: 'after_columns');
+              }
+              if (hook != null) {
+                await hook(from: from, to: to, phase: 'after_meta');
+              }
+            });
           }
           if (hook != null) {
             await hook(from: from, to: to, phase: 'after_all');

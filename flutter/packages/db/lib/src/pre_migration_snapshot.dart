@@ -172,14 +172,16 @@ AppDbOpenPrep prepareAppDbFileForOpen(
   );
 }
 
-/// Replace [dbPath] (and WAL/SHM sidecars) with [snapshotPath] contents.
+/// Replace [dbPath] with [snapshotPath] contents without deleting [dbPath] first.
 ///
-/// Used when a Drift upgrade fails partway: SQLite may leave ADD COLUMN
-/// changes even when `user_version` stays old. Restoring the pre-vN snapshot
-/// is the atomic rollback path (same as Daniel restoring by hand).
+/// Copies the snapshot to `app.db.restore-tmp`, renames that over [dbPath],
+/// then removes `-wal` / `-shm`. Never deletes [dbPath] before the replacement
+/// is in place. [forceFailForTest] simulates a copy failure after the tmp
+/// write (leaves [dbPath] and the snapshot untouched).
 void restoreAppDbFromPreMigrationSnapshot({
   required String dbPath,
   required String snapshotPath,
+  bool Function()? forceFailForTest,
 }) {
   final snap = File(snapshotPath);
   if (!snap.existsSync() || snap.lengthSync() < 1) {
@@ -187,20 +189,49 @@ void restoreAppDbFromPreMigrationSnapshot({
       'cannot restore — snapshot missing or empty: $snapshotPath',
     );
   }
-  for (final suffix in ['', '-wal', '-shm']) {
-    final f = File('$dbPath$suffix');
-    if (f.existsSync()) {
-      f.deleteSync();
+  final tmpPath = '$dbPath.restore-tmp';
+  final tmp = File(tmpPath);
+  if (tmp.existsSync()) {
+    tmp.deleteSync();
+  }
+  try {
+    snap.copySync(tmpPath);
+    if (forceFailForTest?.call() == true) {
+      throw PreMigrationSnapshotException(
+        'forced restore copy failure (test); snapshot=$snapshotPath',
+      );
     }
-  }
-  snap.copySync(dbPath);
-  final snapWal = File('$snapshotPath-wal');
-  final snapShm = File('$snapshotPath-shm');
-  if (snapWal.existsSync()) {
-    snapWal.copySync('$dbPath-wal');
-  }
-  if (snapShm.existsSync()) {
-    snapShm.copySync('$dbPath-shm');
+    if (!tmp.existsSync() || tmp.lengthSync() < 1) {
+      throw PreMigrationSnapshotException(
+        'restore tmp missing or empty: $tmpPath (snapshot=$snapshotPath)',
+      );
+    }
+    // Atomic-ish replace of the main file, then drop sidecars.
+    tmp.renameSync(dbPath);
+    for (final suffix in ['-wal', '-shm']) {
+      final f = File('$dbPath$suffix');
+      if (f.existsSync()) {
+        f.deleteSync();
+      }
+    }
+    final snapWal = File('$snapshotPath-wal');
+    final snapShm = File('$snapshotPath-shm');
+    if (snapWal.existsSync()) {
+      snapWal.copySync('$dbPath-wal');
+    }
+    if (snapShm.existsSync()) {
+      snapShm.copySync('$dbPath-shm');
+    }
+  } catch (e) {
+    if (tmp.existsSync()) {
+      try {
+        tmp.deleteSync();
+      } catch (_) {}
+    }
+    if (e is PreMigrationSnapshotException) rethrow;
+    throw PreMigrationSnapshotException(
+      'restore failed ($e); snapshot intact at $snapshotPath',
+    );
   }
 }
 

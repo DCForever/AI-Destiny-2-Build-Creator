@@ -17,6 +17,7 @@ void main() {
   late AppDatabase db;
 
   setUp(() async {
+    resetCharacterBackupsImportFutureForTest();
     tempDir = await Directory.systemTemp.createTemp('char_backup_import_');
     root = StorageRoot(basePath: tempDir.path);
     await Directory(root.buildsDir).create(recursive: true);
@@ -124,6 +125,7 @@ void main() {
     db = AppDatabase.memory();
     final big = Uint8List(100);
     await File(root.characterBackupsPath).writeAsBytes(big);
+    final beforeOversize = await File(root.characterBackupsPath).readAsBytes();
     final oversize = await maybeImportCharacterBackups(
       db: db,
       root: root,
@@ -133,10 +135,36 @@ void main() {
     expect(oversize.markerSet, isFalse);
     expect(oversize.attentionMessage, contains('size limit'));
     expect(
+      await File(root.characterBackupsPath).readAsBytes(),
+      orderedEquals(beforeOversize),
+    );
+    expect(
       await getCharacterBackupsImportAttention(db),
       contains('size limit'),
     );
     expect(await isCharacterBackupsImportDone(db), isFalse);
+  });
+
+  test('(b2) wrong-schema JSON: 0 rows, no marker, file unchanged, attention',
+      () async {
+    resetCharacterBackupsImportFutureForTest();
+    const wrong =
+        '{"schemaVersion":99,"backups":[{"id":"x","name":"n","createdAt":"t","worn":{}}]}';
+    await File(root.characterBackupsPath).writeAsString(wrong);
+    final before = await File(root.characterBackupsPath).readAsBytes();
+    final result = await maybeImportCharacterBackups(db: db, root: root);
+    expect(result.insertedCount, 0);
+    expect(result.markerSet, isFalse);
+    expect(result.attentionMessage, contains('unsupported schemaVersion'));
+    expect(
+      await File(root.characterBackupsPath).readAsBytes(),
+      orderedEquals(before),
+    );
+    expect(await isCharacterBackupsImportDone(db), isFalse);
+    expect(
+      await getCharacterBackupsImportAttention(db),
+      contains('unsupported schemaVersion'),
+    );
   });
 
   test('(c2) backup before import then import appears exactly once', () async {

@@ -11,27 +11,54 @@ import 'character_backup_build_store.dart';
 /// One-time import read cap (allows existing files over the 2 MiB soft write cap).
 const int kCharacterBackupImportMaxBytes = 16 * 1024 * 1024;
 
-/// Resolve the library user that owns auto-backup builds.
+/// Resolve the stable library user that owns auto-backup builds.
 ///
-/// Prefers the last inventory-synced Bungie user; otherwise ensures the
-/// local-library row (same pattern as Sets/Builds library controllers).
-Future<int> resolveAutoBackupUserId(AppDatabase db) async {
-  final synced = await findLastSyncedBungieUser(db);
-  if (synced != null) return synced.id;
-  final local = await ensureUser(
-    db,
-    bungieMembershipId: kLocalLibraryMembershipId,
-    membershipType: 0,
-    displayName: 'Local library',
-  );
-  return local.id;
+/// Always [kAutoBackupLibraryMembershipId] — never the last-synced Bungie user.
+Future<int> resolveAutoBackupUserId(AppDatabase db) =>
+    ensureAutoBackupUserId(db);
+
+/// Shared in-flight import so Apply cannot race the one-time JSON import.
+Future<CharacterBackupsImportResult>? _sharedImportFuture;
+
+/// Test-only: clear the shared import future.
+void resetCharacterBackupsImportFutureForTest() {
+  _sharedImportFuture = null;
 }
 
 /// Run the one-time character_backups.json → Drift import if needed.
 ///
-/// Never modifies or deletes [StorageRoot.characterBackupsPath] or any `.bak-*`.
-/// Corrupt / wrong-schema / oversize → attention meta, marker unset, 0 rows.
+/// Concurrent callers await the same Future. Never modifies or deletes
+/// [StorageRoot.characterBackupsPath] or any `.bak-*`. Corrupt / wrong-schema /
+/// oversize → attention meta, marker unset, 0 rows.
 Future<CharacterBackupsImportResult> maybeImportCharacterBackups({
+  required AppDatabase db,
+  required StorageRoot root,
+  int? userId,
+  int maxBytes = kCharacterBackupImportMaxBytes,
+  String? nowIso,
+  bool Function()? crashBeforeCommitForTest,
+}) {
+  final existing = _sharedImportFuture;
+  if (existing != null) return existing;
+  final future = _maybeImportCharacterBackupsImpl(
+    db: db,
+    root: root,
+    userId: userId,
+    maxBytes: maxBytes,
+    nowIso: nowIso,
+    crashBeforeCommitForTest: crashBeforeCommitForTest,
+  );
+  _sharedImportFuture = future;
+  // Clear when settled so later calls re-check the marker (idempotent) and
+  // tests can open a fresh DB without inheriting a prior attention result.
+  return future.whenComplete(() {
+    if (identical(_sharedImportFuture, future)) {
+      _sharedImportFuture = null;
+    }
+  });
+}
+
+Future<CharacterBackupsImportResult> _maybeImportCharacterBackupsImpl({
   required AppDatabase db,
   required StorageRoot root,
   int? userId,
@@ -53,7 +80,6 @@ Future<CharacterBackupsImportResult> maybeImportCharacterBackups({
   final file = File(path);
 
   if (!await file.exists()) {
-    // Nothing to import — set marker so new backups go to DB only.
     return importCharacterBackupsInTransaction(
       db,
       userId: resolvedUserId,

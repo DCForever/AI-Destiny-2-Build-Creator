@@ -309,9 +309,10 @@ Future<bool> deleteBuildRecord(
 
 /// Whether an auto-backup row is untouched (eligible for cleanup).
 ///
-/// Untouched = auto-generated name, no notes, and no variant / tag / synergy
-/// edits since the backup was made (empty tags/synergies; single default
-/// variant with empty notes and matching timestamps).
+/// Untouched = auto-generated name, no notes, `updatedAt == createdAt`
+/// (covers build-level edits: subclass, exotics, soft targets, pinned super),
+/// empty tags/synergies, and a single default variant with no notes /
+/// attachments and matching timestamps.
 Future<bool> isAutoBackupUntouched(
   AppDatabase db,
   BuildRecord build,
@@ -320,6 +321,9 @@ Future<bool> isAutoBackupUntouched(
   final original = (build.originalBackupName ?? '').trim();
   if (original.isEmpty || build.name.trim() != original) return false;
   if ((build.notes ?? '').trim().isNotEmpty) return false;
+  // Build-level edits bump updatedAt (subclass / exotics / soft targets /
+  // pinned super / name already gated above).
+  if (build.updatedAt.trim() != build.createdAt.trim()) return false;
   if (build.tagIds.isNotEmpty) return false;
   if (build.synergyTypes.isNotEmpty) return false;
 
@@ -330,7 +334,6 @@ Future<bool> isAutoBackupUntouched(
   if (variants.length != 1) return false;
   final v = variants.single;
   if ((v.notes ?? '').trim().isNotEmpty) return false;
-  // Any user edit bumps updatedAt past createdAt on the variant.
   if (v.updatedAt.trim() != v.createdAt.trim()) return false;
   final attachments = await (db.select(db.variantSetAttachments)
         ..where((t) => t.variantId.equals(v.id)))

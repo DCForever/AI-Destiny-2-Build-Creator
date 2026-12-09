@@ -164,7 +164,7 @@ Future<void> applyEnsureUpgrades(EnsureUpgradeExecutor ex) async {
   await _ensureVariantSubclassKitColumn(ex);
   await _ensureWeaponRollTargetsTables(ex);
   await _ensureCatalogFilterCollectionsTable(ex);
-  await _ensureBuildsAutoBackupColumns(ex);
+  await ensureBuildsAutoBackupColumns(ex);
 }
 
 Future<void> _addColumnIfMissing(
@@ -428,7 +428,8 @@ CREATE TABLE weapon_roll_target_active (
 ///
 /// Covers legacy import (user_version 0 + old builds table) where Drift
 /// onCreate createAll skips existing tables and would otherwise miss columns.
-Future<void> _ensureBuildsAutoBackupColumns(EnsureUpgradeExecutor ex) async {
+/// Also used from [AppDatabase] onUpgrade v1→v2 (idempotent ADD COLUMN).
+Future<void> ensureBuildsAutoBackupColumns(EnsureUpgradeExecutor ex) async {
   await _addColumnIfMissing(
     ex,
     table: 'builds',
