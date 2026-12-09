@@ -114,11 +114,30 @@ void main() {
 
     await tester.pumpWidget(
       _darkHarness(
-        NewUiAutoBackupCleanupPage(db: db, userId: userId),
+        Column(
+          children: [
+            NewUiAutoBackupCleanupBanner(
+              untouchedCount: 1,
+              onReview: () {},
+              onNotNow: () {},
+            ),
+            Expanded(
+              child: NewUiAutoBackupCleanupPage(db: db, userId: userId),
+            ),
+          ],
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
+    expect(
+      find.byKey(const Key('new_ui_auto_backup_cleanup_page')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('new_ui_auto_backup_cleanup_banner')),
+      findsOneWidget,
+    );
     expect(
       find.byKey(Key('new_ui_auto_backup_cleanup_row_${autoBackupBuildId('ok')}')),
       findsOneWidget,
@@ -128,11 +147,33 @@ void main() {
     );
     expect(editedRow, findsOneWidget);
     // Edited row checkbox is disabled (not selectable).
+    final editedTile = tester.widget<CheckboxListTile>(editedRow);
+    expect(editedTile.onChanged, isNull);
     final editedCb = find.descendant(
       of: editedRow,
       matching: find.byType(Checkbox),
     );
     expect(tester.widget<Checkbox>(editedCb).onChanged, isNull);
+
+    await tester.tap(
+      find.byKey(
+        Key('new_ui_auto_backup_cleanup_row_${autoBackupBuildId('ok')}'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('new_ui_auto_backup_cleanup_delete')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('new_ui_auto_backup_cleanup_confirm')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.byKey(const Key('new_ui_auto_backup_cleanup_confirm_delete')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(await getBuild(db, userId, autoBackupBuildId('ok')), isNull);
+    expect(await getBuild(db, userId, autoBackupBuildId('ed')), isNotNull);
   });
 
   testWidgets('cleanup banner Review / Not now callbacks (dark)', (tester) async {
@@ -146,6 +187,10 @@ void main() {
           onNotNow: () => dismissed = true,
         ),
       ),
+    );
+    expect(
+      find.byKey(const Key('new_ui_auto_backup_cleanup_banner')),
+      findsOneWidget,
     );
     await tester.tap(
       find.byKey(const Key('new_ui_auto_backup_banner_review')),
