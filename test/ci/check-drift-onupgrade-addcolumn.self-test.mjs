@@ -11,7 +11,11 @@ import { fileURLToPath } from "node:url";
 import {
   findBareAddColumns,
   findBareOnUpgradeAddColumns,
+  findExecAddColumnCalls,
+  isAllowlistedCustomStatementVar,
+  isIfMissingGuarded,
   scanDriftOnUpgradeAddColumns,
+  stripComments,
 } from "../../scripts/ci/check-drift-onupgrade-addcolumn-lib.mjs";
 
 function ok(name, fn) {
@@ -164,6 +168,98 @@ ok("current flutter/packages/db on main passes", () => {
   if (findings.length) {
     throw new Error(
       `main db package must pass; got ${JSON.stringify(findings)}`,
+    );
+  }
+});
+
+const CUSTOM_STATEMENT_VAR_BYPASS = `
+Future<void> bump(GeneratedDatabase db) async {
+  final sql = 'ALTER TABLE builds ADD COLUMN notes TEXT';
+  await db.customStatement(sql);
+}
+`;
+
+const EXEC_ADD_COLUMN_BYPASS = `
+Future<void> bumpNotes(EnsureUpgradeExecutor ex) async {
+  await ex.exec('ALTER TABLE builds ADD COLUMN notes TEXT');
+}
+`;
+
+const HAD_COLUMN_GUARDED_OK = `
+Future<void> _ensureVariantSubclassKitColumn(EnsureUpgradeExecutor ex) async {
+  if (!await ex.tableExists('build_variants')) return;
+  final cols = await ex.columnNames('build_variants');
+  final hadColumn = cols.contains('subclass_kit');
+  if (!hadColumn) {
+    await ex.exec(
+      "ALTER TABLE build_variants ADD COLUMN subclass_kit TEXT NOT NULL DEFAULT '{}'",
+    );
+  }
+}
+`;
+
+const ALLOWLISTED_EXECUTOR_PIPE = `
+class DriftEnsureUpgradeExecutor {
+  Future<void> exec(String sql) async {
+    final parts = sql.split(';').map((s) => s.trim()).where((s) => s.isNotEmpty);
+    for (final part in parts) {
+      await _db.customStatement(part);
+    }
+  }
+}
+`;
+
+ok("customStatement(<non-literal var>) fails", () => {
+  const f = findBareAddColumns(CUSTOM_STATEMENT_VAR_BYPASS, "var.dart");
+  if (!f.some((x) => /customStatement\(<var:/i.test(x.detail))) {
+    throw new Error(`expected customStatement var finding, got ${JSON.stringify(f)}`);
+  }
+});
+
+ok("exec(... ADD COLUMN ...) unguarded fails", () => {
+  const f = findBareAddColumns(EXEC_ADD_COLUMN_BYPASS, "exec.dart");
+  if (!f.some((x) => /exec\/execute/i.test(x.detail))) {
+    throw new Error(`expected exec ADD COLUMN finding, got ${JSON.stringify(f)}`);
+  }
+  if (!findExecAddColumnCalls(stripComments(EXEC_ADD_COLUMN_BYPASS)).length) {
+    throw new Error("findExecAddColumnCalls missed literal ADD COLUMN");
+  }
+});
+
+ok("hadColumn + columnNames guarded exec ADD COLUMN passes (no allowlist)", () => {
+  const path = "had_column.dart";
+  const f = findBareAddColumns(HAD_COLUMN_GUARDED_OK, path);
+  if (f.length) {
+    throw new Error(`hadColumn guard must pass without allowlist: ${JSON.stringify(f)}`);
+  }
+  const clean = stripComments(HAD_COLUMN_GUARDED_OK);
+  const pos = clean.indexOf("ex.exec");
+  if (!isIfMissingGuarded(clean, pos)) {
+    throw new Error("expected isIfMissingGuarded for hadColumn pattern");
+  }
+});
+
+ok("allowlisted ensure_upgrades exec→customStatement(part) passes", () => {
+  const path = "flutter/packages/db/lib/src/ensure_upgrades.dart";
+  const f = findBareAddColumns(ALLOWLISTED_EXECUTOR_PIPE, path);
+  if (f.some((x) => /customStatement\(<var:/i.test(x.detail))) {
+    throw new Error(`allowlisted pipe must pass: ${JSON.stringify(f)}`);
+  }
+  const clean = stripComments(ALLOWLISTED_EXECUTOR_PIPE);
+  const pos = clean.indexOf("customStatement(part)");
+  if (!isAllowlistedCustomStatementVar(path, clean, pos)) {
+    throw new Error("expected allowlist hit for exec→customStatement(part)");
+  }
+});
+
+ok("non-allowlisted file with customStatement(var) still fails", () => {
+  const f = findBareAddColumns(
+    ALLOWLISTED_EXECUTOR_PIPE,
+    "flutter/packages/db/lib/src/other.dart",
+  );
+  if (!f.some((x) => /customStatement\(<var:/i.test(x.detail))) {
+    throw new Error(
+      `allowlist must be path-narrow: ${JSON.stringify(f)}`,
     );
   }
 });
