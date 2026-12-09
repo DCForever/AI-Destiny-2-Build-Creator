@@ -142,7 +142,7 @@ void main() {
       await getCharacterBackupsImportAttention(db),
       contains('size limit'),
     );
-    expect(await isCharacterBackupsImportDone(db), isFalse);
+    expect(await isCharacterBackupsImportDone(db), equals(false));
   });
 
   test('(b2) wrong-schema JSON: 0 rows, no marker, file unchanged, attention',
