@@ -27,6 +27,7 @@ import 'version_dir.dart';
 /// settings/warlock_matrix_path.txt
 /// settings/bulk_fill_in_enabled.txt
 /// settings/new_ui_enabled.txt
+/// builds/character_backups.json
 /// ```
 class StorageRoot {
   /// Absolute or root-relative base directory for all app storage.
@@ -143,6 +144,19 @@ class StorageRoot {
   /// Written via `.tmp` + rename; does not store builds or credentials.
   String get newUiEnabledSettingPath =>
       p.join(settingsDir, 'new_ui_enabled.txt');
+
+  /// App-private generated builds directory (character auto-backups).
+  ///
+  /// Exact path: `{basePath}/builds`
+  /// Never Mario's matrix, DIM CSV, or inventory files.
+  String get buildsDir => p.join(basePath, 'builds');
+
+  /// Character Apply auto-backup store (New UI).
+  ///
+  /// Exact path: `{basePath}/builds/character_backups.json`
+  /// Written via `.tmp` + rename; in-memory list only — never matrix.
+  String get characterBackupsPath =>
+      p.join(buildsDir, 'character_backups.json');
 
   /// Pre-bulk Fill In undo snapshot directory.
   ///

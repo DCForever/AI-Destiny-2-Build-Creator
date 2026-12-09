@@ -761,6 +761,25 @@ flows:
         title: Settings (New UI)
         surface: settings.new-ui-layout
 
+  - id: flow.builds.new-ui-apply-backup
+    title: Apply backup prompt (New UI)
+    type: path
+    priority: P2
+    notes: >
+      Settings New UI ON → Build detail Apply → read worn gear → match saved
+      builds (armor/weapons/subclass/fragments; mods ignored) → prompt or skip →
+      optional app-owned backup → existing Apply. Toggle OFF skips gate.
+    phases:
+      - id: gate
+        title: New UI preview gate
+        surface: settings.new-ui-preview
+      - id: detail
+        title: Build detail Apply
+        surface: shell.nav.builds.new-ui-detail
+      - id: prompt
+        title: Backup prompt / matched skip
+        surface: shell.nav.builds.new-ui-apply-backup
+
   - id: flow.builds.bulk-fill-in
     title: Bulk Fill In
     type: path

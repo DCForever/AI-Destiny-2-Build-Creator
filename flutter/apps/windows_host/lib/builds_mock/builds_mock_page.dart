@@ -39,6 +39,14 @@ import 'builds_mock_matrix_loader.dart';
 import 'builds_mock_models.dart';
 import 'builds_mock_presentation.dart';
 import 'builds_mock_stats_from_armor.dart';
+import '../new_ui/apply/apply_backup_name.dart';
+import '../new_ui/apply/apply_backup_prompt_dialog.dart';
+import '../new_ui/apply/auto_backup_build.dart';
+import '../new_ui/apply/character_backup_build_store.dart';
+import '../new_ui/apply/saved_build_fingerprint.dart';
+import '../new_ui/apply/shared_retryable_load.dart';
+import '../new_ui/apply/worn_loadout.dart';
+import '../new_ui/apply/worn_loadout_reader.dart';
 import '../new_ui/builds/new_ui_builds_browse.dart';
 import '../new_ui/builds/new_ui_builds_rail.dart';
 import '../new_ui/builds/new_ui_builds_workspace.dart';
@@ -75,6 +83,9 @@ class BuildsMockPage extends StatefulWidget {
     this.setBonusDescriptionsBySetAndPieces,
     this.onOpenCatalog,
     this.fillInRandomSeed,
+    this.wornLoadoutReaderForTest,
+    this.initialFillInPlansForTest,
+    this.backupStoreFactoryForTest,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -140,6 +151,21 @@ class BuildsMockPage extends StatefulWidget {
   /// Existing host Catalog destination (Gap "Find in Catalog").
   final void Function(String setBonusKey)? onOpenCatalog;
 
+  /// Test inject: overrides the live equipped-gear read for the New UI backup
+  /// gate. Production leaves null and uses [readWornLoadout].
+  final Future<WornLoadoutReadResult> Function({
+    required BuildsMockApplyPorts ports,
+    required BuildsMockApplyTarget target,
+    required Map<int, String> nameByHash,
+  })? wornLoadoutReaderForTest;
+
+  /// Test inject: seed Fill In plans without waiting on disk IO.
+  final Map<String, FillInSavedBuildPlan>? initialFillInPlansForTest;
+
+  /// Test inject: backup store factory (in-memory for widget tests).
+  final CharacterBackupStoreApi Function(StorageRoot root)?
+      backupStoreFactoryForTest;
+
   @override
   State<BuildsMockPage> createState() => _BuildsMockPageState();
 }
@@ -173,7 +199,21 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   Map<String, SetBonusCatalogPerkNames> _setBonusPerkNamesByLowerKey = const {};
   /// Mod hash → ModSlotCategory.json (from offline entity store).
   Map<int, String> _modSlotCategoryByHash = const {};
+  /// Item hash → DestinyInventoryItemDefinition inventory.bucketTypeHash
+  /// for combat armor/weapon slots (New UI Apply same-build fingerprint).
+  final SharedRetryableLoad<Map<int, int>> _manifestBucketLoad =
+      SharedRetryableLoad<Map<int, int>>(isSuccess: (m) => m.isNotEmpty);
+
+  /// Offline catalog base rows (shared in-flight; retry when empty/failed).
+  final SharedRetryableLoad<List<CatalogItem>> _catalogBaseLoad =
+      SharedRetryableLoad<List<CatalogItem>>(isSuccess: (items) => items.isNotEmpty);
+
   String _detailTab = 'detail';
+  /// In-memory auto-backups projected into the Builds list (never matrix).
+  List<MockBuild> _autoBackupBuilds = const [];
+
+  /// Stored worn fingerprints for auto-backups (hashes preserved for match).
+  List<CharacterBackupBuildRecord> _autoBackupRecords = const [];
 
   @override
   void initState() {
@@ -202,11 +242,23 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     if (_ownsController) {
       _startOrHoldMatrixLoad();
     }
+    final injectedPlans = widget.initialFillInPlansForTest;
+    if (injectedPlans != null) {
+      _savedFillInPlans = Map<String, FillInSavedBuildPlan>.unmodifiable(
+        injectedPlans,
+      );
+      _controller.adoptFillInPlans(_savedFillInPlans);
+    }
     final root = widget.storageRoot;
     if (root != null) {
       _loadDimLoadouts(root);
-      _loadFillInPlans(root);
+      if (injectedPlans == null) {
+        _loadFillInPlans(root);
+      }
       _loadOptimizeOverlays(root);
+      if (widget.newUiEnabled) {
+        _loadCharacterBackups(root);
+      }
     }
     _optimize.refreshArmorCsv();
     _optimize.refreshWeaponsCsv();
@@ -218,6 +270,48 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
     _ensureCatalogIcons();
     _ensureModSlotCategories();
+    if (widget.newUiEnabled) {
+      _ensureManifestEquipmentBuckets();
+    }
+  }
+
+  Map<int, int> get _manifestBucketByHash =>
+      _manifestBucketLoad.value ?? const <int, int>{};
+
+  /// Load combat bucket hashes from DestinyInventoryItemDefinition.
+  ///
+  /// Concurrent callers await the same in-flight load. Empty/failed results
+  /// clear the in-flight slot so a later Apply can retry.
+  Future<void> _ensureManifestEquipmentBuckets() async {
+    await _manifestBucketLoad.ensure(() async {
+      final services = widget.services;
+      if (services == null) return const <int, int>{};
+      final refresh = services.manifestRefresh;
+      if (refresh is! WindowsManifestRefresh) return const <int, int>{};
+      final version = await refresh.service.readCurrentVersion();
+      if (version == null || version.isEmpty) return const <int, int>{};
+      final table = await refresh.service.loadRawTable(
+        version,
+        'DestinyInventoryItemDefinition',
+      );
+      return manifestEquipmentBucketsFromRawTable(table);
+    });
+  }
+
+  /// Await offline catalog base items (shared with [_ensureCatalogIcons]).
+  Future<void> _ensureOfflineCatalogBase() async {
+    await _catalogBaseLoad.ensure(() async {
+      final services = widget.services;
+      if (services == null) return const <CatalogItem>[];
+      final catalog = services.offlineCatalog;
+      if (catalog.baseItems.isEmpty) {
+        await catalog.loadBase();
+      }
+      return List<CatalogItem>.from(catalog.baseItems);
+    });
+    final loaded = _catalogBaseLoad.value;
+    if (!mounted || loaded == null || loaded.isEmpty) return;
+    setState(() => _catalogItems = loaded);
   }
 
   Future<List<FillInInventoryItem>?> _defaultArmorCsvLoader() async {
@@ -270,12 +364,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     final services = widget.services;
     if (services == null) return;
     try {
-      final catalog = services.offlineCatalog;
-      if (catalog.baseItems.isEmpty) {
-        await catalog.loadBase();
-      }
-      if (!mounted) return;
-      setState(() => _catalogItems = List<CatalogItem>.from(catalog.baseItems));
+      await _ensureOfflineCatalogBase();
     } catch (_) {
       // Icon enrichment is best-effort; titles still render without paths.
     }
@@ -457,6 +546,69 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       maxBytes: widget.matrixMaxBytes,
       shouldApply: () => mounted && generation == _matrixLoadGeneration,
     );
+    if (!mounted || generation != _matrixLoadGeneration) return;
+    _mergeAutoBackupsIntoController();
+  }
+
+  CharacterBackupStoreApi _backupStore(StorageRoot root) {
+    final factory = widget.backupStoreFactoryForTest;
+    if (factory != null) return factory(root);
+    return CharacterBackupBuildStore(root: root);
+  }
+
+  Future<void> _loadCharacterBackups(StorageRoot root) async {
+    try {
+      final records = await _backupStore(root).loadAll();
+      if (!mounted) return;
+      setState(() {
+        _autoBackupRecords = List<CharacterBackupBuildRecord>.unmodifiable(
+          records,
+        );
+        _autoBackupBuilds = [
+          for (final r in records) mockBuildFromCharacterBackup(r),
+        ];
+      });
+      _mergeAutoBackupsIntoController();
+    } on CharacterBackupBuildStoreException {
+      // Fail closed: keep list without backups; Apply save path surfaces errors.
+      if (!mounted) return;
+    } catch (_) {
+      if (!mounted) return;
+    }
+  }
+
+  Map<String, WornLoadout> _autoBackupWornByBuildId() {
+    return <String, WornLoadout>{
+      for (final r in _autoBackupRecords)
+        '$kAutoBackupBuildIdPrefix${r.id}': r.worn,
+    };
+  }
+
+  void _mergeAutoBackupsIntoController() {
+    if (!widget.newUiEnabled) return;
+    final fix = _controller.fixture;
+    final matrixOnly = [
+      for (final b in fix.builds)
+        if (!isAutoBackupBuild(b)) b,
+    ];
+    final merged = <MockBuild>[
+      ..._autoBackupBuilds,
+      ...matrixOnly,
+    ];
+    final sameLength = merged.length == fix.builds.length;
+    final sameIds = sameLength &&
+        List.generate(merged.length, (i) => merged[i].id == fix.builds[i].id)
+            .every((v) => v);
+    if (sameIds) return;
+    _controller.adoptFixture(
+      BuildsMockFixture(
+        sets: fix.sets,
+        builds: List<MockBuild>.unmodifiable(merged),
+        held: fix.held,
+        swaps: fix.swaps,
+      ),
+      showMockBanner: _controller.showMockBanner,
+    );
   }
 
   Future<void> _loadDimLoadouts(StorageRoot root) async {
@@ -477,75 +629,324 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
   }
 
+  void _clearApplyingBuildId() {
+    if (_applyingBuildId == null) return;
+    if (mounted) {
+      setState(() => _applyingBuildId = null);
+    } else {
+      _applyingBuildId = null;
+    }
+  }
+
   Future<void> _applyToCharacter(MockBuild build) async {
     if (_applyingBuildId != null) return;
-    final ports = _applyPorts;
-    final oauth = ports.resolvedOauth;
-
-    // Already signed in with a valid token → skip dialog, go straight to Apply.
-    // Signed out → mockup dialog; Bungie opens in the system browser (PKCE).
-    if (oauth != null && oauth.isConfigured && !oauth.isSignedIn) {
-      final result = await showApplySignInDialog(
-        context: context,
-        session: oauth,
-      );
-      if (!mounted) return;
-      if (result != ApplySignInDialogResult.signedIn) return;
-      await _refreshApplyTarget();
-      if (!mounted) return;
-    }
-
-    final target = _applyTarget;
-    if (target == null) return;
-
-    // Confirm highlighted Optimize result (same as Use this result) so Undo
-    // works. Never auto-fires Apply from select/Use this result. DIM mods stay.
-    var applyBuild = build;
-    if (shouldConfirmHighlightedOptimizeBeforeApply(
-      panelOpen: _optimize.panelOpen,
-      combinationCount: _optimize.combinations.length,
-      applying: _optimize.applying,
-    )) {
-      final confirmed =
-          await _optimize.applySelectedResult(build: applyBuild);
-      if (!mounted || confirmed == null) return;
-      _controller.replaceBuild(confirmed);
-      applyBuild = confirmed;
-      final root = widget.storageRoot;
-      if (root != null) await _loadFillInPlans(root);
-      if (!mounted) return;
-    }
-
-    setState(() {
-      _applyingBuildId = applyBuild.id;
-      _applyErrorByBuild.remove(applyBuild.id);
-    });
-
-    final outcome = await runBuildsMockApplyToCharacter(
-      build: applyBuild,
-      plan: _savedFillInPlans[applyBuild.id],
-      ports: ports,
-      target: target,
-      loadout: _controller.dimLoadoutFor(applyBuild),
-      isMounted: () => mounted,
-      onProgress: (progress) {
-        if (!mounted) return;
-        setState(() => _applyProgressByBuild[applyBuild.id] = progress);
-      },
-    );
-
+    // Mark in flight before any await (sign-in, catalog, worn read, prompt)
+    // so a second tap cannot start another backup gate or Apply.
     if (!mounted) return;
     setState(() {
-      _applyingBuildId = null;
-      if (outcome.progress != null) {
-        _applyProgressByBuild[applyBuild.id] = outcome.progress!;
-      }
-      if (outcome.error != null) {
-        _applyErrorByBuild[applyBuild.id] = outcome.error!;
-      }
+      _applyingBuildId = build.id;
+      _applyErrorByBuild.remove(build.id);
     });
-    // Refresh in case memberships/characters changed mid-session.
-    await _refreshApplyTarget();
+
+    try {
+      final ports = _applyPorts;
+      final oauth = ports.resolvedOauth;
+
+      // Already signed in with a valid token → skip dialog, go straight to Apply.
+      // Signed out → mockup dialog; Bungie opens in the system browser (PKCE).
+      if (oauth != null && oauth.isConfigured && !oauth.isSignedIn) {
+        final result = await showApplySignInDialog(
+          context: context,
+          session: oauth,
+        );
+        if (!mounted) return;
+        if (result != ApplySignInDialogResult.signedIn) return;
+        await _refreshApplyTarget();
+        if (!mounted) return;
+      }
+
+      final target = _applyTarget;
+      if (target == null) return;
+
+      // Confirm highlighted Optimize result (same as Use this result) so Undo
+      // works. Never auto-fires Apply from select/Use this result. DIM mods stay.
+      // Not a user-facing Optimize confirmation dialog (Daniel Dec 7 3:58 PM PT).
+      var applyBuild = build;
+      if (shouldConfirmHighlightedOptimizeBeforeApply(
+        panelOpen: _optimize.panelOpen,
+        combinationCount: _optimize.combinations.length,
+        applying: _optimize.applying,
+      )) {
+        final confirmed =
+            await _optimize.applySelectedResult(build: applyBuild);
+        if (!mounted || confirmed == null) return;
+        _controller.replaceBuild(confirmed);
+        applyBuild = confirmed;
+        final root = widget.storageRoot;
+        if (root != null) await _loadFillInPlans(root);
+        if (!mounted) return;
+      }
+
+      String? backupToastSuffix;
+      if (widget.newUiEnabled) {
+        final gate = await _runNewUiApplyBackupGate(
+          applyBuild: applyBuild,
+          ports: ports,
+          target: target,
+        );
+        if (!mounted) return;
+        if (gate == null) return; // cancelled, read failed, or store error
+        backupToastSuffix = gate;
+      }
+
+      final outcome = await runBuildsMockApplyToCharacter(
+        build: applyBuild,
+        plan: _savedFillInPlans[applyBuild.id],
+        ports: ports,
+        target: target,
+        loadout: _controller.dimLoadoutFor(applyBuild),
+        isMounted: () => mounted,
+        onProgress: (progress) {
+          if (!mounted) return;
+          setState(() => _applyProgressByBuild[applyBuild.id] = progress);
+        },
+      );
+
+      if (!mounted) return;
+      setState(() {
+        if (outcome.progress != null) {
+          _applyProgressByBuild[applyBuild.id] = outcome.progress!;
+        }
+        if (outcome.error != null) {
+          _applyErrorByBuild[applyBuild.id] = outcome.error!;
+        }
+      });
+      if (widget.newUiEnabled &&
+          backupToastSuffix != null &&
+          outcome.error == null &&
+          outcome.progress != null &&
+          !outcome.progress!.running) {
+        _showNewUiApplyBackupToast(
+          progress: outcome.progress!,
+          suffix: backupToastSuffix,
+        );
+      }
+      // Refresh in case memberships/characters changed mid-session.
+      await _refreshApplyTarget();
+    } finally {
+      _clearApplyingBuildId();
+    }
+  }
+
+  /// New UI backup gate. Returns toast suffix, or null when Apply must stop.
+  ///
+  /// Empty string suffix = apply without backup (no extra toast line needed
+  /// beyond matched/backed-up cases — callers pass non-null to continue).
+  Future<String?> _runNewUiApplyBackupGate({
+    required MockBuild applyBuild,
+    required BuildsMockApplyPorts ports,
+    required BuildsMockApplyTarget target,
+  }) async {
+    final oauth = ports.resolvedOauth;
+    final profile = ports.resolvedProfile;
+    if (oauth == null ||
+        oauth.tokens == null ||
+        profile == null ||
+        widget.storageRoot == null) {
+      // Brief item 8: cannot read equipped gear → do not treat as saved,
+      // do not write a backup, do not start Apply.
+      setState(() {
+        _applyErrorByBuild[applyBuild.id] = kWornLoadoutReadFailedReason;
+      });
+      return null;
+    }
+
+    // Slot maps + fragment classification need catalog / manifest ready.
+    await _ensureOfflineCatalogBase();
+    await _ensureManifestEquipmentBuckets();
+    if (!mounted) return null;
+
+    final nameByHash = <int, String>{
+      for (final item in _catalogItems)
+        if (item.name.trim().isNotEmpty) item.hash: item.name.trim(),
+    };
+    final plugNameByHash = <int, String>{
+      for (final item in _catalogItems)
+        if (item.name.trim().isNotEmpty) item.hash: item.name.trim(),
+    };
+    final fragmentPlugHashes = <int>{
+      for (final item in _catalogItems)
+        if ((item.itemTypeName ?? '').trim().toLowerCase() == 'fragment')
+          item.hash,
+    };
+    final aspectPlugHashes = <int>{
+      for (final item in _catalogItems)
+        if ((item.itemTypeName ?? '').trim().toLowerCase() == 'aspect')
+          item.hash,
+    };
+    final fragmentNames = <String>{
+      for (final b in _controller.fixture.builds) ...b.fragmentNames,
+      for (final item in _catalogItems)
+        if ((item.itemTypeName ?? '').trim().toLowerCase() == 'fragment' &&
+            item.name.trim().isNotEmpty)
+          item.name.trim(),
+    };
+    final inject = widget.wornLoadoutReaderForTest;
+    final read = inject != null
+        ? await inject(
+            ports: ports,
+            target: target,
+            nameByHash: nameByHash,
+          )
+        : await readWornLoadout(
+            profile: profile,
+            accessToken: oauth.tokens!.accessToken,
+            membership: target.membership,
+            characterId: target.characterId,
+            nameByHash: nameByHash,
+            plugNameByHash: plugNameByHash,
+            fragmentPlugHashes: fragmentPlugHashes,
+            aspectPlugHashes: aspectPlugHashes,
+            fragmentPlugNames: fragmentNames,
+          );
+    if (!mounted) return null;
+    if (!read.isOk || read.loadout == null) {
+      setState(() {
+        _applyErrorByBuild[applyBuild.id] =
+            read.error ?? kWornLoadoutReadFailedReason;
+      });
+      return null;
+    }
+
+    final worn = read.loadout!;
+    final subclassHashToElement = subclassHashToElementFromDimLoadouts([
+      for (final b in _controller.fixture.builds) _controller.dimLoadoutFor(b),
+    ]);
+    final catalogSlotByHash = <int, String>{
+      for (final item in _catalogItems)
+        if ((item.slot ?? '').trim().isNotEmpty) item.hash: item.slot!.trim(),
+    };
+    final matched = findMatchingSavedBuild(
+      worn: worn,
+      savedBuilds: _controller.fixture.builds,
+      fillInPlans: _savedFillInPlans,
+      dimLoadoutFor: _controller.dimLoadoutFor,
+      autoBackupWornByBuildId: _autoBackupWornByBuildId(),
+      subclassHashToElement: subclassHashToElement,
+      catalogSlotByHash: catalogSlotByHash,
+      manifestBucketByHash: _manifestBucketByHash,
+      fragmentPlugHashes: fragmentPlugHashes,
+      fragmentPlugNames: fragmentNames,
+    );
+    if (matched != null) {
+      final title = newUiMatchedBuildLabel(matched);
+      return "Character already saved in build '$title'. Applying changes…";
+    }
+
+    final generatedName = formatApplyBackupBuildName(DateTime.now());
+    final choice = await showApplyBackupPromptDialog(
+      context: context,
+      applyBuildName: applyBuild.name,
+      generatedBackupName: generatedName,
+    );
+    if (!mounted) return null;
+    if (choice == ApplyBackupPromptResult.cancel) return null;
+    if (choice == ApplyBackupPromptResult.applyWithoutBackup) return '';
+
+    try {
+      final store = _backupStore(widget.storageRoot!);
+      final exotic = _exoticNamesFromWorn(worn);
+      final record = await store.saveBackup(
+        name: generatedName,
+        worn: worn,
+        exoticArmorName: exotic.armor,
+        exoticWeaponName: exotic.weapon,
+      );
+      if (!mounted) return null;
+      final projected = mockBuildFromCharacterBackup(record);
+      setState(() {
+        _autoBackupRecords = [record, ..._autoBackupRecords];
+        _autoBackupBuilds = [projected, ..._autoBackupBuilds];
+      });
+      _mergeAutoBackupsIntoController();
+      return "Backed up as '$generatedName'";
+    } on CharacterBackupBuildStoreException catch (e) {
+      if (!mounted) return null;
+      setState(() {
+        _applyErrorByBuild[applyBuild.id] =
+            'Backup store unreadable — Apply cancelled (${e.message}).';
+      });
+      return null;
+    } catch (e) {
+      if (!mounted) return null;
+      setState(() {
+        _applyErrorByBuild[applyBuild.id] =
+            'Could not save backup — Apply cancelled ($e).';
+      });
+      return null;
+    }
+  }
+
+  ({String? armor, String? weapon}) _exoticNamesFromWorn(WornLoadout worn) {
+    String? armor;
+    for (final slot in kWornArmorSlots) {
+      final id = worn.armorSlot(slot);
+      final hash = id.itemHash;
+      if (hash == null || hash == 0) continue;
+      for (final item in _catalogItems) {
+        if (item.hash == hash && item.isExotic) {
+          armor = (id.name ?? item.name).trim();
+          if (armor.isEmpty) armor = item.name.trim();
+          break;
+        }
+      }
+      if (armor != null) break;
+    }
+    String? weapon;
+    for (final slot in kWornWeaponSlots) {
+      final id = worn.weaponSlot(slot);
+      final hash = id.itemHash;
+      if (hash == null || hash == 0) continue;
+      for (final item in _catalogItems) {
+        if (item.hash == hash && item.isExotic) {
+          weapon = (id.name ?? item.name).trim();
+          if (weapon.isEmpty) weapon = item.name.trim();
+          break;
+        }
+      }
+      if (weapon != null) break;
+    }
+    return (armor: armor, weapon: weapon);
+  }
+
+  void _showNewUiApplyBackupToast({
+    required ApplyToCharacterProgress progress,
+    required String suffix,
+  }) {
+    if (suffix.isEmpty) return;
+    final counts = applyEquipMoveCounts([
+      for (final item in progress.items)
+        (
+          auxiliary: isAuxiliaryApplyRow(item),
+          done: item.state == ApplyItemState.done,
+        ),
+    ]);
+    final text =
+        'Applied: ${counts.equips} equips, ${counts.moves} moves • $suffix';
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        key: const Key('new_ui_apply_backup_toast'),
+        content: Text(text),
+        action: SnackBarAction(
+          key: const Key('new_ui_apply_backup_toast_dismiss'),
+          label: 'Dismiss',
+          onPressed: messenger.hideCurrentSnackBar,
+        ),
+        duration: const Duration(seconds: 8),
+      ),
+    );
   }
 
   @override

@@ -7,8 +7,8 @@ That can be intentional (backend-only, not yet mapped, superseded).
 
 | Layer | Total | Attached | Orphan |
 |-------|-------|----------|--------|
-| DAC | 53 | 44 | 9 |
-| DBR | 169 | 121 | 48 |
+| DAC | 54 | 45 | 9 |
+| DBR | 170 | 122 | 48 |
 | BR | 150 | 110 | 40 |
 
 ## DAC (9)

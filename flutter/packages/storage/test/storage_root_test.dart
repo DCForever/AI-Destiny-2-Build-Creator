@@ -65,6 +65,11 @@ void main() {
         root.warlockMatrixPathSettingPath,
         p.join(fakeBase, 'settings', 'warlock_matrix_path.txt'),
       );
+      expect(root.buildsDir, p.join(fakeBase, 'builds'));
+      expect(
+        root.characterBackupsPath,
+        p.join(fakeBase, 'builds', 'character_backups.json'),
+      );
     });
 
     test('rawTablePath uses sanitized version', () {
