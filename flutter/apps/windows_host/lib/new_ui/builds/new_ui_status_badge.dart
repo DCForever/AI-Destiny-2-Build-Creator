@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../builds_mock/builds_mock_logic.dart';
 import '../../builds_mock/builds_mock_models.dart';
 import '../../builds_mock/builds_mock_presentation.dart';
+import '../apply/auto_backup_build.dart';
 import '../theme/new_ui_tokens.dart';
 
 enum NewUiBuildStatusTone { ok, signal, warn, muted }
@@ -26,6 +27,13 @@ NewUiBuildStatus resolveNewUiBuildStatus({
   FillInSavedBuildPlan? fillInPlan,
   List<MockSetReadiness> readinessRows = const [],
 }) {
+  if (isAutoBackupBuild(build)) {
+    return const NewUiBuildStatus(
+      label: 'Auto backup',
+      tone: NewUiBuildStatusTone.signal,
+      leading: '',
+    );
+  }
   if (isMockBuildOptimized(build)) {
     return const NewUiBuildStatus(
       label: 'Optimized',
@@ -85,7 +93,9 @@ class NewUiStatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(2),
       ),
       child: Text(
-        '${status.leading} ${status.label}',
+        status.leading.trim().isEmpty
+            ? status.label
+            : '${status.leading} ${status.label}',
         style: TextStyle(
           color: fg,
           fontSize: 10,

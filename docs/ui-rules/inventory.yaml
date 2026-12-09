@@ -95,6 +95,15 @@ pages:
                     notes: |
                       Behind settings.new-ui-preview. Breadcrumb header, action group (Apply primary), five tabs with mockup layouts (Overview; Subclass slots; Weapons three current cards in a row + recommended table with Add to build; Armor pool two-column Optimize/Results + set counts; Gap report titled missing rows + Find in Catalog via host Catalog nav). Fill In opens a right dry-run drawer with Sets/Stats/Weapons/Aspects steps (legacy dialog when toggle OFF). Shared session rankBySynergy. 0–200 stat bars, set bonuses with catalog perk text, Creator claims (new UI only). Legacy detail unchanged when toggle OFF.
                     rules: []
+                    children:
+                      - id: shell.nav.builds.new-ui-apply-backup
+                        kind: surface
+                        title: Apply backup prompt (New UI)
+                        notes: |
+                          Behind settings.new-ui-preview. After signed-in Apply target is known and before Bungie writes, if worn armor/weapons/subclass/fragments do not match a saved build, show one dialog: back up as YYYY-MM-DD h:mm AM/PM Warlock Equipped, Apply without backup, or Cancel. Matched worn state skips the prompt (toast: no backup needed). Backups live in builds/character_backups.json (app-owned; never matrix). Auto backup tag on Builds list. Toggle OFF: legacy Apply unchanged.
+                        rules:
+                          - DBR-EQP-009
+                          - DAC-P1-007a
                   - id: shell.nav.builds.new-ui-list
                     kind: surface
                     title: Builds list (New UI preview)
@@ -5041,6 +5050,30 @@ pages:
         rules: []
         atlas:
           - settings-new-ui-layout
+  - id: flow-flow-builds-new-ui-apply-backup
+    label: Apply backup prompt (New UI)
+    description: Flow flow.builds.new-ui-apply-backup
+    nodes:
+      - id: flow.builds.new-ui-apply-backup.gate
+        kind: surface
+        title: New UI preview gate
+        rules: []
+        atlas:
+          - settings-new-ui-preview
+      - id: flow.builds.new-ui-apply-backup.detail
+        kind: surface
+        title: Build detail Apply
+        rules: []
+        atlas:
+          - shell-nav-builds-new-ui-detail
+      - id: flow.builds.new-ui-apply-backup.prompt
+        kind: surface
+        title: Backup prompt / matched skip
+        rules:
+          - DBR-EQP-009
+          - DAC-P1-007a
+        atlas:
+          - shell-nav-builds-new-ui-apply-backup
   - id: flow-flow-builds-bulk-fill-in
     label: Bulk Fill In
     description: Flow flow.builds.bulk-fill-in

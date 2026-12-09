@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../../builds_mock/builds_mock_derived_name.dart';
 import '../../builds_mock/builds_mock_models.dart';
 import '../../builds_mock/builds_mock_presentation.dart';
+import '../apply/auto_backup_build.dart';
+import '../apply/character_backup_build_store.dart';
 import '../theme/new_ui_tokens.dart';
 import 'new_ui_exotic_tiles.dart';
 import 'new_ui_focus_stat_chip.dart';
@@ -62,7 +64,11 @@ class NewUiBuildCard extends StatelessWidget {
     );
     final loop = loadout.loop.trim();
     final creator = (loadout.creator ?? '').trim();
+    final isBackup = isAutoBackupBuild(loadout);
     final title = newUiBuildCardTitle(loadout, derivedName);
+    final sourceLine = isBackup
+        ? kAutoBackupSourceLine
+        : (creator.isEmpty ? derivedName.sourceName : creator);
     final border = selected
         ? tokens.signal.withValues(alpha: 0.55)
         : tokens.hairline;
@@ -89,7 +95,9 @@ class NewUiBuildCard extends StatelessWidget {
                 _Header(
                   title: title,
                   loadout: loadout,
-                  derivedName: derivedName,
+                  sourceLine: isBackup
+                      ? kAutoBackupSourceLine
+                      : derivedName.sourceName,
                   status: status,
                   compact: compact,
                 ),
@@ -100,7 +108,7 @@ class NewUiBuildCard extends StatelessWidget {
                   armorIcon: exoticArmorIconPath,
                   weaponIcon: exoticWeaponIconPath,
                 ),
-                if (loop.isNotEmpty) ...[
+                if (!isBackup && loop.isNotEmpty) ...[
                   const SizedBox(height: NewUiTokens.spaceXs),
                   Text(
                     loop,
@@ -146,7 +154,7 @@ class NewUiBuildCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         // MockBuild has creator but no date field — omit date.
-                        creator.isEmpty ? derivedName.sourceName : creator,
+                        sourceLine,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -170,7 +178,13 @@ class NewUiBuildCard extends StatelessWidget {
 }
 
 /// Card title matches the mockup: "Exotic armor + Exotic weapon".
+///
+/// Auto backups use the timestamped generated name (mockup 09c).
 String newUiBuildCardTitle(MockBuild loadout, BuildsMockDerivedName derived) {
+  if (isAutoBackupBuild(loadout)) {
+    final named = loadout.name.trim();
+    if (named.isNotEmpty) return named;
+  }
   final armor = loadout.exoticArmor.trim();
   final weapon = loadout.exoticWeapon.trim();
   if (armor.isNotEmpty && weapon.isNotEmpty) return '$armor + $weapon';
@@ -185,14 +199,14 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.title,
     required this.loadout,
-    required this.derivedName,
+    required this.sourceLine,
     required this.status,
     required this.compact,
   });
 
   final String title;
   final MockBuild loadout;
-  final BuildsMockDerivedName derivedName;
+  final String sourceLine;
   final NewUiBuildStatus status;
   final bool compact;
 
@@ -229,7 +243,7 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                derivedName.sourceName,
+                sourceLine,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

@@ -2763,6 +2763,28 @@ surfaces:
         status: done
         route: /settings
         notes: "new_ui/settings/* behind newUiEnabled; oauth_account_card untouched"
+  - id: shell.nav.builds.new-ui-apply-backup
+    title: Apply backup prompt (New UI)
+    kind: surface
+    area: shell
+    parent: shell.nav.builds.new-ui-detail
+    rules:
+      - DBR-EQP-009
+      - DAC-P1-007a
+    notes: >
+      Behind settings.new-ui-preview. After signed-in Apply target is known and
+      before Bungie writes, if worn armor/weapons/subclass/fragments do not match
+      a saved build, show one dialog: back up as YYYY-MM-DD h:mm AM/PM Warlock
+      Equipped, Apply without backup, or Cancel. Matched worn state skips the
+      prompt (toast: no backup needed). Backups live in
+      builds/character_backups.json (app-owned; never matrix). Auto backup tag on
+      Builds list. Toggle OFF: legacy Apply unchanged.
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /builds
+        notes: "new_ui/apply/* + builds_mock_page hook behind newUiEnabled"
   - id: settings.manifest
     title: Manifest card
     kind: surface

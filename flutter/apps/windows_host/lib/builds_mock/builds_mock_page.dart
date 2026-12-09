@@ -39,6 +39,12 @@ import 'builds_mock_matrix_loader.dart';
 import 'builds_mock_models.dart';
 import 'builds_mock_presentation.dart';
 import 'builds_mock_stats_from_armor.dart';
+import '../new_ui/apply/apply_backup_name.dart';
+import '../new_ui/apply/apply_backup_prompt_dialog.dart';
+import '../new_ui/apply/auto_backup_build.dart';
+import '../new_ui/apply/character_backup_build_store.dart';
+import '../new_ui/apply/worn_loadout.dart';
+import '../new_ui/apply/worn_loadout_reader.dart';
 import '../new_ui/builds/new_ui_builds_browse.dart';
 import '../new_ui/builds/new_ui_builds_rail.dart';
 import '../new_ui/builds/new_ui_builds_workspace.dart';
@@ -75,6 +81,9 @@ class BuildsMockPage extends StatefulWidget {
     this.setBonusDescriptionsBySetAndPieces,
     this.onOpenCatalog,
     this.fillInRandomSeed,
+    this.wornLoadoutReaderForTest,
+    this.initialFillInPlansForTest,
+    this.backupStoreFactoryForTest,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -140,6 +149,21 @@ class BuildsMockPage extends StatefulWidget {
   /// Existing host Catalog destination (Gap "Find in Catalog").
   final void Function(String setBonusKey)? onOpenCatalog;
 
+  /// Test inject: overrides the live equipped-gear read for the New UI backup
+  /// gate. Production leaves null and uses [readWornLoadout].
+  final Future<WornLoadoutReadResult> Function({
+    required BuildsMockApplyPorts ports,
+    required BuildsMockApplyTarget target,
+    required Map<int, String> nameByHash,
+  })? wornLoadoutReaderForTest;
+
+  /// Test inject: seed Fill In plans without waiting on disk IO.
+  final Map<String, FillInSavedBuildPlan>? initialFillInPlansForTest;
+
+  /// Test inject: backup store factory (in-memory for widget tests).
+  final CharacterBackupStoreApi Function(StorageRoot root)?
+      backupStoreFactoryForTest;
+
   @override
   State<BuildsMockPage> createState() => _BuildsMockPageState();
 }
@@ -174,6 +198,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   /// Mod hash → ModSlotCategory.json (from offline entity store).
   Map<int, String> _modSlotCategoryByHash = const {};
   String _detailTab = 'detail';
+  /// In-memory auto-backups projected into the Builds list (never matrix).
+  List<MockBuild> _autoBackupBuilds = const [];
 
   @override
   void initState() {
@@ -202,11 +228,23 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     if (_ownsController) {
       _startOrHoldMatrixLoad();
     }
+    final injectedPlans = widget.initialFillInPlansForTest;
+    if (injectedPlans != null) {
+      _savedFillInPlans = Map<String, FillInSavedBuildPlan>.unmodifiable(
+        injectedPlans,
+      );
+      _controller.adoptFillInPlans(_savedFillInPlans);
+    }
     final root = widget.storageRoot;
     if (root != null) {
       _loadDimLoadouts(root);
-      _loadFillInPlans(root);
+      if (injectedPlans == null) {
+        _loadFillInPlans(root);
+      }
       _loadOptimizeOverlays(root);
+      if (widget.newUiEnabled) {
+        _loadCharacterBackups(root);
+      }
     }
     _optimize.refreshArmorCsv();
     _optimize.refreshWeaponsCsv();
@@ -457,6 +495,59 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       maxBytes: widget.matrixMaxBytes,
       shouldApply: () => mounted && generation == _matrixLoadGeneration,
     );
+    if (!mounted || generation != _matrixLoadGeneration) return;
+    _mergeAutoBackupsIntoController();
+  }
+
+  CharacterBackupStoreApi _backupStore(StorageRoot root) {
+    final factory = widget.backupStoreFactoryForTest;
+    if (factory != null) return factory(root);
+    return CharacterBackupBuildStore(root: root);
+  }
+
+  Future<void> _loadCharacterBackups(StorageRoot root) async {
+    try {
+      final records = await _backupStore(root).loadAll();
+      if (!mounted) return;
+      setState(() {
+        _autoBackupBuilds = [
+          for (final r in records) mockBuildFromCharacterBackup(r),
+        ];
+      });
+      _mergeAutoBackupsIntoController();
+    } on CharacterBackupBuildStoreException {
+      // Fail closed: keep list without backups; Apply save path surfaces errors.
+      if (!mounted) return;
+    } catch (_) {
+      if (!mounted) return;
+    }
+  }
+
+  void _mergeAutoBackupsIntoController() {
+    if (!widget.newUiEnabled) return;
+    final fix = _controller.fixture;
+    final matrixOnly = [
+      for (final b in fix.builds)
+        if (!isAutoBackupBuild(b)) b,
+    ];
+    final merged = <MockBuild>[
+      ..._autoBackupBuilds,
+      ...matrixOnly,
+    ];
+    final sameLength = merged.length == fix.builds.length;
+    final sameIds = sameLength &&
+        List.generate(merged.length, (i) => merged[i].id == fix.builds[i].id)
+            .every((v) => v);
+    if (sameIds) return;
+    _controller.adoptFixture(
+      BuildsMockFixture(
+        sets: fix.sets,
+        builds: List<MockBuild>.unmodifiable(merged),
+        held: fix.held,
+        swaps: fix.swaps,
+      ),
+      showMockBanner: _controller.showMockBanner,
+    );
   }
 
   Future<void> _loadDimLoadouts(StorageRoot root) async {
@@ -500,6 +591,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
 
     // Confirm highlighted Optimize result (same as Use this result) so Undo
     // works. Never auto-fires Apply from select/Use this result. DIM mods stay.
+    // Not a user-facing Optimize confirmation dialog (Daniel Dec 7 3:58 PM PT).
     var applyBuild = build;
     if (shouldConfirmHighlightedOptimizeBeforeApply(
       panelOpen: _optimize.panelOpen,
@@ -514,6 +606,18 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       final root = widget.storageRoot;
       if (root != null) await _loadFillInPlans(root);
       if (!mounted) return;
+    }
+
+    String? backupToastSuffix;
+    if (widget.newUiEnabled) {
+      final gate = await _runNewUiApplyBackupGate(
+        applyBuild: applyBuild,
+        ports: ports,
+        target: target,
+      );
+      if (!mounted) return;
+      if (gate == null) return; // cancelled, read failed, or store error
+      backupToastSuffix = gate;
     }
 
     setState(() {
@@ -544,8 +648,145 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         _applyErrorByBuild[applyBuild.id] = outcome.error!;
       }
     });
+    if (widget.newUiEnabled &&
+        backupToastSuffix != null &&
+        outcome.error == null &&
+        outcome.progress != null &&
+        !outcome.progress!.running) {
+      _showNewUiApplyBackupToast(
+        progress: outcome.progress!,
+        suffix: backupToastSuffix,
+      );
+    }
     // Refresh in case memberships/characters changed mid-session.
     await _refreshApplyTarget();
+  }
+
+  /// New UI backup gate. Returns toast suffix, or null when Apply must stop.
+  ///
+  /// Empty string suffix = apply without backup (no extra toast line needed
+  /// beyond matched/backed-up cases — callers pass non-null to continue).
+  Future<String?> _runNewUiApplyBackupGate({
+    required MockBuild applyBuild,
+    required BuildsMockApplyPorts ports,
+    required BuildsMockApplyTarget target,
+  }) async {
+    final oauth = ports.resolvedOauth;
+    final profile = ports.resolvedProfile;
+    if (oauth == null ||
+        oauth.tokens == null ||
+        profile == null ||
+        widget.storageRoot == null) {
+      // Without profile/storage, skip the prompt rather than inventing state.
+      return '';
+    }
+
+    final nameByHash = <int, String>{
+      for (final item in _catalogItems)
+        if (item.name.trim().isNotEmpty) item.hash: item.name.trim(),
+    };
+    final fragmentNames = <String>{
+      for (final b in _controller.fixture.builds) ...b.fragmentNames,
+    };
+    final inject = widget.wornLoadoutReaderForTest;
+    final read = inject != null
+        ? await inject(
+            ports: ports,
+            target: target,
+            nameByHash: nameByHash,
+          )
+        : await readWornLoadout(
+            profile: profile,
+            accessToken: oauth.tokens!.accessToken,
+            membership: target.membership,
+            characterId: target.characterId,
+            nameByHash: nameByHash,
+            fragmentPlugNames: fragmentNames,
+          );
+    if (!mounted) return null;
+    if (!read.isOk || read.loadout == null) {
+      setState(() {
+        _applyErrorByBuild[applyBuild.id] =
+            read.error ?? kWornLoadoutReadFailedReason;
+      });
+      return null;
+    }
+
+    final worn = read.loadout!;
+    final matched = findMatchingSavedBuild(
+      worn: worn,
+      savedBuilds: _controller.fixture.builds,
+    );
+    if (matched != null) {
+      final title = newUiMatchedBuildLabel(matched);
+      return "Current loadout matches '$title'; no backup needed";
+    }
+
+    final generatedName = formatApplyBackupBuildName(DateTime.now());
+    final choice = await showApplyBackupPromptDialog(
+      context: context,
+      applyBuildName: applyBuild.name,
+      generatedBackupName: generatedName,
+    );
+    if (!mounted) return null;
+    if (choice == ApplyBackupPromptResult.cancel) return null;
+    if (choice == ApplyBackupPromptResult.applyWithoutBackup) return '';
+
+    try {
+      final store = _backupStore(widget.storageRoot!);
+      final record = await store.saveBackup(name: generatedName, worn: worn);
+      if (!mounted) return null;
+      final projected = mockBuildFromCharacterBackup(record);
+      setState(() {
+        _autoBackupBuilds = [projected, ..._autoBackupBuilds];
+      });
+      _mergeAutoBackupsIntoController();
+      return "Backed up as '$generatedName'";
+    } on CharacterBackupBuildStoreException catch (e) {
+      if (!mounted) return null;
+      setState(() {
+        _applyErrorByBuild[applyBuild.id] =
+            'Backup store unreadable — Apply cancelled (${e.message}).';
+      });
+      return null;
+    } catch (e) {
+      if (!mounted) return null;
+      setState(() {
+        _applyErrorByBuild[applyBuild.id] =
+            'Could not save backup — Apply cancelled ($e).';
+      });
+      return null;
+    }
+  }
+
+  void _showNewUiApplyBackupToast({
+    required ApplyToCharacterProgress progress,
+    required String suffix,
+  }) {
+    if (suffix.isEmpty) return;
+    final counts = applyEquipMoveCounts([
+      for (final item in progress.items)
+        (
+          auxiliary: isAuxiliaryApplyRow(item),
+          done: item.state == ApplyItemState.done,
+        ),
+    ]);
+    final text =
+        'Applied: ${counts.equips} equips, ${counts.moves} moves • $suffix';
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        key: const Key('new_ui_apply_backup_toast'),
+        content: Text(text),
+        action: SnackBarAction(
+          key: const Key('new_ui_apply_backup_toast_dismiss'),
+          label: 'Dismiss',
+          onPressed: messenger.hideCurrentSnackBar,
+        ),
+        duration: const Duration(seconds: 8),
+      ),
+    );
   }
 
   @override
