@@ -659,6 +659,27 @@ ok("same-operand || !operand tautology flagged", () => {
   }
 });
 
+ok("same-operand !x || x tautology flagged", () => {
+  const hits = findTautologicalAssertsInSource(
+    "expect(!controller.hasSoftMisses || controller.hasSoftMisses, isTrue);",
+  );
+  if (!hits.some((h) => h.detail.includes("same-operand"))) {
+    throw new Error(JSON.stringify(hits));
+  }
+});
+
+ok("same-operand (a) || !(a) and !(a) || (a) flagged", () => {
+  for (const src of [
+    "expect((ready) || !(ready), isTrue);",
+    "expect(!(ready) || (ready), isTrue);",
+  ]) {
+    const hits = findTautologicalAssertsInSource(src);
+    if (!hits.some((h) => h.detail.includes("same-operand"))) {
+      throw new Error(`${src} => ${JSON.stringify(hits)}`);
+    }
+  }
+});
+
 ok("distinct operands with || ! are not same-operand tautology", () => {
   const hits = findTautologicalAssertsInSource(
     "expect(a.existsSync() || !b.existsSync(), isTrue);",

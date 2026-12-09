@@ -57,11 +57,11 @@ export const TAUTOLOGY_ANYTHING_RE =
 export const TAUTOLOGY_OR_EXISTS_RE =
   /\bexpect\s*\(\s*[^;]*?(?:\.existsSync\s*\(|\.evaluate\s*\(\s*\)\s*\.\s*isNotEmpty)[^;]*?\|\|[^;]*?(?:\.existsSync\s*\(|\.evaluate\s*\(\s*\)\s*\.\s*isNotEmpty)[^;]*?,\s*(?:isTrue|true|equals\s*\(\s*true\s*\))/;
 /**
- * Same-operand tautology: `x || !x` / `foo.bar || !foo.bar` (always true).
- * Captures dotted receivers; optional whitespace around `||` / `!`.
+ * Same-operand tautology (always true), both orders + optional parens:
+ * `x || !x`, `!x || x`, `(a) || !(a)`, `!(a) || (a)`, dotted receivers.
  */
 export const TAUTOLOGY_SAME_OPERAND_OR_NOT_RE =
-  /(\w[\w.!?]*)\s*\|\|\s*!\s*\1\b/;
+  /(?:!\s*)?(\w[\w.!?]*)\s*\|\|\s*!\s*\1\b|!\s*(\w[\w.!?]*)\s*\|\|\s*\2\b|\(\s*(\w[\w.!?]*)\s*\)\s*\|\|\s*!\s*\(\s*\3\s*\)|!\s*\(\s*(\w[\w.!?]*)\s*\)\s*\|\|\s*\(\s*\4\s*\)/;
 const REAL_IMPORT_RE =
   /(?:^|[;\n])\s*(?:import|export)\s+['"]([^'"]+)['"]/gm;
 
