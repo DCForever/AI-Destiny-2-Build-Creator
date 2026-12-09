@@ -103,6 +103,14 @@ void _expectFingerprintPresent(WornLoadout? fingerprint) {
   expect(fingerprint, isNot(equals(null)));
 }
 
+void _expectKineticEmpty(WornLoadout fingerprint) {
+  expect(fingerprint.weaponSlot('kinetic').isEmpty, isTrue);
+}
+
+void _expectNotSameWorn(WornLoadout worn, WornLoadout fingerprint) {
+  expect(worn.matchesSameBuild(fingerprint), isFalse);
+}
+
 WornLoadout _wornMatchingFillIn({
   String helmet = 'Boots of the Assembler',
   int helmetHash = 101,
@@ -662,7 +670,7 @@ void main() {
       dimLoadout: dim,
       catalogSlotByHash: const {},
     )!;
-    expect(fingerprint.weaponSlot('kinetic').isEmpty, isTrue);
+    _expectKineticEmpty(fingerprint);
     expect(fingerprint.armorSlot('class_item').name, 'Seventh Seraph Bond');
 
     final worn = WornLoadout(
@@ -680,7 +688,7 @@ void main() {
       subclass: WornItemIdentity.fromName('Solar'),
       fragments: const [WornItemIdentity(name: 'Ember of Ashes')],
     );
-    expect(worn.matchesSameBuild(fingerprint), isFalse);
+    _expectNotSameWorn(worn, fingerprint);
     expect(
       findMatchingSavedBuild(
         worn: worn,
@@ -901,7 +909,7 @@ void main() {
       catalogSlotByHash: const {},
       manifestBucketByHash: const {},
     )!;
-    expect(fingerprint.weaponSlot('kinetic').isEmpty, isTrue);
+    _expectKineticEmpty(fingerprint);
 
     final worn = WornLoadout(
       armor: {
@@ -920,7 +928,7 @@ void main() {
       subclass: WornItemIdentity.fromName('Solar'),
       fragments: const [WornItemIdentity(name: 'Ember of Ashes')],
     );
-    expect(worn.matchesSameBuild(fingerprint), isFalse);
+    _expectNotSameWorn(worn, fingerprint);
   });
 
   test(
