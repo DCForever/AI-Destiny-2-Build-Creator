@@ -629,98 +629,113 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
   }
 
+  void _clearApplyingBuildId() {
+    if (_applyingBuildId == null) return;
+    if (mounted) {
+      setState(() => _applyingBuildId = null);
+    } else {
+      _applyingBuildId = null;
+    }
+  }
+
   Future<void> _applyToCharacter(MockBuild build) async {
     if (_applyingBuildId != null) return;
-    final ports = _applyPorts;
-    final oauth = ports.resolvedOauth;
-
-    // Already signed in with a valid token → skip dialog, go straight to Apply.
-    // Signed out → mockup dialog; Bungie opens in the system browser (PKCE).
-    if (oauth != null && oauth.isConfigured && !oauth.isSignedIn) {
-      final result = await showApplySignInDialog(
-        context: context,
-        session: oauth,
-      );
-      if (!mounted) return;
-      if (result != ApplySignInDialogResult.signedIn) return;
-      await _refreshApplyTarget();
-      if (!mounted) return;
-    }
-
-    final target = _applyTarget;
-    if (target == null) return;
-
-    // Confirm highlighted Optimize result (same as Use this result) so Undo
-    // works. Never auto-fires Apply from select/Use this result. DIM mods stay.
-    // Not a user-facing Optimize confirmation dialog (Daniel Dec 7 3:58 PM PT).
-    var applyBuild = build;
-    if (shouldConfirmHighlightedOptimizeBeforeApply(
-      panelOpen: _optimize.panelOpen,
-      combinationCount: _optimize.combinations.length,
-      applying: _optimize.applying,
-    )) {
-      final confirmed =
-          await _optimize.applySelectedResult(build: applyBuild);
-      if (!mounted || confirmed == null) return;
-      _controller.replaceBuild(confirmed);
-      applyBuild = confirmed;
-      final root = widget.storageRoot;
-      if (root != null) await _loadFillInPlans(root);
-      if (!mounted) return;
-    }
-
-    String? backupToastSuffix;
-    if (widget.newUiEnabled) {
-      final gate = await _runNewUiApplyBackupGate(
-        applyBuild: applyBuild,
-        ports: ports,
-        target: target,
-      );
-      if (!mounted) return;
-      if (gate == null) return; // cancelled, read failed, or store error
-      backupToastSuffix = gate;
-    }
-
-    setState(() {
-      _applyingBuildId = applyBuild.id;
-      _applyErrorByBuild.remove(applyBuild.id);
-    });
-
-    final outcome = await runBuildsMockApplyToCharacter(
-      build: applyBuild,
-      plan: _savedFillInPlans[applyBuild.id],
-      ports: ports,
-      target: target,
-      loadout: _controller.dimLoadoutFor(applyBuild),
-      isMounted: () => mounted,
-      onProgress: (progress) {
-        if (!mounted) return;
-        setState(() => _applyProgressByBuild[applyBuild.id] = progress);
-      },
-    );
-
+    // Mark in flight before any await (sign-in, catalog, worn read, prompt)
+    // so a second tap cannot start another backup gate or Apply.
     if (!mounted) return;
     setState(() {
-      _applyingBuildId = null;
-      if (outcome.progress != null) {
-        _applyProgressByBuild[applyBuild.id] = outcome.progress!;
-      }
-      if (outcome.error != null) {
-        _applyErrorByBuild[applyBuild.id] = outcome.error!;
-      }
+      _applyingBuildId = build.id;
+      _applyErrorByBuild.remove(build.id);
     });
-    if (widget.newUiEnabled &&
-        backupToastSuffix != null &&
-        outcome.error == null &&
-        outcome.progress != null &&
-        !outcome.progress!.running) {
-      _showNewUiApplyBackupToast(
-        progress: outcome.progress!,
-        suffix: backupToastSuffix,
+
+    try {
+      final ports = _applyPorts;
+      final oauth = ports.resolvedOauth;
+
+      // Already signed in with a valid token → skip dialog, go straight to Apply.
+      // Signed out → mockup dialog; Bungie opens in the system browser (PKCE).
+      if (oauth != null && oauth.isConfigured && !oauth.isSignedIn) {
+        final result = await showApplySignInDialog(
+          context: context,
+          session: oauth,
+        );
+        if (!mounted) return;
+        if (result != ApplySignInDialogResult.signedIn) return;
+        await _refreshApplyTarget();
+        if (!mounted) return;
+      }
+
+      final target = _applyTarget;
+      if (target == null) return;
+
+      // Confirm highlighted Optimize result (same as Use this result) so Undo
+      // works. Never auto-fires Apply from select/Use this result. DIM mods stay.
+      // Not a user-facing Optimize confirmation dialog (Daniel Dec 7 3:58 PM PT).
+      var applyBuild = build;
+      if (shouldConfirmHighlightedOptimizeBeforeApply(
+        panelOpen: _optimize.panelOpen,
+        combinationCount: _optimize.combinations.length,
+        applying: _optimize.applying,
+      )) {
+        final confirmed =
+            await _optimize.applySelectedResult(build: applyBuild);
+        if (!mounted || confirmed == null) return;
+        _controller.replaceBuild(confirmed);
+        applyBuild = confirmed;
+        final root = widget.storageRoot;
+        if (root != null) await _loadFillInPlans(root);
+        if (!mounted) return;
+      }
+
+      String? backupToastSuffix;
+      if (widget.newUiEnabled) {
+        final gate = await _runNewUiApplyBackupGate(
+          applyBuild: applyBuild,
+          ports: ports,
+          target: target,
+        );
+        if (!mounted) return;
+        if (gate == null) return; // cancelled, read failed, or store error
+        backupToastSuffix = gate;
+      }
+
+      final outcome = await runBuildsMockApplyToCharacter(
+        build: applyBuild,
+        plan: _savedFillInPlans[applyBuild.id],
+        ports: ports,
+        target: target,
+        loadout: _controller.dimLoadoutFor(applyBuild),
+        isMounted: () => mounted,
+        onProgress: (progress) {
+          if (!mounted) return;
+          setState(() => _applyProgressByBuild[applyBuild.id] = progress);
+        },
       );
+
+      if (!mounted) return;
+      setState(() {
+        if (outcome.progress != null) {
+          _applyProgressByBuild[applyBuild.id] = outcome.progress!;
+        }
+        if (outcome.error != null) {
+          _applyErrorByBuild[applyBuild.id] = outcome.error!;
+        }
+      });
+      if (widget.newUiEnabled &&
+          backupToastSuffix != null &&
+          outcome.error == null &&
+          outcome.progress != null &&
+          !outcome.progress!.running) {
+        _showNewUiApplyBackupToast(
+          progress: outcome.progress!,
+          suffix: backupToastSuffix,
+        );
+      }
+      // Refresh in case memberships/characters changed mid-session.
+      await _refreshApplyTarget();
+    } finally {
+      _clearApplyingBuildId();
     }
-    // Refresh in case memberships/characters changed mid-session.
-    await _refreshApplyTarget();
   }
 
   /// New UI backup gate. Returns toast suffix, or null when Apply must stop.

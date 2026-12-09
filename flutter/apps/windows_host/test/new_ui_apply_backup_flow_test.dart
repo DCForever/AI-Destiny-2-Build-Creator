@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:destiny2_bungie/destiny2_bungie.dart';
@@ -650,6 +651,144 @@ void main() {
     await expectBackupStoreEmpty();
     expect(find.byKey(const Key('new_ui_apply_error')), findsOneWidget);
     expect(find.textContaining(kWornLoadoutReadFailedReason), findsOneWidget);
+  });
+
+  testWidgets(
+      'second Apply tap while worn-gear read is held starts no second gate',
+      (tester) async {
+    final build = _synthBuild(
+      id: 'double-tap-1',
+      subclass: 'Solar',
+      armor: 'Boots of the Assembler',
+      weapon: 'Lumina',
+      fragments: const ['Ember of Ashes'],
+    );
+    final controller = BuildsMockController(
+      fixture: BuildsMockFixture(
+        sets: const [MockArmorSet(id: 'set_a', name: 'Aion')],
+        builds: [build],
+        held: const [],
+        swaps: const [],
+      ),
+    );
+    final equips = <String>[];
+    var wornReadStarts = 0;
+    final holdWornRead = Completer<void>();
+    final worn = _wornMatching(build);
+
+    final session = await tester.runAsync(signedIn);
+    if (session == null) fail('signedIn returned null');
+    final savedPlan = FillInSavedBuildPlan(
+      buildId: build.id,
+      missing: const [],
+      applied: [
+        FillInAppliedSlot(
+          slotWire: 'helmet',
+          label: 'Helmet',
+          originalLabel: 'Old',
+          instanceId: 'inst-helmet',
+          itemHash: 1001,
+        ),
+      ],
+    );
+    await tester.binding.setSurfaceSize(const Size(1440, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final theme = buildFlapTheme(brightness: Brightness.dark).copyWith(
+      extensions: const [NewUiTokens.dark],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: BuildsMockPage(
+            controller: controller,
+            storageRoot: root,
+            newUiEnabled: true,
+            initialFillInPlansForTest: {build.id: savedPlan},
+            backupStoreFactoryForTest: (_) => memoryBackupStore,
+            optimizeController: BuildsOptimizeController(
+              loadArmorItems: () async => const [],
+              loadWeaponItems: () async => const [],
+            ),
+            fillInCacheLoader: () async => FillInCacheLoadResult.ok(const []),
+            applyPorts: BuildsMockApplyPorts(
+              oauthSession: session,
+              profileClient: FakeProfileClient(
+                characters: const [_warlock],
+                memberships: const [_membership],
+                items: [
+                  const RawInventoryItem(
+                    instanceId: 'inst-helmet',
+                    itemHash: 1001,
+                    bucketHash: 3448274439,
+                    location: 'character',
+                    characterId: '2305843009264904821',
+                  ),
+                ],
+              ),
+              writeClient: createMockWriteClient(
+                equipItems: (ctx, args) async {
+                  equips.addAll(args.itemIds);
+                  return [
+                    for (final id in args.itemIds)
+                      EquipItemResultEntry(
+                        instanceId: id,
+                        equipStatus: kPlatformErrorSuccess,
+                      ),
+                  ];
+                },
+              ),
+            ),
+            wornLoadoutReaderForTest: ({
+              required ports,
+              required target,
+              required nameByHash,
+            }) async {
+              wornReadStarts += 1;
+              await holdWornRead.future;
+              return WornLoadoutReadResult.ok(worn);
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await flushIo(tester);
+    await flushIo(tester);
+    controller.openBuildDetail(build.id);
+    await tester.pump();
+    await flushIo(tester);
+
+    final applyKey = Key('builds_mock_apply_character_${build.id}');
+    await tester.tap(find.byKey(applyKey));
+    await tester.pump();
+    await flushIo(tester);
+
+    expect(wornReadStarts, 1);
+    expectApplySkipped(equips);
+    expectPromptAbsent();
+
+    // Second tap while the first worn-gear read is still held.
+    await tester.tap(find.byKey(applyKey));
+    await tester.pump();
+    await flushIo(tester);
+
+    expect(wornReadStarts, 1, reason: 'second tap must not start another worn read');
+    expectApplySkipped(equips);
+    expectPromptAbsent();
+    await expectBackupStoreEmpty();
+
+    holdWornRead.complete();
+    await flushIo(tester);
+    await flushIo(tester);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(wornReadStarts, 1);
+    expectApplyStarted(equips);
+    expect(equips, ['inst-helmet']);
+    expectPromptAbsent();
+    await tester.pump(const Duration(seconds: 9));
   });
 
   test(
