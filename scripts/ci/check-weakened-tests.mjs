@@ -28,6 +28,13 @@ const findings = analyzeWeakenedDiff(diff, nameStatus, {
       return null;
     }
   },
+  readHeadFile: (path) => {
+    try {
+      return sh(`git show HEAD:${path}`);
+    } catch {
+      return null;
+    }
+  },
 });
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tautologyTree = scanDartTestsForTautologies({

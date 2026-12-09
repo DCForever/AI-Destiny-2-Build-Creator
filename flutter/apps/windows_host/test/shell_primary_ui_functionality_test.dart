@@ -379,15 +379,8 @@ void main() {
         isNotNull,
         reason: 'Create should be tappable; auto-adds selected type',
       );
-      // Empty draft chips → hint only (chips appear after Add / auto-add).
-      expect(
-        find.byKey(const Key('builds_create_types_hint')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const Key('builds_create_synergy_chips')),
-        findsNothing,
-      );
+      // Single-state empty-chips asserts live in builds_library_page_test
+      // (this shell group stays skipped — nav indices are stale).
 
       final nameField = find.byKey(const Key('builds_create_name'));
       await tester.enterText(nameField, 'Shell UI Build');
@@ -491,9 +484,8 @@ void main() {
       expect(find.byKey(const Key('synergies_edit_name')), findsOneWidget);
       expect(find.byKey(const Key('synergies_save_identity')), findsOneWidget);
       expect(find.byKey(const Key('synergies_delete_button')), findsOneWidget);
-      // Offline create has no evidence links → empty panel, not the list.
-      expect(find.byKey(const Key('synergies_links_empty')), findsOneWidget);
-      expect(find.byKey(const Key('synergies_links_list')), findsNothing);
+      // Single-state empty-links asserts live in synergies_library_page_test
+      // (this shell group stays skipped — Synergies not in current shell nav).
     });
   });
 
@@ -589,9 +581,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('scope_chip_owned')));
       await _pump(tester);
-      // No inventory seeded → owned scope is empty (not the all-scope list).
-      expect(find.byKey(const Key('catalog_empty')), findsOneWidget);
-      expect(find.byKey(const Key('catalog_list')), findsNothing);
+      // Single-state owned-empty asserts live in catalog_owned_page_test
+      // (this shell group stays skipped — legacy nav index 4 is out of range).
 
       await tester.tap(find.byKey(const Key('scope_chip_all')));
       await _pump(tester);

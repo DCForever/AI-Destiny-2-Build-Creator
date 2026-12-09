@@ -214,6 +214,99 @@ function countAsserts(line) {
   return n;
 }
 
+const SKIP_ARG_RE =
+  /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*")/;
+
+/**
+ * Line ranges (1-based, inclusive) of Dart `group` / `test` / `testWidgets`
+ * bodies marked `skip: true` or `skip: '…'` (Skeptic #121).
+ * @param {string} src
+ * @returns {{ start: number, end: number }[]}
+ */
+export function findSkippedBodyLineRanges(src) {
+  const clean = stripComments(src || "");
+  const ranges = [];
+  const openerRe = /\b(group|testWidgets|test)\s*\(/g;
+  let m;
+  while ((m = openerRe.exec(clean))) {
+    const callStart = m.index;
+    let i = callStart + m[0].length;
+    let depth = 1;
+    let bodyOpen = -1;
+    // Scan args until callback `{` at paren depth 1, or call closes.
+    while (i < clean.length && depth > 0) {
+      const ch = clean[i];
+      if (ch === "(") depth += 1;
+      else if (ch === ")") {
+        depth -= 1;
+        if (depth === 0) break;
+      } else if (ch === "{" && depth === 1) {
+        const args = clean.slice(callStart, i);
+        if (SKIP_ARG_RE.test(args)) {
+          bodyOpen = i;
+        }
+        break;
+      }
+      i += 1;
+    }
+    if (bodyOpen < 0) continue;
+    let brace = 0;
+    let j = bodyOpen;
+    for (; j < clean.length; j++) {
+      if (clean[j] === "{") brace += 1;
+      else if (clean[j] === "}") {
+        brace -= 1;
+        if (brace === 0) break;
+      }
+    }
+    if (brace !== 0) continue;
+    const startLine = clean.slice(0, bodyOpen).split("\n").length;
+    const endLine = clean.slice(0, j + 1).split("\n").length;
+    ranges.push({ start: startLine, end: endLine });
+  }
+  return ranges;
+}
+
+export function lineInSkippedRange(line, ranges) {
+  return (ranges || []).some((r) => line >= r.start && line <= r.end);
+}
+
+/**
+ * Map unified-diff added lines that look like asserts to new-file line numbers.
+ * @returns {{ path: string, line: number, text: string }[]}
+ */
+export function findAddedAssertLinesWithNumbers(diff) {
+  const out = [];
+  let cur = null;
+  let newLine = 0;
+  for (const line of (diff || "").split("\n")) {
+    const file = line.match(/^diff --git a\/(.+) b\/(.+)$/);
+    if (file) {
+      cur = file[2];
+      newLine = 0;
+      continue;
+    }
+    const hunk = line.match(/^@@\s+-(\d+)(?:,\d+)?\s+\+(\d+)(?:,\d+)?\s+@@/);
+    if (hunk) {
+      newLine = Number(hunk[2]);
+      continue;
+    }
+    if (!cur || isCiGatePath(cur) || !isTestPath(cur)) continue;
+    if (line.startsWith("+") && !line.startsWith("+++")) {
+      const body = line.slice(1);
+      if (ASSERT_RE.test(stripComments(body))) {
+        out.push({ path: cur, line: newLine, text: body });
+      }
+      newLine += 1;
+    } else if (line.startsWith("-") && !line.startsWith("---")) {
+      // removed — do not advance newLine
+    } else if (line.startsWith(" ") || line === "") {
+      newLine += 1;
+    }
+  }
+  return out;
+}
+
 function detectLoosening(removed, added) {
   const tips = [];
   const rm = stripComments(removed);
@@ -363,7 +456,11 @@ export function testImportsDeletedProduction(
 /**
  * @param {string} diff
  * @param {string[]} [nameStatusLines]
- * @param {{ deletedProductionPaths?: string[], readBaseFile?: Function }} [options]
+ * @param {{
+ *   deletedProductionPaths?: string[],
+ *   readBaseFile?: Function,
+ *   readHeadFile?: Function,
+ * }} [options]
  */
 export function analyzeWeakenedDiff(diff, nameStatusLines = [], options = {}) {
   const safety =
@@ -374,6 +471,7 @@ export function analyzeWeakenedDiff(diff, nameStatusLines = [], options = {}) {
     ),
   );
   const readBaseFile = options.readBaseFile;
+  const readHeadFile = options.readHeadFile;
   const files = new Map();
   const state = (p) => {
     if (!files.has(p)) {
@@ -554,6 +652,35 @@ export function analyzeWeakenedDiff(diff, nameStatusLines = [], options = {}) {
       });
     }
   }
+
+  // Assert edits inside skip: true / skip: '…' groups never execute (Skeptic #121).
+  if (readHeadFile) {
+    const added = findAddedAssertLinesWithNumbers(diff);
+    const rangesByPath = new Map();
+    for (const hit of added) {
+      if (!rangesByPath.has(hit.path)) {
+        let headSrc = null;
+        try {
+          headSrc = readHeadFile(hit.path);
+        } catch {
+          headSrc = null;
+        }
+        rangesByPath.set(
+          hit.path,
+          headSrc ? findSkippedBodyLineRanges(headSrc) : [],
+        );
+      }
+      const ranges = rangesByPath.get(hit.path) || [];
+      if (lineInSkippedRange(hit.line, ranges)) {
+        findings.push({
+          path: hit.path,
+          kind: "assert-in-skipped-test",
+          detail: `assert edited inside skip:true/@Skip body @${hit.line}: ${hit.text.trim().slice(0, 100)}`,
+        });
+      }
+    }
+  }
+
   return findings;
 }
 

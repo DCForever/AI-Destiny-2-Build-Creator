@@ -313,7 +313,9 @@ void main() {
     await tester.tap(find.byKey(const Key('scope_chip_owned')));
     await _pumpFrames(tester);
 
+    // No inventory → owned scope is empty (not the all-scope list).
     expect(find.byKey(const Key('catalog_empty')), findsOneWidget);
+    expect(find.byKey(const Key('catalog_list')), findsNothing);
     expect(find.textContaining('Sync inventory'), findsOneWidget);
   });
 }

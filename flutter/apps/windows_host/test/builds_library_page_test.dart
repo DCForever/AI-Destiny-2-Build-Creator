@@ -227,6 +227,9 @@ void main() {
       await _pumpFrames(tester);
     }
     expect(find.byKey(const Key('builds_create_button')), findsOneWidget);
+    // Empty draft chips → hint only (chips appear after Add / auto-add).
+    expect(find.byKey(const Key('builds_create_types_hint')), findsOneWidget);
+    expect(find.byKey(const Key('builds_create_synergy_chips')), findsNothing);
     expect(
       tester.widget<FilledButton>(
         find.byKey(const Key('builds_create_button')),

@@ -247,7 +247,9 @@ void main() {
     expect(createErr, isNull);
     await _pumpFrames(tester);
 
+    // Offline create has no evidence links → empty panel, not the list.
     expect(find.byKey(const Key('synergies_links_empty')), findsOneWidget);
+    expect(find.byKey(const Key('synergies_links_list')), findsNothing);
 
     // Prefer controller draft path for kind (dropdown menu is flaky in short VMs).
     controller.addDraftLink(
