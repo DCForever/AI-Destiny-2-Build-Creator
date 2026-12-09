@@ -206,14 +206,15 @@ void restoreAppDbFromPreMigrationSnapshot({
         'restore tmp missing or empty: $tmpPath (snapshot=$snapshotPath)',
       );
     }
-    // Atomic-ish replace of the main file, then drop sidecars.
-    tmp.renameSync(dbPath);
+    // Drop stale -wal/-shm after the tmp copy is verified and before rename so
+    // the replacement main file is never paired with leftover sidecars.
     for (final suffix in ['-wal', '-shm']) {
       final f = File('$dbPath$suffix');
       if (f.existsSync()) {
         f.deleteSync();
       }
     }
+    tmp.renameSync(dbPath);
     final snapWal = File('$snapshotPath-wal');
     final snapShm = File('$snapshotPath-shm');
     if (snapWal.existsSync()) {

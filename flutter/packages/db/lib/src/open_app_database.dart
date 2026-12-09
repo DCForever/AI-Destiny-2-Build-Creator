@@ -8,6 +8,9 @@ import 'pre_migration_snapshot.dart';
 /// SQLite may leave ADD COLUMN changes when a migration throws even if
 /// `user_version` stays old; restoring the pre-vN snapshot is the atomic
 /// rollback (same path Daniel uses by hand).
+///
+/// [beforeRestoreForTest] runs after [AppDatabase.close] and before any
+/// restore file work (tests assert the handle is closed).
 Future<AppDatabase> openAppDatabaseGuarded(
   String dbPath, {
   AppDatabaseUpgradeHook? upgradeHook,
@@ -15,6 +18,7 @@ Future<AppDatabase> openAppDatabaseGuarded(
   String? stampOverride,
   bool Function()? forceSnapshotFailForTest,
   bool Function()? forceRestoreFailForTest,
+  Future<void> Function(AppDatabase closedDb)? beforeRestoreForTest,
 }) async {
   final prep = prepareAppDbFileForOpen(
     dbPath,
@@ -30,7 +34,13 @@ Future<AppDatabase> openAppDatabaseGuarded(
   } catch (e) {
     // Always close before touching files — Drift may still hold handles.
     if (db != null) {
-      await db.close();
+      try {
+        await db.close();
+      } catch (_) {}
+      final beforeRestore = beforeRestoreForTest;
+      if (beforeRestore != null) {
+        await beforeRestore(db);
+      }
     }
     if (prep.snapshotPath != null) {
       try {

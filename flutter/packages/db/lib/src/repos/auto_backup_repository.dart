@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import '../app_database.dart';
 import '../migration_version_table.dart';
 import 'app_meta_repository.dart';
@@ -171,12 +173,21 @@ Future<CharacterBackupsImportResult> importCharacterBackupsInTransaction(
       alreadyDone: false,
       markerSet: true,
     );
-  } catch (_) {
+  } catch (e, st) {
     // Transaction rolled back — marker unset, zero durable inserts.
-    return const CharacterBackupsImportResult(
+    final message = 'character_backups import failed: $e';
+    developer.log(
+      message,
+      name: 'destiny2_db.auto_backup_import',
+      error: e,
+      stackTrace: st,
+    );
+    await setCharacterBackupsImportAttention(db, message);
+    return CharacterBackupsImportResult(
       insertedCount: 0,
       alreadyDone: false,
       markerSet: false,
+      attentionMessage: message,
     );
   }
 }
