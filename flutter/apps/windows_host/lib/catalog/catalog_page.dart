@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../host_bootstrap.dart';
+import '../new_ui/catalog/new_ui_catalog_models.dart';
+import '../new_ui/catalog/new_ui_catalog_page.dart';
 import '../widgets/entity_icon.dart';
 import 'armor_detail_projection.dart';
 import 'owned_catalog_bridge.dart';
@@ -40,6 +42,7 @@ class CatalogPage extends StatefulWidget {
     this.savedFilterCollectionsEnabled = kCatalogShowSavedFilterCollections,
     this.seedQuery,
     this.seedQueryToken = 0,
+    this.newUiEnabled = false,
   });
 
   final AppServices services;
@@ -69,6 +72,9 @@ class CatalogPage extends StatefulWidget {
   /// Bumped by the shell whenever [seedQuery] should be applied or cleared.
   final int seedQueryToken;
 
+  /// When true, render the new-UI Catalog board (rail + chips + owned table).
+  final bool newUiEnabled;
+
   @override
   State<CatalogPage> createState() => _CatalogPageState();
 }
@@ -94,6 +100,9 @@ class _CatalogPageState extends State<CatalogPage> {
   FacetFilter _classNames = emptyFacet();
   FacetFilter _archetypes = emptyFacet();
   FacetFilter _synergies = emptyFacet();
+  /// New-UI set chips (armor). Persisted as collection `archetypes` when
+  /// saving from the new Catalog layout (armor mode has no archetype facet).
+  FacetFilter _setFacet = emptyFacet();
   bool? _exotic; // null = off, true = only, false = exclude
   final List<CatalogGroupDimension> _groupBy = [];
 
@@ -257,6 +266,9 @@ class _CatalogPageState extends State<CatalogPage> {
     }
     if (oldWidget.seedQueryToken != widget.seedQueryToken) {
       _applySeedQuery(widget.seedQuery);
+    }
+    if (oldWidget.newUiEnabled != widget.newUiEnabled) {
+      _reloadFilterCollections();
     }
   }
 
@@ -1273,6 +1285,10 @@ class _CatalogPageState extends State<CatalogPage> {
     if (notify && mounted) setState(() {});
   }
 
+  /// New-UI Catalog is armor-only; list/save armor collections when gated on.
+  String get _filterCollectionsBrowseMode =>
+      widget.newUiEnabled ? CatalogBrowseMode.armor.name : _browseModeWire;
+
   Future<void> _reloadFilterCollections() async {
     final uid = _bridge.userId;
     if (uid == null) {
@@ -1284,7 +1300,7 @@ class _CatalogPageState extends State<CatalogPage> {
       final list = await listCatalogFilterCollectionsUseCase(
         widget.services.db,
         userId: uid,
-        browseMode: _browseModeWire,
+        browseMode: _filterCollectionsBrowseMode,
       );
       if (!mounted) return;
       setState(() => _filterCollections = list);
@@ -1407,6 +1423,11 @@ class _CatalogPageState extends State<CatalogPage> {
     _classNames = normalizeFacet(client.classNames);
     _archetypes = normalizeFacet(client.archetypes);
     _synergies = normalizeFacet(client.synergies);
+    // New-UI set chips reuse the collection archetypes field (armor has no
+    // archetype facet in the legacy chrome).
+    if (widget.newUiEnabled) {
+      _setFacet = normalizeFacet(client.archetypes);
+    }
     _sortKeys = sortKeys.isEmpty
         ? List<CatalogSortKey>.from(kDefaultWeaponSortKeys)
         : sortKeys;
@@ -1462,10 +1483,12 @@ class _CatalogPageState extends State<CatalogPage> {
         widget.services.db,
         userId: uid,
         name: name,
-        browseMode: _browseModeWire,
-        scope: _scope == CatalogScope.owned
+        browseMode: _filterCollectionsBrowseMode,
+        scope: widget.newUiEnabled
             ? kCatalogScopeOwned
-            : kCatalogScopeAll,
+            : (_scope == CatalogScope.owned
+                ? kCatalogScopeOwned
+                : kCatalogScopeAll),
         query: _queryController.text.trim().isEmpty
             ? null
             : _queryController.text.trim(),
@@ -1473,11 +1496,18 @@ class _CatalogPageState extends State<CatalogPage> {
         elements: _facetToSelection(_elements),
         ammos: _facetToSelection(_ammos),
         slots: _facetToSelection(_slots),
-        archetypes: _facetToSelection(_archetypes),
+        // New UI: persist set-chip choices in archetypes (armor has no type facet).
+        archetypes: _facetToSelection(
+          widget.newUiEnabled ? _setFacet : _archetypes,
+        ),
         classNames: _facetToSelection(_classNames),
         synergies: _facetToSelection(_synergies),
-        sortKeys: _sortKeys.map((k) => k.name).toList(),
-        groupBy: _groupBy.map((d) => d.name).toList(),
+        sortKeys: widget.newUiEnabled
+            ? const <String>[]
+            : _sortKeys.map((k) => k.name).toList(),
+        groupBy: widget.newUiEnabled
+            ? const <String>[]
+            : _groupBy.map((d) => d.name).toList(),
       );
       if (!mounted) return null;
       setState(() {
@@ -1793,8 +1823,80 @@ class _CatalogPageState extends State<CatalogPage> {
     );
   }
 
+  List<NewUiCatalogOwnedRow> _newUiOwnedArmorRows() {
+    return [
+      for (final item in _bridge.annotatedBase)
+        if (item.ownedCount > 0 &&
+            itemMatchesBrowseMode(item, CatalogBrowseMode.armor))
+          newUiCatalogRowFromItem(
+            item,
+            ownedCopies: _bridge.instancesFor(
+              item.hash,
+              treatAsArmor: true,
+            ),
+          ),
+    ];
+  }
+
+  List<NewUiCatalogCollectionRow> _newUiCollectionRows() {
+    final owned = _newUiOwnedArmorRows();
+    return [
+      for (final c in _filterCollections)
+        NewUiCatalogCollectionRow(
+          id: c.id,
+          name: c.name,
+          summary: _summarizeFilterCollection(c),
+          matchCount: newUiCollectionMatchCount(
+            ownedArmorRows: owned,
+            collection: c,
+          ),
+        ),
+    ];
+  }
+
+  Future<void> _newUiSaveFilters() async {
+    final name = await showCatalogFilterCollectionNameDialog(
+      context: context,
+      title: 'Save collection',
+      confirmLabel: 'Save',
+      initialName: '',
+    );
+    if (!mounted) return;
+    if (name == null || name.trim().isEmpty) return;
+    final err = await _saveFilterCollection(name.trim());
+    if (!mounted) return;
+    if (err != null) {
+      setState(() => _actionMessage = err);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.newUiEnabled) {
+      return NewUiCatalogPage(
+        rows: _newUiOwnedArmorRows(),
+        collections: _newUiCollectionRows(),
+        savedFilterCollectionsEnabled: widget.savedFilterCollectionsEnabled,
+        queryController: _queryController,
+        onQueryChanged: _onQueryChanged,
+        setFacet: _setFacet,
+        onSetFacetChanged: (next) {
+          setState(() => _setFacet = next);
+        },
+        slots: _slots,
+        elements: _elements,
+        classNames: _classNames,
+        synergies: _synergies,
+        exotic: _exotic,
+        activeCollectionId: _activeFilterCollectionId,
+        onApplyCollection: _applyFilterCollection,
+        onSaveFilters: _newUiSaveFilters,
+        loading: _loading,
+        error: _error?.toString(),
+        actionMessage: _actionMessage,
+      );
+    }
+
     final palette = FlapPalette.of(context);
     // Vex Network Interface posture (docs/ui-mocks/vex-design-system-docs.html):
     // soft zones, dense filters inside modules, air between regions, cyan ≤2 hits.

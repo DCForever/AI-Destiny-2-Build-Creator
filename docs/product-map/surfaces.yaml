@@ -2685,8 +2685,9 @@ surfaces:
     parent: settings.signed-in
     notes: >
       SwitchListTile default OFF. Persists settings/new_ui_enabled.txt (1/0).
-      Gates new-UI shell (left rail) and Builds list/cards (focus-stat chips).
-      Missing/blank/unrecognized file reads OFF. Detail claims stay PR 3+.
+      Gates new-UI shell (left rail), Builds list/cards, build detail tabs,
+      Catalog (rail + chips + owned table), and Settings (two-column cards).
+      Missing/blank/unrecognized file reads OFF.
     status: active
     platforms:
       flutter-windows:
@@ -2729,6 +2730,39 @@ surfaces:
         status: done
         route: /builds
         notes: "new_ui/detail/* tabs + fill_in_drawer + stat_bar_200 behind newUiEnabled"
+  - id: catalog.new-ui
+    title: Catalog (New UI preview)
+    kind: surface
+    area: catalog
+    parent: catalog.armor.owned
+    notes: >
+      Behind settings.new-ui-preview. Saved filter collections left rail
+      (DBD-41 kill switch), include/exclude set chips with icon+text, ruled
+      owned-armor table (item/slot/set/top stat/owned aggregates; no instance
+      IDs). Find in Catalog seedQuery still applies. Legacy Catalog unchanged
+      when toggle OFF.
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /catalog
+        notes: "new_ui/catalog/* behind newUiEnabled; DBD-41 rail"
+  - id: settings.new-ui-layout
+    title: Settings (New UI preview)
+    kind: surface
+    area: settings
+    parent: settings.signed-in
+    notes: >
+      Behind settings.new-ui-preview. Two-column cards (account/inventory/
+      matrix | features/appearance/manifest). Sign in primary, sign out
+      separate; no credential fields. Features rows only for real gates
+      (Bulk Fill In + New UI). Legacy Settings unchanged when toggle OFF.
+    status: active
+    platforms:
+      flutter-windows:
+        status: done
+        route: /settings
+        notes: "new_ui/settings/* behind newUiEnabled; oauth_account_card untouched"
   - id: settings.manifest
     title: Manifest card
     kind: surface

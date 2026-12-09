@@ -206,6 +206,7 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
           reloadToken: _catalogReloadToken,
           seedQuery: _catalogSeedQuery,
           seedQueryToken: _catalogSeedQueryToken,
+          newUiEnabled: _newUiEnabled.enabled,
           onOpenSettings: () => _onDestinationSelected(
             Destiny2WindowsApp.settingsNavIndex,
           ),
