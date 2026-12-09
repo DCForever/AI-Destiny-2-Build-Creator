@@ -74,7 +74,7 @@ export function resolvePrLabels(opts = {}) {
   if (repo && prNumber && (env.GITHUB_TOKEN || env.GH_TOKEN)) {
     try {
       const raw = sh(
-        `curl -sS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" ` +
+        `curl -sS -H "Authorization: Bearer \${GITHUB_TOKEN:-\$GH_TOKEN}" -H "Accept: application/vnd.github+json" ` +
           `"https://api.github.com/repos/${repo}/issues/${prNumber}/labels"`,
       );
       const arr = JSON.parse(raw);
