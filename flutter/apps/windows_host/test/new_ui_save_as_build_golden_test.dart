@@ -56,7 +56,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byKey(const Key('new_ui_save_as_build_dialog')), findsOneWidget);
-    expect(find.text('Save as build'), findsOneWidget);
+    // Title + confirm both say "Save as build" — assert the confirm key.
+    expect(find.byKey(const Key('new_ui_save_as_build_confirm')), findsOneWidget);
+    expect(
+      find.textContaining('Keep this auto-backup as a regular build'),
+      findsOneWidget,
+    );
 
     await expectLater(
       find.byType(MaterialApp),
