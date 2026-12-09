@@ -228,6 +228,8 @@ MockBuild? findMatchingSavedBuild({
   Map<int, String> subclassHashToElement = const {},
   Map<int, String> catalogSlotByHash = const {},
   Map<int, int> manifestBucketByHash = const {},
+  Set<int> fragmentPlugHashes = const {},
+  Set<String> fragmentPlugNames = const {},
 }) {
   for (final build in savedBuilds) {
     final stored = autoBackupWornByBuildId[build.id];
@@ -243,6 +245,8 @@ MockBuild? findMatchingSavedBuild({
       subclassHashToElement: subclassHashToElement,
       catalogSlotByHash: catalogSlotByHash,
       manifestBucketByHash: manifestBucketByHash,
+      fragmentPlugHashes: fragmentPlugHashes,
+      fragmentPlugNames: fragmentPlugNames,
     );
     if (fingerprint == null) continue;
 

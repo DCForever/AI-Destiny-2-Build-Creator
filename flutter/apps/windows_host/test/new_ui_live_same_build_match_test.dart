@@ -1047,6 +1047,349 @@ void main() {
     );
   });
 
+  test(
+      'Shadebinder DIM plugs with Whisper before index 7 include every Whisper',
+      () {
+    // Empty fragmentNames → DIM path. Shadebinder omits melee so the first
+    // Whisper sits at index 6; splitSubclassPlugNames would drop it.
+    final saved = MockBuild(
+      id: 'shadebinder-whispers',
+      name: 'Shadebinder matrix',
+      subclass: 'Stasis',
+      exoticArmor: 'Osmiomancy Gloves',
+      exoticWeapon: '',
+      exoticWeaponSlot: null,
+      slots: const [],
+      loop: 'loop',
+      artifact: const MockArtifact(name: '—', season: ''),
+      setBonuses: const [],
+      stats: const [],
+      fragmentNames: const [],
+    );
+    final dim = _dimLoadout(
+      subclassHash: 91,
+      subclassName: 'Shadebinder',
+      items: const [
+        CachedDimItem(
+          hash: 101,
+          name: 'Osmiomancy Gloves',
+          itemType: 'Gauntlets',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 102,
+          name: 'Aion Helmet',
+          itemType: 'Helmet',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 103,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 104,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 105,
+          name: 'Aion Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+      ],
+      plugs: const [
+        CachedDimNamedHash(hash: 1, name: 'Glacier Grenade'),
+        CachedDimNamedHash(hash: 2, name: 'Healing Rift'),
+        CachedDimNamedHash(hash: 3, name: 'Blink'),
+        CachedDimNamedHash(hash: 4, name: 'Frostpulse'),
+        CachedDimNamedHash(hash: 5, name: 'Bleak Watcher'),
+        CachedDimNamedHash(hash: 6, name: 'Iceflare Bolts'),
+        // Index 6 — first fragment; old split treated this as an aspect.
+        CachedDimNamedHash(hash: 701, name: 'Whisper of Conduction'),
+        CachedDimNamedHash(hash: 702, name: 'Whisper of Bonds'),
+        CachedDimNamedHash(hash: 703, name: 'Whisper of Hedrons'),
+      ],
+    );
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+    )!;
+    expect(
+      fingerprint.fragments.map((f) => f.name).toSet(),
+      {
+        'Whisper of Conduction',
+        'Whisper of Bonds',
+        'Whisper of Hedrons',
+      },
+    );
+
+    final worn = WornLoadout(
+      armor: {
+        'helmet': const WornItemIdentity(itemHash: 102, name: 'Aion Helmet'),
+        'arms':
+            const WornItemIdentity(itemHash: 101, name: 'Osmiomancy Gloves'),
+        'chest': const WornItemIdentity(itemHash: 103, name: 'Aion Chest'),
+        'legs': const WornItemIdentity(itemHash: 104, name: 'Aion Legs'),
+        'class_item': const WornItemIdentity(itemHash: 105, name: 'Aion Bond'),
+      },
+      subclass: WornItemIdentity.fromName('Stasis'),
+      fragments: const [
+        WornItemIdentity(name: 'Whisper of Conduction'),
+        WornItemIdentity(name: 'Whisper of Bonds'),
+        WornItemIdentity(name: 'Whisper of Hedrons'),
+      ],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: worn,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+      )?.id,
+      'shadebinder-whispers',
+    );
+
+    final other = WornLoadout(
+      armor: worn.armor,
+      subclass: worn.subclass,
+      fragments: const [
+        WornItemIdentity(name: 'Whisper of Conduction'),
+        WornItemIdentity(name: 'Whisper of Bonds'),
+        WornItemIdentity(name: 'Whisper of Rending'),
+      ],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: other,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+      ),
+      isNull,
+    );
+  });
+
+  test(
+      'Prismatic DIM plugs keep only Facets; aspects and Transcendence excluded',
+      () {
+    final saved = MockBuild(
+      id: 'prismatic-facets',
+      name: 'Prismatic matrix',
+      subclass: 'Prismatic',
+      exoticArmor: 'Speakers Sight',
+      exoticWeapon: '',
+      exoticWeaponSlot: null,
+      slots: const [],
+      loop: 'loop',
+      artifact: const MockArtifact(name: '—', season: ''),
+      setBonuses: const [],
+      stats: const [],
+      fragmentNames: const [],
+    );
+    final dim = _dimLoadout(
+      subclassHash: 92,
+      subclassName: 'Prismatic',
+      items: const [
+        CachedDimItem(
+          hash: 201,
+          name: 'Speakers Sight',
+          itemType: 'Helmet',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 202,
+          name: 'Aion Gauntlets',
+          itemType: 'Gauntlets',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 203,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 204,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 205,
+          name: 'Aion Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+      ],
+      plugs: const [
+        // Transcendence + Prismatic grenade push aspects past index 7, so the
+        // old splitSubclassPlugNames path would treat them as fragments.
+        CachedDimNamedHash(hash: 1, name: 'Arc Soul'),
+        CachedDimNamedHash(hash: 2, name: 'Healing Rift'),
+        CachedDimNamedHash(hash: 3, name: 'Blink'),
+        CachedDimNamedHash(hash: 4, name: 'Phoenix Dive'),
+        CachedDimNamedHash(hash: 5, name: 'Ball Lightning'),
+        CachedDimNamedHash(hash: 6, name: 'Transcendence'),
+        CachedDimNamedHash(hash: 7, name: 'Freezing Singularity'),
+        CachedDimNamedHash(hash: 8, name: 'Feed the Void'),
+        CachedDimNamedHash(hash: 9, name: 'Hellion'),
+        CachedDimNamedHash(hash: 801, name: 'Facet of Courage'),
+        CachedDimNamedHash(hash: 802, name: 'Facet of Dawn'),
+        CachedDimNamedHash(hash: 803, name: 'Facet of Hope'),
+      ],
+    );
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+    )!;
+    expect(
+      fingerprint.fragments.map((f) => f.name).toSet(),
+      {
+        'Facet of Courage',
+        'Facet of Dawn',
+        'Facet of Hope',
+      },
+    );
+    expect(
+      fingerprint.fragments.any((f) => f.name == 'Feed the Void'),
+      isFalse,
+    );
+    expect(
+      fingerprint.fragments.any((f) => f.name == 'Transcendence'),
+      isFalse,
+    );
+    expect(
+      fingerprint.fragments.any((f) => f.name == 'Freezing Singularity'),
+      isFalse,
+    );
+
+    final worn = WornLoadout(
+      armor: {
+        'helmet':
+            const WornItemIdentity(itemHash: 201, name: 'Speakers Sight'),
+        'arms':
+            const WornItemIdentity(itemHash: 202, name: 'Aion Gauntlets'),
+        'chest': const WornItemIdentity(itemHash: 203, name: 'Aion Chest'),
+        'legs': const WornItemIdentity(itemHash: 204, name: 'Aion Legs'),
+        'class_item': const WornItemIdentity(itemHash: 205, name: 'Aion Bond'),
+      },
+      subclass: WornItemIdentity.fromName('Prismatic'),
+      fragments: const [
+        WornItemIdentity(name: 'Facet of Courage'),
+        WornItemIdentity(name: 'Facet of Dawn'),
+        WornItemIdentity(name: 'Facet of Hope'),
+      ],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: worn,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+      )?.id,
+      'prismatic-facets',
+    );
+
+    final other = WornLoadout(
+      armor: worn.armor,
+      subclass: worn.subclass,
+      fragments: const [
+        WornItemIdentity(name: 'Facet of Courage'),
+        WornItemIdentity(name: 'Facet of Dawn'),
+        WornItemIdentity(name: 'Facet of Sacrifice'),
+      ],
+    );
+    expect(
+      findMatchingSavedBuild(
+        worn: other,
+        savedBuilds: [saved],
+        dimLoadoutFor: (_) => dim,
+      ),
+      isNull,
+    );
+  });
+
+  test(
+      'Empty Fragment Socket kept when catalog fragment hashes include it',
+      () {
+    final saved = MockBuild(
+      id: 'empty-socket',
+      name: 'Empty socket matrix',
+      subclass: 'Solar',
+      exoticArmor: 'Boots of the Assembler',
+      exoticWeapon: '',
+      exoticWeaponSlot: null,
+      slots: const [],
+      loop: 'loop',
+      artifact: const MockArtifact(name: '—', season: ''),
+      setBonuses: const [],
+      stats: const [],
+      fragmentNames: const [],
+    );
+    const emptyHash = 905001;
+    final dim = _dimLoadout(
+      subclassHash: 1,
+      subclassName: 'Dawnblade',
+      items: const [
+        CachedDimItem(
+          hash: 101,
+          name: 'Boots of the Assembler',
+          itemType: 'Helmet',
+          tier: 'Exotic',
+        ),
+        CachedDimItem(
+          hash: 102,
+          name: 'Aion Gauntlets',
+          itemType: 'Gauntlets',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 103,
+          name: 'Aion Chest',
+          itemType: 'Chest Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 104,
+          name: 'Aion Legs',
+          itemType: 'Leg Armor',
+          tier: 'Legendary',
+        ),
+        CachedDimItem(
+          hash: 105,
+          name: 'Aion Bond',
+          itemType: 'Warlock Bond',
+          tier: 'Legendary',
+        ),
+      ],
+      plugs: const [
+        CachedDimNamedHash(hash: 1, name: 'Celestial Fire'),
+        CachedDimNamedHash(hash: 2, name: 'Healing Rift'),
+        CachedDimNamedHash(hash: 3, name: 'Blink'),
+        CachedDimNamedHash(hash: 4, name: 'Phoenix Dive'),
+        CachedDimNamedHash(hash: 5, name: 'Heat Rises'),
+        CachedDimNamedHash(hash: 6, name: 'Touch of Flame'),
+        CachedDimNamedHash(hash: 7, name: 'Icarus Dash'),
+        CachedDimNamedHash(hash: emptyHash, name: 'Empty Fragment Socket'),
+        CachedDimNamedHash(hash: 555001, name: 'Ember of Ashes'),
+      ],
+    );
+    final fingerprint = wornLoadoutFromSavedBuild(
+      build: saved,
+      dimLoadout: dim,
+      fragmentPlugHashes: {emptyHash, 555001},
+    )!;
+    expect(
+      fingerprint.fragments.map((f) => f.itemHash).toSet(),
+      {emptyHash, 555001},
+    );
+    expect(
+      fingerprint.fragments.any((f) => f.name == 'Empty Fragment Socket'),
+      isTrue,
+    );
+  });
+
   test('manifestEquipmentBucketsFromRawTable keeps combat buckets only', () {
     final map = manifestEquipmentBucketsFromRawTable({
       '101': {

@@ -44,6 +44,7 @@ import '../new_ui/apply/apply_backup_prompt_dialog.dart';
 import '../new_ui/apply/auto_backup_build.dart';
 import '../new_ui/apply/character_backup_build_store.dart';
 import '../new_ui/apply/saved_build_fingerprint.dart';
+import '../new_ui/apply/shared_retryable_load.dart';
 import '../new_ui/apply/worn_loadout.dart';
 import '../new_ui/apply/worn_loadout_reader.dart';
 import '../new_ui/builds/new_ui_builds_browse.dart';
@@ -200,8 +201,13 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   Map<int, String> _modSlotCategoryByHash = const {};
   /// Item hash → DestinyInventoryItemDefinition inventory.bucketTypeHash
   /// for combat armor/weapon slots (New UI Apply same-build fingerprint).
-  Map<int, int> _manifestBucketByHash = const {};
-  bool _manifestBucketsLoadAttempted = false;
+  final SharedRetryableLoad<Map<int, int>> _manifestBucketLoad =
+      SharedRetryableLoad<Map<int, int>>(isSuccess: (m) => m.isNotEmpty);
+
+  /// Offline catalog base rows (shared in-flight; retry when empty/failed).
+  final SharedRetryableLoad<List<CatalogItem>> _catalogBaseLoad =
+      SharedRetryableLoad<List<CatalogItem>>(isSuccess: (items) => items.isNotEmpty);
+
   String _detailTab = 'detail';
   /// In-memory auto-backups projected into the Builds list (never matrix).
   List<MockBuild> _autoBackupBuilds = const [];
@@ -269,30 +275,43 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
   }
 
-  /// Load combat bucket hashes from DestinyInventoryItemDefinition (best-effort).
+  Map<int, int> get _manifestBucketByHash =>
+      _manifestBucketLoad.value ?? const <int, int>{};
+
+  /// Load combat bucket hashes from DestinyInventoryItemDefinition.
   ///
-  /// Used when compiled DIM weapon categories / Festival Mask are absent from
-  /// the offline catalog. Failures leave [_manifestBucketByHash] empty.
+  /// Concurrent callers await the same in-flight load. Empty/failed results
+  /// clear the in-flight slot so a later Apply can retry.
   Future<void> _ensureManifestEquipmentBuckets() async {
-    if (_manifestBucketsLoadAttempted) return;
-    _manifestBucketsLoadAttempted = true;
-    final services = widget.services;
-    if (services == null) return;
-    try {
+    await _manifestBucketLoad.ensure(() async {
+      final services = widget.services;
+      if (services == null) return const <int, int>{};
       final refresh = services.manifestRefresh;
-      if (refresh is! WindowsManifestRefresh) return;
+      if (refresh is! WindowsManifestRefresh) return const <int, int>{};
       final version = await refresh.service.readCurrentVersion();
-      if (version == null || version.isEmpty) return;
+      if (version == null || version.isEmpty) return const <int, int>{};
       final table = await refresh.service.loadRawTable(
         version,
         'DestinyInventoryItemDefinition',
       );
-      final map = manifestEquipmentBucketsFromRawTable(table);
-      if (!mounted || map.isEmpty) return;
-      setState(() => _manifestBucketByHash = map);
-    } catch (_) {
-      // Best-effort — fingerprint falls back to catalog slots / itemType maps.
-    }
+      return manifestEquipmentBucketsFromRawTable(table);
+    });
+  }
+
+  /// Await offline catalog base items (shared with [_ensureCatalogIcons]).
+  Future<void> _ensureOfflineCatalogBase() async {
+    await _catalogBaseLoad.ensure(() async {
+      final services = widget.services;
+      if (services == null) return const <CatalogItem>[];
+      final catalog = services.offlineCatalog;
+      if (catalog.baseItems.isEmpty) {
+        await catalog.loadBase();
+      }
+      return List<CatalogItem>.from(catalog.baseItems);
+    });
+    final loaded = _catalogBaseLoad.value;
+    if (!mounted || loaded == null || loaded.isEmpty) return;
+    setState(() => _catalogItems = loaded);
   }
 
   Future<List<FillInInventoryItem>?> _defaultArmorCsvLoader() async {
@@ -345,12 +364,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     final services = widget.services;
     if (services == null) return;
     try {
-      final catalog = services.offlineCatalog;
-      if (catalog.baseItems.isEmpty) {
-        await catalog.loadBase();
-      }
-      if (!mounted) return;
-      setState(() => _catalogItems = List<CatalogItem>.from(catalog.baseItems));
+      await _ensureOfflineCatalogBase();
     } catch (_) {
       // Icon enrichment is best-effort; titles still render without paths.
     }
@@ -732,6 +746,11 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       return null;
     }
 
+    // Slot maps + fragment classification need catalog / manifest ready.
+    await _ensureOfflineCatalogBase();
+    await _ensureManifestEquipmentBuckets();
+    if (!mounted) return null;
+
     final nameByHash = <int, String>{
       for (final item in _catalogItems)
         if (item.name.trim().isNotEmpty) item.hash: item.name.trim(),
@@ -785,8 +804,6 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     }
 
     final worn = read.loadout!;
-    await _ensureManifestEquipmentBuckets();
-    if (!mounted) return null;
     final subclassHashToElement = subclassHashToElementFromDimLoadouts([
       for (final b in _controller.fixture.builds) _controller.dimLoadoutFor(b),
     ]);
@@ -803,6 +820,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       subclassHashToElement: subclassHashToElement,
       catalogSlotByHash: catalogSlotByHash,
       manifestBucketByHash: _manifestBucketByHash,
+      fragmentPlugHashes: fragmentPlugHashes,
+      fragmentPlugNames: fragmentNames,
     );
     if (matched != null) {
       final title = newUiMatchedBuildLabel(matched);

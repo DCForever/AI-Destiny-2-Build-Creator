@@ -83,6 +83,47 @@ String? dimItemTypeToWornWire(
   return wornWeaponSlotFromCatalogSlot(catalogSlot);
 }
 
+/// True when a DIM subclass plug is a fragment for the new-UI fingerprint.
+///
+/// When [fragmentPlugHashes] / [fragmentPlugNames] are available (same rule as
+/// the worn reader), match by hash or name. When both sets are empty, fall
+/// back to Destiny fragment name prefixes or `Empty Fragment Socket`. Never
+/// use plug list order (Stasis / Prismatic break the old index-7 split).
+bool dimSubclassPlugIsFragment(
+  CachedDimNamedHash plug, {
+  Set<int> fragmentPlugHashes = const {},
+  Set<String> fragmentPlugNames = const {},
+}) {
+  final name = plug.name.trim();
+  final hash = plug.hash;
+  final catalogAvailable =
+      fragmentPlugHashes.isNotEmpty || fragmentPlugNames.isNotEmpty;
+  if (catalogAvailable) {
+    if (hash != 0 && fragmentPlugHashes.contains(hash)) return true;
+    if (name.isEmpty) return false;
+    final lower = name.toLowerCase();
+    for (final n in fragmentPlugNames) {
+      if (n.trim().toLowerCase() == lower) return true;
+    }
+    return false;
+  }
+  if (name.isEmpty) return false;
+  final lower = name.toLowerCase();
+  if (lower == 'empty fragment socket') return true;
+  const prefixes = <String>[
+    'ember of ',
+    'echo of ',
+    'spark of ',
+    'whisper of ',
+    'thread of ',
+    'facet of ',
+  ];
+  for (final prefix in prefixes) {
+    if (lower.startsWith(prefix)) return true;
+  }
+  return false;
+}
+
 /// Build a same-build fingerprint from slotted gear the app already has.
 ///
 /// Source order per slot: build.slots → Fill In plan applied/rows → matched
@@ -96,6 +137,8 @@ WornLoadout? wornLoadoutFromSavedBuild({
   Map<int, String> subclassHashToElement = const {},
   Map<int, String> catalogSlotByHash = const {},
   Map<int, int> manifestBucketByHash = const {},
+  Set<int> fragmentPlugHashes = const {},
+  Set<String> fragmentPlugNames = const {},
 }) {
   final armor = <String, WornItemIdentity>{};
   final weapons = <String, WornItemIdentity>{};
@@ -122,7 +165,12 @@ WornLoadout? wornLoadoutFromSavedBuild({
   final hasArmor = armor.values.any((id) => !id.isEmpty);
   if (!hasArmor) return null;
 
-  final fragments = _fragmentsForSavedBuild(build, dimLoadout);
+  final fragments = _fragmentsForSavedBuild(
+    build,
+    dimLoadout,
+    fragmentPlugHashes: fragmentPlugHashes,
+    fragmentPlugNames: fragmentPlugNames,
+  );
   final mods = [
     for (final m in build.modNames)
       if (m.trim().isNotEmpty) WornItemIdentity.fromName(m),
@@ -272,8 +320,10 @@ void _putSlottedIdentity({
 
 List<WornItemIdentity> _fragmentsForSavedBuild(
   MockBuild build,
-  CachedDimLoadout? dimLoadout,
-) {
+  CachedDimLoadout? dimLoadout, {
+  Set<int> fragmentPlugHashes = const {},
+  Set<String> fragmentPlugNames = const {},
+}) {
   if (build.fragmentNames.isNotEmpty) {
     return [
       for (final f in build.fragmentNames)
@@ -281,12 +331,17 @@ List<WornItemIdentity> _fragmentsForSavedBuild(
     ];
   }
   if (dimLoadout == null) return const [];
-  final split = splitSubclassPlugNames([
-    for (final p in dimLoadout.subclassPlugs)
-      if (p.name.trim().isNotEmpty) p.name.trim(),
-  ]);
   return [
-    for (final f in split.fragments) WornItemIdentity.fromName(f),
+    for (final p in dimLoadout.subclassPlugs)
+      if (dimSubclassPlugIsFragment(
+        p,
+        fragmentPlugHashes: fragmentPlugHashes,
+        fragmentPlugNames: fragmentPlugNames,
+      ))
+        WornItemIdentity(
+          itemHash: p.hash == 0 ? null : p.hash,
+          name: p.name.trim().isEmpty ? null : p.name.trim(),
+        ),
   ];
 }
 
