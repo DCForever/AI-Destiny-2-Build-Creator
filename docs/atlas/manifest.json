@@ -4427,6 +4427,79 @@
       "rules": []
     },
     {
+      "id": "flow-builds-new-ui-auto-backup-db",
+      "title": "Auto-backups in app.db (promote + cleanup)",
+      "priority": "P2",
+      "type": "path",
+      "description": "",
+      "steps": [
+        {
+          "screenId": "settings-new-ui-preview",
+          "label": "New UI preview gate",
+          "kind": "step"
+        },
+        {
+          "screenId": "shell-nav-builds-new-ui-apply-backup",
+          "label": "Builds list with Auto backup mark",
+          "kind": "step"
+        },
+        {
+          "screenId": "shell-nav-builds-new-ui-save-as-build",
+          "label": "Save as build",
+          "kind": "step"
+        },
+        {
+          "screenId": "shell-nav-builds-new-ui-auto-backup-banner",
+          "label": "Weekly cleanup banner",
+          "kind": "step"
+        },
+        {
+          "screenId": "settings-auto-backup-cleanup",
+          "label": "Clean up auto-backed-up builds",
+          "kind": "step"
+        }
+      ],
+      "phases": [
+        {
+          "id": "gate",
+          "title": "New UI preview gate",
+          "kind": "step",
+          "surfaceId": "settings.new-ui-preview",
+          "screenId": "settings-new-ui-preview"
+        },
+        {
+          "id": "list",
+          "title": "Builds list with Auto backup mark",
+          "kind": "step",
+          "surfaceId": "shell.nav.builds.new-ui-apply-backup",
+          "screenId": "shell-nav-builds-new-ui-apply-backup"
+        },
+        {
+          "id": "promote",
+          "title": "Save as build",
+          "kind": "step",
+          "surfaceId": "shell.nav.builds.new-ui-save-as-build",
+          "screenId": "shell-nav-builds-new-ui-save-as-build"
+        },
+        {
+          "id": "banner",
+          "title": "Weekly cleanup banner",
+          "kind": "step",
+          "surfaceId": "shell.nav.builds.new-ui-auto-backup-banner",
+          "screenId": "shell-nav-builds-new-ui-auto-backup-banner"
+        },
+        {
+          "id": "cleanup",
+          "title": "Clean up auto-backed-up builds",
+          "kind": "step",
+          "surfaceId": "settings.auto-backup-cleanup",
+          "screenId": "settings-auto-backup-cleanup"
+        }
+      ],
+      "surfaceFlowId": "flow.builds.new-ui-auto-backup-db",
+      "rules": []
+    },
+    {
       "id": "flow-builds-bulk-fill-in",
       "title": "Bulk Fill In",
       "priority": "P2",

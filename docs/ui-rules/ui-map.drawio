@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mxfile host="app.diagrams.net" agent="d2bc-ui-rules" version="22.1.0" type="device" compressed="false">
   <diagram id="overview" name="Overview">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="3648" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="4437" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -191,7 +191,29 @@ match only when both empty). Generated name:
 dismantles or deletes items. Behind the New UI
 preview gate when that gate exists." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="1671" width="300" height="179" as="geometry"/></mxCell>
         <mxCell id="57" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="55" target="56"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="58" value="DAC-P1-007a — Apply backup when worn loadout
+        <mxCell id="58" value="DBR-EQP-011 — DBR-EQP-011 Apply auto-backups
+are **real builds** in `app.db` with
+`origin=auto_backup` (Drift). A one-time
+import copies `builds/character_backups.json`
+into the DB keyed on UNIQUE `backup_id` in the
+same transaction as a done-marker; the JSON
+file and any `.bak-*` siblings are **never
+modified or deleted**. Corrupt / wrong-schema
+/ oversize JSON imports nothing, leaves the
+marker unset, leaves the file untouched, and
+surfaces an attention state in Settings. After
+the marker is set, new backups write to the DB
+only (no JSON / `.bak-*` writes); a failed
+backup write still **cancels Apply**. Builds
+list shows auto-backups beside matrix builds
+with a visible Auto backup mark. **Save as
+build** sets `origin=user` (optional rename)
+and keeps notes, variants, tags, and synergies
+— promoted rows are permanently out of
+cleanup. Settings **Clean up auto-backed-up
+builds** lists…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="1858" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="55" target="58"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="60" value="DAC-P1-007a — Apply backup when worn loadout
 is unsaved **Given** New UI preview is ON and
 the user is signed in to Apply **When** they
 press Apply to character and the character’s
@@ -208,11 +230,78 @@ state skips the prompt and toasts that the
 character is already saved in that named build
 while Applying changes **And** when New UI is
 OFF, Apply behavior is unchanged and no backup
-file is written" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="1858" width="300" height="212" as="geometry"/></mxCell>
-        <mxCell id="59" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="55" target="58"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="60" value="Builds list (New UI preview)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="160" y="2106" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="61" value="Recent applies log (New UI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="200" y="2170" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="62" value="DBR-EQP-010 — DBR-EQP-010 Behind the New UI
+file is written" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="2086" width="300" height="212" as="geometry"/></mxCell>
+        <mxCell id="61" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="55" target="60"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="62" value="DAC-P1-007c — Auto-backups live in app.db;
+promote and cleanup **Given** New UI preview
+is ON and Drift `app.db` is available **When**
+the app opens after the schema bump **Then** a
+pre-vN snapshot is taken before migration; a
+one-time import moves `character_backups.json`
+into builds as `origin=auto_backup` (marker in
+the same transaction); the JSON and `.bak-*`
+files stay byte-identical;
+corrupt/oversize/wrong-schema files import
+nothing, leave the marker unset, and show
+Settings attention **And** after the marker,
+Back up and apply writes a DB auto-backup only
+(never JSON/`.bak-*`) and still cancels Apply
+if that write fails **And** Builds lists DB
+auto-backups with an Auto backup mark beside
+matrix builds; **Save as build** promotes to
+`origin=user` (optional rename) keeping
+notes/variants/tags/synergies **And** Settings
+cleanup lists auto-backups, selects only
+untouched ones, and…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="766" y="1671" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="55" target="62"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="64" value="Save as build (promote auto-backup)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="200" y="1927" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="65" value="DBR-EQP-011 — DBR-EQP-011 Apply auto-backups
+are **real builds** in `app.db` with
+`origin=auto_backup` (Drift). A one-time
+import copies `builds/character_backups.json`
+into the DB keyed on UNIQUE `backup_id` in the
+same transaction as a done-marker; the JSON
+file and any `.bak-*` siblings are **never
+modified or deleted**. Corrupt / wrong-schema
+/ oversize JSON imports nothing, leaves the
+marker unset, leaves the file untouched, and
+surfaces an attention state in Settings. After
+the marker is set, new backups write to the DB
+only (no JSON / `.bak-*` writes); a failed
+backup write still **cancels Apply**. Builds
+list shows auto-backups beside matrix builds
+with a visible Auto backup mark. **Save as
+build** sets `origin=user` (optional rename)
+and keeps notes, variants, tags, and synergies
+— promoted rows are permanently out of
+cleanup. Settings **Clean up auto-backed-up
+builds** lists…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="1927" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="66" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="64" target="65"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="67" value="DAC-P1-007c — Auto-backups live in app.db;
+promote and cleanup **Given** New UI preview
+is ON and Drift `app.db` is available **When**
+the app opens after the schema bump **Then** a
+pre-vN snapshot is taken before migration; a
+one-time import moves `character_backups.json`
+into builds as `origin=auto_backup` (marker in
+the same transaction); the JSON and `.bak-*`
+files stay byte-identical;
+corrupt/oversize/wrong-schema files import
+nothing, leave the marker unset, and show
+Settings attention **And** after the marker,
+Back up and apply writes a DB auto-backup only
+(never JSON/`.bak-*`) and still cancels Apply
+if that write fails **And** Builds lists DB
+auto-backups with an Auto backup mark beside
+matrix builds; **Save as build** promotes to
+`origin=user` (optional rename) keeping
+notes/variants/tags/synergies **And** Settings
+cleanup lists auto-backups, selects only
+untouched ones, and…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="2155" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="68" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="64" target="67"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="69" value="Builds list (New UI preview)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="160" y="2411" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="70" value="Recent applies log (New UI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="200" y="2475" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="71" value="DBR-EQP-010 — DBR-EQP-010 Behind the New UI
 preview gate, each Apply that reaches Bungie
 writes appends one app-owned **apply log**
 entry (newest first, hard cap **20**) at
@@ -228,9 +317,9 @@ prompt Cancel, cancelled sign-in, Apply that
 never started) writes nothing. Corrupt or
 unsupported schema leaves the file untouched
 and never blocks Apply. Toggle OFF: no log
-file writes; legacy Apply unchanged." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="2170" width="300" height="201" as="geometry"/></mxCell>
-        <mxCell id="63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="61" target="62"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="64" value="DAC-P1-007b — Apply log visible on Builds
+file writes; legacy Apply unchanged." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="2475" width="300" height="201" as="geometry"/></mxCell>
+        <mxCell id="72" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="70" target="71"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="73" value="DAC-P1-007b — Apply log visible on Builds
 (last 20) **Given** New UI preview is ON
 **When** an Apply reaches Bungie writes and
 finishes (success, partial, or failure)
@@ -243,28 +332,73 @@ outcome) **And** Cancel at the backup prompt,
 cancelled sign-in, or Apply that never started
 writes leave no entry; toggle OFF writes no
 log file; a corrupt log is left untouched and
-does not fail Apply" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="2379" width="300" height="168" as="geometry"/></mxCell>
-        <mxCell id="65" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="61" target="64"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="66" value="Nav → Catalog
-/catalog" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="2583" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="67" value="Nav → In-Game Loadouts
-/loadouts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="2653" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="68" value="Nav → Sets
-/sets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="2723" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="69" value="Nav → Settings
-/settings" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="2793" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="70" value="Nav → Synergy
-/synergy" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="2863" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="71" value="Nav → Warlock builds" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="2933" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="72" value="DBR-SUB-011 — DBR-SUB-011 The Warlock exotic
+does not fail Apply" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="2684" width="300" height="168" as="geometry"/></mxCell>
+        <mxCell id="74" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="70" target="73"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="75" value="Weekly auto-backup cleanup banner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="200" y="2888" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="76" value="DBR-EQP-011 — DBR-EQP-011 Apply auto-backups
+are **real builds** in `app.db` with
+`origin=auto_backup` (Drift). A one-time
+import copies `builds/character_backups.json`
+into the DB keyed on UNIQUE `backup_id` in the
+same transaction as a done-marker; the JSON
+file and any `.bak-*` siblings are **never
+modified or deleted**. Corrupt / wrong-schema
+/ oversize JSON imports nothing, leaves the
+marker unset, leaves the file untouched, and
+surfaces an attention state in Settings. After
+the marker is set, new backups write to the DB
+only (no JSON / `.bak-*` writes); a failed
+backup write still **cancels Apply**. Builds
+list shows auto-backups beside matrix builds
+with a visible Auto backup mark. **Save as
+build** sets `origin=user` (optional rename)
+and keeps notes, variants, tags, and synergies
+— promoted rows are permanently out of
+cleanup. Settings **Clean up auto-backed-up
+builds** lists…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="2888" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="77" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="75" target="76"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="78" value="DAC-P1-007c — Auto-backups live in app.db;
+promote and cleanup **Given** New UI preview
+is ON and Drift `app.db` is available **When**
+the app opens after the schema bump **Then** a
+pre-vN snapshot is taken before migration; a
+one-time import moves `character_backups.json`
+into builds as `origin=auto_backup` (marker in
+the same transaction); the JSON and `.bak-*`
+files stay byte-identical;
+corrupt/oversize/wrong-schema files import
+nothing, leave the marker unset, and show
+Settings attention **And** after the marker,
+Back up and apply writes a DB auto-backup only
+(never JSON/`.bak-*`) and still cancels Apply
+if that write fails **And** Builds lists DB
+auto-backups with an Auto backup mark beside
+matrix builds; **Save as build** promotes to
+`origin=user` (optional rename) keeping
+notes/variants/tags/synergies **And** Settings
+cleanup lists auto-backups, selects only
+untouched ones, and…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="450" y="3116" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="75" target="78"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="80" value="Nav → Catalog
+/catalog" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="3372" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="81" value="Nav → In-Game Loadouts
+/loadouts" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="3442" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="82" value="Nav → Sets
+/sets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="3512" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="83" value="Nav → Settings
+/settings" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="3582" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="84" value="Nav → Synergy
+/synergy" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="3652" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="85" value="Nav → Warlock builds" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="3722" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="86" value="DBR-SUB-011 — DBR-SUB-011 The Warlock exotic
 class item **Solipsism** works only on the
 **Prismatic** subclass. A read-only
 community-matrix build that pairs Solipsism
 with any other subclass is **flagged** in the
 list. The flag does not rewrite the source
-file, change inventory, or equip gear." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="2933" width="300" height="91" as="geometry"/></mxCell>
-        <mxCell id="73" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="71" target="72"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="74" value="DAC-DST-016 — Solipsism requires Prismatic
+file, change inventory, or equip gear." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="3722" width="300" height="91" as="geometry"/></mxCell>
+        <mxCell id="87" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="85" target="86"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="88" value="DAC-DST-016 — Solipsism requires Prismatic
 **Given** a read-only Warlock community build
 whose exotic is Solipsism and whose subclass
 is not Prismatic **When** the build appears in
@@ -272,9 +406,9 @@ the matrix list **Then** the row is flagged
 that Solipsism only works with Prismatic
 **And** a Prismatic Solipsism build is not
 flagged **And** loading the matrix does not
-modify the source file" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="3032" width="300" height="113" as="geometry"/></mxCell>
-        <mxCell id="75" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="71" target="74"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="76" value="BR-WXM-001 — BR-WXM-001 The Warlock community
+modify the source file" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="3821" width="300" height="113" as="geometry"/></mxCell>
+        <mxCell id="89" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="85" target="88"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="90" value="BR-WXM-001 — BR-WXM-001 The Warlock community
 matrix is a read-only list loaded from a local
 file path. Rows are exotic-armor builds
 (including overflow), weapon-cell builds, and
@@ -284,25 +418,25 @@ exotic names present in that file. Builds that
 use Solipsism on a subclass other than
 Prismatic are flagged. The list does not
 equip, move, or delete items and does not
-start Bungie OAuth." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="3153" width="300" height="135" as="geometry"/></mxCell>
-        <mxCell id="77" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="71" target="76"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="78" value="SignedOutGate (shared)
-[signed-out]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="3324" width="220" height="42" as="geometry"/></mxCell>
-        <mxCell id="79" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
-Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="3324" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="80" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="78" target="79"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="81" value="003:SC-005 — 003-owned-inventory-instances
+start Bungie OAuth." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="3942" width="300" height="135" as="geometry"/></mxCell>
+        <mxCell id="91" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="85" target="90"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="92" value="SignedOutGate (shared)
+[signed-out]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#3d0000;fontColor=#ffcccc;strokeColor=#ff6b6b;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="4113" width="220" height="42" as="geometry"/></mxCell>
+        <mxCell id="93" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
+Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="4113" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="94" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="92" target="93"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="95" value="003:SC-005 — 003-owned-inventory-instances
 SC-005 Unauthenticated or never-synced users
 receive a clear, actionable response (auth
 error or sync prompt) with zero instance data
 leaked in 100% of unauthorized or empty-state
-test cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="3368" width="300" height="80" as="geometry"/></mxCell>
-        <mxCell id="82" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="78" target="81"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="83" value="Theme toggle" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="3484" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="84" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="3568" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="85" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="3568" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="86" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="3568" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="87" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="3568" width="140" height="32" as="geometry"/></mxCell>
+test cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="350" y="4157" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="96" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="92" target="95"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="97" value="Theme toggle" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="4273" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="98" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="4357" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="99" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="4357" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="100" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="4357" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="101" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="4357" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -4774,7 +4908,7 @@ test cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor
     </mxGraphModel>
   </diagram>
   <diagram id="settings" name="Settings">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1562" math="0" shadow="0">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="2046" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -4834,22 +4968,67 @@ full weapon catalog (manifest)." style="rounded=0;whiteSpace=wrap;html=1;fillCol
         <mxCell id="28" value="Refresh manifest" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="854" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="29" value="Manifest version / status" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="918" width="220" height="36" as="geometry"/></mxCell>
         <mxCell id="30" value="Settings (New UI preview)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="982" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="31" value="New UI (preview) gate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="1046" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="32" value="Account / status card" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="1110" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="33" value="Membership display" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1174" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="34" value="Sign out" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1238" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="35" value="Settings (signed-out)
+        <mxCell id="31" value="Clean up auto-backed-up builds" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="120" y="1046" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="32" value="DBR-EQP-011 — DBR-EQP-011 Apply auto-backups
+are **real builds** in `app.db` with
+`origin=auto_backup` (Drift). A one-time
+import copies `builds/character_backups.json`
+into the DB keyed on UNIQUE `backup_id` in the
+same transaction as a done-marker; the JSON
+file and any `.bak-*` siblings are **never
+modified or deleted**. Corrupt / wrong-schema
+/ oversize JSON imports nothing, leaves the
+marker unset, leaves the file untouched, and
+surfaces an attention state in Settings. After
+the marker is set, new backups write to the DB
+only (no JSON / `.bak-*` writes); a failed
+backup write still **cancels Apply**. Builds
+list shows auto-backups beside matrix builds
+with a visible Auto backup mark. **Save as
+build** sets `origin=user` (optional rename)
+and keeps notes, variants, tags, and synergies
+— promoted rows are permanently out of
+cleanup. Settings **Clean up auto-backed-up
+builds** lists…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="1046" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="33" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="31" target="32"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="34" value="DAC-P1-007c — Auto-backups live in app.db;
+promote and cleanup **Given** New UI preview
+is ON and Drift `app.db` is available **When**
+the app opens after the schema bump **Then** a
+pre-vN snapshot is taken before migration; a
+one-time import moves `character_backups.json`
+into builds as `origin=auto_backup` (marker in
+the same transaction); the JSON and `.bak-*`
+files stay byte-identical;
+corrupt/oversize/wrong-schema files import
+nothing, leave the marker unset, and show
+Settings attention **And** after the marker,
+Back up and apply writes a DB auto-backup only
+(never JSON/`.bak-*`) and still cancels Apply
+if that write fails **And** Builds lists DB
+auto-backups with an Auto backup mark beside
+matrix builds; **Save as build** promotes to
+`origin=user` (optional rename) keeping
+notes/variants/tags/synergies **And** Settings
+cleanup lists auto-backups, selects only
+untouched ones, and…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="1274" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="31" target="34"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="36" value="New UI (preview) gate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="1530" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="37" value="Account / status card" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="1594" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="38" value="Membership display" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1658" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="39" value="Sign out" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="120" y="1722" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="40" value="Settings (signed-out)
 [signed-out]
 /settings
-📷 settings-signed-out" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="1302" width="220" height="68" as="geometry"/></mxCell>
-        <mxCell id="36" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
-Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1302" width="300" height="36" as="geometry"/></mxCell>
-        <mxCell id="37" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="35" target="36"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="38" value="Sign in with Bungie" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="1398" width="220" height="36" as="geometry"/></mxCell>
-        <mxCell id="39" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="1482" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="40" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="1482" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="41" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="1482" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="42" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="1482" width="140" height="32" as="geometry"/></mxCell>
+📷 settings-signed-out" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16213e;fontColor=#e8e8e8;strokeColor=#0f9b8e;fontStyle=1;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="1786" width="220" height="68" as="geometry"/></mxCell>
+        <mxCell id="41" value="BR-AUTH-001 — BR-AUTH-001 Sets, Synergies,
+Builds APIs require authenticated user." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1786" width="300" height="36" as="geometry"/></mxCell>
+        <mxCell id="42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="40" target="41"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="43" value="Sign in with Bungie" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1b262c;fontColor=#bbe1fa;strokeColor=#3282b8;fontSize=10;" vertex="1" parent="1"><mxGeometry x="80" y="1882" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="44" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="1966" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="45" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="1966" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="46" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="1966" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="47" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="1966" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -13010,7 +13189,29 @@ match only when both empty). Generated name:
 dismantles or deletes items. Behind the New UI
 preview gate when that gate exists." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="228" width="300" height="179" as="geometry"/></mxCell>
         <mxCell id="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="6" target="7"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="9" value="DAC-P1-007a — Apply backup when worn loadout
+        <mxCell id="9" value="DBR-EQP-011 — DBR-EQP-011 Apply auto-backups
+are **real builds** in `app.db` with
+`origin=auto_backup` (Drift). A one-time
+import copies `builds/character_backups.json`
+into the DB keyed on UNIQUE `backup_id` in the
+same transaction as a done-marker; the JSON
+file and any `.bak-*` siblings are **never
+modified or deleted**. Corrupt / wrong-schema
+/ oversize JSON imports nothing, leaves the
+marker unset, leaves the file untouched, and
+surfaces an attention state in Settings. After
+the marker is set, new backups write to the DB
+only (no JSON / `.bak-*` writes); a failed
+backup write still **cancels Apply**. Builds
+list shows auto-backups beside matrix builds
+with a visible Auto backup mark. **Save as
+build** sets `origin=user` (optional rename)
+and keeps notes, variants, tags, and synergies
+— promoted rows are permanently out of
+cleanup. Settings **Clean up auto-backed-up
+builds** lists…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="415" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="6" target="9"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="11" value="DAC-P1-007a — Apply backup when worn loadout
 is unsaved **Given** New UI preview is ON and
 the user is signed in to Apply **When** they
 press Apply to character and the character’s
@@ -13027,12 +13228,34 @@ state skips the prompt and toasts that the
 character is already saved in that named build
 while Applying changes **And** when New UI is
 OFF, Apply behavior is unchanged and no backup
-file is written" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="415" width="300" height="212" as="geometry"/></mxCell>
-        <mxCell id="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="6" target="9"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="11" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="683" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="12" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="683" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="13" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="683" width="140" height="32" as="geometry"/></mxCell>
-        <mxCell id="14" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="683" width="140" height="32" as="geometry"/></mxCell>
+file is written" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="643" width="300" height="212" as="geometry"/></mxCell>
+        <mxCell id="12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="6" target="11"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="13" value="DAC-P1-007c — Auto-backups live in app.db;
+promote and cleanup **Given** New UI preview
+is ON and Drift `app.db` is available **When**
+the app opens after the schema bump **Then** a
+pre-vN snapshot is taken before migration; a
+one-time import moves `character_backups.json`
+into builds as `origin=auto_backup` (marker in
+the same transaction); the JSON and `.bak-*`
+files stay byte-identical;
+corrupt/oversize/wrong-schema files import
+nothing, leave the marker unset, and show
+Settings attention **And** after the marker,
+Back up and apply writes a DB auto-backup only
+(never JSON/`.bak-*`) and still cancels Apply
+if that write fails **And** Builds lists DB
+auto-backups with an Auto backup mark beside
+matrix builds; **Save as build** promotes to
+`origin=user` (optional rename) keeping
+notes/variants/tags/synergies **And** Settings
+cleanup lists auto-backups, selects only
+untouched ones, and…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="228" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="6" target="13"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="15" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="504" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="16" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="504" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="17" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="504" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="18" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="504" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -13083,6 +13306,236 @@ does not fail Apply" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;f
         <mxCell id="12" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="661" width="140" height="32" as="geometry"/></mxCell>
         <mxCell id="13" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="661" width="140" height="32" as="geometry"/></mxCell>
         <mxCell id="14" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="661" width="140" height="32" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="flow-flow-builds-new-ui-auto-backup-db" name="Auto-backups in app.db (promote + cleanup)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1972" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Auto-backups in app.db (promote + cleanup)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a1a2e;fontColor=#ffffff;strokeColor=#e2b714;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="40" y="20" width="320" height="48" as="geometry"/></mxCell>
+        <mxCell id="3" value="Flow flow.builds.new-ui-auto-backup-db" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;fontColor=#666;" vertex="1" parent="1"><mxGeometry x="380" y="24" width="480" height="40" as="geometry"/></mxCell>
+        <mxCell id="4" value="New UI preview gate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="100" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="5" value="Builds list with Auto backup mark" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="164" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="6" value="DBR-EQP-009 — DBR-EQP-009 **Apply to
+character** needs **no per-move
+confirmation**. Its only optional prompt asks
+whether to **back up** what the character is
+wearing as a new generated build, and only
+when that worn state is **not already a saved
+build**. Same build = same armor, weapons,
+subclass, and fragments (mods may differ;
+compare item hash or stable name; empty slots
+match only when both empty). Generated name:
+`YYYY-MM-DD h:mm AM/PM Warlock Equipped`
+(local time). Backups are app-owned only
+(never matrix / DIM CSV). The app never
+dismantles or deletes items. Behind the New UI
+preview gate when that gate exists." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="164" width="300" height="179" as="geometry"/></mxCell>
+        <mxCell id="7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="5" target="6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="8" value="DBR-EQP-011 — DBR-EQP-011 Apply auto-backups
+are **real builds** in `app.db` with
+`origin=auto_backup` (Drift). A one-time
+import copies `builds/character_backups.json`
+into the DB keyed on UNIQUE `backup_id` in the
+same transaction as a done-marker; the JSON
+file and any `.bak-*` siblings are **never
+modified or deleted**. Corrupt / wrong-schema
+/ oversize JSON imports nothing, leaves the
+marker unset, leaves the file untouched, and
+surfaces an attention state in Settings. After
+the marker is set, new backups write to the DB
+only (no JSON / `.bak-*` writes); a failed
+backup write still **cancels Apply**. Builds
+list shows auto-backups beside matrix builds
+with a visible Auto backup mark. **Save as
+build** sets `origin=user` (optional rename)
+and keeps notes, variants, tags, and synergies
+— promoted rows are permanently out of
+cleanup. Settings **Clean up auto-backed-up
+builds** lists…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="351" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="5" target="8"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="10" value="DAC-P1-007a — Apply backup when worn loadout
+is unsaved **Given** New UI preview is ON and
+the user is signed in to Apply **When** they
+press Apply to character and the character’s
+worn armor/weapons/subclass/fragments do not
+match any saved build (mods ignored) **Then**
+one prompt offers Cancel, Apply without
+backup, or Back up and apply, with generated
+name `YYYY-MM-DD h:mm AM/PM Warlock Equipped`
+**And** Back up and apply writes exactly one
+app-owned backup (Auto backup tag; source
+“Saved from what you were wearing”) then runs
+Apply; Cancel writes nothing; a matched worn
+state skips the prompt and toasts that the
+character is already saved in that named build
+while Applying changes **And** when New UI is
+OFF, Apply behavior is unchanged and no backup
+file is written" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="579" width="300" height="212" as="geometry"/></mxCell>
+        <mxCell id="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="5" target="10"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="12" value="DAC-P1-007c — Auto-backups live in app.db;
+promote and cleanup **Given** New UI preview
+is ON and Drift `app.db` is available **When**
+the app opens after the schema bump **Then** a
+pre-vN snapshot is taken before migration; a
+one-time import moves `character_backups.json`
+into builds as `origin=auto_backup` (marker in
+the same transaction); the JSON and `.bak-*`
+files stay byte-identical;
+corrupt/oversize/wrong-schema files import
+nothing, leave the marker unset, and show
+Settings attention **And** after the marker,
+Back up and apply writes a DB auto-backup only
+(never JSON/`.bak-*`) and still cancels Apply
+if that write fails **And** Builds lists DB
+auto-backups with an Auto backup mark beside
+matrix builds; **Save as build** promotes to
+`origin=user` (optional rename) keeping
+notes/variants/tags/synergies **And** Settings
+cleanup lists auto-backups, selects only
+untouched ones, and…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="636" y="164" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="5" target="12"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="14" value="Save as build" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="420" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="15" value="DBR-EQP-011 — DBR-EQP-011 Apply auto-backups
+are **real builds** in `app.db` with
+`origin=auto_backup` (Drift). A one-time
+import copies `builds/character_backups.json`
+into the DB keyed on UNIQUE `backup_id` in the
+same transaction as a done-marker; the JSON
+file and any `.bak-*` siblings are **never
+modified or deleted**. Corrupt / wrong-schema
+/ oversize JSON imports nothing, leaves the
+marker unset, leaves the file untouched, and
+surfaces an attention state in Settings. After
+the marker is set, new backups write to the DB
+only (no JSON / `.bak-*` writes); a failed
+backup write still **cancels Apply**. Builds
+list shows auto-backups beside matrix builds
+with a visible Auto backup mark. **Save as
+build** sets `origin=user` (optional rename)
+and keeps notes, variants, tags, and synergies
+— promoted rows are permanently out of
+cleanup. Settings **Clean up auto-backed-up
+builds** lists…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="420" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="14" target="15"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="17" value="DAC-P1-007c — Auto-backups live in app.db;
+promote and cleanup **Given** New UI preview
+is ON and Drift `app.db` is available **When**
+the app opens after the schema bump **Then** a
+pre-vN snapshot is taken before migration; a
+one-time import moves `character_backups.json`
+into builds as `origin=auto_backup` (marker in
+the same transaction); the JSON and `.bak-*`
+files stay byte-identical;
+corrupt/oversize/wrong-schema files import
+nothing, leave the marker unset, and show
+Settings attention **And** after the marker,
+Back up and apply writes a DB auto-backup only
+(never JSON/`.bak-*`) and still cancels Apply
+if that write fails **And** Builds lists DB
+auto-backups with an Auto backup mark beside
+matrix builds; **Save as build** promotes to
+`origin=user` (optional rename) keeping
+notes/variants/tags/synergies **And** Settings
+cleanup lists auto-backups, selects only
+untouched ones, and…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="648" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="14" target="17"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="19" value="Weekly cleanup banner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="904" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="20" value="DBR-EQP-011 — DBR-EQP-011 Apply auto-backups
+are **real builds** in `app.db` with
+`origin=auto_backup` (Drift). A one-time
+import copies `builds/character_backups.json`
+into the DB keyed on UNIQUE `backup_id` in the
+same transaction as a done-marker; the JSON
+file and any `.bak-*` siblings are **never
+modified or deleted**. Corrupt / wrong-schema
+/ oversize JSON imports nothing, leaves the
+marker unset, leaves the file untouched, and
+surfaces an attention state in Settings. After
+the marker is set, new backups write to the DB
+only (no JSON / `.bak-*` writes); a failed
+backup write still **cancels Apply**. Builds
+list shows auto-backups beside matrix builds
+with a visible Auto backup mark. **Save as
+build** sets `origin=user` (optional rename)
+and keeps notes, variants, tags, and synergies
+— promoted rows are permanently out of
+cleanup. Settings **Clean up auto-backed-up
+builds** lists…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="904" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="19" target="20"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="22" value="DAC-P1-007c — Auto-backups live in app.db;
+promote and cleanup **Given** New UI preview
+is ON and Drift `app.db` is available **When**
+the app opens after the schema bump **Then** a
+pre-vN snapshot is taken before migration; a
+one-time import moves `character_backups.json`
+into builds as `origin=auto_backup` (marker in
+the same transaction); the JSON and `.bak-*`
+files stay byte-identical;
+corrupt/oversize/wrong-schema files import
+nothing, leave the marker unset, and show
+Settings attention **And** after the marker,
+Back up and apply writes a DB auto-backup only
+(never JSON/`.bak-*`) and still cancels Apply
+if that write fails **And** Builds lists DB
+auto-backups with an Auto backup mark beside
+matrix builds; **Save as build** promotes to
+`origin=user` (optional rename) keeping
+notes/variants/tags/synergies **And** Settings
+cleanup lists auto-backups, selects only
+untouched ones, and…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1132" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="19" target="22"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="24" value="Clean up auto-backed-up builds" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#222831;fontColor=#eeeeee;strokeColor=#00adb5;fontSize=11;" vertex="1" parent="1"><mxGeometry x="40" y="1388" width="220" height="36" as="geometry"/></mxCell>
+        <mxCell id="25" value="DBR-EQP-011 — DBR-EQP-011 Apply auto-backups
+are **real builds** in `app.db` with
+`origin=auto_backup` (Drift). A one-time
+import copies `builds/character_backups.json`
+into the DB keyed on UNIQUE `backup_id` in the
+same transaction as a done-marker; the JSON
+file and any `.bak-*` siblings are **never
+modified or deleted**. Corrupt / wrong-schema
+/ oversize JSON imports nothing, leaves the
+marker unset, leaves the file untouched, and
+surfaces an attention state in Settings. After
+the marker is set, new backups write to the DB
+only (no JSON / `.bak-*` writes); a failed
+backup write still **cancels Apply**. Builds
+list shows auto-backups beside matrix builds
+with a visible Auto backup mark. **Save as
+build** sets `origin=user` (optional rename)
+and keeps notes, variants, tags, and synergies
+— promoted rows are permanently out of
+cleanup. Settings **Clean up auto-backed-up
+builds** lists…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1388" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="24" target="25"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="27" value="DAC-P1-007c — Auto-backups live in app.db;
+promote and cleanup **Given** New UI preview
+is ON and Drift `app.db` is available **When**
+the app opens after the schema bump **Then** a
+pre-vN snapshot is taken before migration; a
+one-time import moves `character_backups.json`
+into builds as `origin=auto_backup` (marker in
+the same transaction); the JSON and `.bak-*`
+files stay byte-identical;
+corrupt/oversize/wrong-schema files import
+nothing, leave the marker unset, and show
+Settings attention **And** after the marker,
+Back up and apply writes a DB auto-backup only
+(never JSON/`.bak-*`) and still cancels Apply
+if that write fails **And** Builds lists DB
+auto-backups with an Auto backup mark beside
+matrix builds; **Save as build** promotes to
+`origin=user` (optional rename) keeping
+notes/variants/tags/synergies **And** Settings
+cleanup lists auto-backups, selects only
+untouched ones, and…" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="320" y="1616" width="300" height="220" as="geometry"/></mxCell>
+        <mxCell id="28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#bbb;dashed=1;endArrow=none;opacity=60;" edge="1" parent="1" source="24" target="27"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="29" value="DAC (acceptance)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff8e7;fontColor=#333;strokeColor=#e2b714;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="40" y="1892" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="30" value="DBR (domain BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e8f5e9;fontColor=#222;strokeColor=#43a047;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="190" y="1892" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="31" value="BR (feature BR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e3f2fd;fontColor=#222;strokeColor=#1e88e5;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="340" y="1892" width="140" height="32" as="geometry"/></mxCell>
+        <mxCell id="32" value="Slice AC/SC" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3e5f5;fontColor=#222;strokeColor=#8e24aa;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4;fontSize=9;" vertex="1" parent="1"><mxGeometry x="490" y="1892" width="140" height="32" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

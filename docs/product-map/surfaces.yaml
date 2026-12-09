@@ -2771,15 +2771,18 @@ surfaces:
     parent: shell.nav.builds.new-ui-detail
     rules:
       - DBR-EQP-009
+      - DBR-EQP-011
       - DAC-P1-007a
+      - DAC-P1-007c
     notes: >
       Behind settings.new-ui-preview. After signed-in Apply target is known and
       before Bungie writes, if worn armor/weapons/subclass/fragments do not match
       a saved build, show one dialog: back up as YYYY-MM-DD h:mm AM/PM Warlock
       Equipped, Apply without backup, or Cancel. Matched worn state skips the
-      prompt (toast names the build and says Applying changes). Backups live in
-      builds/character_backups.json (app-owned; never matrix). Auto backup tag on
-      Builds list. Toggle OFF: legacy Apply unchanged.
+      prompt (toast names the build and says Applying changes). After one-time
+      JSON→DB import marker, backups are Drift builds (origin=auto_backup);
+      character_backups.json is left untouched. Failed backup write cancels Apply.
+      Auto backup tag on Builds list. Toggle OFF: legacy Apply unchanged.
     status: active
     platforms:
       flutter-windows:
@@ -2798,7 +2801,7 @@ surfaces:
       Behind settings.new-ui-preview. Builds browse shows a Recent applies panel
       (newest first, hard cap 20) from builds/apply_log.json. Panel is collapsible
       and collapsed by default (in-memory only; resets on page open); header shows
-      count. One entry per Apply that reached Bungie writes (success/partial/failure).
+      count. One entry per Apply that reaches Bungie writes (success/partial/failure).
       Cancel before writes and toggle OFF write nothing. Corrupt log left untouched;
       never blocks Apply. No instance ids / tokens. Tapping a build name opens it
       when still present.
@@ -2808,6 +2811,62 @@ surfaces:
         status: done
         route: /builds
         notes: "new_ui/apply/apply_log_store + recent_applies panel behind newUiEnabled"
+  - id: shell.nav.builds.new-ui-save-as-build
+    title: Save as build (promote auto-backup)
+    kind: surface
+    area: shell
+    parent: shell.nav.builds.new-ui-detail
+    rules:
+      - DBR-EQP-011
+      - DAC-P1-007c
+    notes: >
+      Behind settings.new-ui-preview. On an origin=auto_backup build, Save as build
+      sets origin=user (optional rename) and keeps notes, variants, tags, synergies.
+      Promoted rows stay out of cleanup forever.
+    status: active
+    platforms:
+      flutter-windows:
+        status: wip
+        route: /builds
+        notes: "promoteAutoBackupToUserBuild behind newUiEnabled"
+  - id: shell.nav.builds.new-ui-auto-backup-banner
+    title: Weekly auto-backup cleanup banner
+    kind: surface
+    area: shell
+    parent: shell.nav.builds.new-ui-list
+    rules:
+      - DBR-EQP-011
+      - DAC-P1-007c
+    notes: >
+      Behind settings.new-ui-preview. On Builds open, at most once per 7 days when
+      ≥1 untouched auto-backup and Settings toggle ON (default on): Review opens
+      cleanup; Not now dismisses. Never shows when toggle off or 0 untouched.
+    status: active
+    platforms:
+      flutter-windows:
+        status: wip
+        route: /builds
+        notes: "banner + app_meta last-shown / enabled"
+  - id: settings.auto-backup-cleanup
+    title: Clean up auto-backed-up builds
+    kind: surface
+    area: settings
+    parent: settings.new-ui-layout
+    rules:
+      - DBR-EQP-011
+      - DAC-P1-007c
+    notes: >
+      Behind settings.new-ui-preview. Lists origin=auto_backup builds; marks
+      untouched (auto name, no notes, no variant/tag/synergy edits). Only untouched
+      selectable. Confirm then delete ticked ids with untouched re-check in a
+      transaction (DB rows only). Attention state when JSON import needs attention.
+      Banner preference toggle lives here (default on).
+    status: active
+    platforms:
+      flutter-windows:
+        status: wip
+        route: /settings/auto-backup-cleanup
+        notes: "new_ui/settings cleanup screen"
   - id: settings.manifest
     title: Manifest card
     kind: surface
