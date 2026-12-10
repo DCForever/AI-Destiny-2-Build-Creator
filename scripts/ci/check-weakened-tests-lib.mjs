@@ -29,9 +29,10 @@ const ASSERT_RE = /\b(expectLater|expect|verify|assert\w*)\s*\(/;
 /**
  * skip: true | skip: 'reason' | skip: <expr> | @Skip |
  * it/test/describe .skip/.only | xit / xtest / xdescribe
+ * (`skip: false` is not a skip — keep the test live).
  */
 const SKIP_WEAK_RE =
-  /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*"|\S)|@Skip\b|\b(?:it|test|describe)\.(?:skip|only)\s*\(|\bx(?:it|test|describe)\s*\(/;
+  /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*"|(?!false\b)\S)|@Skip\b|\b(?:it|test|describe)\.(?:skip|only)\s*\(|\bx(?:it|test|describe)\s*\(/;
 const NEGATIVE_ASSERT_RE =
   /\b(expectLater|expect|verify|assert\w*)\s*\([\s\S]{0,200}?\b(isFalse|isEmpty|throwsA|throws|refuse|ReadFailed|instanceNotOwned|doesNotFit|EnergyCostUnknown|notUnlocked|failClosed|isNull)\b/i;
 const ROOT_EXISTS_PAD_RE =
@@ -217,8 +218,9 @@ function countAsserts(line) {
 /**
  * skip: true | skip: '…' | skip: "…" | skip: <expression>
  * (any non-empty skip value — Skeptic #121 follow-up).
+ * `skip: false` is NOT skipped (explicit opt-in to run).
  */
-const SKIP_ARG_RE = /\bskip\s*:\s*(?!\s*[,)])\S/;
+const SKIP_ARG_RE = /\bskip\s*:\s*(?!false\b)(?!\s*[,)])\S/;
 /** Dart `@Skip(...)` annotation immediately before a test/group opener. */
 const AT_SKIP_RE = /@Skip\s*\(/g;
 
@@ -377,27 +379,53 @@ export function findUnreachableAssertLineRanges(src) {
       });
     }
 
-    // Unconditional early `return;` at brace-depth 1 of the body.
+    // Unconditional top-level `return …;` at brace-depth 1 of the body
+    // (bare `return;`, `return true;`, `return null;`, any value).
+    // Ordinary `if (x) return;` does NOT count. Constant-true or skip-like
+    // guards (`if (true)`, `if (kSkip)`, …) DO still count as early-exit.
     let depth = 0;
     for (let i = 0; i < body.length; i++) {
       if (body[i] === "{") depth += 1;
       else if (body[i] === "}") depth -= 1;
       else if (depth === 1) {
         const slice = body.slice(i);
-        const ret = slice.match(/^return\s*;/);
-        if (ret) {
-          const abs = bodyOpen + i;
-          ranges.push({
-            start: lineNumberAtIndex(clean, abs),
-            end: lineNumberAtIndex(clean, bodyEnd),
-            reason: "early-return",
-          });
-          break;
+        const ret = slice.match(/^return\b/);
+        if (!ret) continue;
+        // Same-statement conditional: `if (…) return …;`
+        const lineStart = body.lastIndexOf("\n", i - 1) + 1;
+        const beforeOnLine = body.slice(lineStart, i);
+        if (/\bif\s*\(/.test(beforeOnLine)) {
+          if (!isConstantTrueOrSkipLikeIfGuard(beforeOnLine)) continue;
         }
+        const abs = bodyOpen + i;
+        ranges.push({
+          start: lineNumberAtIndex(clean, abs),
+          end: lineNumberAtIndex(clean, bodyEnd),
+          reason: "early-return",
+        });
+        break;
       }
     }
   }
   return ranges;
+}
+
+/**
+ * True when an `if (…)` guard on the same line as `return` is constant-true
+ * or a skip-like flag (skip / kSkip / shouldSkip / skipTests, case-insensitive).
+ * Ordinary runtime conditions stay exempt from early-return detection.
+ * @param {string} beforeOnLine text before `return` on the same line
+ */
+export function isConstantTrueOrSkipLikeIfGuard(beforeOnLine) {
+  const m = String(beforeOnLine || "").match(/\bif\s*\(\s*([^)]*?)\s*\)\s*$/);
+  if (!m) return false;
+  const cond = m[1].replace(/\s+/g, " ").trim();
+  if (!cond) return false;
+  if (/^true$/i.test(cond)) return true;
+  if (/^1$/.test(cond)) return true;
+  // Bare identifier skip-like flags only (not property access / calls).
+  if (/^(?:k?skip|shouldSkip|skipTests)$/i.test(cond)) return true;
+  return false;
 }
 
 export function lineInSkippedRange(line, ranges) {
