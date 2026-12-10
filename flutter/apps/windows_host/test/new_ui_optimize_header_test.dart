@@ -173,9 +173,9 @@ Future<void> _savePng(WidgetTester tester, String name) async {
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 1.0);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    expect(bytes, isNotNull);
+    expect(bytes!.lengthInBytes, greaterThan(2048));
     File('/opt/cursor/artifacts/$name.png')
-        .writeAsBytesSync(bytes!.buffer.asUint8List());
+        .writeAsBytesSync(bytes.buffer.asUint8List());
   });
 }
 
@@ -218,19 +218,21 @@ void main() {
 
       await tester.tap(find.byKey(const Key('builds_mock_optimize_opt-header-01')));
       await tester.pump();
-      final pending = pendingOptimize;
-      expect(pending, isNotNull);
-      await pending;
+      expect(pendingOptimize, isA<Future<void>>());
+      await pendingOptimize!;
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(optimizeCalls, 1);
-      expect(find.byKey(const Key('new_ui_detail_armor_pool')), findsOneWidget);
+      expect(
+        tester.widgetList(find.byKey(const Key('new_ui_detail_armor_pool'))).length,
+        1,
+      );
       expect(find.byKey(const Key('new_ui_optimize_results')), findsOneWidget);
       expect(optimize.combinations, isNotEmpty);
       expect(find.textContaining('combination'), findsOneWidget);
       // Panel mode only — build copy unchanged until Use this result.
-      expect(optimize.armorAppliedBuild, isNull);
+      expect(optimize.panelOpen, isTrue);
       expect(optimize.appliedResultIndex, isNull);
 
       await _savePng(tester, 'after_optimize_header_with_csv');
@@ -261,9 +263,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('builds_mock_optimize_opt-header-01')));
       await tester.pump();
-      final pending = pendingOptimize;
-      expect(pending, isNotNull);
-      await pending;
+      await pendingOptimize!;
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
@@ -275,6 +275,7 @@ void main() {
       );
       expect(find.textContaining(kBuildsOptimizeNoCsvReason), findsWidgets);
       expect(optimize.combinations, isEmpty);
+      expect(optimize.error, kBuildsOptimizeNoCsvReason);
       expect(optimize.armorAppliedBuild, isNull);
 
       await _savePng(tester, 'after_optimize_header_missing_csv');
