@@ -5,6 +5,7 @@ library;
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
+import 'package:destiny2_windows_host/builds_mock/builds_mock_icon_paths.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_build_detail_page.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_set_bonus_descriptions.dart';
@@ -555,17 +556,75 @@ Future<void> _pumpDetail(
           setBonusPerkNamesByLowerKey: setBonusPerkNamesByLowerKey,
           fillInPreviewDiffs: fillInPreviewDiffs,
           computeFillInPreview: computeFillInPreview,
+          exoticArmorIconPath:
+              '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png',
           subclassAbilities: const [
-            'Well of Radiance',
-            'Phoenix Dive',
-            'Vortex Grenade',
-            'Celestial Fire',
+            SubclassPlugPresentation(
+              name: 'Well of Radiance',
+              iconPath:
+                  '/common/destiny2_content/icons/585ae4ede9c3da96b34086fccccdc8cd.png',
+              description:
+                  'Summon a Well of Radiance. Allies heal and deal more damage.',
+            ),
+            SubclassPlugPresentation(
+              name: 'Phoenix Dive',
+              iconPath:
+                  '/common/destiny2_content/icons/7eb845acb5b3a4a9b7e0b2f05f5c43f1.png',
+              description: 'Dive to the ground and create a burst of Solar Light.',
+            ),
+            SubclassPlugPresentation(
+              name: 'Strafe Glide',
+              iconPath:
+                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png',
+              description: 'Jump while airborne to activate your glide.',
+            ),
+            SubclassPlugPresentation(
+              name: 'Celestial Fire',
+              iconPath:
+                  '/common/destiny2_content/icons/fa534aca76d7f2d7e7b4ba4df4271b42.png',
+              description: 'Send a spiral of Solar energy seeking targets.',
+            ),
+            SubclassPlugPresentation(
+              name: 'Vortex Grenade',
+              iconPath:
+                  '/common/destiny2_content/icons/065cdaabef560e5808e821cefaeaa22c.png',
+              description:
+                  'A grenade that creates a vortex pulling targets inward.',
+            ),
           ],
-          subclassAspects: const ['Starcrossed', 'Feed the Void'],
+          subclassAspects: const [
+            SubclassPlugPresentation(
+              name: 'Starcrossed',
+              iconPath:
+                  '/common/destiny2_content/icons/bc69675acdae9e6b9a68a02fb4d62e07.png',
+              description: 'Casting your Super grants you Radiant.',
+            ),
+            SubclassPlugPresentation(
+              name: 'Feed the Void',
+              iconPath:
+                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_ceb2f6197dccf3958bb31cc783eb97a0.png',
+              description: 'Defeat a target with a Void ability to activate Devour.',
+            ),
+          ],
           subclassFragments: const [
-            'Echo of Vestige',
-            'Facet of Courage',
-            'Facet of Grace',
+            SubclassPlugPresentation(
+              name: 'Echo of Vestige',
+              iconPath:
+                  '/common/destiny2_content/icons/717b8b218cc14325a54869bef21d2964.png',
+              description: 'Damaging a target with a Void ability generates Orbs.',
+            ),
+            SubclassPlugPresentation(
+              name: 'Facet of Courage',
+              iconPath:
+                  '/common/destiny2_content/icons/585ae4ede9c3da96b34086fccccdc8cd.png',
+              description: 'Your weapons deal increased damage to Radiant targets.',
+            ),
+            SubclassPlugPresentation(
+              name: 'Facet of Grace',
+              iconPath:
+                  '/common/destiny2_content/icons/7eb845acb5b3a4a9b7e0b2f05f5c43f1.png',
+              description: 'Defeating targets with your Super spawns an Orb.',
+            ),
           ],
           artifactPerks: const [
             'Anti-Barrier Hand Cannon',
