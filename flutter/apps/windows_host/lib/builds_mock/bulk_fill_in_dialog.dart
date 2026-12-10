@@ -15,6 +15,8 @@ Future<void> showBulkFillInDialog({
   required bool filtered,
   Map<String, FillInSavedBuildPlan>? existingPlans,
   VoidCallback? onPlansChanged,
+  Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
   return showDialog<void>(
     context: context,
@@ -27,6 +29,8 @@ Future<void> showBulkFillInDialog({
         filtered: filtered,
         existingPlans: existingPlans,
         onPlansChanged: onPlansChanged,
+        catalogSlotByHash: catalogSlotByHash,
+        manifestBucketByHash: manifestBucketByHash,
       );
     },
   );
@@ -42,6 +46,8 @@ class BulkFillInDialog extends StatefulWidget {
     required this.filtered,
     this.existingPlans,
     this.onPlansChanged,
+    this.catalogSlotByHash = const {},
+    this.manifestBucketByHash = const {},
   });
 
   final BuildsMockController controller;
@@ -50,6 +56,8 @@ class BulkFillInDialog extends StatefulWidget {
   final bool filtered;
   final Map<String, FillInSavedBuildPlan>? existingPlans;
   final VoidCallback? onPlansChanged;
+  final Map<int, String> catalogSlotByHash;
+  final Map<int, int> manifestBucketByHash;
 
   @override
   State<BulkFillInDialog> createState() => _BulkFillInDialogState();
@@ -109,6 +117,8 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
             if (buildsById[id] != null)
               id: widget.controller.dimLoadoutFor(buildsById[id]!),
         },
+        catalogSlotByHash: widget.catalogSlotByHash,
+        manifestBucketByHash: widget.manifestBucketByHash,
       );
       if (!mounted) return;
       setState(() {

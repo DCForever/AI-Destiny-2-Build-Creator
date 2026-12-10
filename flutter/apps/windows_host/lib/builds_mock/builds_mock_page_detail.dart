@@ -47,7 +47,7 @@ extension _BuildsMockDetail on _BuildsMockPageState {
 
   Widget _newUiBrowseCardFor(MockBuild build, {required bool compact}) {
     final loadout = _controller.dimLoadoutFor(build);
-    final enriched = _enrichmentCache.enrich(build, loadout);
+    final enriched = _enrichBuild(build, loadout);
     final plan = _savedFillInPlans[build.id];
     final statsResolution = resolveBuildsMockStats(
       build: enriched,
@@ -214,7 +214,7 @@ extension _BuildsMockDetail on _BuildsMockPageState {
     required int duplicateIndex,
   }) {
     final loadout = _controller.dimLoadoutFor(build);
-    final enriched = _enrichmentCache.enrich(build, loadout);
+    final enriched = _enrichBuild(build, loadout);
     final plan = _savedFillInPlans[build.id];
     final statsResolution = resolveBuildsMockStats(
       build: enriched,
@@ -250,7 +250,7 @@ extension _BuildsMockDetail on _BuildsMockPageState {
   Map<String, int> _derivedNameDupes(List<MockBuild> builds) {
     return buildsMockDerivedNameDuplicateIndices(
       builds: builds,
-      enrich: (b) => _enrichmentCache.enrich(b, _controller.dimLoadoutFor(b)),
+      enrich: _enrichBuild,
       loadoutFor: _controller.dimLoadoutFor,
     );
   }

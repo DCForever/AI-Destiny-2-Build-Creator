@@ -467,7 +467,9 @@ ok("Skeptic MUST1 a–d are red on 51ba4d3e lib and green with fix", () => {
   }
 });
 
-ok("new-file both-matchers is red on origin/main lib and green with fix", () => {
+// Pin pre-#123 tip: after #123 merged, origin/main no longer flags new-file
+// co-occurrence, so origin/main cannot serve as the red baseline.
+ok("new-file both-matchers is red on de1a6f0f lib and green with fix", () => {
   const newFilePatch = [
     "diff --git a/test/brand_new_test.dart b/test/brand_new_test.dart",
     "new file mode 100644",
@@ -492,25 +494,25 @@ ok("new-file both-matchers is red on origin/main lib and green with fix", () => 
 
   const tmp = mkdtempSync(join(tmpdir(), "msr-redgreen-"));
   try {
-    const mainSrc = execFileSync(
+    const redSrc = execFileSync(
       "git",
-      ["show", "origin/main:scripts/ci/measure-size-risk-lib.mjs"],
+      ["show", "de1a6f0f:scripts/ci/measure-size-risk-lib.mjs"],
       { encoding: "utf8" },
     );
-    const mainLib = join(tmp, "measure-size-risk-lib.mjs");
+    const redLib = join(tmp, "measure-size-risk-lib.mjs");
     const probe = join(tmp, "probe.mjs");
-    writeFileSync(mainLib, mainSrc);
+    writeFileSync(redLib, redSrc);
     writeFileSync(
       probe,
       [
         "import { measureSizeRisk } from './measure-size-risk-lib.mjs';",
         `const r = measureSizeRisk(${JSON.stringify(input)});`,
         'if (!r.flags.includes("test-weakening")) {',
-        '  console.error("origin/main lib must flag new-file co-occurrence (red expected)");',
+        '  console.error("de1a6f0f lib must flag new-file co-occurrence (red expected)");',
         "  console.error(JSON.stringify(r));",
         "  process.exit(1);",
         "}",
-        'console.log("RED origin/main flagged test-weakening as expected");',
+        'console.log("RED de1a6f0f flagged test-weakening as expected");',
       ].join("\n"),
     );
     const red = spawnSync(process.execPath, [probe], {

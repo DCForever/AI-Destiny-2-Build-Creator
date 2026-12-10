@@ -251,21 +251,35 @@ String? _guessArmorSlotFromModName(
   return null;
 }
 
-/// Lazy enrichment cache keyed by build id + loadout shareId.
+/// Lazy enrichment cache keyed by build id + loadout shareId + slot maps.
 ///
 /// A hit is valid only when the **source** [MockBuild] is the same object
 /// ([identical]). Fill In Apply / Undo call [BuildsMockController.replaceBuild]
 /// with a new instance that keeps the same id + DIM share id — identity
 /// guards against returning a stale pre-Apply enrichment.
+///
+/// Catalog / manifest maps are part of the key so a late-loaded catalog does
+/// not keep a weapons-empty enrichment from the empty-map first pass.
 class BuildsMockEnrichmentCache {
   final Map<String, ({MockBuild source, MockBuild enriched})> _cache = {};
 
-  MockBuild enrich(MockBuild build, CachedDimLoadout? loadout) {
+  MockBuild enrich(
+    MockBuild build,
+    CachedDimLoadout? loadout, {
+    Map<int, String> catalogSlotByHash = const {},
+    Map<int, int> manifestBucketByHash = const {},
+  }) {
     final share = loadout?.shareId ?? '';
-    final key = '${build.id}::$share';
+    final key =
+        '${build.id}::$share::c${catalogSlotByHash.length}::m${manifestBucketByHash.length}';
     final hit = _cache[key];
     if (hit != null && identical(hit.source, build)) return hit.enriched;
-    final next = enrichMockBuildFromDimLoadout(build, loadout: loadout);
+    final next = enrichMockBuildFromDimLoadout(
+      build,
+      loadout: loadout,
+      catalogSlotByHash: catalogSlotByHash,
+      manifestBucketByHash: manifestBucketByHash,
+    );
     _cache[key] = (source: build, enriched: next);
     return next;
   }
