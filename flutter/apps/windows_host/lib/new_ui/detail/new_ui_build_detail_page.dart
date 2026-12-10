@@ -257,6 +257,13 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
     setState(() {});
   }
 
+  /// Header Optimize: open Armor pool (results live there) then run the
+  /// existing local kit search. Never a silent no-op on Overview.
+  void _onOptimizePressed() {
+    setState(() => _tab = NewUiDetailTab.armorPool);
+    widget.onOptimize?.call();
+  }
+
   SoftStatTargets get _armorPoolStatTargets => SoftStatTargets({
         for (final e in widget.statTargets.entries)
           if (armorStatFromMockStatId(e.key) case final name?) name: e.value,
@@ -309,7 +316,8 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
               applyEnabled: widget.applyEnabled,
               applyLabel: widget.applying ? 'Applying…' : widget.applyLabel,
               onFillIn: _fillInActionAvailable ? _openFillInDrawer : null,
-              onOptimize: widget.onOptimize,
+              onOptimize:
+                  widget.onOptimize == null ? null : _onOptimizePressed,
               fillInEnabled: widget.fillInEnabled,
               optimizeEnabled: widget.optimizeEnabled,
               onOpenDimLink: widget.onOpenDimLink,
