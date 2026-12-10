@@ -6,15 +6,7 @@
     "flutter/apps/windows_host/lib/fill_in/fill_in_build_mapper.dart",
     "flutter/apps/windows_host/lib/new_ui/apply/saved_build_fingerprint.dart"
   ],
-  "publicApi": [
-    "parseCachedDimLoadouts",
-    "extractFillInPiecesFromDimLoadout",
-    "dimLoadoutSlotByItemHash",
-    "enrichMockBuildFromDimLoadout",
-    "dimItemTypeToWornWire",
-    "matchCachedDimLoadout",
-    "wornLoadoutFromSavedBuild"
-  ],
+  "publicApi": [],
   "consumers": [
     {
       "id": "storage-reader",
@@ -44,6 +36,18 @@
       "fixtureDriver": "detail-grid"
     },
     {
+      "id": "builds-page-fingerprint-helpers",
+      "label": "Builds page manifest bucket + subclass element helpers",
+      "paths": [
+        "flutter/apps/windows_host/lib/builds_mock/builds_mock_page.dart"
+      ],
+      "apis": [
+        "manifestEquipmentBucketsFromRawTable",
+        "subclassHashToElementFromDimLoadouts"
+      ],
+      "fixtureDriver": "detail-grid"
+    },
+    {
       "id": "fill-in-mapper",
       "label": "Fill In mapper (definition + internal resolve)",
       "paths": [
@@ -53,7 +57,11 @@
         "dimLoadoutSlotByItemHash",
         "enrichMockBuildFromDimLoadout",
         "extractFillInPiecesFromDimLoadout",
-        "dimItemTypeToWornWire"
+        "dimItemTypeToWornWire",
+        "equipmentSlotFromCombatWire",
+        "equipmentSlotFromDimItemType",
+        "fillInWeaponNeedForBuild",
+        "mapMockBuildForFillIn"
       ],
       "fixtureDriver": "fill-in-dry-run",
       "isDefining": true
@@ -67,7 +75,9 @@
       "apis": [
         "enrichMockBuildFromDimLoadout",
         "extractFillInPiecesFromDimLoadout",
-        "dimLoadoutSlotByItemHash"
+        "dimLoadoutSlotByItemHash",
+        "fillInWeaponNeedForBuild",
+        "mapMockBuildForFillIn"
       ],
       "fixtureDriver": "fill-in-dry-run"
     },
@@ -80,7 +90,9 @@
       "apis": [
         "enrichMockBuildFromDimLoadout",
         "extractFillInPiecesFromDimLoadout",
-        "dimLoadoutSlotByItemHash"
+        "dimLoadoutSlotByItemHash",
+        "fillInWeaponNeedForBuild",
+        "mapMockBuildForFillIn"
       ],
       "fixtureDriver": "fill-in-dry-run"
     },
@@ -90,7 +102,11 @@
       "paths": [
         "flutter/apps/windows_host/lib/fill_in/fill_in_weapon_apply.dart"
       ],
-      "apis": ["enrichMockBuildFromDimLoadout"],
+      "apis": [
+        "enrichMockBuildFromDimLoadout",
+        "fillInWeaponNeedForBuild",
+        "mapMockBuildForFillIn"
+      ],
       "fixtureDriver": "fill-in-dry-run"
     },
     {
@@ -99,7 +115,16 @@
       "paths": [
         "flutter/apps/windows_host/lib/new_ui/apply/saved_build_fingerprint.dart"
       ],
-      "apis": ["dimItemTypeToWornWire", "wornLoadoutFromSavedBuild"],
+      "apis": [
+        "dimItemTypeToWornWire",
+        "wornLoadoutFromSavedBuild",
+        "dimSubclassPlugIsFragment",
+        "equipmentSlotFromDimItemType",
+        "manifestEquipmentBucketsFromRawTable",
+        "subclassHashToElementFromDimLoadouts",
+        "wornSlotFromEquipmentBucket",
+        "wornWeaponSlotFromCatalogSlot"
+      ],
       "fixtureDriver": "apply-dry-run",
       "isDefining": true
     },
@@ -142,7 +167,11 @@
       "paths": [
         "flutter/packages/domain/lib/src/fill_in/fill_in_dim_loadout.dart"
       ],
-      "apis": ["extractFillInPiecesFromDimLoadout"],
+      "apis": [
+        "extractFillInPiecesFromDimLoadout",
+        "equipmentSlotFromCombatWire",
+        "equipmentSlotFromDimItemType"
+      ],
       "fixtureDriver": "domain-resolve",
       "isDefining": true
     },
@@ -162,7 +191,7 @@
       "paths": [
         "flutter/packages/domain/lib/src/dim_loadouts/match_cached_dim_loadout.dart"
       ],
-      "apis": ["matchCachedDimLoadout"],
+      "apis": ["matchCachedDimLoadout", "parseDimGgShareId"],
       "fixtureDriver": "match",
       "isDefining": true
     }

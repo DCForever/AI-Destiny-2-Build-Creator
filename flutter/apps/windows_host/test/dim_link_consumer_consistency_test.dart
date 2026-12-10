@@ -716,7 +716,8 @@ void main() {
                 : '—');
         final derived = BuildsMockDerivedName(
           classLabel: 'Warlock',
-          elementLabel: expected.subclass.isEmpty ? '—' : expected.subclass,
+          elementLabel:
+              enriched.subclass.trim().isEmpty ? '—' : enriched.subclass,
           superLabel: null,
           exoticArmor: exoticArmorLabel,
           exoticWeapon: exoticWeapon ?? '—',
@@ -731,6 +732,11 @@ void main() {
           knownSetKeys: const {'set:501'},
         );
         await optimize.refreshArmorCsv();
+        // Consumer-path inputs (resolved), not expected.* literals.
+        final placedMods = placeDimMods(mods: loadout.mods, build: enriched);
+        final resolvedModNames = [
+          for (final list in placedMods.bySlot.values) ...list,
+        ];
 
         final base = buildFlapTheme(brightness: Brightness.dark);
         await tester.pumpWidget(
@@ -767,13 +773,13 @@ void main() {
                     SizedBox(
                       height: 720,
                       child: NewUiSubclassTab(
-                        subclass: expected.subclass,
+                        subclass: enriched.subclass,
                         abilities: plugs.abilities,
-                        aspects: expected.aspects,
-                        fragments: expected.fragments,
+                        aspects: plugs.aspects,
+                        fragments: plugs.fragments,
                         rankBySynergy: false,
                         onSynergyChanged: (_) {},
-                        armorMods: expected.mods,
+                        armorMods: resolvedModNames,
                         artifactPerks: const [],
                       ),
                     ),
@@ -843,7 +849,7 @@ void main() {
         }
         final missingMods = [
           for (final m in expected.mods)
-            if (find.text(m).evaluate().isEmpty) m,
+            if (find.textContaining(m).evaluate().isEmpty) m,
         ];
         if (missingMods.isNotEmpty) {
           fail('mod widgets missing for $fixtureName: $missingMods');

@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  derivePublicApiFromDefiningPaths,
   findApiCallSitesInText,
+  findTopLevelPublicFunctionNames,
   loadRegistry,
   parseRegistryJson,
   scanResolverCallSites,
@@ -136,6 +138,131 @@ ok("real registry JSON: live scan has no missingDrivers/missingPaths/empty paths
   );
   if (!(opt?.paths || []).length) throw new Error("optimize needs paths");
   if (!(gap?.paths || []).length) throw new Error("armor-pool-gap needs paths");
+});
+
+ok("derivePublicApi picks top-level public functions (not hardcoded list)", () => {
+  const names = findTopLevelPublicFunctionNames(`
+class IgnoreMe {
+  void hidden() {}
+}
+CachedDimLoadoutMatch matchCachedDimLoadout({required List loadouts}) {
+  return matchCachedDimLoadout(loadouts: loadouts);
+}
+void resolveDimLoadoutGear() {}
+void _privateHelper() {}
+`);
+  if (!names.includes("matchCachedDimLoadout")) {
+    throw new Error(`missing match: ${names}`);
+  }
+  if (!names.includes("resolveDimLoadoutGear")) {
+    throw new Error(`missing resolveDimLoadoutGear: ${names}`);
+  }
+  if (names.includes("_privateHelper") || names.includes("hidden")) {
+    throw new Error(`leaked private/member: ${names}`);
+  }
+});
+
+ok("planted public resolver API is derived and catches unregistered calls", () => {
+  const root = mkdtempSync(join(tmpdir(), "dim-reg-api-"));
+  const defDir = join(
+    root,
+    "flutter/packages/domain/lib/src/dim_loadouts",
+  );
+  mkdirSync(defDir, { recursive: true });
+  writeFileSync(
+    join(defDir, "parse_cached_dim_loadouts.dart"),
+    `
+CachedDimLoadoutsParseResult parseCachedDimLoadouts(String raw) {
+  return CachedDimLoadoutsParseResult();
+}
+List resolveDimLoadoutGear(CachedDimLoadout loadout) {
+  return const [];
+}
+`,
+  );
+  const evil = join(root, "flutter/apps/windows_host/lib/evil");
+  mkdirSync(evil, { recursive: true });
+  writeFileSync(
+    join(evil, "caller.dart"),
+    "void f(CachedDimLoadout l) { resolveDimLoadoutGear(l); }\n",
+  );
+  mkdirSync(join(root, "scripts/ci"), { recursive: true });
+  const registryJson = {
+    definingPaths: [
+      "flutter/packages/domain/lib/src/dim_loadouts/parse_cached_dim_loadouts.dart",
+    ],
+    publicApi: [],
+    consumers: [
+      {
+        id: "domain-parse",
+        paths: [
+          "flutter/packages/domain/lib/src/dim_loadouts/parse_cached_dim_loadouts.dart",
+        ],
+        apis: ["parseCachedDimLoadouts"],
+        fixtureDriver: "parse",
+        isDefining: true,
+      },
+      ...[
+        "match",
+        "detail-grid",
+        "fill-in-dry-run",
+        "apply-dry-run",
+        "optimize",
+        "armor-pool-gap",
+        "domain-resolve",
+      ].map((fixtureDriver) => ({
+        id: fixtureDriver,
+        paths:
+          fixtureDriver === "optimize" || fixtureDriver === "armor-pool-gap"
+            ? [
+                "flutter/apps/windows_host/lib/optimize/builds_optimize_controller.dart",
+              ]
+            : [],
+        apis: [],
+        fixtureDriver,
+      })),
+    ],
+  };
+  writeFileSync(
+    join(root, "scripts/ci/dim-link-consumer-registry.json"),
+    JSON.stringify(registryJson),
+  );
+  mkdirSync(join(root, "flutter/apps/windows_host/lib/optimize"), {
+    recursive: true,
+  });
+  writeFileSync(
+    join(
+      root,
+      "flutter/apps/windows_host/lib/optimize/builds_optimize_controller.dart",
+    ),
+    "// no calls\n",
+  );
+
+  const derived = derivePublicApiFromDefiningPaths(
+    root,
+    registryJson.definingPaths,
+    [],
+  );
+  if (!derived.includes("resolveDimLoadoutGear")) {
+    throw new Error(`derived missed planted API: ${derived}`);
+  }
+  if (!derived.includes("parseCachedDimLoadouts")) {
+    throw new Error(`derived missed parse: ${derived}`);
+  }
+
+  const registry = { ...registryJson, publicApi: derived };
+  const scan = scanResolverCallSites(root, registry);
+  const { uncovered } = uncoveredCallSites(scan, registry);
+  if (
+    !uncovered.some(
+      (u) =>
+        u.api === "resolveDimLoadoutGear" && u.path.includes("caller.dart"),
+    )
+  ) {
+    throw new Error(
+      `expected unregistered resolveDimLoadoutGear call: ${JSON.stringify(uncovered)}`,
+    );
+  }
 });
 
 ok("temp tree with new consumer fails registry coverage", () => {

@@ -117,7 +117,7 @@ function excerptAt(text, index) {
 /**
  * @param {string} text
  * @param {string} [filePath]
- * @returns {{ path: string, key: string, line: number, excerpt: string, kind: string }[]}
+ * @returns {{ path: string, key: string, line: number, index: number, excerpt: string, kind: string }[]}
  */
 export function findRawKeyReadsInText(text, filePath = "") {
   const cleaned = stripDartComments(text);
@@ -132,6 +132,7 @@ export function findRawKeyReadsInText(text, filePath = "") {
       path,
       key: keyMatch ? keyMatch[1] : "?",
       line: lineOfIndex(cleaned, m.index),
+      index: m.index,
       excerpt: excerptAt(cleaned, m.index),
       kind: "subscript",
     });
@@ -144,11 +145,67 @@ export function findRawKeyReadsInText(text, filePath = "") {
       path,
       key: keyMatch ? keyMatch[1] : "?",
       line: lineOfIndex(cleaned, m.index),
+      index: m.index,
       excerpt: excerptAt(cleaned, m.index),
       kind: "method",
     });
   }
   return out;
+}
+
+/**
+ * Locate the `{...}` body of a top-level / factory callable named [symbol]
+ * (e.g. `decodeMockBuildSnapshot` or `WornLoadout.fromJson`).
+ * @returns {{ start: number, end: number } | null} inclusive start of `{`, exclusive end after matching `}`
+ */
+export function findNamedCallableBodyRange(cleanedText, symbol) {
+  const text = cleanedText || "";
+  const name = String(symbol || "").trim();
+  if (!name) return null;
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = name.includes(".")
+    ? new RegExp(String.raw`(?:\bfactory\s+)?${escaped}\s*\(`, "g")
+    : new RegExp(
+        String.raw`(?:^|[^\w.])(?:(?:[\w.<>\[\],?]|\s)+?\s+)?${escaped}\s*\(`,
+        "gm",
+      );
+
+  let match;
+  while ((match = re.exec(text)) !== null) {
+    const nameAt = match[0].lastIndexOf(name);
+    const absName = match.index + nameAt;
+    // Skip member calls like foo.decodeMockBuildSnapshot(
+    if (absName > 0 && text[absName - 1] === ".") continue;
+    let i = match.index + match[0].length - 1; // at '('
+    let depth = 0;
+    for (; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === "(") depth += 1;
+      else if (ch === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          i += 1;
+          break;
+        }
+      }
+    }
+    while (i < text.length && /\s/.test(text[i])) i += 1;
+    // Optional async/=> bodies are not braced — only `{` bodies are scoped.
+    if (text[i] !== "{") continue;
+    const bodyStart = i;
+    depth = 0;
+    for (; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === "{") depth += 1;
+      else if (ch === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          return { start: bodyStart, end: i + 1 };
+        }
+      }
+    }
+  }
+  return null;
 }
 
 function walkLibDart(dir, out = []) {
@@ -249,18 +306,70 @@ export function loadNonDimSourcesFile(absPath) {
 }
 
 /**
+ * @param {ReturnType<typeof parseAllowlist>} allowlist
+ * @param {Map<string, string>} fileTexts
+ * @returns {{ path: string, symbol: string, excerpt: string }[]}
+ */
+export function allowlistMissingSymbols(allowlist, fileTexts) {
+  const out = [];
+  for (const a of allowlist) {
+    const text = fileTexts.get(a.path);
+    if (text == null) {
+      out.push({
+        path: a.path,
+        symbol: a.symbol,
+        excerpt: "file missing from scan tree",
+      });
+      continue;
+    }
+    const cleaned = stripDartComments(text);
+    if (!findNamedCallableBodyRange(cleaned, a.symbol)) {
+      out.push({
+        path: a.path,
+        symbol: a.symbol,
+        excerpt: `pinned symbol '${a.symbol}' body not found`,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * Allowlisted reads must sit inside the pinned symbol's body (brace-depth).
+ * Reads of allowlisted keys outside that body are unexpected.
+ *
  * @param {ReturnType<typeof findRawKeyReadsInText>} findings
  * @param {ReturnType<typeof parseAllowlist>} allowlist
  * @param {ReturnType<typeof parseNonDimSources>} nonDim
+ * @param {Map<string, string>} [fileTexts]
  */
-export function findingsOutsideAllowlist(findings, allowlist, nonDim = []) {
+export function findingsOutsideAllowlist(
+  findings,
+  allowlist,
+  nonDim = [],
+  fileTexts = new Map(),
+) {
   const nonDimPaths = new Set(nonDim.map((n) => n.path));
+  const rangesByPath = new Map();
+  for (const a of allowlist) {
+    const text = fileTexts.get(a.path);
+    const cleaned = text != null ? stripDartComments(text) : "";
+    const range =
+      text != null ? findNamedCallableBodyRange(cleaned, a.symbol) : null;
+    if (!rangesByPath.has(a.path)) rangesByPath.set(a.path, []);
+    rangesByPath.get(a.path).push({ keys: new Set(a.keys), range, symbol: a.symbol });
+  }
+
   return findings.filter((f) => {
     if (nonDimPaths.has(f.path)) return false;
-    return !allowlist.some((a) => {
-      if (a.path !== f.path) return false;
-      return a.keys.includes(f.key);
-    });
+    const entries = rangesByPath.get(f.path);
+    if (!entries || !entries.length) return true;
+    const covering = entries.filter((e) => e.keys.has(f.key));
+    if (!covering.length) return true;
+    const idx = typeof f.index === "number" ? f.index : -1;
+    return !covering.some(
+      (e) => e.range && idx >= e.range.start && idx < e.range.end,
+    );
   });
 }
 
@@ -358,6 +467,7 @@ export function checkAllowlistOnlyShrinks(opts = {}) {
   }
 
   const widened = [];
+  const metaDrift = [];
   for (const [id, headEntry] of headById) {
     const baseEntry = baseById.get(id);
     if (!baseEntry) continue;
@@ -365,6 +475,14 @@ export function checkAllowlistOnlyShrinks(opts = {}) {
     const newKeys = headEntry.keys.filter((k) => !baseKeys.has(k));
     if (newKeys.length) {
       widened.push(`${id} +[${newKeys.join(",")}]`);
+    }
+    if (headEntry.symbol !== baseEntry.symbol) {
+      metaDrift.push(
+        `${id} symbol '${baseEntry.symbol}'→'${headEntry.symbol}'`,
+      );
+    }
+    if (headEntry.fixPr !== baseEntry.fixPr) {
+      metaDrift.push(`${id} fixPr changed`);
     }
   }
   if (widened.length) {
@@ -375,12 +493,20 @@ export function checkAllowlistOnlyShrinks(opts = {}) {
       reason: `allowlist keys widened vs ${preferredBase}: ${widened.join("; ")}`,
     };
   }
+  if (metaDrift.length) {
+    return {
+      ok: false,
+      baseCount: base.length,
+      headCount: head.length,
+      reason: `allowlist symbol/fixPr changed vs ${preferredBase}: ${metaDrift.join("; ")}`,
+    };
+  }
 
   return {
     ok: true,
     baseCount: base.length,
     headCount: head.length,
-    reason: `subset of base (keys checked; ${keysIdentity(head.flatMap((e) => e.keys))})`,
+    reason: `subset of base (keys+symbol+fixPr checked; ${keysIdentity(head.flatMap((e) => e.keys))})`,
   };
 }
 
@@ -442,7 +568,13 @@ if (isMain) {
   const { findings, scanned, fileTexts } = scanDimLinkRawKeys(repoRoot);
   const allowlist = loadAllowlistFile(join(repoRoot, ALLOWLIST_REL));
   const nonDim = loadNonDimSourcesFile(join(repoRoot, NON_DIM_REL));
-  const unexpected = findingsOutsideAllowlist(findings, allowlist, nonDim);
+  const unexpected = findingsOutsideAllowlist(
+    findings,
+    allowlist,
+    nonDim,
+    fileTexts,
+  );
+  const missingSymbols = allowlistMissingSymbols(allowlist, fileTexts);
   const dimTypeHits = nonDimDimTypeViolations(nonDim, fileTexts);
   const shrink = checkAllowlistOnlyShrinks({ repoRoot });
   const nonDimShrink = checkNonDimOnlyShrinks({ repoRoot });
@@ -456,13 +588,22 @@ if (isMain) {
     "",
     unexpected.length
       ? [
-          "Unexpected raw key reads (not allowlisted / non-DIM):",
+          "Unexpected raw key reads (not allowlisted / outside pinned symbol / non-DIM):",
           ...unexpected.map(
             (f) =>
               `- \`${f.path}:${f.line}\` key=\`${f.key}\` (${f.kind}) — ${f.excerpt}`,
           ),
         ].join("\n")
       : "No unexpected raw DIM loadout key reads outside the decoder.",
+    "",
+    missingSymbols.length
+      ? [
+          "Allowlist pinned symbols missing:",
+          ...missingSymbols.map(
+            (f) => `- \`${f.path}\` symbol=\`${f.symbol}\` — ${f.excerpt}`,
+          ),
+        ].join("\n")
+      : "Allowlist pinned symbols resolved.",
     "",
     dimTypeHits.length
       ? [
@@ -495,6 +636,10 @@ if (isMain) {
   }
   if (!nonDimShrink.ok) {
     console.error("::error::DIM-link nonDimRawSources must only shrink");
+    process.exit(1);
+  }
+  if (missingSymbols.length) {
+    console.error("::error::DIM-link allowlist pinned symbols missing");
     process.exit(1);
   }
   if (dimTypeHits.length) {

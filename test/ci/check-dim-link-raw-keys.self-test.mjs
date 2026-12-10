@@ -7,6 +7,7 @@ import {
   checkAllowlistOnlyShrinks,
   checkNonDimOnlyShrinks,
   findingsOutsideAllowlist,
+  findNamedCallableBodyRange,
   findRawKeyReadsInText,
   isAllowedDecoderPath,
   isScannedDartPath,
@@ -140,22 +141,19 @@ ok("planted violation in temp tree fails outside allowlist", () => {
 });
 
 ok("allowlist covers planted path; nonDim excludes findings", () => {
-  const findings = [
-    {
-      path: "flutter/apps/windows_host/lib/evil/evil_dim.dart",
-      key: "items",
-      line: 1,
-      excerpt: "m['items']",
-      kind: "subscript",
-    },
-    {
-      path: "flutter/packages/bungie/lib/src/profile/inventory_parse.dart",
-      key: "items",
-      line: 2,
-      excerpt: "d['items']",
-      kind: "subscript",
-    },
-  ];
+  const src = "dynamic read(Map m) {\n  return m['items'];\n}\n";
+  const findings = findRawKeyReadsInText(
+    src,
+    "flutter/apps/windows_host/lib/evil/evil_dim.dart",
+  );
+  findings.push({
+    path: "flutter/packages/bungie/lib/src/profile/inventory_parse.dart",
+    key: "items",
+    line: 2,
+    index: 0,
+    excerpt: "d['items']",
+    kind: "subscript",
+  });
   const allow = parseAllowlist([
     {
       consumer: "evil planted",
@@ -171,8 +169,132 @@ ok("allowlist covers planted path; nonDim excludes findings", () => {
       reason: "bungie profile",
     },
   ]);
-  if (findingsOutsideAllowlist(findings, allow, nonDim).length) {
+  const fileTexts = new Map([
+    ["flutter/apps/windows_host/lib/evil/evil_dim.dart", src],
+  ]);
+  if (findingsOutsideAllowlist(findings, allow, nonDim, fileTexts).length) {
     throw new Error("allowlist+nonDim should cover");
+  }
+});
+
+ok("symbol pin: banned-key read outside pinned function fails", () => {
+  const src = `
+void other(Map m) {
+  final sneak = m['subclass'];
+}
+MockBuild decodeMockBuildSnapshot(Map map) {
+  return MockBuild(subclass: map['subclass'] as String? ?? '');
+}
+`;
+  const findings = findRawKeyReadsInText(
+    src,
+    "flutter/apps/windows_host/lib/fill_in/bulk_fill_in_engine.dart",
+  );
+  const allow = parseAllowlist([
+    {
+      consumer: "bulk",
+      path: "flutter/apps/windows_host/lib/fill_in/bulk_fill_in_engine.dart",
+      keys: ["subclass"],
+      symbol: "decodeMockBuildSnapshot",
+      fixPr: "https://example.test/1",
+    },
+  ]);
+  const fileTexts = new Map([
+    [
+      "flutter/apps/windows_host/lib/fill_in/bulk_fill_in_engine.dart",
+      src,
+    ],
+  ]);
+  const unexpected = findingsOutsideAllowlist(findings, allow, [], fileTexts);
+  if (!unexpected.some((f) => f.excerpt.includes("sneak"))) {
+    throw new Error(
+      `expected outside-symbol fail: ${JSON.stringify(unexpected)}`,
+    );
+  }
+  if (unexpected.some((f) => f.excerpt.includes("MockBuild"))) {
+    throw new Error("pinned body read should stay allowlisted");
+  }
+  const range = findNamedCallableBodyRange(src, "decodeMockBuildSnapshot");
+  if (!range) throw new Error("expected body range");
+});
+
+ok("allowlist shrink: symbol change fails", () => {
+  const root = mkdtempSync(join(tmpdir(), "dim-allow-sym-"));
+  mkdirSync(join(root, "scripts/ci"), { recursive: true });
+  writeFileSync(
+    join(root, "scripts/ci/dim-link-raw-keys-allowlist.json"),
+    JSON.stringify([
+      {
+        consumer: "a",
+        path: "flutter/a.dart",
+        keys: ["subclass"],
+        symbol: "newFn",
+        fixPr: "https://example.test/1",
+      },
+    ]),
+  );
+  const r = checkAllowlistOnlyShrinks({
+    repoRoot: root,
+    preferredBase: "origin/main",
+    sh: (cmd) => {
+      if (String(cmd).includes("rev-parse")) return "abc";
+      if (String(cmd).includes("git show")) {
+        return JSON.stringify([
+          {
+            consumer: "a",
+            path: "flutter/a.dart",
+            keys: ["subclass"],
+            symbol: "oldFn",
+            fixPr: "https://example.test/1",
+          },
+        ]);
+      }
+      throw new Error(`unexpected sh: ${cmd}`);
+    },
+  });
+  if (r.ok) throw new Error("expected fail on symbol change");
+  if (!String(r.reason).includes("symbol")) {
+    throw new Error(`expected symbol reason: ${r.reason}`);
+  }
+});
+
+ok("allowlist shrink: fixPr change fails", () => {
+  const root = mkdtempSync(join(tmpdir(), "dim-allow-fixpr-"));
+  mkdirSync(join(root, "scripts/ci"), { recursive: true });
+  writeFileSync(
+    join(root, "scripts/ci/dim-link-raw-keys-allowlist.json"),
+    JSON.stringify([
+      {
+        consumer: "a",
+        path: "flutter/a.dart",
+        keys: ["mods"],
+        symbol: "WornLoadout.fromJson",
+        fixPr: "https://example.test/new",
+      },
+    ]),
+  );
+  const r = checkAllowlistOnlyShrinks({
+    repoRoot: root,
+    preferredBase: "origin/main",
+    sh: (cmd) => {
+      if (String(cmd).includes("rev-parse")) return "abc";
+      if (String(cmd).includes("git show")) {
+        return JSON.stringify([
+          {
+            consumer: "a",
+            path: "flutter/a.dart",
+            keys: ["mods"],
+            symbol: "WornLoadout.fromJson",
+            fixPr: "https://example.test/old",
+          },
+        ]);
+      }
+      throw new Error(`unexpected sh: ${cmd}`);
+    },
+  });
+  if (r.ok) throw new Error("expected fail on fixPr change");
+  if (!String(r.reason).includes("fixPr")) {
+    throw new Error(`expected fixPr reason: ${r.reason}`);
   }
 });
 

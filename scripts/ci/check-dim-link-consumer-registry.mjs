@@ -28,9 +28,95 @@ export const REQUIRED_FIXTURE_DRIVERS = [
   "domain-resolve",
 ];
 
+const DART_DECL_KEYWORDS = new Set([
+  "if",
+  "for",
+  "while",
+  "switch",
+  "catch",
+  "return",
+  "assert",
+  "throw",
+  "await",
+  "yield",
+  "new",
+  "super",
+  "this",
+  "class",
+  "enum",
+  "mixin",
+  "extension",
+  "typedef",
+  "import",
+  "export",
+  "part",
+  "library",
+  "get",
+  "set",
+  "factory",
+  "operator",
+]);
+
 /**
- * Optional: derive publicApi from top-level function definitions in
- * definingPaths. Falls back to registry.publicApi when empty.
+ * Top-level public function names in a Dart lib file (brace-depth 0).
+ * Requires a return-type token before the name; skips private `_name`,
+ * class/enum/extension bodies, and control keywords.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function findTopLevelPublicFunctionNames(text) {
+  const cleaned = stripDartComments(text || "");
+  const names = new Set();
+  let depth = 0;
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (ch === '"' || ch === "'") {
+      const quote = ch;
+      i += 1;
+      while (i < cleaned.length) {
+        if (cleaned[i] === "\\") {
+          i += 2;
+          continue;
+        }
+        if (cleaned[i] === quote) break;
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === "{") {
+      depth += 1;
+      continue;
+    }
+    if (ch === "}") {
+      depth = Math.max(0, depth - 1);
+      continue;
+    }
+    if (depth !== 0 || ch !== "(") continue;
+
+    let j = i - 1;
+    while (j >= 0 && /\s/.test(cleaned[j])) j -= 1;
+    const nameEnd = j + 1;
+    while (j >= 0 && /[A-Za-z0-9_]/.test(cleaned[j])) j -= 1;
+    const name = cleaned.slice(j + 1, nameEnd);
+    if (!name || name.startsWith("_") || DART_DECL_KEYWORDS.has(name)) continue;
+    if (j >= 0 && cleaned[j] === ".") continue; // method / cascade call
+
+    let k = j;
+    while (k >= 0 && /\s/.test(cleaned[k])) k -= 1;
+    if (k < 0 || !/[\w>\]?]/.test(cleaned[k])) continue; // need return type (incl. T?)
+
+    const before = cleaned.slice(Math.max(0, k - 48), k + 1);
+    if (/\b(?:class|enum|mixin|extension|typedef)\s+[\w.]*$/.test(before)) {
+      continue;
+    }
+    names.add(name);
+  }
+  return [...names].sort();
+}
+
+/**
+ * Derive publicApi from top-level public functions in definingPaths.
+ * Falls back to registry.publicApi only when derivation finds nothing.
  * @param {string} repoRoot
  * @param {string[]} definingPaths
  * @param {string[]} fallback
@@ -45,20 +131,16 @@ export function derivePublicApiFromDefiningPaths(
     const abs = join(repoRoot, rel);
     let text;
     try {
-      text = stripDartComments(readFileSync(abs, "utf8"));
+      text = readFileSync(abs, "utf8");
     } catch {
       continue;
     }
-    for (const line of text.split("\n")) {
-      const trimmed = line.trim();
-      const m = trimmed.match(
-        /^(?:[\w.?<>\[\],\s]+?\s)+(parseCachedDimLoadouts|extractFillInPiecesFromDimLoadout|dimLoadoutSlotByItemHash|enrichMockBuildFromDimLoadout|dimItemTypeToWornWire|matchCachedDimLoadout|wornLoadoutFromSavedBuild)\s*\(/,
-      );
-      if (m) found.add(m[1]);
+    for (const name of findTopLevelPublicFunctionNames(text)) {
+      found.add(name);
     }
   }
   if (found.size) return [...found].sort();
-  return [...fallback];
+  return [...fallback].map(String).sort();
 }
 
 /**
