@@ -59,11 +59,13 @@ import '../new_ui/builds/new_ui_builds_workspace.dart';
 import '../new_ui/builds/new_ui_recent_applies_panel.dart';
 import '../new_ui/detail/new_ui_build_detail_page.dart';
 import '../new_ui/detail/new_ui_save_as_build_dialog.dart';
+import '../new_ui/detail/new_ui_weapon_draft.dart';
 import '../new_ui/detail/new_ui_weapons_tab.dart';
 import '../new_ui/detail/new_ui_set_bonus_descriptions.dart';
 import '../new_ui/detail/new_ui_set_bonus_perk_line.dart';
 import '../new_ui/detail/subclass_plug_presentation.dart';
 import '../new_ui/settings/new_ui_auto_backup_cleanup_page.dart';
+import '../new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_db/destiny2_db.dart';
 part 'builds_mock_page_rail.dart';
 part 'builds_mock_page_detail.dart';
@@ -1361,22 +1363,35 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         readiness: _controller.filterReadiness,
       );
 
-  Widget _bulkFillInAction(BuildContext context) {
+  Widget _bulkFillInAction(BuildContext context, {bool newUiStyle = false}) {
     final visible = _controller.visibleBuilds;
     final filtered = _bulkFillInFiltered;
     final label = bulkFillInActionLabel(
       visibleCount: visible.length,
       filtered: filtered,
     );
+    final onPressed = visible.isEmpty
+        ? null
+        : () => _openBulkFillIn(
+              context,
+              frozenIds: [for (final b in visible) b.id],
+              filtered: filtered,
+            );
+    if (newUiStyle) {
+      final tokens = NewUiTokens.of(context);
+      return TextButton(
+        key: const Key('builds_mock_bulk_fill_in'),
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          foregroundColor: tokens.signal,
+          disabledForegroundColor: tokens.muted,
+        ),
+        child: Text(label),
+      );
+    }
     return TextButton(
       key: const Key('builds_mock_bulk_fill_in'),
-      onPressed: visible.isEmpty
-          ? null
-          : () => _openBulkFillIn(
-                context,
-                frozenIds: [for (final b in visible) b.id],
-                filtered: filtered,
-              ),
+      onPressed: onPressed,
       child: Text(label),
     );
   }

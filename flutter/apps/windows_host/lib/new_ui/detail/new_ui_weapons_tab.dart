@@ -16,6 +16,7 @@ class NewUiWeaponRecommendation {
     this.why = '',
     this.inventoryLabel = '',
     this.canAdd = false,
+    this.isExotic = false,
   });
 
   final String slot;
@@ -24,6 +25,9 @@ class NewUiWeaponRecommendation {
   final String why;
   final String inventoryLabel;
   final bool canAdd;
+
+  /// When true, draft write may set exotic weapon meta on the build.
+  final bool isExotic;
 }
 
 /// Weapons detail tab (mockup 04-weapons): current loadout + recommendations.
@@ -286,7 +290,7 @@ class _RecommendedHeader extends StatelessWidget {
   }
 }
 
-class _RecommendedTable extends StatelessWidget {
+class _RecommendedTable extends StatefulWidget {
   const _RecommendedTable({
     required this.rows,
     required this.rankBySynergy,
@@ -300,15 +304,34 @@ class _RecommendedTable extends StatelessWidget {
   final void Function(NewUiWeaponRecommendation recommendation)? onAddToBuild;
 
   @override
+  State<_RecommendedTable> createState() => _RecommendedTableState();
+}
+
+class _RecommendedTableState extends State<_RecommendedTable> {
+  int? _selectedIndex;
+
+  @override
+  void didUpdateWidget(covariant _RecommendedTable oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(
+          oldWidget.synergyRecommendations,
+          widget.synergyRecommendations,
+        ) ||
+        oldWidget.rankBySynergy != widget.rankBySynergy) {
+      _selectedIndex = null;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Mockup 04-weapons: ranked table only while synergy is on.
-    if (!rankBySynergy) {
+    if (!widget.rankBySynergy) {
       return _emptyHint(
         context,
         'Turn synergy on to see ranked swaps.',
       );
     }
-    final recs = synergyRecommendations;
+    final recs = widget.synergyRecommendations;
     if (recs != null && recs.isNotEmpty) {
       return _TableShell(
         child: Column(
@@ -320,8 +343,15 @@ class _RecommendedTable extends StatelessWidget {
                 weapon: _weaponLine(recs[i]),
                 why: recs[i].why,
                 inventory: recs[i].inventoryLabel,
-                onAdd: recs[i].canAdd && onAddToBuild != null
-                    ? () => onAddToBuild!(recs[i])
+                selected: _selectedIndex == i,
+                // Show Add for addable rows whenever the host wired a callback.
+                // Enabled only after the row is selected (BUG-20261210-002).
+                showAdd: recs[i].canAdd && widget.onAddToBuild != null,
+                onSelect: () => setState(() => _selectedIndex = i),
+                onAdd: recs[i].canAdd &&
+                        widget.onAddToBuild != null &&
+                        _selectedIndex == i
+                    ? () => widget.onAddToBuild!(recs[i])
                     : null,
               ),
           ],
@@ -402,7 +432,7 @@ class _TableHeader extends StatelessWidget {
         Expanded(flex: 4, child: cell('Weapon')),
         Expanded(flex: 4, child: cell('Why it fits')),
         Expanded(flex: 3, child: cell('Inventory')),
-        const SizedBox(width: 72),
+        const SizedBox(width: 96),
       ],
     );
   }
@@ -415,6 +445,9 @@ class _RecRow extends StatelessWidget {
     required this.weapon,
     required this.why,
     required this.inventory,
+    required this.selected,
+    required this.showAdd,
+    required this.onSelect,
     this.onAdd,
   });
 
@@ -422,47 +455,74 @@ class _RecRow extends StatelessWidget {
   final String weapon;
   final String why;
   final String inventory;
+  final bool selected;
+  final bool showAdd;
+  final VoidCallback onSelect;
   final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     TextStyle data = TextStyle(color: tokens.foreground, fontSize: 10.5);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(slot.toUpperCase(), style: data.copyWith(color: tokens.muted)),
-          ),
-          Expanded(flex: 4, child: Text(weapon, style: data)),
-          Expanded(flex: 4, child: Text(why, style: data.copyWith(color: tokens.muted))),
-          Expanded(flex: 3, child: Text(inventory, style: data.copyWith(color: tokens.muted))),
-          if (onAdd != null)
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                key: const Key('new_ui_weapons_add_to_build'),
-                onTap: onAdd,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                  child: Text(
+    final addEnabled = onAdd != null;
+    return Material(
+      color: selected ? tokens.signalDim.withValues(alpha: 0.18) : Colors.transparent,
+      child: InkWell(
+        onTap: onSelect,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 2,
+                child: Text(
+                  slot.toUpperCase(),
+                  style: data.copyWith(color: tokens.muted),
+                ),
+              ),
+              Expanded(flex: 4, child: Text(weapon, style: data)),
+              Expanded(
+                flex: 4,
+                child: Text(why, style: data.copyWith(color: tokens.muted)),
+              ),
+              Expanded(
+                flex: 3,
+                child: Text(
+                  inventory,
+                  style: data.copyWith(color: tokens.muted),
+                ),
+              ),
+              if (showAdd)
+                TextButton(
+                  key: addEnabled
+                      ? const Key('new_ui_weapons_add_to_build')
+                      : const Key('new_ui_weapons_add_to_build_disabled'),
+                  onPressed: onAdd,
+                  style: TextButton.styleFrom(
+                    foregroundColor:
+                        addEnabled ? tokens.signal : tokens.muted,
+                    disabledForegroundColor: tokens.muted,
+                    minimumSize: const Size(96, 28),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: const Text(
                     '+ Add to build',
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
                     style: TextStyle(
-                      color: tokens.signal,
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                ),
-              ),
-            )
-          else
-            const SizedBox(width: 72),
-        ],
+                )
+              else
+                const SizedBox(width: 96),
+            ],
+          ),
+        ),
       ),
     );
   }
