@@ -111,11 +111,12 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
                 buildId: build.id,
                 progress: applyProgress,
               ),
+        // Caption stays when CSV is missing; button stays tappable so the
+        // Armor pool tab can show the import message (not a dead control).
         optimizeDisabledReason:
             !optimizeEnabled ? optimizeDisabledReason : null,
         fillInEnabled: !_optimize.running && !_optimize.applying,
-        optimizeEnabled:
-            optimizeEnabled && !_optimize.running && !_optimize.applying,
+        optimizeEnabled: !_optimize.running && !_optimize.applying,
         onFillInApply: () => _applyFillInFromDrawer(build),
         onFillInSaveMissing: () => _saveFillInMissingList(build),
         onFillInUndo: _fillInUndoBaselines.containsKey(build.id)

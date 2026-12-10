@@ -110,6 +110,7 @@ class _OptimizePanel extends StatelessWidget {
               disabled ??
                   'No DIM Armor CSV imported. Import in Settings to enable '
                   'Optimize.',
+              key: const Key('new_ui_optimize_missing_csv'),
               style: TextStyle(color: tokens.muted, fontSize: 11),
             )
           else ...[
@@ -180,13 +181,20 @@ class _ResultsPanel extends StatelessWidget {
     final tokens = NewUiTokens.of(context);
     final combos = controller.combinations;
     if (combos.isEmpty) {
+      final err = (controller.error ?? '').trim();
+      final emptyMessage = controller.running
+          ? 'Finding kits…'
+          : (err.isNotEmpty
+              ? err
+              : 'No optimize results yet. Run Optimize from the header.');
       return _Panel(
         key: const Key('new_ui_optimize_results'),
         title: 'RESULTS',
         child: Text(
-          controller.running
-              ? 'Finding kits…'
-              : 'No optimize results yet. Run Optimize from the header.',
+          emptyMessage,
+          key: err.isNotEmpty
+              ? const Key('new_ui_optimize_missing_message')
+              : null,
           style: TextStyle(color: tokens.muted, fontSize: 11.5),
         ),
       );
