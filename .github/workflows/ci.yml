@@ -6,7 +6,8 @@ on:
   pull_request:
     branches: [main, master]
     # labeled: risk/ci-runner (and peers) applied after open must re-run gates
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    # edited: ProjectTracker ticket / no-ticket body edits must re-run the gate
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
 
 permissions:
   contents: read
@@ -27,6 +28,14 @@ jobs:
 
       - name: Self-test size/risk fail-closed fixtures
         run: node test/ci/measure-size-risk.self-test.mjs
+
+      - name: Self-test ProjectTracker ticket fixtures
+        run: node test/ci/check-projecttracker-ticket.self-test.mjs
+
+      - name: Require ProjectTracker ticket on feat/fix PRs
+        # Reads title/labels/body from $GITHUB_EVENT_PATH only — never
+        # interpolate github.event.pull_request.title/body into run:.
+        run: node scripts/ci/check-projecttracker-ticket.mjs
 
       - name: Measure production-diff size and risk flags
         run: node scripts/ci/measure-size-risk.mjs
