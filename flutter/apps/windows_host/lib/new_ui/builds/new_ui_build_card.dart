@@ -215,16 +215,30 @@ class _Header extends StatelessWidget {
     final tokens = NewUiTokens.of(context);
     final visual = officialElementVisual(loadout.subclass);
     final iconSize = compact ? 14.0 : 16.0;
-    // Mockup uses a solid element square (not the official SVG glyph).
     final swatch = visual?.color ?? tokens.hairlineStrong;
+    final subclassLabel = loadout.subclass.trim();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
+          key: Key('new_ui_build_card_subclass_seal_${loadout.id}'),
           width: iconSize,
           height: iconSize,
           margin: const EdgeInsets.only(right: NewUiTokens.spaceSm, top: 1),
-          color: swatch,
+          color: visual == null ? swatch : null,
+          child: visual == null
+              ? null
+              : DestinyOfficialIcon(
+                  key: Key(
+                    'new_ui_build_card_subclass_icon_${loadout.id}',
+                  ),
+                  visual: visual,
+                  size: iconSize,
+                  semanticLabel: subclassLabel.isEmpty ? 'Subclass' : subclassLabel,
+                  fallbackMark: subclassLabel.isNotEmpty
+                      ? subclassLabel[0].toUpperCase()
+                      : '?',
+                ),
         ),
         Expanded(
           child: Column(

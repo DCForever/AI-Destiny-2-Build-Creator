@@ -26,7 +26,26 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
     );
     final icons = _segmentIcons(build: displayBuild, loadout: loadout);
     final plan = _savedFillInPlans[build.id];
-    final plugs = splitSubclassPlugs(loadout?.subclassPlugs ?? const []);
+    final dimPlugs = loadout?.subclassPlugs ?? const <CachedDimNamedHash>[];
+    final plugs = splitSubclassPlugs(dimPlugs);
+    final subclassAbilities = resolveSubclassPlugPresentations(
+      names: plugs.abilities,
+      dimPlugs: dimPlugs,
+      catalogItems: _catalogItems,
+      preferStore: MvpStoreName.abilities.fileStem,
+    );
+    final subclassAspects = resolveSubclassPlugPresentations(
+      names: plugs.aspects,
+      dimPlugs: dimPlugs,
+      catalogItems: _catalogItems,
+      preferStore: MvpStoreName.aspects.fileStem,
+    );
+    final subclassFragments = resolveSubclassPlugPresentations(
+      names: plugs.fragments,
+      dimPlugs: dimPlugs,
+      catalogItems: _catalogItems,
+      preferStore: MvpStoreName.fragments.fileStem,
+    );
     final placed = placeDimMods(
       mods: loadout?.mods ?? const [],
       build: displayBuild,
@@ -73,9 +92,10 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         readinessRows: _controller.readiness,
         statTargets: _newUiStatTargets(),
         statsUnavailableReason: statsResolution.unavailableReason,
-        subclassAbilities: plugs.abilities,
-        subclassAspects: plugs.aspects,
-        subclassFragments: plugs.fragments,
+        exoticArmorIconPath: icons.exoticArmorIconPath,
+        subclassAbilities: subclassAbilities,
+        subclassAspects: subclassAspects,
+        subclassFragments: subclassFragments,
         gapReport: widget.gapReportsByBuildId?[build.id],
         optimizeController: _optimize,
         applying: _applyingBuildId == build.id,

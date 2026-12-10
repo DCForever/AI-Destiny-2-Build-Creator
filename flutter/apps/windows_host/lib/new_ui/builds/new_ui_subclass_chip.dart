@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import '../theme/new_ui_tokens.dart';
 
 /// Compact subclass label chip with element-colored border (card footer).
+///
+/// When [officialElementVisual] resolves, shows the official element glyph
+/// beside the name (same art as [NewUiSubclassFilterChip]). Unknown subclass
+/// labels stay text-only.
 class NewUiSubclassChip extends StatelessWidget {
   const NewUiSubclassChip({
     super.key,
@@ -17,6 +21,7 @@ class NewUiSubclassChip extends StatelessWidget {
     final tokens = NewUiTokens.of(context);
     final visual = officialElementVisual(subclass);
     final ink = visual?.color ?? tokens.muted;
+    final label = subclass.trim().isEmpty ? '—' : subclass.trim();
     return Container(
       key: Key('new_ui_subclass_chip_${subclass.toLowerCase()}'),
       padding: const EdgeInsets.symmetric(
@@ -27,13 +32,28 @@ class NewUiSubclassChip extends StatelessWidget {
         border: Border.all(color: ink.withValues(alpha: 0.7)),
         borderRadius: BorderRadius.circular(2),
       ),
-      child: Text(
-        subclass,
-        style: TextStyle(
-          color: ink,
-          fontSize: 10.5,
-          fontWeight: FontWeight.w600,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (visual != null) ...[
+            DestinyOfficialIcon(
+              key: Key('new_ui_subclass_chip_icon_${label.toLowerCase()}'),
+              visual: visual,
+              size: 10,
+              semanticLabel: label,
+              fallbackMark: label.isNotEmpty ? label[0].toUpperCase() : '?',
+            ),
+            const SizedBox(width: 3),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              color: ink,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

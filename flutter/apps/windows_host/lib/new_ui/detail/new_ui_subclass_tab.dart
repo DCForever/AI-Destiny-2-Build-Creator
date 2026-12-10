@@ -1,9 +1,15 @@
+import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 
+import '../../builds_mock/builds_mock_icon_paths.dart';
 import '../theme/new_ui_tokens.dart';
 import '../widgets/new_ui_synergy_toggle.dart';
 
 /// Subclass detail tab (mockup 05-subclass): slots, aspects, fragments, mods.
+///
+/// Ability / aspect / fragment rows show Bungie icons + one-line manifest
+/// descriptions when [SubclassPlugPresentation] resolves them; otherwise keep
+/// the prior name-only text so unresolved plugs never throw.
 class NewUiSubclassTab extends StatelessWidget {
   const NewUiSubclassTab({
     super.key,
@@ -18,9 +24,9 @@ class NewUiSubclassTab extends StatelessWidget {
   });
 
   final String subclass;
-  final List<String> abilities;
-  final List<String> aspects;
-  final List<String> fragments;
+  final List<SubclassPlugPresentation> abilities;
+  final List<SubclassPlugPresentation> aspects;
+  final List<SubclassPlugPresentation> fragments;
   final bool rankBySynergy;
   final ValueChanged<bool> onSynergyChanged;
   final List<String> armorMods;
@@ -96,7 +102,7 @@ class NewUiSubclassTab extends StatelessWidget {
 class _SlotsRow extends StatelessWidget {
   const _SlotsRow({required this.slots});
 
-  final Map<String, String?> slots;
+  final Map<String, SubclassPlugPresentation?> slots;
 
   static const _defs = <({String id, String label})>[
     (id: 'super', label: 'Super'),
@@ -116,8 +122,9 @@ class _SlotsRow extends StatelessWidget {
           Expanded(
             child: _AbilitySlotBox(
               key: Key('new_ui_subclass_slot_${_defs[i].id}'),
+              slotId: _defs[i].id,
               label: _defs[i].label,
-              value: slots[_defs[i].id],
+              plug: slots[_defs[i].id],
             ),
           ),
         ],
@@ -129,49 +136,82 @@ class _SlotsRow extends StatelessWidget {
 class _AbilitySlotBox extends StatelessWidget {
   const _AbilitySlotBox({
     super.key,
+    required this.slotId,
     required this.label,
-    required this.value,
+    required this.plug,
   });
 
+  final String slotId;
   final String label;
-  final String? value;
+  final SubclassPlugPresentation? plug;
 
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
-    final filled = (value ?? '').trim().isNotEmpty;
+    final value = (plug?.name ?? '').trim();
+    final filled = value.isNotEmpty;
+    final iconPath = plug?.iconPath?.trim();
+    final hasIcon = iconPath != null && iconPath.isNotEmpty;
+    final description = (plug?.description ?? '').trim();
     final body = Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            label.toUpperCase(),
-            style: TextStyle(
-              color: tokens.muted,
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.4,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: TextStyle(
+            color: tokens.muted,
+            fontSize: 9,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.4,
+          ),
+        ),
+        const SizedBox(height: NewUiTokens.spaceXs),
+        if (filled && hasIcon) ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: BungieContentIcon(
+              key: Key('new_ui_subclass_slot_icon_$slotId'),
+              pathOrUrl: iconPath,
+              size: 28,
+              semanticLabel: value,
+              fallback: Text(
+                value.isNotEmpty ? value[0].toUpperCase() : '?',
+                style: TextStyle(
+                  color: tokens.muted,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: NewUiTokens.spaceXs),
+        ],
+        Text(
+          filled ? value : 'Not specified in the source link',
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: filled ? tokens.foreground : tokens.muted,
+            fontSize: 10.5,
+            height: 1.2,
+            fontStyle: filled ? FontStyle.normal : FontStyle.italic,
+          ),
+        ),
+        if (filled) ...[
+          const SizedBox(height: NewUiTokens.spaceXs),
           Text(
-            filled ? value!.trim() : 'Not specified in the source link',
-            maxLines: 3,
+            description.isNotEmpty ? description : 'From the DIM link',
+            key: Key('new_ui_subclass_slot_desc_$slotId'),
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: filled ? tokens.foreground : tokens.muted,
-              fontSize: 10.5,
-              height: 1.2,
-              fontStyle: filled ? FontStyle.normal : FontStyle.italic,
+              color: tokens.muted,
+              fontSize: 9,
+              height: 1.25,
             ),
           ),
-          if (filled) ...[
-            const SizedBox(height: NewUiTokens.spaceXs),
-            Text(
-              'From the DIM link',
-              style: TextStyle(color: tokens.muted, fontSize: 9),
-            ),
-          ],
         ],
+      ],
     );
     return filled
         ? Container(
@@ -202,19 +242,19 @@ class _PlugSection extends StatelessWidget {
 
   final String title;
   final String keyPrefix;
-  final List<String> filled;
+  final List<SubclassPlugPresentation> filled;
   final int capacity;
   final bool padOpenWhenSynergy;
 
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
-    final names = [
+    final plugs = [
       for (final n in filled)
-        if (n.trim().isNotEmpty) n.trim(),
+        if (n.name.trim().isNotEmpty) n,
     ];
     final openCount = padOpenWhenSynergy
-        ? (capacity - names.length).clamp(0, capacity)
+        ? (capacity - plugs.length).clamp(0, capacity)
         : 0;
 
     return Column(
@@ -233,7 +273,7 @@ class _PlugSection extends StatelessWidget {
               ),
             ),
             const SizedBox(width: NewUiTokens.spaceSm),
-            _CountBadge(count: names.length, of: capacity),
+            _CountBadge(count: plugs.length, of: capacity),
           ],
         ),
         const SizedBox(height: NewUiTokens.spaceXs),
@@ -241,10 +281,12 @@ class _PlugSection extends StatelessWidget {
           spacing: NewUiTokens.spaceSm,
           runSpacing: NewUiTokens.spaceXs,
           children: [
-            for (var i = 0; i < names.length; i++)
+            for (var i = 0; i < plugs.length; i++)
               _FilledChip(
                 key: Key('${keyPrefix}_filled_$i'),
-                label: names[i],
+                keyPrefix: keyPrefix,
+                index: i,
+                plug: plugs[i],
               ),
             for (var i = 0; i < openCount; i++)
               _OpenSlotChip(
@@ -286,7 +328,9 @@ class _ModsSection extends StatelessWidget {
             for (var i = 0; i < mods.length; i++)
               _FilledChip(
                 key: Key('new_ui_subclass_mod_$i'),
-                label: mods[i].trim(),
+                keyPrefix: 'new_ui_subclass_mod',
+                index: i,
+                plug: SubclassPlugPresentation(name: mods[i].trim()),
               ),
           ],
         ),
@@ -334,7 +378,9 @@ class _ArtifactSection extends StatelessWidget {
               for (var i = 0; i < names.length; i++)
                 _FilledChip(
                   key: Key('new_ui_subclass_artifact_$i'),
-                  label: names[i],
+                  keyPrefix: 'new_ui_subclass_artifact',
+                  index: i,
+                  plug: SubclassPlugPresentation(name: names[i]),
                 ),
             ],
           ),
@@ -366,22 +412,77 @@ class _CountBadge extends StatelessWidget {
 }
 
 class _FilledChip extends StatelessWidget {
-  const _FilledChip({super.key, required this.label});
+  const _FilledChip({
+    super.key,
+    required this.keyPrefix,
+    required this.index,
+    required this.plug,
+  });
 
-  final String label;
+  final String keyPrefix;
+  final int index;
+  final SubclassPlugPresentation plug;
 
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
+    final iconPath = plug.iconPath?.trim();
+    final hasIcon = iconPath != null && iconPath.isNotEmpty;
+    final description = plug.description.trim();
     return Container(
+      constraints: const BoxConstraints(maxWidth: 220),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         border: Border.all(color: tokens.hairlineStrong),
         color: tokens.panelRaised,
       ),
-      child: Text(
-        label,
-        style: TextStyle(color: tokens.foreground, fontSize: 10.5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (hasIcon) ...[
+                BungieContentIcon(
+                  key: Key('${keyPrefix}_icon_$index'),
+                  pathOrUrl: iconPath,
+                  size: 14,
+                  semanticLabel: plug.name,
+                  fallback: Text(
+                    plug.name.isNotEmpty ? plug.name[0].toUpperCase() : '?',
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(
+                  plug.name,
+                  style: TextStyle(color: tokens.foreground, fontSize: 10.5),
+                ),
+              ),
+            ],
+          ),
+          if (description.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              description,
+              key: Key('${keyPrefix}_desc_$index'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: tokens.muted,
+                fontSize: 9,
+                height: 1.25,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -450,7 +551,7 @@ class _DashedRectPainter extends CustomPainter {
     _drawDashedLine(
       canvas,
       paint,
-      Offset(0, 0),
+      const Offset(0, 0),
       Offset(size.width, 0),
       dash,
       gap,
@@ -475,7 +576,7 @@ class _DashedRectPainter extends CustomPainter {
       canvas,
       paint,
       Offset(0, size.height),
-      Offset(0, 0),
+      const Offset(0, 0),
       dash,
       gap,
     );
@@ -536,22 +637,26 @@ class _SafetyNote extends StatelessWidget {
   }
 }
 
-Map<String, String?> _mapAbilitySlots(List<String> abilities) {
+Map<String, SubclassPlugPresentation?> _mapAbilitySlots(
+  List<SubclassPlugPresentation> abilities,
+) {
   const order = ['super', 'class', 'jump', 'melee', 'grenade'];
-  final result = <String, String?>{for (final k in order) k: null};
+  final result = <String, SubclassPlugPresentation?>{
+    for (final k in order) k: null,
+  };
   if (abilities.isEmpty) return result;
 
   final used = <int>{};
 
   void assign(String slot, bool Function(String lower) test) {
-    if ((result[slot] ?? '').trim().isNotEmpty) return;
+    if (result[slot] != null) return;
     for (var i = 0; i < abilities.length; i++) {
       if (used.contains(i)) continue;
-      final name = abilities[i].trim();
+      final name = abilities[i].name.trim();
       if (name.isEmpty) continue;
       if (test(name.toLowerCase())) {
         used.add(i);
-        result[slot] = name;
+        result[slot] = abilities[i];
         return;
       }
     }
@@ -580,24 +685,24 @@ Map<String, String?> _mapAbilitySlots(List<String> abilities) {
   // Remaining names fill empty slots in display order (skip jump when other
   // combat slots still need a home so Jump stays empty for partial links).
   for (final slot in order) {
-    if ((result[slot] ?? '').trim().isNotEmpty) continue;
+    if (result[slot] != null) continue;
     if (slot == 'jump') continue;
     for (var i = 0; i < abilities.length; i++) {
       if (used.contains(i)) continue;
-      final name = abilities[i].trim();
+      final name = abilities[i].name.trim();
       if (name.isEmpty) continue;
       used.add(i);
-      result[slot] = name;
+      result[slot] = abilities[i];
       break;
     }
   }
   // Only then fill Jump from leftovers.
-  if ((result['jump'] ?? '').trim().isEmpty) {
+  if (result['jump'] == null) {
     for (var i = 0; i < abilities.length; i++) {
       if (used.contains(i)) continue;
-      final name = abilities[i].trim();
+      final name = abilities[i].name.trim();
       if (name.isEmpty) continue;
-      result['jump'] = name;
+      result['jump'] = abilities[i];
       break;
     }
   }

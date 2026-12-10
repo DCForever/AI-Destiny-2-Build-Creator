@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../builds_mock/builds_mock_derived_name.dart';
 import '../../builds_mock/builds_mock_gear_tables.dart';
+import '../../builds_mock/builds_mock_icon_paths.dart';
 import '../../builds_mock/builds_mock_models.dart';
 import '../../builds_mock/builds_mock_presentation.dart';
 import '../../optimize/builds_optimize_apply.dart';
@@ -58,6 +59,7 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.readinessRows = const [],
     this.statTargets = const {},
     this.statsUnavailableReason,
+    this.exoticArmorIconPath,
     this.subclassAbilities = const [],
     this.subclassAspects = const [],
     this.subclassFragments = const [],
@@ -119,9 +121,16 @@ class NewUiBuildDetailPage extends StatefulWidget {
   final List<MockSetReadiness> readinessRows;
   final Map<MockStatId, int> statTargets;
   final String? statsUnavailableReason;
-  final List<String> subclassAbilities;
-  final List<String> subclassAspects;
-  final List<String> subclassFragments;
+
+  /// Exotic armor Bungie icon path for the detail header seal.
+  ///
+  /// Same resolution path as grid exotic tiles ([resolveBuildsMockSegmentIcons]).
+  /// Null → keep the element-color seal fallback.
+  final String? exoticArmorIconPath;
+
+  final List<SubclassPlugPresentation> subclassAbilities;
+  final List<SubclassPlugPresentation> subclassAspects;
+  final List<SubclassPlugPresentation> subclassFragments;
   final BuildGapReport? gapReport;
   final BuildsOptimizeController? optimizeController;
   final bool applying;
@@ -274,6 +283,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
               derivedName: widget.derivedName,
               fillInPlan: widget.fillInPlan,
               readinessRows: widget.readinessRows,
+              exoticArmorIconPath: widget.exoticArmorIconPath,
               onApply: widget.onApply,
               applyEnabled: widget.applyEnabled,
               applyLabel: widget.applying ? 'Applying…' : widget.applyLabel,
@@ -475,6 +485,7 @@ class _Header extends StatelessWidget {
     required this.onApply,
     required this.applyEnabled,
     required this.applyLabel,
+    this.exoticArmorIconPath,
     this.onFillIn,
     this.onOptimize,
     this.fillInEnabled = false,
@@ -487,6 +498,7 @@ class _Header extends StatelessWidget {
   final BuildsMockDerivedName derivedName;
   final FillInSavedBuildPlan? fillInPlan;
   final List<MockSetReadiness> readinessRows;
+  final String? exoticArmorIconPath;
   final VoidCallback onApply;
   final bool applyEnabled;
   final String applyLabel;
@@ -517,6 +529,8 @@ class _Header extends StatelessWidget {
     ].join(' · ');
     final visual = officialElementVisual(loadout.subclass);
     final seal = visual?.color ?? tokens.hairlineStrong;
+    final exoticIcon = (exoticArmorIconPath ?? '').trim();
+    final hasExoticIcon = exoticIcon.isNotEmpty;
 
     // 02-detail: actions share the title row (right). Meta + tags stack under
     // the title only. Wrap may reflow actions when the row is too narrow.
@@ -540,7 +554,18 @@ class _Header extends StatelessWidget {
               width: 28,
               height: 28,
               margin: const EdgeInsets.only(right: NewUiTokens.spaceMd),
-              color: seal,
+              color: hasExoticIcon ? null : seal,
+              child: hasExoticIcon
+                  ? BungieContentIcon(
+                      key: const Key('new_ui_detail_exotic_armor_icon'),
+                      pathOrUrl: exoticIcon,
+                      size: 28,
+                      semanticLabel: loadout.exoticArmor.trim().isEmpty
+                          ? 'Exotic armor'
+                          : loadout.exoticArmor.trim(),
+                      fallback: ColoredBox(color: seal),
+                    )
+                  : null,
             ),
             Expanded(
               child: Column(

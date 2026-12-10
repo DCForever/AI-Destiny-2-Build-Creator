@@ -1,6 +1,6 @@
 # Parity: flutter-windows
 
-Generated: 2026-12-09
+Generated: 2026-12-10
 
 | Metric | Value |
 |--------|-------|

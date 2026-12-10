@@ -1,9 +1,13 @@
+import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/new_ui_tokens.dart';
 import 'new_ui_focus_stats.dart';
 
-/// Focus-stat chip: label + optional gold "100+" marker (new UI only).
+/// Focus-stat chip: optional Armor 3.0 glyph + label + optional gold "100+".
+///
+/// Glyph comes from [officialStatVisual] (DestinyStatDefinition paths already
+/// used elsewhere). Unknown labels stay text-only — never invent art.
 class NewUiFocusStatChip extends StatelessWidget {
   const NewUiFocusStatChip({
     super.key,
@@ -18,6 +22,7 @@ class NewUiFocusStatChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     final showPlus = newUiStatShows100Plus(value);
+    final visual = officialStatVisual(label);
     return Semantics(
       label: showPlus ? '$label 100+' : label,
       child: Container(
@@ -33,6 +38,16 @@ class NewUiFocusStatChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (visual != null) ...[
+              DestinyOfficialIcon(
+                key: Key('new_ui_focus_stat_icon_${label.toLowerCase()}'),
+                visual: visual,
+                size: 11,
+                semanticLabel: label,
+                fallbackMark: label.isNotEmpty ? label[0].toUpperCase() : '?',
+              ),
+              const SizedBox(width: 3),
+            ],
             Text(
               label,
               style: TextStyle(
