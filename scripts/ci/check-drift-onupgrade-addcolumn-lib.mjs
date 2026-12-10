@@ -168,13 +168,38 @@ const CUSTOM_STATEMENT_ADD_COLUMN_RE =
 const CUSTOM_STATEMENT_VAR_RE =
   /\bcustomStatement\s*\(\s*(?![\'"`])([A-Za-z_][\w.]*)\s*\)/g;
 /**
- * Find `exec(` / `execute(` calls whose argument text contains ADD COLUMN.
+ * `customStatement(buildSql())` / `customStatement(obj.build())` — function-call
+ * args that hide ADD COLUMN SQL (Skeptic follow-up).
+ */
+const CUSTOM_STATEMENT_CALL_RE =
+  /\bcustomStatement\s*\(\s*(?![\'"`])([A-Za-z_][\w.]*)\s*\(/g;
+
+/**
+ * Simple same-file `const`/`final`/`var` string assignments.
+ * @param {string} clean
+ * @returns {Map<string, string>} name → literal contents
+ */
+export function collectSimpleStringAssignments(clean) {
+  const map = new Map();
+  const re =
+    /\b(?:const|final|var)\s+([A-Za-z_][\w]*)\s*=\s*(r)?(['"`])((?:\\.|(?!\3)[\s\S])*?)\3/g;
+  let m;
+  while ((m = re.exec(clean))) {
+    map.set(m[1], m[4]);
+  }
+  return map;
+}
+
+/**
+ * Find `exec(` / `execute(` calls whose SQL contains ADD COLUMN — either
+ * literally in the argument text, or via a simple same-file string variable.
  * Uses paren matching so multi-line / triple-quoted Dart strings stay accurate.
  * @param {string} clean
- * @returns {{ index: number }[]}
+ * @returns {{ index: number, detail: string }[]}
  */
 export function findExecAddColumnCalls(clean) {
   const out = [];
+  const strings = collectSimpleStringAssignments(clean);
   const re = /\b(?:exec|execute)\s*\(/gi;
   let m;
   while ((m = re.exec(clean))) {
@@ -192,9 +217,17 @@ export function findExecAddColumnCalls(clean) {
       }
     }
     if (end < 0) continue;
-    const args = clean.slice(open + 1, end);
+    const args = clean.slice(open + 1, end).trim();
     if (/\bADD\s+COLUMN\b/i.test(args)) {
-      out.push({ index: m.index });
+      out.push({ index: m.index, detail: "exec/execute(... ADD COLUMN ...)" });
+      continue;
+    }
+    const id = args.match(/^([A-Za-z_][\w]*)$/);
+    if (id && strings.has(id[1]) && /\bADD\s+COLUMN\b/i.test(strings.get(id[1]))) {
+      out.push({
+        index: m.index,
+        detail: `exec/execute(<var: ${id[1]} ADD COLUMN>)`,
+      });
     }
   }
   return out;
@@ -202,16 +235,17 @@ export function findExecAddColumnCalls(clean) {
 
 /**
  * Narrow allowlist for the generic customStatement executor pipe.
- * Match on repo-relative path suffix + enclosing function name — never a
- * line number (Skeptic #121 follow-up).
+ * Match on repo-relative path suffix + enclosing class + method — never a
+ * bare function name alone (Skeptic follow-up: any `exec` was too broad).
  *
  * DriftEnsureUpgradeExecutor.exec splits multi-statement SQL and forwards
  * each part via customStatement(part). Call sites must still guard ADD
- * COLUMN; this entry only exempts the generic forwarder.
+ * COLUMN; this entry only exempts that forwarder.
  */
 export const CUSTOM_STATEMENT_VAR_ALLOWLIST = [
   {
     pathSuffix: "flutter/packages/db/lib/src/ensure_upgrades.dart",
+    className: "DriftEnsureUpgradeExecutor",
     functionName: "exec",
     detail: "DriftEnsureUpgradeExecutor.exec → customStatement(part)",
   },
@@ -267,6 +301,39 @@ export function enclosingFunctionName(body, pos) {
 }
 
 /**
+ * Enclosing Dart class name for index `pos`, or null.
+ * @param {string} body
+ * @param {number} pos
+ * @returns {string|null}
+ */
+export function enclosingClassName(body, pos) {
+  const re =
+    /\b(?:abstract\s+|sealed\s+|base\s+|final\s+|mixin\s+)?class\s+([A-Za-z_][\w]*)\b[^{]*\{/g;
+  let best = null;
+  let bestOpen = -1;
+  let m;
+  while ((m = re.exec(body))) {
+    const openBrace = m.index + m[0].length - 1;
+    if (openBrace >= pos) continue;
+    let depth = 0;
+    for (let i = openBrace; i < body.length; i++) {
+      if (body[i] === "{") depth += 1;
+      else if (body[i] === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          if (pos > openBrace && pos < i && openBrace >= bestOpen) {
+            best = m[1];
+            bestOpen = openBrace;
+          }
+          break;
+        }
+      }
+    }
+  }
+  return best;
+}
+
+/**
  * @param {string} filePath
  * @param {string} clean
  * @param {number} pos
@@ -275,8 +342,12 @@ export function isAllowlistedCustomStatementVar(filePath, clean, pos) {
   const norm = (filePath || "").replace(/\\/g, "/");
   const fn = enclosingFunctionName(clean, pos);
   if (!fn) return false;
+  const cls = enclosingClassName(clean, pos);
   return CUSTOM_STATEMENT_VAR_ALLOWLIST.some(
-    (a) => norm.endsWith(a.pathSuffix) && fn === a.functionName,
+    (a) =>
+      norm.endsWith(a.pathSuffix) &&
+      fn === a.functionName &&
+      cls === a.className,
   );
 }
 
@@ -324,8 +395,14 @@ export function findBareAddColumns(src, filePath = "") {
     consider(m.index, `customStatement(<var: ${m[1]}>)`);
   }
 
+  CUSTOM_STATEMENT_CALL_RE.lastIndex = 0;
+  while ((m = CUSTOM_STATEMENT_CALL_RE.exec(clean))) {
+    if (isAllowlistedCustomStatementVar(filePath, clean, m.index)) continue;
+    consider(m.index, `customStatement(<call: ${m[1]}()>)`);
+  }
+
   for (const hit of findExecAddColumnCalls(clean)) {
-    consider(hit.index, "exec/execute(... ADD COLUMN ...)");
+    consider(hit.index, hit.detail);
   }
 
   return findings;

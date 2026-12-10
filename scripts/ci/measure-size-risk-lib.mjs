@@ -134,6 +134,85 @@ export function addedOrRemovedBodies(patch) {
   return out.join("\n");
 }
 
+/**
+ * Extract the finder expression from `expect(FINDER, findsOneWidget|findsWidgets)`.
+ * Uses a greedy capture so nested commas inside the finder stay intact.
+ * @param {string} line
+ * @param {"findsOneWidget"|"findsWidgets"} matcher
+ * @returns {string|null}
+ */
+export function extractExpectFinder(line, matcher) {
+  if (!line || (matcher !== "findsOneWidget" && matcher !== "findsWidgets")) {
+    return null;
+  }
+  const re = new RegExp(
+    String.raw`\bexpect\s*\(\s*(.+)\s*,\s*${matcher}\s*\)`,
+  );
+  const m = String(line).match(re);
+  if (!m) return null;
+  return m[1].replace(/\s+/g, " ").trim();
+}
+
+/**
+ * True only for a real findsOneWidget → findsWidgets downgrade: the same
+ * finder expression appears on a removed (-) line with findsOneWidget and an
+ * added (+) line with findsWidgets inside the same unified-diff file hunk.
+ * Co-occurrence in a brand-new test file (all + lines) does not qualify.
+ *
+ * @param {string} patch unified test patch (CI gate hunks already stripped)
+ * @returns {boolean}
+ */
+export function hasSameFinderOneToWidgetsDowngrade(patch) {
+  if (!patch) return false;
+  let inHunk = false;
+  /** @type {string[]} */
+  let removed = [];
+  /** @type {string[]} */
+  let added = [];
+
+  const flush = () => {
+    if (!removed.length || !added.length) {
+      removed = [];
+      added = [];
+      return false;
+    }
+    const oneFinders = new Set();
+    for (const line of removed) {
+      const f = extractExpectFinder(line, "findsOneWidget");
+      if (f) oneFinders.add(f);
+    }
+    if (!oneFinders.size) {
+      removed = [];
+      added = [];
+      return false;
+    }
+    for (const line of added) {
+      const f = extractExpectFinder(line, "findsWidgets");
+      if (f && oneFinders.has(f)) {
+        removed = [];
+        added = [];
+        return true;
+      }
+    }
+    removed = [];
+    added = [];
+    return false;
+  };
+
+  for (const line of patch.split("\n")) {
+    if (/^diff --git /.test(line) || line.startsWith("@@")) {
+      if (inHunk && flush()) return true;
+      inHunk = line.startsWith("@@");
+      continue;
+    }
+    if (!inHunk) continue;
+    if (line.startsWith("---") || line.startsWith("+++")) continue;
+    if (line.startsWith("-")) removed.push(line.slice(1));
+    else if (line.startsWith("+")) added.push(line.slice(1));
+  }
+  return inHunk && flush();
+}
+
 /** Keep only added (+) body lines; drop removals, context, and file headers. */
 export function addedBodies(patch) {
   const out = [];
@@ -310,7 +389,8 @@ export function measureSizeRisk(input) {
   }
 
   // test-weakening still scans markdown (CI gates only stripped).
-  const testScan = addedOrRemovedBodies(stripCiGateHunks(input.testPatch || ""));
+  const testPatchStripped = stripCiGateHunks(input.testPatch || "");
+  const testScan = addedOrRemovedBodies(testPatchStripped);
   const SKIP_WEAK_RE =
     /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*")|@Skip\b|\b(?:it|test|describe)\.skip\s*\(/;
   const testDeleted = (input.nameStatus || "")
@@ -318,7 +398,7 @@ export function measureSizeRisk(input) {
     .some((l) => /^D/.test(l) && isTestPath(l.split("\t").pop()));
   if (
     testDeleted ||
-    /findsOneWidget[\s\S]{0,120}findsWidgets/.test(testScan) ||
+    hasSameFinderOneToWidgetsDowngrade(testPatchStripped) ||
     /(?:==|equals\s*\(|toEqual\s*\()[\s\S]{0,80}(?:>=|greaterThanOrEqualTo|toBeGreaterThanOrEqual)/.test(
       testScan,
     ) ||

@@ -264,4 +264,86 @@ ok("non-allowlisted file with customStatement(var) still fails", () => {
   }
 });
 
+const SECOND_EXEC_OUTSIDE_CLASS = `
+class DriftEnsureUpgradeExecutor {
+  Future<void> exec(String sql) async {
+    for (final part in sql.split(';')) {
+      await _db.customStatement(part);
+    }
+  }
+}
+
+class RogueHelper {
+  Future<void> exec(String sql) async {
+    await _db.customStatement(sql);
+  }
+}
+`;
+
+ok("second exec outside DriftEnsureUpgradeExecutor is flagged", () => {
+  const path = "flutter/packages/db/lib/src/ensure_upgrades.dart";
+  const f = findBareAddColumns(SECOND_EXEC_OUTSIDE_CLASS, path);
+  if (!f.some((x) => /customStatement\(<var:\s*sql>/i.test(x.detail))) {
+    throw new Error(
+      `second exec outside class must flag: ${JSON.stringify(f)}`,
+    );
+  }
+  // DriftEnsureUpgradeExecutor.exec pipe still exempt.
+  const partHits = f.filter((x) =>
+    /customStatement\(<var:\s*part>/i.test(x.detail),
+  );
+  if (partHits.length) {
+    throw new Error(
+      `DriftEnsureUpgradeExecutor.exec must stay allowlisted: ${JSON.stringify(f)}`,
+    );
+  }
+});
+
+const EXEC_VIA_STRING_VAR = `
+Future<void> bumpNotes(EnsureUpgradeExecutor ex) async {
+  final sql = 'ALTER TABLE builds ADD COLUMN notes TEXT';
+  await ex.exec(sql);
+}
+`;
+
+ok("exec(<var with ADD COLUMN>) unguarded fails", () => {
+  const f = findBareAddColumns(EXEC_VIA_STRING_VAR, "exec_var.dart");
+  if (!f.some((x) => /exec\/execute\(<var:.*ADD COLUMN/i.test(x.detail))) {
+    throw new Error(`expected exec var ADD COLUMN finding, got ${JSON.stringify(f)}`);
+  }
+});
+
+const CUSTOM_STATEMENT_CALL_BYPASS = `
+String buildSql() => 'ALTER TABLE builds ADD COLUMN notes TEXT';
+Future<void> bump(GeneratedDatabase db) async {
+  await db.customStatement(buildSql());
+}
+`;
+
+ok("customStatement(<function call>) fails", () => {
+  const f = findBareAddColumns(CUSTOM_STATEMENT_CALL_BYPASS, "call.dart");
+  if (!f.some((x) => /customStatement\(<call:/i.test(x.detail))) {
+    throw new Error(
+      `expected customStatement call finding, got ${JSON.stringify(f)}`,
+    );
+  }
+});
+
+ok("guarded exec(<var with ADD COLUMN>) still passes", () => {
+  const src = `
+Future<void> bump(EnsureUpgradeExecutor ex) async {
+  final cols = await ex.columnNames('builds');
+  final hadColumn = cols.contains('notes');
+  if (!hadColumn) {
+    final sql = 'ALTER TABLE builds ADD COLUMN notes TEXT';
+    await ex.exec(sql);
+  }
+}
+`;
+  const f = findBareAddColumns(src, "guarded_var.dart");
+  if (f.length) {
+    throw new Error(`guarded exec var must pass: ${JSON.stringify(f)}`);
+  }
+});
+
 console.log("check-drift-onupgrade-addcolumn self-test: ok");

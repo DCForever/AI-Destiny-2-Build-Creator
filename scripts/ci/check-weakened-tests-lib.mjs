@@ -29,9 +29,10 @@ const ASSERT_RE = /\b(expectLater|expect|verify|assert\w*)\s*\(/;
 /**
  * skip: true | skip: 'reason' | skip: <expr> | @Skip |
  * it/test/describe .skip/.only | xit / xtest / xdescribe
+ * (`skip: false` is not a skip — keep the test live).
  */
 const SKIP_WEAK_RE =
-  /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*"|\S)|@Skip\b|\b(?:it|test|describe)\.(?:skip|only)\s*\(|\bx(?:it|test|describe)\s*\(/;
+  /\bskip\s*:\s*(?:true\b|'[^']*'|"[^"]*"|(?!false\b)\S)|@Skip\b|\b(?:it|test|describe)\.(?:skip|only)\s*\(|\bx(?:it|test|describe)\s*\(/;
 const NEGATIVE_ASSERT_RE =
   /\b(expectLater|expect|verify|assert\w*)\s*\([\s\S]{0,200}?\b(isFalse|isEmpty|throwsA|throws|refuse|ReadFailed|instanceNotOwned|doesNotFit|EnergyCostUnknown|notUnlocked|failClosed|isNull)\b/i;
 const ROOT_EXISTS_PAD_RE =
@@ -217,8 +218,9 @@ function countAsserts(line) {
 /**
  * skip: true | skip: '…' | skip: "…" | skip: <expression>
  * (any non-empty skip value — Skeptic #121 follow-up).
+ * `skip: false` is NOT skipped (explicit opt-in to run).
  */
-const SKIP_ARG_RE = /\bskip\s*:\s*(?!\s*[,)])\S/;
+const SKIP_ARG_RE = /\bskip\s*:\s*(?!false\b)(?!\s*[,)])\S/;
 /** Dart `@Skip(...)` annotation immediately before a test/group opener. */
 const AT_SKIP_RE = /@Skip\s*\(/g;
 
@@ -377,23 +379,28 @@ export function findUnreachableAssertLineRanges(src) {
       });
     }
 
-    // Unconditional early `return;` at brace-depth 1 of the body.
+    // Unconditional top-level `return …;` at brace-depth 1 of the body
+    // (bare `return;`, `return true;`, `return null;`, any value).
+    // Conditional `if (x) return;` does NOT count.
     let depth = 0;
     for (let i = 0; i < body.length; i++) {
       if (body[i] === "{") depth += 1;
       else if (body[i] === "}") depth -= 1;
       else if (depth === 1) {
         const slice = body.slice(i);
-        const ret = slice.match(/^return\s*;/);
-        if (ret) {
-          const abs = bodyOpen + i;
-          ranges.push({
-            start: lineNumberAtIndex(clean, abs),
-            end: lineNumberAtIndex(clean, bodyEnd),
-            reason: "early-return",
-          });
-          break;
-        }
+        const ret = slice.match(/^return\b/);
+        if (!ret) continue;
+        // Same-statement conditional: `if (…) return …;`
+        const lineStart = body.lastIndexOf("\n", i - 1) + 1;
+        const beforeOnLine = body.slice(lineStart, i);
+        if (/\bif\s*\(/.test(beforeOnLine)) continue;
+        const abs = bodyOpen + i;
+        ranges.push({
+          start: lineNumberAtIndex(clean, abs),
+          end: lineNumberAtIndex(clean, bodyEnd),
+          reason: "early-return",
+        });
+        break;
       }
     }
   }

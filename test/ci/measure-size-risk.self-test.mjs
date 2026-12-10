@@ -8,6 +8,8 @@ import {
   DEST_DRIVE_RE,
   DELETE_API_RE,
   addedOrRemovedBodies,
+  extractExpectFinder,
+  hasSameFinderOneToWidgetsDowngrade,
   isCiGatePath,
   isExcludedFromProduction,
   isMarkdownProsePath,
@@ -23,7 +25,10 @@ import {
   stripMarkdownProseHunks,
   stripSkillOrMarkdownHunks,
 } from "../../scripts/ci/measure-size-risk-lib.mjs";
-import { spawnSync } from "node:child_process";
+import { spawnSync, execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 function ok(name, fn) {
   fn();
@@ -182,16 +187,147 @@ ok("test-weakening scans +/- lines only (not context)", () => {
   }
 });
 
-ok("test-weakening detects findsOneWidget→findsWidgets on +/- lines", () => {
+ok("test-weakening detects same-finder findsOneWidget→findsWidgets downgrade", () => {
   const r = measureSizeRisk({
     numstat: "1\t0\tlib/x.dart",
     nameStatus: "M\tlib/x.dart\nM\ttest/a_test.dart",
     prodPatch: "void f() {}",
-    testPatch:
-      "-expect(find.byType(X), findsOneWidget);\n+expect(find.byType(X), findsWidgets);\n",
+    testPatch: [
+      "diff --git a/test/a_test.dart b/test/a_test.dart",
+      "--- a/test/a_test.dart",
+      "+++ b/test/a_test.dart",
+      "@@ -1,1 +1,1 @@",
+      "-expect(find.text('X'), findsOneWidget);",
+      "+expect(find.text('X'), findsWidgets);",
+    ].join("\n"),
     allPaths: ["lib/x.dart", "test/a_test.dart"],
   });
   if (!r.flags.includes("test-weakening")) throw new Error(JSON.stringify(r));
+});
+
+ok("test-weakening does not flag new test file that uses both matchers", () => {
+  const testPatch = [
+    "diff --git a/test/new_ui_auto_backup_cleanup_ui_test.dart b/test/new_ui_auto_backup_cleanup_ui_test.dart",
+    "new file mode 100644",
+    "--- /dev/null",
+    "+++ b/test/new_ui_auto_backup_cleanup_ui_test.dart",
+    "@@ -0,0 +1,4 @@",
+    "+expect(find.byKey(cardKey), findsOneWidget);",
+    "+expect(find.text('Backup name'), findsWidgets);",
+    "+expect(find.byType(ListTile), findsOneWidget);",
+    "+expect(find.textContaining('keep'), findsWidgets);",
+  ].join("\n");
+  const r = measureSizeRisk({
+    numstat: "1\t0\tlib/x.dart",
+    nameStatus: "M\tlib/x.dart\nA\ttest/new_ui_auto_backup_cleanup_ui_test.dart",
+    prodPatch: "void f() {}",
+    testPatch,
+    allPaths: ["lib/x.dart", "test/new_ui_auto_backup_cleanup_ui_test.dart"],
+  });
+  if (r.flags.includes("test-weakening")) {
+    throw new Error(`new-file both matchers must not flag: ${JSON.stringify(r)}`);
+  }
+  if (hasSameFinderOneToWidgetsDowngrade(testPatch)) {
+    throw new Error("helper must not treat new-file co-occurrence as downgrade");
+  }
+});
+
+ok("test-weakening does not flag different finders one→widgets in same hunk", () => {
+  const testPatch = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1,2 +1,2 @@",
+    "-expect(find.byKey(cardKey), findsOneWidget);",
+    "-expect(find.text('Name'), findsNothing);",
+    "+expect(find.byKey(cardKey), findsNothing);",
+    "+expect(find.text('Name'), findsWidgets);",
+  ].join("\n");
+  const r = measureSizeRisk({
+    numstat: "1\t0\tlib/x.dart",
+    nameStatus: "M\tlib/x.dart\nM\ttest/a_test.dart",
+    prodPatch: "void f() {}",
+    testPatch,
+    allPaths: ["lib/x.dart", "test/a_test.dart"],
+  });
+  if (r.flags.includes("test-weakening")) {
+    throw new Error(`different finders must not flag: ${JSON.stringify(r)}`);
+  }
+  if (hasSameFinderOneToWidgetsDowngrade(testPatch)) {
+    throw new Error("helper flagged different-finder swap");
+  }
+  if (
+    extractExpectFinder("expect(find.text('X'), findsOneWidget);", "findsOneWidget") !==
+    "find.text('X')"
+  ) {
+    throw new Error("extractExpectFinder failed for findsOneWidget");
+  }
+  if (
+    extractExpectFinder("expect(find.text('X'), findsWidgets);", "findsWidgets") !==
+    "find.text('X')"
+  ) {
+    throw new Error("extractExpectFinder failed for findsWidgets");
+  }
+});
+
+ok("new-file both-matchers is red on origin/main lib and green with fix", () => {
+  const newFilePatch = [
+    "diff --git a/test/brand_new_test.dart b/test/brand_new_test.dart",
+    "new file mode 100644",
+    "--- /dev/null",
+    "+++ b/test/brand_new_test.dart",
+    "@@ -0,0 +1,2 @@",
+    "+expect(find.byKey(cardKey), findsOneWidget);",
+    "+expect(find.text('Backup'), findsWidgets);",
+  ].join("\n");
+  const input = {
+    numstat: "1\t0\tlib/x.dart",
+    nameStatus: "M\tlib/x.dart\nA\ttest/brand_new_test.dart",
+    prodPatch: "void f() {}",
+    testPatch: newFilePatch,
+    allPaths: ["lib/x.dart", "test/brand_new_test.dart"],
+  };
+
+  const fixed = measureSizeRisk(input);
+  if (fixed.flags.includes("test-weakening")) {
+    throw new Error(`fixed lib must not flag new file: ${JSON.stringify(fixed)}`);
+  }
+
+  const tmp = mkdtempSync(join(tmpdir(), "msr-redgreen-"));
+  try {
+    const mainSrc = execFileSync(
+      "git",
+      ["show", "origin/main:scripts/ci/measure-size-risk-lib.mjs"],
+      { encoding: "utf8" },
+    );
+    const mainLib = join(tmp, "measure-size-risk-lib.mjs");
+    const probe = join(tmp, "probe.mjs");
+    writeFileSync(mainLib, mainSrc);
+    writeFileSync(
+      probe,
+      [
+        "import { measureSizeRisk } from './measure-size-risk-lib.mjs';",
+        `const r = measureSizeRisk(${JSON.stringify(input)});`,
+        'if (!r.flags.includes("test-weakening")) {',
+        '  console.error("origin/main lib must flag new-file co-occurrence (red expected)");',
+        "  console.error(JSON.stringify(r));",
+        "  process.exit(1);",
+        "}",
+        'console.log("RED origin/main flagged test-weakening as expected");',
+      ].join("\n"),
+    );
+    const red = spawnSync(process.execPath, [probe], {
+      encoding: "utf8",
+      cwd: tmp,
+    });
+    if (red.status !== 0) {
+      throw new Error(
+        `red proof failed: status=${red.status}\n${red.stdout}\n${red.stderr}`,
+      );
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 ok("test-weakening flags deleted test files", () => {
