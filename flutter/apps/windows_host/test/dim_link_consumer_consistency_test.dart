@@ -661,15 +661,22 @@ void main() {
 
         final gap = _gapFromFixture(loadout: loadout, catalog: catalog);
         if (fixtureName == 'a-full-build.json') {
-          expect(gap.hasGaps, isTrue);
-          expect(gap.gaps.first.kind, BuildGapKind.missingExotic);
-          expect(gap.gaps.first.exoticName, 'Cenotaph Mask');
-          expect(gap.gaps.first.summary, contains('Cenotaph Mask'));
+          expect(
+            [
+              for (final g in gap.gaps) (g.kind, g.exoticName),
+            ],
+            equals([(BuildGapKind.missingExotic, 'Cenotaph Mask')]),
+          );
+          expect(gap.gaps.single.summary, contains('Cenotaph Mask'));
         } else if (fixtureName == 'e-armor-only.json') {
-          expect(gap.hasGaps, isTrue);
-          expect(gap.gaps.first.exoticName, 'Osmiomancy Gloves');
+          expect(
+            [
+              for (final g in gap.gaps) (g.kind, g.exoticName),
+            ],
+            equals([(BuildGapKind.missingExotic, 'Osmiomancy Gloves')]),
+          );
         } else {
-          expect(gap.hasGaps, isFalse);
+          expect(gap.gaps, isEmpty);
         }
 
         final pool = _armorPoolFromFixture(loadout, catalog);
@@ -796,37 +803,71 @@ void main() {
         );
         await tester.pump();
 
-        for (final name in expected.weapons.values) {
-          expect(find.text(name), findsWidgets, reason: name);
+        final missingWeapons = [
+          for (final name in expected.weapons.values)
+            if (find.text(name).evaluate().isEmpty) name,
+        ];
+        if (missingWeapons.isNotEmpty) {
+          fail('weapon widgets missing for $fixtureName: $missingWeapons');
         }
         if (expected.weapons.length == 3) {
           expect(find.text('Not in DIM link'), findsNothing);
         }
-        for (final name in expected.armor.values) {
-          expect(find.text(name), findsWidgets, reason: name);
+        final missingArmor = [
+          for (final name in expected.armor.values)
+            if (find.text(name).evaluate().isEmpty) name,
+        ];
+        if (missingArmor.isNotEmpty) {
+          fail('armor widgets missing for $fixtureName: $missingArmor');
         }
         if (expected.subclass.isNotEmpty) {
-          expect(find.textContaining(expected.subclass), findsWidgets);
+          expect(
+            find.textContaining(expected.subclass),
+            findsWidgets,
+            reason: 'subclass $fixtureName',
+          );
         }
-        for (final a in expected.aspects) {
-          expect(find.text(a), findsWidgets, reason: a);
+        final missingAspects = [
+          for (final a in expected.aspects)
+            if (find.text(a).evaluate().isEmpty) a,
+        ];
+        if (missingAspects.isNotEmpty) {
+          fail('aspect widgets missing for $fixtureName: $missingAspects');
         }
-        for (final f in expected.fragments) {
-          expect(find.text(f), findsWidgets, reason: f);
+        final missingFragments = [
+          for (final f in expected.fragments)
+            if (find.text(f).evaluate().isEmpty) f,
+        ];
+        if (missingFragments.isNotEmpty) {
+          fail('fragment widgets missing for $fixtureName: $missingFragments');
         }
-        for (final m in expected.mods) {
-          expect(find.text(m), findsWidgets, reason: m);
+        final missingMods = [
+          for (final m in expected.mods)
+            if (find.text(m).evaluate().isEmpty) m,
+        ];
+        if (missingMods.isNotEmpty) {
+          fail('mod widgets missing for $fixtureName: $missingMods');
         }
-        if (gap.hasGaps) {
-          expect(find.textContaining('missing exotic'), findsWidgets);
+        if (gap.gaps.isNotEmpty) {
+          expect(
+            find.textContaining('missing exotic'),
+            findsWidgets,
+            reason: 'gap copy $fixtureName',
+          );
           expect(
             find.byKey(const Key('builds_gap_report_section')),
             findsOneWidget,
           );
         } else {
-          expect(find.byKey(const Key('new_ui_detail_gap_empty')), findsOneWidget);
+          expect(
+            find.byKey(const Key('new_ui_detail_gap_empty')),
+            findsOneWidget,
+          );
         }
-        expect(find.byKey(const Key('builds_armor_pool_panel')), findsOneWidget);
+        expect(
+          find.byKey(const Key('builds_armor_pool_panel')),
+          findsOneWidget,
+        );
       });
     });
   }
