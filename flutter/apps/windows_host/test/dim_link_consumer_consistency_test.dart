@@ -16,7 +16,9 @@ import 'package:destiny2_windows_host/builds_mock/builds_gap_report_section.dart
 import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_gear_tables.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
-import 'package:destiny2_windows_host/builds_mock/builds_mock_presentation.dart';
+import 'package:destiny2_windows_host/builds_mock/builds_mock_page_place_mods.dart';
+import 'package:destiny2_windows_host/builds_mock/builds_mock_presentation.dart'
+    hide placeDimMods, armorSlotWireFromModSlotCategory;
 import 'package:destiny2_windows_host/dim_loadouts/dim_loadout_details_panel.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_build_mapper.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_cache_loader.dart';
@@ -734,10 +736,10 @@ void main() {
         );
         await optimize.refreshArmorCsv();
         // Consumer-path inputs (resolved), not expected.* literals.
-        final placedMods = placeDimMods(mods: loadout.mods, build: enriched);
-        final resolvedModNames = [
-          for (final list in placedMods.bySlot.values) ...list,
-        ];
+        final placedMods = placeDimMods(
+          mods: loadout.mods,
+          build: enriched,
+        );
 
         final base = buildFlapTheme(brightness: Brightness.dark);
         await tester.pumpWidget(
@@ -780,7 +782,7 @@ void main() {
                         fragments: subclassPlugsFromNames(plugs.fragments),
                         rankBySynergy: false,
                         onSynergyChanged: (_) {},
-                        armorMods: resolvedModNames,
+                        armorModsBySlot: placedMods.bySlot,
                         artifactPerks: const [],
                       ),
                     ),

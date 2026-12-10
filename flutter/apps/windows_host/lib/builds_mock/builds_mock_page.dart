@@ -37,7 +37,9 @@ import 'builds_mock_loadout_card.dart';
 import 'builds_mock_matrix.dart';
 import 'builds_mock_matrix_loader.dart';
 import 'builds_mock_models.dart';
-import 'builds_mock_presentation.dart';
+import 'builds_mock_presentation.dart'
+    hide placeDimMods, armorSlotWireFromModSlotCategory;
+import 'builds_mock_page_place_mods.dart';
 import 'builds_mock_stats_from_armor.dart';
 import '../new_ui/apply/apply_backup_name.dart';
 import '../new_ui/apply/apply_backup_prompt_dialog.dart';
@@ -214,6 +216,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   Map<String, SetBonusCatalogPerkNames> _setBonusPerkNamesByLowerKey = const {};
   /// Mod hash → ModSlotCategory.json (from offline entity store).
   Map<int, String> _modSlotCategoryByHash = const {};
+  /// Unique lowercase mod name → ModSlotCategory.json (hash-miss fallback).
+  Map<String, String> _modSlotCategoryByName = const {};
   /// Item hash → DestinyInventoryItemDefinition inventory.bucketTypeHash
   /// for combat armor/weapon slots (New UI Apply same-build fingerprint).
   final SharedRetryableLoad<Map<int, int>> _manifestBucketLoad =
@@ -369,7 +373,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     return result.items;
   }
 
-  /// Load ModRecord.slotCategory by item hash for Builds mod placement.
+  /// Load ModRecord.slotCategory by item hash (and unique name) for Builds
+  /// mod placement.
   ///
   /// Data source: offline entity store `mods` (manifest plugCategoryIdentifier
   /// → helmet/arms/chest/legs/classItem/general/tuning). No Bungie network.
@@ -387,12 +392,30 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       );
       final rows = await cache.getStore<ModRecord>(MvpStoreName.mods);
       if (!mounted || rows.isEmpty) return;
-      final map = <int, String>{
+      final byHash = <int, String>{
         for (final r in rows) r.hash: r.slotCategory.json,
       };
-      setState(() => _modSlotCategoryByHash = map);
+      final byName = <String, String>{};
+      final ambiguousNames = <String>{};
+      for (final r in rows) {
+        final key = r.name.trim().toLowerCase();
+        if (key.isEmpty) continue;
+        final existing = byName[key];
+        if (existing == null) {
+          byName[key] = r.slotCategory.json;
+        } else if (existing != r.slotCategory.json) {
+          ambiguousNames.add(key);
+        }
+      }
+      for (final key in ambiguousNames) {
+        byName.remove(key);
+      }
+      setState(() {
+        _modSlotCategoryByHash = byHash;
+        _modSlotCategoryByName = byName;
+      });
     } catch (_) {
-      // Best-effort — placeDimMods falls back to name / class_item guess.
+      // Best-effort — placeDimMods falls back to name cues / general + guessed.
     }
   }
 

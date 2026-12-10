@@ -232,7 +232,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byKey(const Key('builds_mock_build_detail')), findsOneWidget);
-    // No Unplaced group — unknown mods land under an armor slot with a note.
+    // No Unplaced group — unknown mods land under General with a guessed note.
     expect(find.text('Unplaced mods'), findsNothing);
     expect(find.textContaining('Harmonic Siphon'), findsWidgets);
     expect(find.textContaining('slot guessed'), findsWidgets);
