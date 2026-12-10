@@ -12,14 +12,14 @@ extension _BuildsMockRail on _BuildsMockPageState {
     final builds = _controller.visibleBuilds;
     final dupes = buildsMockDerivedNameDuplicateIndices(
       builds: builds,
-      enrich: (b) => _enrichmentCache.enrich(b, _controller.dimLoadoutFor(b)),
+      enrich: _enrichBuild,
       loadoutFor: _controller.dimLoadoutFor,
     );
     final items = <NewUiSidebarBuildItem>[
       for (final build in builds)
         () {
           final loadout = _controller.dimLoadoutFor(build);
-          final enriched = _enrichmentCache.enrich(build, loadout);
+          final enriched = _enrichBuild(build, loadout);
           final derived = deriveBuildsMockName(
             build: enriched,
             loadout: loadout,
@@ -189,7 +189,7 @@ extension _BuildsMockRail on _BuildsMockPageState {
     final builds = _controller.visibleBuilds;
     final dupes = buildsMockDerivedNameDuplicateIndices(
       builds: builds,
-      enrich: (b) => _enrichmentCache.enrich(b, _controller.dimLoadoutFor(b)),
+      enrich: _enrichBuild,
       loadoutFor: _controller.dimLoadoutFor,
     );
     final palette = FlapPalette.of(context);
@@ -200,7 +200,7 @@ extension _BuildsMockRail on _BuildsMockPageState {
       itemBuilder: (context, i) {
         final build = builds[i];
         final loadout = _controller.dimLoadoutFor(build);
-        final enriched = _enrichmentCache.enrich(build, loadout);
+        final enriched = _enrichBuild(build, loadout);
         final derived = deriveBuildsMockName(
           build: enriched,
           loadout: loadout,

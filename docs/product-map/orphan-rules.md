@@ -1,6 +1,6 @@
 # Orphan rules (not on product map)
 
-Generated: 2026-12-09
+Generated: 2026-12-10
 
 Rules listed here exist in domain/feature markdown but are **not** referenced by any surface or flow phase `rules:` list.
 That can be intentional (backend-only, not yet mapped, superseded).

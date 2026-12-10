@@ -1,6 +1,7 @@
 import 'package:destiny2_domain/destiny2_domain.dart';
 
 import '../builds_mock/builds_mock_models.dart';
+import '../new_ui/apply/saved_build_fingerprint.dart';
 
 /// Maps a [MockBuild] + held inventory into a [FillInBuildRequirement] and an
 /// inventory list stamped with synthetic set hashes so [matchFillIn] can score
@@ -19,18 +20,56 @@ class FillInMappedBuild {
 const List<EquipmentSlot> kFillInTotalArmorSlots = EquipmentSlot.armorSlots;
 const List<EquipmentSlot> kFillInTotalWeaponSlots = EquipmentSlot.weaponSlots;
 
+/// Resolve combat slots for compiled DIM rows whose `itemType` is a weapon
+/// category (Hand Cannon, Trace Rifle, …) or class-item display name.
+///
+/// Bucket labels still come from [equipmentSlotFromDimItemType]. Prefer
+/// [manifestBucketByHash] over [catalogSlotByHash] — same order as Apply.
+Map<int, EquipmentSlot> dimLoadoutSlotByItemHash(
+  CachedDimLoadout loadout, {
+  Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
+}) {
+  final out = <int, EquipmentSlot>{};
+  for (final item in loadout.items) {
+    if (equipmentSlotFromDimItemType(item.itemType) != null) continue;
+    final wire = dimItemTypeToWornWire(
+      item,
+      catalogSlotByHash: catalogSlotByHash,
+      manifestBucketByHash: manifestBucketByHash,
+    );
+    final slot = equipmentSlotFromCombatWire(wire);
+    if (slot == null) continue;
+    out[item.hash] = slot;
+  }
+  return out;
+}
+
 /// Overlay compiled DIM loadout exotic + items onto a matrix/mock build.
 ///
 /// Matrix rows that only name an exotic **weapon** leave [MockBuild.exoticArmor]
 /// empty even when the matched DIM link lists exotic armor (e.g. Swarmers).
 /// This keeps display + Fill In aligned with the details panel EXOTIC line.
+///
+/// Compiled DIM stores weapon **categories** as `itemType` (Hand Cannon, …).
+/// Pass [catalogSlotByHash] / [manifestBucketByHash] so Kinetic/Energy/Power
+/// and exotic weapon fields populate for Builds detail + grid cards.
 MockBuild enrichMockBuildFromDimLoadout(
   MockBuild build, {
   CachedDimLoadout? loadout,
+  Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
   if (loadout == null) return build;
 
-  final pieces = extractFillInPiecesFromDimLoadout(loadout);
+  final pieces = extractFillInPiecesFromDimLoadout(
+    loadout,
+    slotByItemHash: dimLoadoutSlotByItemHash(
+      loadout,
+      catalogSlotByHash: catalogSlotByHash,
+      manifestBucketByHash: manifestBucketByHash,
+    ),
+  );
   var exoticArmor = build.exoticArmor.trim();
   if (exoticArmor.isEmpty && pieces.exoticArmorName != null) {
     exoticArmor = pieces.exoticArmorName!;
@@ -165,14 +204,29 @@ FillInMappedBuild mapMockBuildForFillIn({
   required List<FillInInventoryItem> inventory,
   GuardianClass guardianClass = GuardianClass.warlock,
   CachedDimLoadout? dimLoadout,
+  Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
-  final enriched = enrichMockBuildFromDimLoadout(build, loadout: dimLoadout);
+  final enriched = enrichMockBuildFromDimLoadout(
+    build,
+    loadout: dimLoadout,
+    catalogSlotByHash: catalogSlotByHash,
+    manifestBucketByHash: manifestBucketByHash,
+  );
   final subclassKey = enriched.subclass.trim().toLowerCase();
   final exoticArmorName = enriched.exoticArmor.trim().isEmpty
       ? null
       : enriched.exoticArmor.trim();
-  final dimPieces =
-      dimLoadout == null ? null : extractFillInPiecesFromDimLoadout(dimLoadout);
+  final dimPieces = dimLoadout == null
+      ? null
+      : extractFillInPiecesFromDimLoadout(
+          dimLoadout,
+          slotByItemHash: dimLoadoutSlotByItemHash(
+            dimLoadout,
+            catalogSlotByHash: catalogSlotByHash,
+            manifestBucketByHash: manifestBucketByHash,
+          ),
+        );
   final preferredExoticArmorSlot = dimPieces?.exoticArmorSlot;
   final preferredExoticArmorHash = dimPieces?.exoticArmorHash;
 

@@ -308,6 +308,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   /// Concurrent callers await the same in-flight load. Empty/failed results
   /// clear the in-flight slot so a later Apply can retry.
   Future<void> _ensureManifestEquipmentBuckets() async {
+    final beforeLen = _manifestBucketByHash.length;
     await _manifestBucketLoad.ensure(() async {
       final services = widget.services;
       if (services == null) return const <int, int>{};
@@ -321,6 +322,12 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       );
       return manifestEquipmentBucketsFromRawTable(table);
     });
+    if (!mounted) return;
+    final afterLen = _manifestBucketByHash.length;
+    if (afterLen == beforeLen || afterLen == 0) return;
+    // Rebuild so DIM weapon enrichment can use late-loaded buckets.
+    _enrichmentCache.invalidate();
+    setState(() {});
   }
 
   /// Await offline catalog base items (shared with [_ensureCatalogIcons]).
@@ -336,7 +343,11 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     });
     final loaded = _catalogBaseLoad.value;
     if (!mounted || loaded == null || loaded.isEmpty) return;
-    setState(() => _catalogItems = loaded);
+    setState(() {
+      _catalogItems = loaded;
+      // Slot maps feed weapon enrichment — drop stale empty-weapon hits.
+      _enrichmentCache.invalidate();
+    });
   }
 
   Future<List<FillInInventoryItem>?> _defaultArmorCsvLoader() async {
@@ -448,6 +459,22 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       build: build,
       loadout: loadout,
       catalogItems: _catalogItems,
+    );
+  }
+
+  /// Catalog Kinetic/Energy/Power (and manifest buckets) for DIM weapon rows.
+  Map<int, String> get _catalogSlotByHash => {
+        for (final item in _catalogItems)
+          if ((item.slot ?? '').trim().isNotEmpty) item.hash: item.slot!.trim(),
+      };
+
+  /// Overlay matched DIM weapons/armor onto a matrix build for display.
+  MockBuild _enrichBuild(MockBuild build, [CachedDimLoadout? loadout]) {
+    return _enrichmentCache.enrich(
+      build,
+      loadout ?? _controller.dimLoadoutFor(build),
+      catalogSlotByHash: _catalogSlotByHash,
+      manifestBucketByHash: _manifestBucketByHash,
     );
   }
 

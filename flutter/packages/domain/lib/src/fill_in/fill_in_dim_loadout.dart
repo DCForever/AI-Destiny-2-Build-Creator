@@ -42,15 +42,18 @@ class FillInDimLoadoutPieces {
 /// [CachedDimLoadout.exotic] is treated as exotic **armor** (same source the
 /// details panel labels "EXOTIC"). Armor `itemType` values map to equipment
 /// slots; weapon buckets use Kinetic/Energy/Power (and aliases). Weapon-type
-/// labels (e.g. "Hand Cannon") alone do not assign a combat slot.
+/// labels (e.g. "Hand Cannon") alone do not assign a combat slot — pass
+/// [slotByItemHash] from catalog / manifest bucket lookup for those rows.
 FillInDimLoadoutPieces extractFillInPiecesFromDimLoadout(
-  CachedDimLoadout loadout,
-) {
+  CachedDimLoadout loadout, {
+  Map<int, EquipmentSlot> slotByItemHash = const {},
+}) {
   final armorBySlot = <EquipmentSlot, FillInDimNamedPiece>{};
   final weaponsBySlot = <EquipmentSlot, FillInDimNamedPiece>{};
 
   for (final item in loadout.items) {
-    final slot = equipmentSlotFromDimItemType(item.itemType);
+    final slot = equipmentSlotFromDimItemType(item.itemType) ??
+        slotByItemHash[item.hash];
     if (slot == null) continue;
     final name = item.name.trim();
     if (name.isEmpty) continue;
@@ -152,6 +155,34 @@ EquipmentSlot? equipmentSlotFromDimItemType(String itemType) {
     case 'heavy':
     case 'heavyweapon':
       return EquipmentSlot.heavy;
+    default:
+      return null;
+  }
+}
+
+/// Map catalog / worn combat wires (Kinetic/Energy/Power or primary/…) to a
+/// slot. Null when [wire] is empty or not a combat weapon/armor wire.
+EquipmentSlot? equipmentSlotFromCombatWire(String? wire) {
+  switch ((wire ?? '').trim().toLowerCase()) {
+    case 'primary':
+    case 'kinetic':
+      return EquipmentSlot.primary;
+    case 'special':
+    case 'energy':
+      return EquipmentSlot.special;
+    case 'heavy':
+    case 'power':
+      return EquipmentSlot.heavy;
+    case 'helmet':
+      return EquipmentSlot.helmet;
+    case 'arms':
+      return EquipmentSlot.arms;
+    case 'chest':
+      return EquipmentSlot.chest;
+    case 'legs':
+      return EquipmentSlot.legs;
+    case 'class_item':
+      return EquipmentSlot.classItem;
     default:
       return null;
   }
