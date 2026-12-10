@@ -77,7 +77,7 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.initialTab = NewUiDetailTab.overview,
     this.onOpenDimLink,
     this.artifactPerks = const [],
-    this.armorMods = const [],
+    this.armorModsBySlot = const {},
     this.onUseOptimizeResult,
     this.onCancelOptimize,
     this.onFillInApply,
@@ -151,7 +151,9 @@ class NewUiBuildDetailPage extends StatefulWidget {
   /// Test inject; defaults to [launchUrl] for [allowedDimShareUri] only.
   final Future<void> Function(Uri uri)? onOpenDimLink;
   final List<String> artifactPerks;
-  final List<String> armorMods;
+  /// DIM mods grouped by armor wire (`helmet`…`class_item`) plus optional
+  /// `general` when catalog general/tuning or truly unknown.
+  final Map<String, List<String>> armorModsBySlot;
   final Future<void> Function(int index)? onUseOptimizeResult;
   final VoidCallback? onCancelOptimize;
 
@@ -466,7 +468,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
           fragments: widget.subclassFragments,
           rankBySynergy: _rankBySynergy,
           onSynergyChanged: _onSynergyChanged,
-          armorMods: widget.armorMods,
+          armorModsBySlot: widget.armorModsBySlot,
           artifactPerks: widget.artifactPerks,
         );
       case NewUiDetailTab.weapons:
