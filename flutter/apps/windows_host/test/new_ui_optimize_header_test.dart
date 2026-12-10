@@ -164,6 +164,8 @@ Future<void> _pumpDetail(
   await tester.pump();
 }
 
+Directory? _shotDir;
+
 Future<void> _savePng(WidgetTester tester, String name) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 50));
@@ -174,7 +176,9 @@ Future<void> _savePng(WidgetTester tester, String name) async {
     final image = await boundary.toImage(pixelRatio: 1.0);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     expect(bytes!.lengthInBytes, greaterThan(2048));
-    File('/opt/cursor/artifacts/$name.png')
+    // Skeptic path guard: never hardcode agent artifact dirs in tests.
+    _shotDir ??= Directory.systemTemp.createTempSync('optimize_header_shots_');
+    File('${_shotDir!.path}/$name.png')
         .writeAsBytesSync(bytes.buffer.asUint8List());
   });
 }
