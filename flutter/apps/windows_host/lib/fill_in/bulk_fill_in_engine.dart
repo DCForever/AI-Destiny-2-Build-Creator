@@ -111,6 +111,8 @@ class BulkFillInEngine {
     Map<String, FillInSavedBuildPlan>? existingPlans,
     Map<String, CachedDimLoadout?>? dimByBuild,
     GuardianClass guardianClass = GuardianClass.warlock,
+    Map<int, String> catalogSlotByHash = const {},
+    Map<int, int> manifestBucketByHash = const {},
   }) async {
     final rowsById = <String, BulkFillInRow>{};
     final planned = <String, BulkFillInPlannedApply>{};
@@ -147,6 +149,8 @@ class BulkFillInEngine {
         dimLoadout: dimByBuild?[id] ?? dimByBuild?[rawId],
         guardianClass: guardianClass,
         random: random,
+        catalogSlotByHash: catalogSlotByHash,
+        manifestBucketByHash: manifestBucketByHash,
       );
       if (plan == null) {
         rowsById[id] = BulkFillInRow(

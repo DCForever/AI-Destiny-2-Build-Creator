@@ -32,6 +32,9 @@ Future<void> defaultFillInClipboardWriter(String text) async {
 ///
 /// When [dimLoadout] is set (matched compiled DIM link), exotic armor + items
 /// enrich the build the same way the details panel reads EXOTIC.
+///
+/// Pass [catalogSlotByHash] / [manifestBucketByHash] so weapon categories in
+/// compiled DIM resolve like Builds detail (shared [dimLoadoutSlotByItemHash]).
 Future<void> showFillInDialog({
   required BuildContext context,
   required MockBuild build,
@@ -45,6 +48,8 @@ Future<void> showFillInDialog({
   CachedDimLoadout? dimLoadout,
   /// Injectable RNG for deterministic tests; production leaves null (fresh).
   Random? random,
+  Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
   return showDialog<void>(
     context: context,
@@ -60,6 +65,8 @@ Future<void> showFillInDialog({
         guardianClass: guardianClass,
         dimLoadout: dimLoadout,
         random: random,
+        catalogSlotByHash: catalogSlotByHash,
+        manifestBucketByHash: manifestBucketByHash,
       );
     },
   );
@@ -79,6 +86,8 @@ class FillInDialog extends StatefulWidget {
     this.guardianClass = GuardianClass.warlock,
     this.dimLoadout,
     this.random,
+    this.catalogSlotByHash = const {},
+    this.manifestBucketByHash = const {},
   });
 
   final MockBuild build;
@@ -93,6 +102,12 @@ class FillInDialog extends StatefulWidget {
 
   /// When set, used for every [planFillInSubstitutes] call (tests).
   final Random? random;
+
+  /// Catalog Kinetic/Energy/Power labels by item hash (Builds detail parity).
+  final Map<int, String> catalogSlotByHash;
+
+  /// Manifest equipment bucket type hashes (prefer over catalog when set).
+  final Map<int, int> manifestBucketByHash;
 
   @override
   State<FillInDialog> createState() => _FillInDialogState();
@@ -120,6 +135,8 @@ class _FillInDialogState extends State<FillInDialog> {
     _build = enrichMockBuildFromDimLoadout(
       widget.build,
       loadout: widget.dimLoadout,
+      catalogSlotByHash: widget.catalogSlotByHash,
+      manifestBucketByHash: widget.manifestBucketByHash,
     );
     _plan = widget.existingPlan;
     _runMatch();
@@ -144,11 +161,15 @@ class _FillInDialogState extends State<FillInDialog> {
       inventory: loaded.items,
       guardianClass: widget.guardianClass,
       dimLoadout: widget.dimLoadout,
+      catalogSlotByHash: widget.catalogSlotByHash,
+      manifestBucketByHash: widget.manifestBucketByHash,
     );
     // Keep the dialog build in sync with DIM enrichment (exotic armor name).
     _build = enrichMockBuildFromDimLoadout(
       _build,
       loadout: widget.dimLoadout,
+      catalogSlotByHash: widget.catalogSlotByHash,
+      manifestBucketByHash: widget.manifestBucketByHash,
     );
     final report = matchFillIn(
       inventory: mapped.inventory,
@@ -174,6 +195,8 @@ class _FillInDialogState extends State<FillInDialog> {
     final currentLabels = _currentLabelsForBuild(
       build: _build,
       dimLoadout: widget.dimLoadout,
+      catalogSlotByHash: widget.catalogSlotByHash,
+      manifestBucketByHash: widget.manifestBucketByHash,
     );
 
     var diffs = planFillInSubstitutes(
@@ -926,18 +949,29 @@ bool _isWeaponSlot(EquipmentSlot slot) {
 ///
 /// Never invent Class Item = exotic armor, never park the exotic weapon on
 /// Energy when its bucket is unknown, and never use wire placeholders as names.
+/// Category weapon `itemType` rows use shared [dimLoadoutSlotByItemHash].
 Map<EquipmentSlot, String> _currentLabelsForBuild({
   required MockBuild build,
   CachedDimLoadout? dimLoadout,
+  Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
   final labels = <EquipmentSlot, String>{};
 
+  FillInDimLoadoutPieces? dimPieces;
   if (dimLoadout != null) {
-    final pieces = extractFillInPiecesFromDimLoadout(dimLoadout);
-    for (final entry in pieces.armorBySlot.entries) {
+    dimPieces = extractFillInPiecesFromDimLoadout(
+      dimLoadout,
+      slotByItemHash: dimLoadoutSlotByItemHash(
+        dimLoadout,
+        catalogSlotByHash: catalogSlotByHash,
+        manifestBucketByHash: manifestBucketByHash,
+      ),
+    );
+    for (final entry in dimPieces.armorBySlot.entries) {
       labels[entry.key] = entry.value.name;
     }
-    for (final entry in pieces.weaponsBySlot.entries) {
+    for (final entry in dimPieces.weaponsBySlot.entries) {
       labels[entry.key] = entry.value.name;
     }
   }
@@ -964,12 +998,9 @@ Map<EquipmentSlot, String> _currentLabelsForBuild({
         placedOnCombatSlot = true;
       }
     }
-    if (!placedOnCombatSlot && dimLoadout != null) {
-      final pieces = extractFillInPiecesFromDimLoadout(dimLoadout);
-      if (pieces.exoticArmorSlot != null) {
-        labels.putIfAbsent(pieces.exoticArmorSlot!, () => exoticArmor);
-        placedOnCombatSlot = true;
-      }
+    if (!placedOnCombatSlot && dimPieces?.exoticArmorSlot != null) {
+      labels.putIfAbsent(dimPieces!.exoticArmorSlot!, () => exoticArmor);
+      placedOnCombatSlot = true;
     }
     if (!placedOnCombatSlot) {
       labels.putIfAbsent(EquipmentSlot.exoticArmor, () => exoticArmor);

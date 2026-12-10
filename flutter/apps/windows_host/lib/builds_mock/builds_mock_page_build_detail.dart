@@ -639,6 +639,8 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         loadCaches: loader,
         existingPlan: planForWeapons,
         dimLoadout: _controller.dimLoadoutFor(updated),
+        catalogSlotByHash: _catalogSlotByHash,
+        manifestBucketByHash: _manifestBucketByHash,
       );
       if (weaponResult != null) {
         persistOk =
@@ -828,6 +830,8 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
       onMissingListSaved: root == null ? null : () => _loadFillInPlans(root),
       existingPlan: _savedFillInPlans[build.id],
       dimLoadout: dimLoadout,
+      catalogSlotByHash: _catalogSlotByHash,
+      manifestBucketByHash: _manifestBucketByHash,
       // Null seed → null Random so the dialog uses Random() (main behavior).
       // Injected seed → deterministic Random for tests.
       random: _legacyFillInRandomOrNull(),
@@ -910,6 +914,8 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
       loadCaches: _fillInLoader(),
       existingPlan: _savedFillInPlans[build.id],
       dimLoadout: _controller.dimLoadoutFor(build),
+      catalogSlotByHash: _catalogSlotByHash,
+      manifestBucketByHash: _manifestBucketByHash,
       // Same seed as drawer Apply so preview matches what Apply will save.
       random: _drawerFillInRandom(),
     );
@@ -926,6 +932,8 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
       loadCaches: _fillInLoader(),
       existingPlan: _savedFillInPlans[build.id],
       dimLoadout: _controller.dimLoadoutFor(build),
+      catalogSlotByHash: _catalogSlotByHash,
+      manifestBucketByHash: _manifestBucketByHash,
       random: _drawerFillInRandom(),
     );
     if (!mounted || planned == null) return;

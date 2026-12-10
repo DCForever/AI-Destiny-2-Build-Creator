@@ -1391,6 +1391,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       filtered: filtered,
       existingPlans: _savedFillInPlans,
       onPlansChanged: () => _loadFillInPlans(root),
+      catalogSlotByHash: _catalogSlotByHash,
+      manifestBucketByHash: _manifestBucketByHash,
     );
   }
 
