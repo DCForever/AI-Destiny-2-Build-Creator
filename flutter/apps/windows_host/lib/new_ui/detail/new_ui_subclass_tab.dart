@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/new_ui_tokens.dart';
 import '../widgets/new_ui_bungie_icon.dart';
 import '../widgets/new_ui_synergy_toggle.dart';
+import 'new_ui_subclass_armor_mods.dart';
 import 'subclass_plug_presentation.dart';
 
 /// Subclass detail tab (mockup 05-subclass): slots, aspects, fragments, mods.
@@ -19,7 +20,7 @@ class NewUiSubclassTab extends StatelessWidget {
     required this.fragments,
     required this.rankBySynergy,
     required this.onSynergyChanged,
-    this.armorMods = const [],
+    this.armorModsBySlot = const {},
     this.artifactPerks = const [],
   });
 
@@ -29,7 +30,8 @@ class NewUiSubclassTab extends StatelessWidget {
   final List<SubclassPlugPresentation> fragments;
   final bool rankBySynergy;
   final ValueChanged<bool> onSynergyChanged;
-  final List<String> armorMods;
+  /// Mods keyed by armor wire (`helmet`…`class_item`) plus optional `general`.
+  final Map<String, List<String>> armorModsBySlot;
   final List<String> artifactPerks;
 
   static const _kSafetyNote =
@@ -86,9 +88,9 @@ class NewUiSubclassTab extends StatelessWidget {
           capacity: 5,
           padOpenWhenSynergy: true,
         ),
-        if (armorMods.isNotEmpty) ...[
+        if (hasAnyArmorMods(armorModsBySlot)) ...[
           const SizedBox(height: NewUiTokens.spaceMd),
-          _ModsSection(mods: armorMods),
+          NewUiSubclassArmorModsSection(modsBySlot: armorModsBySlot),
         ],
         const SizedBox(height: NewUiTokens.spaceMd),
         _ArtifactSection(perks: artifactPerks),
@@ -291,46 +293,6 @@ class _PlugSection extends StatelessWidget {
             for (var i = 0; i < openCount; i++)
               _OpenSlotChip(
                 key: Key('${keyPrefix}_open_$i'),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _ModsSection extends StatelessWidget {
-  const _ModsSection({required this.mods});
-
-  final List<String> mods;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = NewUiTokens.of(context);
-    return Column(
-      key: const Key('new_ui_subclass_armor_mods'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'ARMOR MODS',
-          style: TextStyle(
-            color: tokens.foreground,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
-          ),
-        ),
-        const SizedBox(height: NewUiTokens.spaceXs),
-        Wrap(
-          spacing: NewUiTokens.spaceSm,
-          runSpacing: NewUiTokens.spaceXs,
-          children: [
-            for (var i = 0; i < mods.length; i++)
-              _FilledChip(
-                key: Key('new_ui_subclass_mod_$i'),
-                keyPrefix: 'new_ui_subclass_mod',
-                index: i,
-                plug: SubclassPlugPresentation(name: mods[i].trim()),
               ),
           ],
         ),

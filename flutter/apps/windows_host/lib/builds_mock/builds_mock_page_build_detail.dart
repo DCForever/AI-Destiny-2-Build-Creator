@@ -50,6 +50,7 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
       mods: loadout?.mods ?? const [],
       build: displayBuild,
       slotCategoryByModHash: _modSlotCategoryByHash,
+      slotCategoryByModName: _modSlotCategoryByName,
     );
     final statsResolution = resolveBuildsMockStats(
       build: displayBuild,
@@ -71,12 +72,6 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
 
     final optimizeEnabled = buildsOptimizeEnabled(_optimize);
     final optimizeDisabledReason = buildsOptimizeDisabledReason(_optimize);
-
-    final armorModNames = <String>[
-      for (final mods in placed.bySlot.values)
-        for (final m in mods)
-          if (m.trim().isNotEmpty) m.trim(),
-    ];
 
     if (widget.newUiEnabled) {
       return NewUiBuildDetailPage(
@@ -130,9 +125,14 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
             _useOptimizeResult(context, build, index),
         onCancelOptimize: () => _optimize.closePanel(),
         artifactPerks: perkNames,
-        armorMods: armorModNames,
+        armorModsBySlot: placed.bySlot,
         weaponRecommendations:
             _newUiWeaponRecommendations(_optimize.weaponRecommendations),
+        onAddWeaponToBuild: (rec) {
+          final live = _controller.selected;
+          if (live == null) return;
+          _addWeaponRecommendationToDraft(live, rec);
+        },
         onFindInCatalog: widget.onOpenCatalog,
         onSaveAsBuild: isAutoBackupBuild(build)
             ? () => _promoteAutoBackup(build)
@@ -448,6 +448,24 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
                       statsUnavailableReason:
                           statsResolution.unavailableReason,
                     ),
+                    for (final mod in placed.bySlot['general'] ?? const <String>[])
+                      if (mod.trim().isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 20, top: 2),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'General · ${mod.trim()}',
+                              key: Key(
+                                'builds_mock_armor_mod_general_${mod.trim()}',
+                              ),
+                              style: neonMono(
+                                color: palette.muted,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                        ),
                     const SizedBox(height: 12),
                     Text(
                       kBuildsMockDetailUndoCaption,
@@ -495,11 +513,22 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
                 ? 'In build'
                 : (pick.owned ? 'Owned' : 'Not owned'),
             canAdd: pick.owned && !alreadyInBuild,
+            isExotic: item.isExotic,
           ),
         );
       }
     }
     return out;
+  }
+
+  /// Draft-only weapon add from New UI Weapons tab (never Bungie write/equip).
+  void _addWeaponRecommendationToDraft(
+    MockBuild build,
+    NewUiWeaponRecommendation rec,
+  ) {
+    final updated = applyWeaponRecommendationToDraft(build: build, rec: rec);
+    if (updated == null) return;
+    _controller.replaceBuild(updated);
   }
 
   bool _isWeaponWire(String slot) {

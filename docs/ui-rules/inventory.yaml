@@ -76,7 +76,7 @@ pages:
                     kind: modal
                     title: Bulk Fill In
                     notes: |
-                      AppBar-only entry gated by Settings Bulk Fill In (default OFF). Dry-run → Confirm → progress/Cancel → Undo. Reuses Fill In engine; complete-fill only; app store only; never Bungie. Daniel approved 2026-12-04 3:52 PM PT.
+                      Settings Bulk Fill In gate (default OFF). Legacy UI: Builds AppBar action. New UI preview: Builds list toolbar action (same builds_mock_bulk_fill_in key + BulkFillInDialog). Dry-run → Confirm → progress/Cancel → Undo. Reuses Fill In engine; complete-fill only; app store only; never Bungie. Daniel approved 2026-12-04 3:52 PM PT.
                     rules: []
                   - id: shell.nav.builds.gap-report
                     kind: surface
@@ -93,7 +93,7 @@ pages:
                     kind: surface
                     title: Build detail (New UI preview)
                     notes: |
-                      Behind settings.new-ui-preview. Breadcrumb header with back/close + clickable Builds segment (Esc closes; returns to grid keeping filters/ scroll where practical; exotic armor icon when catalog/DIM hash resolves; else element-color seal), subclass chip with element glyph, action group (Apply primary), five tabs with mockup layouts (Overview Source-or-Loop + Armor incl. Class Item; Subclass slots with ability/aspect/fragment icons + one-line Bungie descriptions when resolved; Weapons three current cards in a row + recommended table with Add to build; Armor pool two-column Optimize/Results + set counts; Gap report titled missing rows + Find in Catalog via host Catalog nav). Header Optimize switches to Armor pool and runs the local DIM Armor CSV kit search (confirm-only Use this result; never Bungie write/equip). Missing CSV shows the import message on that tab instead of a dead header control. Fill In opens a right dry-run drawer with Sets/Stats/Weapons/Aspects steps (legacy dialog when toggle OFF). Shared session rankBySynergy. 0–200 stat bars with plain Target/tier sub-lines, set bonuses with catalog perk text, Creator claims (new UI only). Legacy detail unchanged when toggle OFF.
+                      Behind settings.new-ui-preview. Breadcrumb header with back/close + clickable Builds segment (Esc closes; returns to grid keeping filters/ scroll where practical; exotic armor icon when catalog/DIM hash resolves; else element-color seal), subclass chip with element glyph, action group (Apply primary), five tabs with mockup layouts (Overview Source-or-Loop + Armor incl. Class Item; Subclass slots with ability/aspect/fragment icons + one-line Bungie descriptions when resolved, armor mods as a slot-grouped grid (Helmet→Class Item; General only when needed; empty slot shows No mods); Weapons three current cards in a row + recommended table with select-then-Add to build (draft-only); Armor pool two-column Optimize/Results + set counts; Gap report titled missing rows + Find in Catalog via host Catalog nav). Header Optimize switches to Armor pool and runs the local DIM Armor CSV kit search (confirm-only Use this result; never Bungie write/equip). Missing CSV shows the import message on that tab instead of a dead header control. Fill In opens a right dry-run drawer with Sets/Stats/Weapons/Aspects steps (legacy dialog when toggle OFF). Shared session rankBySynergy. 0–200 stat bars with plain Target/tier sub-lines, set bonuses with catalog perk text, Creator claims (new UI only). Legacy detail unchanged when toggle OFF.
                     rules: []
                     children:
                       - id: shell.nav.builds.new-ui-apply-backup
@@ -1837,7 +1837,7 @@ pages:
             kind: field
             title: Bulk Fill In gate
             notes: |
-              SwitchListTile default OFF. Persists settings/bulk_fill_in_enabled.txt (1/0). Gates Builds AppBar Bulk Fill In only — no Settings entry button.
+              SwitchListTile default OFF. Persists settings/bulk_fill_in_enabled.txt (1/0). Gates Builds Bulk Fill In entry (legacy AppBar or New UI browse toolbar) — no Settings entry button.
             rules: []
           - id: settings.inventory-sync
             kind: surface
