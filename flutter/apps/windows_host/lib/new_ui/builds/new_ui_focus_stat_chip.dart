@@ -1,14 +1,16 @@
-import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/new_ui_tokens.dart';
+import '../widgets/new_ui_bungie_icon.dart';
 import 'new_ui_focus_stats.dart';
 import 'new_ui_stat_icons.dart';
 
 /// Focus-stat chip: optional Armor 3.0 glyph + label + optional gold "100+".
 ///
-/// Glyph comes from [newUiOfficialStatVisual] (DestinyStatDefinition paths).
-/// Unknown labels stay text-only — never invent art.
+/// Glyph comes from [newUiOfficialStatVisual] (DestinyStatDefinition icon
+/// paths via [NewUiBungieIcon] → packaged bungie-content / bungie.net CDN).
+/// Letter fallback only when the path is unresolved offline. Unknown labels
+/// stay text-only — never invent art.
 class NewUiFocusStatChip extends StatelessWidget {
   const NewUiFocusStatChip({
     super.key,
@@ -40,12 +42,20 @@ class NewUiFocusStatChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (visual != null) ...[
-              DestinyOfficialIcon(
+              NewUiBungieIcon(
                 key: Key('new_ui_focus_stat_icon_${label.toLowerCase()}'),
-                visual: visual,
+                pathOrUrl: visual.iconPath,
                 size: 11,
                 semanticLabel: label,
-                fallbackMark: label.isNotEmpty ? label[0].toUpperCase() : '?',
+                fallback: Text(
+                  label.isNotEmpty ? label[0].toUpperCase() : '?',
+                  style: TextStyle(
+                    fontSize: 11 * 0.7,
+                    height: 1,
+                    color: visual.color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
               const SizedBox(width: 3),
             ],

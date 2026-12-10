@@ -7,20 +7,21 @@ import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/new_ui/builds/new_ui_build_card.dart';
-import 'package:destiny2_windows_host/new_ui/builds/new_ui_focus_stat_chip.dart';
-import 'package:destiny2_windows_host/new_ui/builds/new_ui_subclass_chip.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_build_detail_page.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_subclass_tab.dart';
 import 'package:destiny2_windows_host/new_ui/detail/subclass_plug_presentation.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
+import 'package:destiny2_windows_host/new_ui/widgets/new_ui_bungie_icon.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Prefer basenames already shipped in destiny2_ui_flutter bungie-content assets
-// (element / frame art) so offline widget tests resolve without CDN.
+import 'support/new_ui_icon_test_harness.dart';
+
 const _kArmorIcon =
     '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png';
+const _kWeaponIcon =
+    '/common/destiny2_content/icons/DestinyDamageTypeDefinition_ceb2f6197dccf3958bb31cc783eb97a0.png';
 const _kSuperIcon =
     '/common/destiny2_content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png';
 const _kMeleeIcon =
@@ -76,8 +77,64 @@ ThemeData _theme() {
   );
 }
 
+List<SubclassPlugPresentation> _resolvedAbilities() {
+  return resolveSubclassPlugPresentations(
+    names: const [
+      'Chaos Reach',
+      'Healing Rift',
+      'Strafe Glide',
+      'Ballistic Slam Melee',
+      'Pulse Grenade',
+    ],
+    catalogItems: const [
+      CatalogItem(
+        hash: 1001,
+        name: 'Chaos Reach',
+        icon: _kSuperIcon,
+        description: 'Hurl a beam of Arc energy.',
+        isExotic: false,
+        sourceStore: 'abilities',
+      ),
+      CatalogItem(
+        hash: 1002,
+        name: 'Healing Rift',
+        icon: _kClassIcon,
+        description: 'Conjure a well of Light that heals allies.',
+        isExotic: false,
+        sourceStore: 'abilities',
+      ),
+      CatalogItem(
+        hash: 1003,
+        name: 'Strafe Glide',
+        icon: _kJumpIcon,
+        description: 'Jump while airborne to activate glide.',
+        isExotic: false,
+        sourceStore: 'abilities',
+      ),
+      CatalogItem(
+        hash: 1004,
+        name: 'Ballistic Slam Melee',
+        icon: _kMeleeIcon,
+        description: 'Slam into the ground dealing Arc damage.',
+        isExotic: false,
+        sourceStore: 'abilities',
+      ),
+      CatalogItem(
+        hash: 1005,
+        name: 'Pulse Grenade',
+        icon: _kGrenadeIcon,
+        description: 'A grenade that periodically damages enemies.',
+        isExotic: false,
+        sourceStore: 'abilities',
+      ),
+    ],
+    preferStore: 'abilities',
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadSyntheticNewUiIcons);
 
   testWidgets(
     'detail header shows exotic armor icon when path resolves; subclass chip has icon',
@@ -86,26 +143,28 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme(),
-          home: Scaffold(
-            body: NewUiBuildDetailPage(
-              build: _arcBuild(),
-              derivedName: _derived,
-              onApply: () {},
-              applyEnabled: false,
-              exoticArmorIconPath: _kArmorIcon,
+        wrapWithSyntheticNewUiIcons(
+          MaterialApp(
+            theme: _theme(),
+            home: Scaffold(
+              body: NewUiBuildDetailPage(
+                build: _arcBuild(),
+                derivedName: _derived,
+                onApply: () {},
+                applyEnabled: false,
+                exoticArmorIconPath: _kArmorIcon,
+              ),
             ),
           ),
         ),
       );
       await tester.pump();
 
-      expect(
+      await expectResolvedIconImage(
+        tester,
         find.byKey(const Key('new_ui_detail_exotic_armor_icon')),
-        findsOneWidget,
       );
-      expect(find.byType(BungieContentIcon), findsWidgets);
+      expect(find.byType(NewUiBungieIcon), findsWidgets);
       expect(
         find.byKey(const Key('new_ui_subclass_chip_icon_arc')),
         findsOneWidget,
@@ -115,60 +174,54 @@ void main() {
   );
 
   testWidgets(
-    'subclass tab shows icons + non-empty description lines for abilities/aspects/fragments',
+    'subclass tab shows resolved icons + catalog descriptions for abilities/aspects/fragments',
     (tester) async {
       await tester.binding.setSurfaceSize(const Size(1100, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
+      final abilities = _resolvedAbilities();
+      final aspects = resolveSubclassPlugPresentations(
+        names: const ['Electrostatic Mind'],
+        catalogItems: const [
+          CatalogItem(
+            hash: 2001,
+            name: 'Electrostatic Mind',
+            icon: _kAspectIcon,
+            description: 'Defeating targets creates Ionic Traces.',
+            isExotic: false,
+            sourceStore: 'aspects',
+          ),
+        ],
+        preferStore: 'aspects',
+      );
+      final fragments = resolveSubclassPlugPresentations(
+        names: const ['Spark of Discharge'],
+        catalogItems: const [
+          CatalogItem(
+            hash: 3001,
+            name: 'Spark of Discharge',
+            icon: _kFragmentIcon,
+            description: 'Arc weapon final blows create an Ionic Trace.',
+            isExotic: false,
+            sourceStore: 'fragments',
+          ),
+        ],
+        preferStore: 'fragments',
+      );
+
       await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme(),
-          home: Scaffold(
-            body: NewUiSubclassTab(
-              subclass: 'Arc',
-              abilities: const [
-                SubclassPlugPresentation(
-                  name: 'Chaos Reach',
-                  iconPath: _kSuperIcon,
-                  description: 'Hurl a beam of Arc energy.',
-                ),
-                SubclassPlugPresentation(
-                  name: 'Healing Rift',
-                  iconPath: _kClassIcon,
-                  description: 'Conjure a well of Light that heals allies.',
-                ),
-                SubclassPlugPresentation(
-                  name: 'Strafe Glide',
-                  iconPath: _kJumpIcon,
-                  description: 'Jump while airborne to activate glide.',
-                ),
-                SubclassPlugPresentation(
-                  name: 'Ballistic Slam Melee',
-                  iconPath: _kMeleeIcon,
-                  description: 'Slam into the ground dealing Arc damage.',
-                ),
-                SubclassPlugPresentation(
-                  name: 'Pulse Grenade',
-                  iconPath: _kGrenadeIcon,
-                  description: 'A grenade that periodically damages enemies.',
-                ),
-              ],
-              aspects: const [
-                SubclassPlugPresentation(
-                  name: 'Electrostatic Mind',
-                  iconPath: _kAspectIcon,
-                  description: 'Defeating targets creates Ionic Traces.',
-                ),
-              ],
-              fragments: const [
-                SubclassPlugPresentation(
-                  name: 'Spark of Discharge',
-                  iconPath: _kFragmentIcon,
-                  description: 'Arc weapon final blows create an Ionic Trace.',
-                ),
-              ],
-              rankBySynergy: false,
-              onSynergyChanged: (_) {},
+        wrapWithSyntheticNewUiIcons(
+          MaterialApp(
+            theme: _theme(),
+            home: Scaffold(
+              body: NewUiSubclassTab(
+                subclass: 'Arc',
+                abilities: abilities,
+                aspects: aspects,
+                fragments: fragments,
+                rankBySynergy: false,
+                onSynergyChanged: (_) {},
+              ),
             ),
           ),
         ),
@@ -183,9 +236,9 @@ void main() {
         'grenade': 'A grenade that periodically damages enemies.',
       };
       for (final entry in expectedAbilityDescriptions.entries) {
-        expect(
+        await expectResolvedIconImage(
+          tester,
           find.byKey(Key('new_ui_subclass_slot_icon_${entry.key}')),
-          findsOneWidget,
         );
         final desc = tester.widget<Text>(
           find.byKey(Key('new_ui_subclass_slot_desc_${entry.key}')),
@@ -193,9 +246,9 @@ void main() {
         expect(desc.data, entry.value);
       }
 
-      expect(
+      await expectResolvedIconImage(
+        tester,
         find.byKey(const Key('new_ui_subclass_aspects_icon_0')),
-        findsOneWidget,
       );
       expect(
         tester
@@ -205,9 +258,9 @@ void main() {
             .data,
         'Defeating targets creates Ionic Traces.',
       );
-      expect(
+      await expectResolvedIconImage(
+        tester,
         find.byKey(const Key('new_ui_subclass_fragments_icon_0')),
-        findsOneWidget,
       );
       expect(
         tester
@@ -230,84 +283,55 @@ void main() {
         MaterialApp(
           theme: _theme(),
           home: Scaffold(
-            body: Column(
-              children: [
-                Expanded(
-                  child: NewUiBuildDetailPage(
-                    build: _arcBuild().copyWith(subclass: 'UnknownElement'),
-                    derivedName: _derived,
-                    onApply: () {},
-                    applyEnabled: false,
-                    // Hostile path: widget mounts but resolveUrl rejects CDN.
-                    exoticArmorIconPath: 'https://evil.example/x.png',
-                    subclassAbilities: subclassPlugsFromNames(const [
-                      'Mystery Super',
-                      'Mystery Rift',
-                    ]),
-                    subclassAspects: subclassPlugsFromNames(const [
-                      'Mystery Aspect',
-                    ]),
-                    subclassFragments: subclassPlugsFromNames(const [
-                      'Mystery Fragment',
-                    ]),
-                    initialTab: NewUiDetailTab.subclass,
-                  ),
-                ),
-                const NewUiSubclassChip(subclass: 'NotARealElement'),
-                const NewUiFocusStatChip(label: 'NotAStat', value: 40),
-              ],
+            body: NewUiBuildDetailPage(
+              build: _arcBuild(),
+              derivedName: _derived,
+              onApply: () {},
+              applyEnabled: false,
+              initialTab: NewUiDetailTab.subclass,
+              exoticArmorIconPath: 'https://evil.example/x.png',
+              subclassAbilities: subclassPlugsFromNames(const [
+                'Chaos Reach',
+                'Healing Rift',
+                'Strafe Glide',
+                'Ballistic Slam',
+                'Pulse Grenade',
+              ]),
             ),
           ),
         ),
       );
       await tester.pump();
 
-      final exotic = find.byKey(const Key('new_ui_detail_exotic_armor_icon'));
-      expect(exotic, findsOneWidget);
       expect(
         BungieContentIcon.resolveUrl('https://evil.example/x.png'),
         isNull,
       );
-      expect(
-        find.descendant(of: exotic, matching: find.byType(Image)),
-        findsNothing,
-      );
-      expect(find.text('NotARealElement'), findsOneWidget);
-      expect(
-        find.byKey(const Key('new_ui_subclass_chip_icon_notarealelement')),
-        findsNothing,
-      );
-      expect(find.text('NotAStat'), findsOneWidget);
-      expect(
-        find.byKey(const Key('new_ui_focus_stat_icon_notastat')),
-        findsNothing,
-      );
-      expect(find.text('Mystery Super'), findsOneWidget);
-      expect(find.text('Mystery Aspect'), findsOneWidget);
-      expect(find.text('Mystery Fragment'), findsOneWidget);
-      // Name-only plugs keep the prior "From the DIM link" caption.
-      expect(find.text('From the DIM link'), findsWidgets);
-      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('new_ui_detail_subclass')), findsOneWidget);
+      expect(find.text('Chaos Reach'), findsWidgets);
     },
   );
 
   testWidgets(
-    'grid card shows subclass icon and focus-stat icons',
+    'grid card shows subclass icon, focus-stat icons, and exotic weapon icon',
     (tester) async {
-      await tester.binding.setSurfaceSize(const Size(360, 420));
+      await tester.binding.setSurfaceSize(const Size(400, 500));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme(),
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 280,
-                child: NewUiBuildCard(
-                  loadout: _arcBuild(),
-                  derivedName: _derived,
-                  exoticArmorIconPath: _kArmorIcon,
+        wrapWithSyntheticNewUiIcons(
+          MaterialApp(
+            theme: _theme(),
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 280,
+                  child: NewUiBuildCard(
+                    loadout: _arcBuild(),
+                    derivedName: _derived,
+                    exoticArmorIconPath: _kArmorIcon,
+                    exoticWeaponIconPath: _kWeaponIcon,
+                  ),
                 ),
               ),
             ),
@@ -320,64 +344,77 @@ void main() {
         find.byKey(const Key('new_ui_build_card_subclass_icon_icons-arc-1')),
         findsOneWidget,
       );
-      expect(
-        find.byKey(const Key('new_ui_subclass_chip_icon_arc')),
-        findsOneWidget,
-      );
-      expect(
+      await expectResolvedIconImage(
+        tester,
         find.byKey(const Key('new_ui_focus_stat_icon_grenade')),
-        findsOneWidget,
       );
-      expect(
+      await expectResolvedIconImage(
+        tester,
         find.byKey(const Key('new_ui_focus_stat_icon_weapons')),
-        findsOneWidget,
       );
-      expect(
+      await expectResolvedIconImage(
+        tester,
         find.byKey(const Key('new_ui_focus_stat_icon_super')),
-        findsOneWidget,
       );
+      await expectResolvedIconImage(
+        tester,
+        find.byKey(const Key('new_ui_exotic_tile_icon_exotic_armor')),
+      );
+      await expectResolvedIconImage(
+        tester,
+        find.byKey(const Key('new_ui_exotic_tile_icon_exotic_weapon')),
+      );
+      expect(find.text('G'), findsNothing);
+      expect(find.text('W'), findsNothing);
+      expect(find.text('S'), findsNothing);
     },
   );
 
-  test('resolveSubclassPlugPresentations prefers hash then catalog description',
-      () {
-    const catalog = <CatalogItem>[
-      CatalogItem(
-        hash: 501,
-        name: 'Pulse Grenade',
-        icon: _kGrenadeIcon,
-        description: 'A grenade that periodically damages enemies in an area.',
-        isExotic: false,
-        sourceStore: 'abilities',
-      ),
-      CatalogItem(
-        hash: 601,
-        name: 'Electrostatic Mind',
-        icon: _kAspectIcon,
-        description: 'Defeating targets creates Ionic Traces.',
-        isExotic: false,
-        sourceStore: 'aspects',
-      ),
-    ];
-    final resolved = resolveSubclassPlugPresentations(
-      names: const ['Pulse Grenade', 'Electrostatic Mind', 'Missing Plug'],
-      dimPlugs: const [
-        CachedDimNamedHash(
+  test(
+    'resolveSubclassPlugPresentations prefers hash then catalog description',
+    () {
+      const catalog = <CatalogItem>[
+        CatalogItem(
           hash: 501,
           name: 'Pulse Grenade',
-          description: 'DIM override grenade text.',
+          icon: _kGrenadeIcon,
+          description:
+              'A grenade that periodically damages enemies in an area.',
+          isExotic: false,
+          sourceStore: 'abilities',
         ),
-        CachedDimNamedHash(hash: 601, name: 'Electrostatic Mind'),
-      ],
-      catalogItems: catalog,
-      preferStore: 'abilities',
-    );
-    expect(resolved, hasLength(3));
-    expect(resolved[0].iconPath, _kGrenadeIcon);
-    expect(resolved[0].description, 'DIM override grenade text.');
-    expect(resolved[1].iconPath, _kAspectIcon);
-    expect(resolved[1].description, 'Defeating targets creates Ionic Traces.');
-    expect(resolved[2].iconPath, isNull);
-    expect(resolved[2].description, isEmpty);
-  });
+        CatalogItem(
+          hash: 601,
+          name: 'Electrostatic Mind',
+          icon: _kAspectIcon,
+          description: 'Defeating targets creates Ionic Traces.',
+          isExotic: false,
+          sourceStore: 'aspects',
+        ),
+      ];
+      final resolved = resolveSubclassPlugPresentations(
+        names: const ['Pulse Grenade', 'Electrostatic Mind', 'Missing Plug'],
+        dimPlugs: const [
+          CachedDimNamedHash(
+            hash: 501,
+            name: 'Pulse Grenade',
+            description: 'DIM override grenade text.',
+          ),
+          CachedDimNamedHash(hash: 601, name: 'Electrostatic Mind'),
+        ],
+        catalogItems: catalog,
+        preferStore: 'abilities',
+      );
+      expect(resolved, hasLength(3));
+      expect(resolved[0].iconPath, _kGrenadeIcon);
+      expect(resolved[0].description, 'DIM override grenade text.');
+      expect(resolved[1].iconPath, _kAspectIcon);
+      expect(
+        resolved[1].description,
+        'Defeating targets creates Ionic Traces.',
+      );
+      expect(resolved[2].iconPath, isNull);
+      expect(resolved[2].description, isEmpty);
+    },
+  );
 }

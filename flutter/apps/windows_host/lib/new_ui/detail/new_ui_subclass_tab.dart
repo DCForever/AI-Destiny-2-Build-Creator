@@ -1,7 +1,7 @@
-import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/new_ui_tokens.dart';
+import '../widgets/new_ui_bungie_icon.dart';
 import '../widgets/new_ui_synergy_toggle.dart';
 import 'subclass_plug_presentation.dart';
 
@@ -169,7 +169,7 @@ class _AbilitySlotBox extends StatelessWidget {
         if (filled && hasIcon) ...[
           Align(
             alignment: Alignment.centerLeft,
-            child: BungieContentIcon(
+            child: NewUiBungieIcon(
               key: Key('new_ui_subclass_slot_icon_$slotId'),
               pathOrUrl: iconPath,
               size: 28,
@@ -444,7 +444,7 @@ class _FilledChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (hasIcon) ...[
-                BungieContentIcon(
+                NewUiBungieIcon(
                   key: Key('${keyPrefix}_icon_$index'),
                   pathOrUrl: iconPath,
                   size: 14,

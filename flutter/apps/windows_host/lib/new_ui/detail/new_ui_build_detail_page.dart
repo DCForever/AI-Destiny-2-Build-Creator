@@ -15,6 +15,7 @@ import '../builds/new_ui_status_badge.dart';
 import '../builds/new_ui_subclass_chip.dart';
 import '../theme/new_ui_tokens.dart';
 import '../widgets/dim_share_url.dart';
+import '../widgets/new_ui_bungie_icon.dart';
 import 'creator_claims_section.dart';
 import 'new_ui_armor_pool_tab.dart';
 import 'new_ui_fill_in_drawer.dart';
@@ -556,7 +557,7 @@ class _Header extends StatelessWidget {
               margin: const EdgeInsets.only(right: NewUiTokens.spaceMd),
               color: hasExoticIcon ? null : seal,
               child: hasExoticIcon
-                  ? BungieContentIcon(
+                  ? NewUiBungieIcon(
                       key: const Key('new_ui_detail_exotic_armor_icon'),
                       pathOrUrl: exoticIcon,
                       size: 28,

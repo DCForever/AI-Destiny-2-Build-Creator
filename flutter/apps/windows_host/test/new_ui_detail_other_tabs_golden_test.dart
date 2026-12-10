@@ -3,6 +3,7 @@
 library;
 
 import 'package:destiny2_domain/destiny2_domain.dart';
+import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
@@ -17,6 +18,8 @@ import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+
+import 'support/new_ui_icon_test_harness.dart';
 
 const _kCoda2PcDescription =
     'Final blows with Light weapons grants stacks of Light Polarity, which '
@@ -518,119 +521,176 @@ Future<void> _pumpDetail(
     optimize.setRankBySynergy(true);
   }
 
+  // Descriptions + icon paths come from resolveSubclassPlugPresentations
+  // against synthetic CatalogItem rows (same path as OfflineCatalog / DIM).
+  const subclassCatalog = <CatalogItem>[
+    CatalogItem(
+      hash: 9001,
+      name: 'Well of Radiance',
+      icon:
+          '/common/destiny2_content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png',
+      description:
+          'Summon a Well of Radiance. Allies heal and deal more damage.',
+      isExotic: false,
+      sourceStore: 'abilities',
+    ),
+    CatalogItem(
+      hash: 9002,
+      name: 'Phoenix Dive',
+      icon:
+          '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png',
+      description: 'Dive to the ground and create a burst of Solar Light.',
+      isExotic: false,
+      sourceStore: 'abilities',
+    ),
+    CatalogItem(
+      hash: 9003,
+      name: 'Strafe Glide',
+      icon:
+          '/common/destiny2_content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png',
+      description: 'Jump while airborne to activate your glide.',
+      isExotic: false,
+      sourceStore: 'abilities',
+    ),
+    CatalogItem(
+      hash: 9004,
+      name: 'Celestial Fire',
+      icon:
+          '/common/destiny2_content/icons/DestinyDamageTypeDefinition_ceb2f6197dccf3958bb31cc783eb97a0.png',
+      description: 'Send a spiral of Solar energy seeking targets.',
+      isExotic: false,
+      sourceStore: 'abilities',
+    ),
+    CatalogItem(
+      hash: 9005,
+      name: 'Vortex Grenade',
+      icon:
+          '/common/destiny2_content/icons/DestinyDamageTypeDefinition_b2fe51a94f3533f97079dfa0d27a4096.png',
+      description: 'A grenade that creates a vortex pulling targets inward.',
+      isExotic: false,
+      sourceStore: 'abilities',
+    ),
+    CatalogItem(
+      hash: 9101,
+      name: 'Starcrossed',
+      icon:
+          '/common/destiny2_content/icons/DestinyDamageTypeDefinition_530c4c3e7981dc2aefd24fd3293482bf.png',
+      description: 'Casting your Super grants you Radiant.',
+      isExotic: false,
+      sourceStore: 'aspects',
+    ),
+    CatalogItem(
+      hash: 9102,
+      name: 'Feed the Void',
+      icon:
+          '/common/destiny2_content/icons/DestinyDamageTypeDefinition_ceb2f6197dccf3958bb31cc783eb97a0.png',
+      description:
+          'Defeat a target with a Void ability to activate Devour.',
+      isExotic: false,
+      sourceStore: 'aspects',
+    ),
+    CatalogItem(
+      hash: 9201,
+      name: 'Echo of Vestige',
+      icon:
+          '/common/destiny2_content/icons/DestinyDamageTypeDefinition_092d066688b879c807c3b460afdd61e6.png',
+      description:
+          'Damaging a target with a Void ability generates Orbs.',
+      isExotic: false,
+      sourceStore: 'fragments',
+    ),
+    CatalogItem(
+      hash: 9202,
+      name: 'Facet of Courage',
+      icon:
+          '/common/destiny2_content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png',
+      description:
+          'Your weapons deal increased damage to Radiant targets.',
+      isExotic: false,
+      sourceStore: 'fragments',
+    ),
+    CatalogItem(
+      hash: 9203,
+      name: 'Facet of Grace',
+      icon:
+          '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png',
+      description: 'Defeating targets with your Super spawns an Orb.',
+      isExotic: false,
+      sourceStore: 'fragments',
+    ),
+  ];
+  final subclassAbilities = resolveSubclassPlugPresentations(
+    names: const [
+      'Well of Radiance',
+      'Phoenix Dive',
+      'Strafe Glide',
+      'Celestial Fire',
+      'Vortex Grenade',
+    ],
+    catalogItems: subclassCatalog,
+    preferStore: 'abilities',
+  );
+  final subclassAspects = resolveSubclassPlugPresentations(
+    names: const ['Starcrossed', 'Feed the Void'],
+    catalogItems: subclassCatalog,
+    preferStore: 'aspects',
+  );
+  final subclassFragments = resolveSubclassPlugPresentations(
+    names: const ['Echo of Vestige', 'Facet of Courage', 'Facet of Grace'],
+    catalogItems: subclassCatalog,
+    preferStore: 'fragments',
+  );
+
   await tester.pumpWidget(
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: theme,
-      darkTheme: theme,
-      themeMode:
-          brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-      home: Scaffold(
-        body: NewUiBuildDetailPage(
-          build: _detailSynth(),
-          derivedName: _derived,
-          onApply: () {},
-          applyEnabled: false,
-          fillInEnabled: fillInEnabled,
-          onFillInApply: onFillInApply ?? () {},
-          onFillInSaveMissing: onFillInSaveMissing ?? () {},
-          onFillInUndo: onFillInUndo ?? () {},
-          onOptimize: () {},
-          optimizeEnabled: true,
-          optimizeController: optimize,
-          initialTab: initialTab,
-          gapReport: gapReport,
-          onFindInCatalog: onFindInCatalog ?? (_) {},
-          weaponRecommendations: weaponRecommendations,
-          onAddWeaponToBuild: (_) {},
-          setBonusKeyByItemHash: optimize.setBonusKeyByItemHash,
-          statTargets: const {
-            MockStatId.grenade: 100,
-            MockStatId.weapons: 100,
-          },
-          setBonusDescriptionsBySetAndPieces: {
-            setBonusDescriptionKey('CODA', 2): _kCoda2PcDescription,
-            setBonusDescriptionKey('Seventh Seraph', 2):
-                _kSeventhSeraph2PcDescription,
-          },
-          setBonusPerkNamesByLowerKey: setBonusPerkNamesByLowerKey,
-          fillInPreviewDiffs: fillInPreviewDiffs,
-          computeFillInPreview: computeFillInPreview,
-          exoticArmorIconPath:
-              '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png',
-          subclassAbilities: const [
-            SubclassPlugPresentation(
-              name: 'Well of Radiance',
-              iconPath:
-                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png',
-              description:
-                  'Summon a Well of Radiance. Allies heal and deal more damage.',
-            ),
-            SubclassPlugPresentation(
-              name: 'Phoenix Dive',
-              iconPath:
-                  '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png',
-              description: 'Dive to the ground and create a burst of Solar Light.',
-            ),
-            SubclassPlugPresentation(
-              name: 'Strafe Glide',
-              iconPath:
-                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png',
-              description: 'Jump while airborne to activate your glide.',
-            ),
-            SubclassPlugPresentation(
-              name: 'Celestial Fire',
-              iconPath:
-                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_ceb2f6197dccf3958bb31cc783eb97a0.png',
-              description: 'Send a spiral of Solar energy seeking targets.',
-            ),
-            SubclassPlugPresentation(
-              name: 'Vortex Grenade',
-              iconPath:
-                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_b2fe51a94f3533f97079dfa0d27a4096.png',
-              description:
-                  'A grenade that creates a vortex pulling targets inward.',
-            ),
-          ],
-          subclassAspects: const [
-            SubclassPlugPresentation(
-              name: 'Starcrossed',
-              iconPath:
-                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_530c4c3e7981dc2aefd24fd3293482bf.png',
-              description: 'Casting your Super grants you Radiant.',
-            ),
-            SubclassPlugPresentation(
-              name: 'Feed the Void',
-              iconPath:
-                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_ceb2f6197dccf3958bb31cc783eb97a0.png',
-              description: 'Defeat a target with a Void ability to activate Devour.',
-            ),
-          ],
-          subclassFragments: const [
-            SubclassPlugPresentation(
-              name: 'Echo of Vestige',
-              iconPath:
-                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_092d066688b879c807c3b460afdd61e6.png',
-              description: 'Damaging a target with a Void ability generates Orbs.',
-            ),
-            SubclassPlugPresentation(
-              name: 'Facet of Courage',
-              iconPath:
-                  '/common/destiny2_content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png',
-              description: 'Your weapons deal increased damage to Radiant targets.',
-            ),
-            SubclassPlugPresentation(
-              name: 'Facet of Grace',
-              iconPath:
-                  '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png',
-              description: 'Defeating targets with your Super spawns an Orb.',
-            ),
-          ],
-          artifactPerks: const [
-            'Anti-Barrier Hand Cannon',
-            'Elemental Siphon',
-          ],
-          armorMods: const ['Ashes to Assets', 'Grenade Kickstart'],
+    wrapWithSyntheticNewUiIcons(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: theme,
+        darkTheme: theme,
+        themeMode:
+            brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
+        home: Scaffold(
+          body: NewUiBuildDetailPage(
+            build: _detailSynth(),
+            derivedName: _derived,
+            onApply: () {},
+            applyEnabled: false,
+            fillInEnabled: fillInEnabled,
+            onFillInApply: onFillInApply ?? () {},
+            onFillInSaveMissing: onFillInSaveMissing ?? () {},
+            onFillInUndo: onFillInUndo ?? () {},
+            onOptimize: () {},
+            optimizeEnabled: true,
+            optimizeController: optimize,
+            initialTab: initialTab,
+            gapReport: gapReport,
+            onFindInCatalog: onFindInCatalog ?? (_) {},
+            weaponRecommendations: weaponRecommendations,
+            onAddWeaponToBuild: (_) {},
+            setBonusKeyByItemHash: optimize.setBonusKeyByItemHash,
+            statTargets: const {
+              MockStatId.grenade: 100,
+              MockStatId.weapons: 100,
+            },
+            setBonusDescriptionsBySetAndPieces: {
+              setBonusDescriptionKey('CODA', 2): _kCoda2PcDescription,
+              setBonusDescriptionKey('Seventh Seraph', 2):
+                  _kSeventhSeraph2PcDescription,
+            },
+            setBonusPerkNamesByLowerKey: setBonusPerkNamesByLowerKey,
+            fillInPreviewDiffs: fillInPreviewDiffs,
+            computeFillInPreview: computeFillInPreview,
+            exoticArmorIconPath:
+                '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png',
+            subclassAbilities: subclassAbilities,
+            subclassAspects: subclassAspects,
+            subclassFragments: subclassFragments,
+            artifactPerks: const [
+              'Anti-Barrier Hand Cannon',
+              'Elemental Siphon',
+            ],
+            armorMods: const ['Ashes to Assets', 'Grenade Kickstart'],
+          ),
         ),
       ),
     ),
@@ -641,6 +701,7 @@ Future<void> _pumpDetail(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadSyntheticNewUiIcons);
 
   testWidgets('new_ui detail subclass tab dark golden', (tester) async {
     await _pumpDetail(
@@ -653,6 +714,26 @@ void main() {
     expect(find.text('Well of Radiance'), findsOneWidget);
     expect(find.byKey(const Key('new_ui_subclass_synergy')), findsOneWidget);
     expect(find.text('Open slot'), findsWidgets);
+    for (final id in ['super', 'class', 'jump', 'melee', 'grenade']) {
+      await expectResolvedIconImage(
+        tester,
+        find.byKey(Key('new_ui_subclass_slot_icon_$id')),
+      );
+    }
+    await expectResolvedIconImage(
+      tester,
+      find.byKey(const Key('new_ui_subclass_aspects_icon_0')),
+    );
+    await expectResolvedIconImage(
+      tester,
+      find.byKey(const Key('new_ui_subclass_fragments_icon_0')),
+    );
+    expect(
+      find.text(
+        'Summon a Well of Radiance. Allies heal and deal more damage.',
+      ),
+      findsOneWidget,
+    );
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/new_ui/detail_subclass_dark.png'),
