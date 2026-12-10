@@ -44,6 +44,14 @@ void main() {
       expect(equipmentSlotFromDimItemType('Hand Cannon'), isNull);
       expect(equipmentSlotFromDimItemType('Auto Rifle'), isNull);
     });
+
+    test('equipmentSlotFromCombatWire maps catalog/worn wires', () {
+      expect(equipmentSlotFromCombatWire('Kinetic'), EquipmentSlot.primary);
+      expect(equipmentSlotFromCombatWire('energy'), EquipmentSlot.special);
+      expect(equipmentSlotFromCombatWire('Power'), EquipmentSlot.heavy);
+      expect(equipmentSlotFromCombatWire('class_item'), EquipmentSlot.classItem);
+      expect(equipmentSlotFromCombatWire('Hand Cannon'), isNull);
+    });
   });
 
   group('extractFillInPiecesFromDimLoadout', () {
@@ -183,6 +191,101 @@ void main() {
       expect(pieces.weaponsBySlot[EquipmentSlot.primary]?.isExotic, isTrue);
       expect(pieces.weaponsBySlot[EquipmentSlot.special]?.name, 'Funnelweb');
       expect(pieces.weaponsBySlot[EquipmentSlot.heavy]?.name, 'Cataclysmic');
+    });
+
+    test(
+      'compiled category itemTypes need slotByItemHash for Kinetic/Energy/Power',
+      () {
+        // Real dim-loadouts.json uses itemTypeDisplayName (Hand Cannon, …),
+        // not Kinetic Weapons bucket labels — without a hash→slot map every
+        // weapon is dropped (Daniel: Weapons = Not in DIM link).
+        const loadout = CachedDimLoadout(
+          shareId: 'syn-cenotaph-coldheart',
+          name: 'Cenotaph Mask + Coldheart',
+          classType: 2,
+          items: [
+            CachedDimItem(
+              hash: 1001,
+              name: 'Cenotaph Mask',
+              itemType: 'Helmet',
+              tier: 'Exotic',
+            ),
+            CachedDimItem(
+              hash: 2001,
+              name: 'Fatebringer',
+              itemType: 'Hand Cannon',
+              tier: 'Legendary',
+            ),
+            CachedDimItem(
+              hash: 2002,
+              name: 'Coldheart',
+              itemType: 'Trace Rifle',
+              tier: 'Exotic',
+            ),
+            CachedDimItem(
+              hash: 2003,
+              name: 'Cataclysmic',
+              itemType: 'Linear Fusion Rifle',
+              tier: 'Legendary',
+            ),
+          ],
+          subclassPlugs: [],
+          mods: [],
+          artifactPerks: [],
+          exotic: CachedDimExotic(
+            hash: 1001,
+            name: 'Cenotaph Mask',
+            description: '',
+          ),
+        );
+
+        final withoutMap = extractFillInPiecesFromDimLoadout(loadout);
+        expect(withoutMap.weaponsBySlot, isEmpty);
+        expect(withoutMap.armorBySlot[EquipmentSlot.helmet]?.name, 'Cenotaph Mask');
+
+        final withMap = extractFillInPiecesFromDimLoadout(
+          loadout,
+          slotByItemHash: const {
+            2001: EquipmentSlot.primary,
+            2002: EquipmentSlot.special,
+            2003: EquipmentSlot.heavy,
+          },
+        );
+        expect(withMap.weaponsBySlot[EquipmentSlot.primary]?.name, 'Fatebringer');
+        expect(withMap.weaponsBySlot[EquipmentSlot.special]?.name, 'Coldheart');
+        expect(withMap.weaponsBySlot[EquipmentSlot.special]?.isExotic, isTrue);
+        expect(withMap.weaponsBySlot[EquipmentSlot.heavy]?.name, 'Cataclysmic');
+      },
+    );
+
+    test('loadout with no weapons stays empty (no crash)', () {
+      const loadout = CachedDimLoadout(
+        shareId: 'syn-armor-only',
+        name: 'Armor only',
+        classType: 2,
+        items: [
+          CachedDimItem(
+            hash: 1001,
+            name: 'Cenotaph Mask',
+            itemType: 'Helmet',
+            tier: 'Exotic',
+          ),
+        ],
+        subclassPlugs: [],
+        mods: [],
+        artifactPerks: [],
+        exotic: CachedDimExotic(
+          hash: 1001,
+          name: 'Cenotaph Mask',
+          description: '',
+        ),
+      );
+      final pieces = extractFillInPiecesFromDimLoadout(
+        loadout,
+        slotByItemHash: const {9999: EquipmentSlot.primary},
+      );
+      expect(pieces.weaponsBySlot, isEmpty);
+      expect(pieces.armorBySlot[EquipmentSlot.helmet]?.name, 'Cenotaph Mask');
     });
   });
 }
