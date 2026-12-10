@@ -1,7 +1,7 @@
 import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
-import 'package:destiny2_windows_host/builds_mock/builds_mock_icon_paths.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_build_detail_page.dart';
+import 'package:destiny2_windows_host/new_ui/detail/subclass_plug_presentation.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';

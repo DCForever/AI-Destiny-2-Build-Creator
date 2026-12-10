@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../builds_mock/builds_mock_derived_name.dart';
 import '../../builds_mock/builds_mock_gear_tables.dart';
-import '../../builds_mock/builds_mock_icon_paths.dart';
 import '../../builds_mock/builds_mock_models.dart';
 import '../../builds_mock/builds_mock_presentation.dart';
 import '../../optimize/builds_optimize_apply.dart';
@@ -26,6 +25,7 @@ import 'new_ui_set_bonuses_panel.dart';
 import 'new_ui_stats_panel.dart';
 import 'new_ui_subclass_tab.dart';
 import 'new_ui_weapons_tab.dart';
+import 'subclass_plug_presentation.dart';
 
 enum NewUiDetailTab {
   overview,

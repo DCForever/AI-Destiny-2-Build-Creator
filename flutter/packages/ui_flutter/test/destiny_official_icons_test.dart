@@ -32,18 +32,6 @@ void main() {
       expect(officialElementVisual('ARC')?.color.toARGB32(), 0xFF85C5EC);
     });
 
-    test('Armor 3.0 stat glyphs resolve for focus chips', () {
-      expect(officialStatVisual('Health')?.iconPath, contains('717b8b21'));
-      expect(officialStatVisual('Melee')?.iconPath, contains('fa534aca'));
-      expect(officialStatVisual('Grenade')?.iconPath, contains('065cdaab'));
-      expect(officialStatVisual('Super')?.iconPath, contains('585ae4ed'));
-      expect(officialStatVisual('Class')?.iconPath, contains('7eb845ac'));
-      expect(officialStatVisual('Weapons')?.iconPath, contains('bc69675a'));
-      expect(officialStatVisual('weapons')?.iconUrl, startsWith('https://www.bungie.net/'));
-      expect(officialStatVisual(null), isNull);
-      expect(officialStatVisual('Unknown Stat XYZ'), isNull);
-    });
-
     test('subclass labels map to official element icons', () {
       expect(officialElementVisual('Stormcaller')?.iconPath,
           officialElementVisual('Arc')?.iconPath);

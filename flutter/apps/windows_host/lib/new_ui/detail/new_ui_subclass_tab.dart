@@ -1,9 +1,9 @@
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 
-import '../../builds_mock/builds_mock_icon_paths.dart';
 import '../theme/new_ui_tokens.dart';
 import '../widgets/new_ui_synergy_toggle.dart';
+import 'subclass_plug_presentation.dart';
 
 /// Subclass detail tab (mockup 05-subclass): slots, aspects, fragments, mods.
 ///

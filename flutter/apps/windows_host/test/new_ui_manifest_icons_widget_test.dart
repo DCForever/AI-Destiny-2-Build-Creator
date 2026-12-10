@@ -5,33 +5,34 @@ import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
-import 'package:destiny2_windows_host/builds_mock/builds_mock_icon_paths.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/new_ui/builds/new_ui_build_card.dart';
 import 'package:destiny2_windows_host/new_ui/builds/new_ui_focus_stat_chip.dart';
 import 'package:destiny2_windows_host/new_ui/builds/new_ui_subclass_chip.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_build_detail_page.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_subclass_tab.dart';
+import 'package:destiny2_windows_host/new_ui/detail/subclass_plug_presentation.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Paths use basenames shipped in destiny2_ui_flutter bungie-content assets.
+// Prefer basenames already shipped in destiny2_ui_flutter bungie-content assets
+// (element / frame art) so offline widget tests resolve without CDN.
 const _kArmorIcon =
     '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png';
 const _kSuperIcon =
-    '/common/destiny2_content/icons/585ae4ede9c3da96b34086fccccdc8cd.png';
+    '/common/destiny2_content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png';
 const _kMeleeIcon =
-    '/common/destiny2_content/icons/fa534aca76d7f2d7e7b4ba4df4271b42.png';
+    '/common/destiny2_content/icons/DestinyDamageTypeDefinition_ceb2f6197dccf3958bb31cc783eb97a0.png';
 const _kGrenadeIcon =
-    '/common/destiny2_content/icons/065cdaabef560e5808e821cefaeaa22c.png';
+    '/common/destiny2_content/icons/DestinyDamageTypeDefinition_092d066688b879c807c3b460afdd61e6.png';
 const _kAspectIcon =
-    '/common/destiny2_content/icons/bc69675acdae9e6b9a68a02fb4d62e07.png';
+    '/common/destiny2_content/icons/DestinyDamageTypeDefinition_b2fe51a94f3533f97079dfa0d27a4096.png';
 const _kFragmentIcon =
-    '/common/destiny2_content/icons/717b8b218cc14325a54869bef21d2964.png';
+    '/common/destiny2_content/icons/DestinyDamageTypeDefinition_530c4c3e7981dc2aefd24fd3293482bf.png';
 const _kClassIcon =
-    '/common/destiny2_content/icons/7eb845acb5b3a4a9b7e0b2f05f5c43f1.png';
+    '/common/destiny2_content/icons/fab506e62fa4f188bfe2fb6d56b39614.png';
 const _kJumpIcon =
     '/common/destiny2_content/icons/DestinyDamageTypeDefinition_092d066688b879c807c3b460afdd61e6.png';
 

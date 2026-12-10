@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 
 import '../theme/new_ui_tokens.dart';
 import 'new_ui_focus_stats.dart';
+import 'new_ui_stat_icons.dart';
 
 /// Focus-stat chip: optional Armor 3.0 glyph + label + optional gold "100+".
 ///
-/// Glyph comes from [officialStatVisual] (DestinyStatDefinition paths already
-/// used elsewhere). Unknown labels stay text-only — never invent art.
+/// Glyph comes from [newUiOfficialStatVisual] (DestinyStatDefinition paths).
+/// Unknown labels stay text-only — never invent art.
 class NewUiFocusStatChip extends StatelessWidget {
   const NewUiFocusStatChip({
     super.key,
@@ -22,7 +23,7 @@ class NewUiFocusStatChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
     final showPlus = newUiStatShows100Plus(value);
-    final visual = officialStatVisual(label);
+    final visual = newUiOfficialStatVisual(label);
     return Semantics(
       label: showPlus ? '$label 100+' : label,
       child: Container(

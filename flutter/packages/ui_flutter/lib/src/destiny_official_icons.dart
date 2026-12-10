@@ -81,54 +81,6 @@ const Map<String, DestinyOfficialVisual> kElementOfficial = {
 };
 
 // ---------------------------------------------------------------------------
-// Armor 3.0 stats — DestinyStatDefinition displayProperties.icon (lowest index)
-// ---------------------------------------------------------------------------
-
-/// Official Armor 3.0 / ability-category stat glyphs (keys lower-case).
-///
-/// Paths from DestinyStatDefinition (canonical row = lowest `index` per name).
-/// Same source Next `indexAbilityCategoryStatIcons` uses for Melee/Grenade/
-/// Super/Class — extended to Health + Weapons for focus chips.
-const Map<String, DestinyOfficialVisual> kStatOfficial = {
-  'health': DestinyOfficialVisual(
-    iconPath:
-        '/common/destiny2_content/icons/717b8b218cc14325a54869bef21d2964.png',
-    color: _kMuted,
-  ),
-  'melee': DestinyOfficialVisual(
-    iconPath:
-        '/common/destiny2_content/icons/fa534aca76d7f2d7e7b4ba4df4271b42.png',
-    color: _kMuted,
-  ),
-  'grenade': DestinyOfficialVisual(
-    iconPath:
-        '/common/destiny2_content/icons/065cdaabef560e5808e821cefaeaa22c.png',
-    color: _kMuted,
-  ),
-  'super': DestinyOfficialVisual(
-    iconPath:
-        '/common/destiny2_content/icons/585ae4ede9c3da96b34086fccccdc8cd.png',
-    color: _kMuted,
-  ),
-  'class': DestinyOfficialVisual(
-    iconPath:
-        '/common/destiny2_content/icons/7eb845acb5b3a4a9b7e0b2f05f5c43f1.png',
-    color: _kMuted,
-  ),
-  'weapons': DestinyOfficialVisual(
-    iconPath:
-        '/common/destiny2_content/icons/bc69675acdae9e6b9a68a02fb4d62e07.png',
-    color: _kMuted,
-  ),
-};
-
-/// Official Armor 3.0 stat visual, or null if unknown.
-DestinyOfficialVisual? officialStatVisual(String? statLabel) {
-  if (statLabel == null || statLabel.trim().isEmpty) return null;
-  return kStatOfficial[statLabel.trim().toLowerCase()];
-}
-
-// ---------------------------------------------------------------------------
 // Ammo — game language tints + Ammo Finder icons (DIM family)
 // ---------------------------------------------------------------------------
 
