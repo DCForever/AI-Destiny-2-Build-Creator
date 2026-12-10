@@ -165,11 +165,19 @@ void main() {
         find.byKey(const Key('new_ui_detail_exotic_armor_icon')),
       );
       expect(find.byType(NewUiBungieIcon), findsWidgets);
-      expect(
+      await expectResolvedIconImage(
+        tester,
         find.byKey(const Key('new_ui_subclass_chip_icon_arc')),
-        findsOneWidget,
       );
-      expect(find.byType(DestinyOfficialIcon), findsWidgets);
+      final arcPath = officialElementVisual('Arc')!.iconPath!;
+      expect(
+        tester
+            .widget<NewUiBungieIcon>(
+              find.byKey(const Key('new_ui_subclass_chip_icon_arc')),
+            )
+            .pathOrUrl,
+        arcPath,
+      );
     },
   );
 
@@ -340,9 +348,32 @@ void main() {
       );
       await tester.pump();
 
-      expect(
+      await expectResolvedIconImage(
+        tester,
         find.byKey(const Key('new_ui_build_card_subclass_icon_icons-arc-1')),
-        findsOneWidget,
+      );
+      await expectResolvedIconImage(
+        tester,
+        find.byKey(const Key('new_ui_subclass_chip_icon_arc')),
+      );
+      final arcPath = officialElementVisual('Arc')!.iconPath!;
+      expect(
+        tester
+            .widget<NewUiBungieIcon>(
+              find.byKey(
+                const Key('new_ui_build_card_subclass_icon_icons-arc-1'),
+              ),
+            )
+            .pathOrUrl,
+        arcPath,
+      );
+      expect(
+        tester
+            .widget<NewUiBungieIcon>(
+              find.byKey(const Key('new_ui_subclass_chip_icon_arc')),
+            )
+            .pathOrUrl,
+        arcPath,
       );
       await expectResolvedIconImage(
         tester,

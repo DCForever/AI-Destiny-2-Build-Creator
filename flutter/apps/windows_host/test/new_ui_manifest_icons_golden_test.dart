@@ -248,9 +248,13 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(
+    await expectResolvedIconImage(
+      tester,
       find.byKey(const Key('new_ui_build_card_subclass_icon_golden-card-1')),
-      findsOneWidget,
+    );
+    await expectResolvedIconImage(
+      tester,
+      find.byKey(const Key('new_ui_subclass_chip_icon_arc')),
     );
     await expectResolvedIconImage(
       tester,

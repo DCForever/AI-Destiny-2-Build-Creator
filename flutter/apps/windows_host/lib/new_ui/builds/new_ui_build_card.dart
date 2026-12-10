@@ -9,6 +9,7 @@ import '../../builds_mock/builds_mock_presentation.dart';
 import '../apply/auto_backup_build.dart';
 import '../apply/character_backup_build_store.dart';
 import '../theme/new_ui_tokens.dart';
+import '../widgets/new_ui_bungie_icon.dart';
 import 'new_ui_exotic_tiles.dart';
 import 'new_ui_focus_stat_chip.dart';
 import 'new_ui_focus_stats.dart';
@@ -228,16 +229,27 @@ class _Header extends StatelessWidget {
           color: visual == null ? swatch : null,
           child: visual == null
               ? null
-              : DestinyOfficialIcon(
+              : NewUiBungieIcon(
                   key: Key(
                     'new_ui_build_card_subclass_icon_${loadout.id}',
                   ),
-                  visual: visual,
+                  pathOrUrl: visual.iconPath,
                   size: iconSize,
-                  semanticLabel: subclassLabel.isEmpty ? 'Subclass' : subclassLabel,
-                  fallbackMark: subclassLabel.isNotEmpty
-                      ? subclassLabel[0].toUpperCase()
-                      : '?',
+                  semanticLabel:
+                      subclassLabel.isEmpty ? 'Subclass' : subclassLabel,
+                  fallback: Center(
+                    child: Text(
+                      subclassLabel.isNotEmpty
+                          ? subclassLabel[0].toUpperCase()
+                          : '?',
+                      style: TextStyle(
+                        fontSize: iconSize * 0.7,
+                        height: 1,
+                        color: visual.color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
         ),
         Expanded(

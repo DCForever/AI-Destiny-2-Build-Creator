@@ -2,6 +2,11 @@
 ///
 /// Bright solid PNGs decoded once up front (no network) so every tile with a
 /// resolved path shows a real [RawImage] instead of an empty reserved box.
+///
+/// Official element glyph paths ([kElementOfficial]) use the packaged
+/// bungie-content PNG (decoded sync) so seal / subclass chips keep the real
+/// Arc/Solar/… art under [NewUiIconOverrideScope] instead of a blank
+/// AssetImage race or a solid palette square.
 library;
 
 import 'dart:convert';
@@ -12,6 +17,7 @@ import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:destiny2_windows_host/new_ui/widgets/new_ui_bungie_icon.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
 /// 24×24 cyan PNG (base64).
@@ -53,17 +59,36 @@ final List<Uint8List> _kPngBytes = [
 ];
 
 List<ui.Image>? _decodedPalette;
+Map<String, ImageProvider>? _officialElementProviders;
 
-/// Decode synthetic PNGs once (call from test `setUpAll`).
+/// Decode synthetic PNGs + official element package glyphs once
+/// (call from test `setUpAll`).
 Future<void> loadSyntheticNewUiIcons() async {
-  if (_decodedPalette != null) return;
-  final out = <ui.Image>[];
-  for (final bytes in _kPngBytes) {
+  if (_decodedPalette == null) {
+    final out = <ui.Image>[];
+    for (final bytes in _kPngBytes) {
+      final codec = await ui.instantiateImageCodec(bytes);
+      final frame = await codec.getNextFrame();
+      out.add(frame.image);
+    }
+    _decodedPalette = out;
+  }
+  if (_officialElementProviders != null) return;
+
+  final elements = <String, ImageProvider>{};
+  for (final visual in kElementOfficial.values) {
+    final path = visual.iconPath.trim();
+    if (path.isEmpty || elements.containsKey(path)) continue;
+    final asset = bungieContentPackageAsset(path);
+    if (asset == null) continue;
+    final key = 'packages/$kDestiny2UiFlutterPackage/$asset';
+    final data = await rootBundle.load(key);
+    final bytes = data.buffer.asUint8List();
     final codec = await ui.instantiateImageCodec(bytes);
     final frame = await codec.getNextFrame();
-    out.add(frame.image);
+    elements[path] = _SyncUiImageProvider(frame.image);
   }
-  _decodedPalette = out;
+  _officialElementProviders = elements;
 }
 
 /// ImageProvider that paints a pre-decoded [ui.Image] synchronously.
@@ -108,12 +133,19 @@ ImageProvider syntheticIconProviderForPath(String pathOrUrl) {
   return _SyncUiImageProvider(palette![h % palette.length]);
 }
 
-/// Wrap [child] so every non-empty icon path renders a synthetic PNG.
+/// Wrap [child] so resolved icon paths paint without network.
+///
+/// Official element CDN paths use the packaged glyph (sync). All other
+/// non-empty paths get a synthetic solid PNG. Returning null from the
+/// override would fall through to [BungieContentIcon]; this harness never
+/// blanks a path that has bytes available.
 Widget wrapWithSyntheticNewUiIcons(Widget child) {
   return NewUiIconOverrideScope(
     providerForPath: (path) {
       final t = path.trim();
       if (t.isEmpty) return null;
+      final element = _officialElementProviders?[t];
+      if (element != null) return element;
       return syntheticIconProviderForPath(t);
     },
     child: child,

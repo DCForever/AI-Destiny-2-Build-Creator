@@ -2,12 +2,17 @@ import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/new_ui_tokens.dart';
+import '../widgets/new_ui_bungie_icon.dart';
 
 /// Compact subclass label chip with element-colored border (card footer).
 ///
 /// When [officialElementVisual] resolves, shows the official element glyph
 /// beside the name (same art as [NewUiSubclassFilterChip]). Unknown subclass
 /// labels stay text-only.
+///
+/// Glyphs go through [NewUiBungieIcon] so [NewUiIconOverrideScope] can supply
+/// a sync provider in tests without blanking non-overridden icons (null
+/// provider → packaged [BungieContentIcon]).
 class NewUiSubclassChip extends StatelessWidget {
   const NewUiSubclassChip({
     super.key,
@@ -36,12 +41,22 @@ class NewUiSubclassChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (visual != null) ...[
-            DestinyOfficialIcon(
+            NewUiBungieIcon(
               key: Key('new_ui_subclass_chip_icon_${label.toLowerCase()}'),
-              visual: visual,
+              pathOrUrl: visual.iconPath,
               size: 10,
               semanticLabel: label,
-              fallbackMark: label.isNotEmpty ? label[0].toUpperCase() : '?',
+              fallback: Center(
+                child: Text(
+                  label.isNotEmpty ? label[0].toUpperCase() : '?',
+                  style: TextStyle(
+                    fontSize: 7,
+                    height: 1,
+                    color: visual.color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(width: 3),
           ],
@@ -100,8 +115,8 @@ class NewUiSubclassFilterChip extends StatelessWidget {
               child: Row(
                 children: [
                   if (visual != null)
-                    DestinyOfficialIcon(
-                      visual: visual,
+                    NewUiBungieIcon(
+                      pathOrUrl: visual.iconPath,
                       size: 10,
                       semanticLabel: label,
                     )
