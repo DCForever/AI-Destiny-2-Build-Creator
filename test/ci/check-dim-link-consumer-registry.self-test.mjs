@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /** Fail-closed fixtures for scripts/ci/check-dim-link-consumer-registry.mjs */
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   findApiCallSitesInText,
+  loadRegistry,
   parseRegistryJson,
   scanResolverCallSites,
   uncoveredCallSites,
@@ -15,71 +17,12 @@ function ok(name, fn) {
   console.log(`PASS ${name}`);
 }
 
-const minimalRegistry = {
-  publicApi: ["enrichMockBuildFromDimLoadout", "parseCachedDimLoadouts"],
-  definingPaths: [
-    "flutter/apps/windows_host/lib/fill_in/fill_in_build_mapper.dart",
-  ],
-  consumers: [
-    {
-      id: "storage-reader",
-      paths: [
-        "flutter/packages/storage/lib/src/dim_loadouts/dim_loadouts_reader.dart",
-      ],
-      apis: ["parseCachedDimLoadouts"],
-      fixtureDriver: "parse",
-    },
-    {
-      id: "builds-match",
-      paths: [],
-      apis: [],
-      fixtureDriver: "match",
-    },
-    {
-      id: "builds-enrichment",
-      paths: [
-        "flutter/apps/windows_host/lib/builds_mock/builds_mock_presentation.dart",
-      ],
-      apis: ["enrichMockBuildFromDimLoadout"],
-      fixtureDriver: "detail-grid",
-    },
-    {
-      id: "fill-in-dry-run",
-      paths: [],
-      apis: [],
-      fixtureDriver: "fill-in-dry-run",
-    },
-    {
-      id: "apply-dry-run",
-      paths: [],
-      apis: [],
-      fixtureDriver: "apply-dry-run",
-    },
-    {
-      id: "optimize",
-      paths: [],
-      apis: [],
-      fixtureDriver: "optimize",
-    },
-    {
-      id: "armor-pool-gap",
-      paths: [],
-      apis: [],
-      fixtureDriver: "armor-pool-gap",
-    },
-    {
-      id: "domain-resolve",
-      paths: [],
-      apis: [],
-      fixtureDriver: "domain-resolve",
-    },
-  ],
-};
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 ok("parseRegistryJson rejects empty consumers", () => {
   let threw = false;
   try {
-    parseRegistryJson(JSON.stringify({ publicApi: ["a"], consumers: [] }));
+    parseRegistryJson(JSON.stringify({ definingPaths: [], consumers: [] }));
   } catch {
     threw = true;
   }
@@ -106,6 +49,7 @@ MockBuild enrichMockBuildFromDimLoadout(MockBuild b) {
 });
 
 ok("uncovered call site fails when path missing from registry", () => {
+  const registry = loadRegistry(repoRoot);
   const scan = {
     scanned: 1,
     sites: [
@@ -118,11 +62,12 @@ ok("uncovered call site fails when path missing from registry", () => {
       },
     ],
   };
-  const { uncovered } = uncoveredCallSites(scan, minimalRegistry);
+  const { uncovered } = uncoveredCallSites(scan, registry);
   if (!uncovered.length) throw new Error("expected uncovered");
 });
 
-ok("registered path stays quiet", () => {
+ok("registered path stays quiet for listed APIs", () => {
+  const registry = loadRegistry(repoRoot);
   const scan = {
     scanned: 1,
     sites: [
@@ -135,12 +80,62 @@ ok("registered path stays quiet", () => {
       },
     ],
   };
-  const { uncovered, missingDrivers } = uncoveredCallSites(
-    scan,
-    minimalRegistry,
-  );
+  const { uncovered } = uncoveredCallSites(scan, registry);
   if (uncovered.length) throw new Error(JSON.stringify(uncovered));
-  if (missingDrivers.length) throw new Error(JSON.stringify(missingDrivers));
+});
+
+ok("new resolver API on already-registered path fails", () => {
+  const registry = loadRegistry(repoRoot);
+  // fill_in_weapon_apply only lists enrichMockBuildFromDimLoadout
+  const scan = {
+    scanned: 1,
+    sites: [
+      {
+        path: "flutter/apps/windows_host/lib/fill_in/fill_in_weapon_apply.dart",
+        api: "extractFillInPiecesFromDimLoadout",
+        line: 40,
+        excerpt: "extractFillInPiecesFromDimLoadout(",
+        isDefinition: false,
+      },
+    ],
+  };
+  const { uncovered } = uncoveredCallSites(scan, registry);
+  if (
+    !uncovered.some((u) =>
+      String(u.reason).includes("not listed for registered path"),
+    )
+  ) {
+    throw new Error(`expected per-path API fail: ${JSON.stringify(uncovered)}`);
+  }
+});
+
+ok("real registry JSON: live scan has no missingDrivers/missingPaths/empty paths", () => {
+  const registry = loadRegistry(repoRoot);
+  const scan = scanResolverCallSites(repoRoot, registry);
+  const {
+    uncovered,
+    missingDrivers,
+    missingPaths,
+    emptyPathDrivers,
+  } = uncoveredCallSites(scan, registry);
+  if (missingDrivers.length) {
+    throw new Error(`missingDrivers: ${missingDrivers.join(",")}`);
+  }
+  if (missingPaths.length) {
+    throw new Error(`missingPaths: ${JSON.stringify(missingPaths)}`);
+  }
+  if (emptyPathDrivers.length) {
+    throw new Error(`emptyPathDrivers: ${emptyPathDrivers.join(",")}`);
+  }
+  if (uncovered.length) {
+    throw new Error(`uncovered on real tree: ${JSON.stringify(uncovered)}`);
+  }
+  const opt = registry.consumers.find((c) => c.fixtureDriver === "optimize");
+  const gap = registry.consumers.find(
+    (c) => c.fixtureDriver === "armor-pool-gap",
+  );
+  if (!(opt?.paths || []).length) throw new Error("optimize needs paths");
+  if (!(gap?.paths || []).length) throw new Error("armor-pool-gap needs paths");
 });
 
 ok("temp tree with new consumer fails registry coverage", () => {
@@ -151,29 +146,66 @@ ok("temp tree with new consumer fails registry coverage", () => {
     join(lib, "new_consumer.dart"),
     "void f() { enrichMockBuildFromDimLoadout(b); }\n",
   );
-  // Also plant a registered path so registry paths with apis are satisfied
-  const stor = join(
-    root,
-    "flutter/packages/storage/lib/src/dim_loadouts",
+  // Minimal defining stubs so derivePublicApi works when loading... we pass
+  // a hand registry here instead.
+  const registry = {
+    publicApi: ["enrichMockBuildFromDimLoadout", "parseCachedDimLoadouts"],
+    definingPaths: [],
+    consumers: [
+      {
+        id: "builds-enrichment",
+        paths: [
+          "flutter/apps/windows_host/lib/builds_mock/builds_mock_presentation.dart",
+        ],
+        apis: ["enrichMockBuildFromDimLoadout"],
+        fixtureDriver: "detail-grid",
+      },
+      ...[
+        "parse",
+        "match",
+        "fill-in-dry-run",
+        "apply-dry-run",
+        "optimize",
+        "armor-pool-gap",
+        "domain-resolve",
+      ].map((fixtureDriver) => ({
+        id: fixtureDriver,
+        paths:
+          fixtureDriver === "optimize" || fixtureDriver === "armor-pool-gap"
+            ? ["flutter/apps/windows_host/lib/optimize/builds_optimize_controller.dart"]
+            : [],
+        apis: [],
+        fixtureDriver,
+      })),
+    ],
+  };
+  mkdirSync(
+    join(root, "flutter/apps/windows_host/lib/builds_mock"),
+    { recursive: true },
   );
-  mkdirSync(stor, { recursive: true });
   writeFileSync(
-    join(stor, "dim_loadouts_reader.dart"),
-    "void r() { parseCachedDimLoadouts(t); }\n",
-  );
-  const pres = join(
-    root,
-    "flutter/apps/windows_host/lib/builds_mock",
-  );
-  mkdirSync(pres, { recursive: true });
-  writeFileSync(
-    join(pres, "builds_mock_presentation.dart"),
+    join(
+      root,
+      "flutter/apps/windows_host/lib/builds_mock/builds_mock_presentation.dart",
+    ),
     "void e() { enrichMockBuildFromDimLoadout(b); }\n",
   );
-  const scan = scanResolverCallSites(root, minimalRegistry);
-  const { uncovered } = uncoveredCallSites(scan, minimalRegistry);
+  mkdirSync(join(root, "flutter/apps/windows_host/lib/optimize"), {
+    recursive: true,
+  });
+  writeFileSync(
+    join(
+      root,
+      "flutter/apps/windows_host/lib/optimize/builds_optimize_controller.dart",
+    ),
+    "// no resolver calls\n",
+  );
+  const scan = scanResolverCallSites(root, registry);
+  const { uncovered } = uncoveredCallSites(scan, registry);
   if (!uncovered.some((u) => u.path.includes("new_consumer.dart"))) {
-    throw new Error(`expected new_consumer uncovered: ${JSON.stringify(uncovered)}`);
+    throw new Error(
+      `expected new_consumer uncovered: ${JSON.stringify(uncovered)}`,
+    );
   }
 });
 

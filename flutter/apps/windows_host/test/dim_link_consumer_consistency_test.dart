@@ -1,8 +1,9 @@
 /// Shared synthetic DIM-link fixture set → every registered consumer.
 ///
 /// Validation-only: proves detail/grid, Fill In dry-run, Apply fingerprint,
-/// Optimize, armor-pool/gap, and domain extract resolve the same weapons,
-/// armor, mods, and subclass. No lib/ product changes.
+/// Optimize, armor-pool/gap, and domain extract resolve consistently across
+/// fixtures (a)–(f). Malformed (g) must surface an explicit error. No lib/
+/// product changes.
 library;
 
 import 'dart:convert';
@@ -10,40 +11,36 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:destiny2_domain/destiny2_domain.dart';
+import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
+import 'package:destiny2_windows_host/builds_mock/builds_gap_report_section.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
+import 'package:destiny2_windows_host/builds_mock/builds_mock_gear_tables.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_presentation.dart';
+import 'package:destiny2_windows_host/dim_loadouts/dim_loadout_details_panel.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_build_mapper.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_cache_loader.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_plan_one.dart';
 import 'package:destiny2_windows_host/new_ui/apply/saved_build_fingerprint.dart';
 import 'package:destiny2_windows_host/new_ui/builds/new_ui_build_card.dart';
-import 'package:destiny2_windows_host/new_ui/detail/new_ui_fill_in_dry_run.dart';
-import 'package:destiny2_windows_host/new_ui/detail/new_ui_fill_in_drawer.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_gap_report_tab.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_subclass_tab.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_weapons_tab.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
+import 'package:destiny2_windows_host/optimize/builds_armor_pool_panel.dart';
+import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
 import 'package:destiny2_windows_host/optimize/weapon_optimize_apply.dart';
+import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _repoFixture(String name) {
-  final here = Directory.current.path.replaceAll('\\', '/');
-  final candidates = <String>[
-    '$here/../../../../test/fixtures/dim-link/$name',
-    '$here/../../../test/fixtures/dim-link/$name',
-    '$here/../../test/fixtures/dim-link/$name',
-    '$here/test/fixtures/dim-link/$name',
-    '${Directory.current.parent.parent.parent.path}/test/fixtures/dim-link/$name',
-  ];
-  // Walk up looking for monorepo root marker.
   var dir = Directory.current;
   for (var i = 0; i < 8; i++) {
     final candidate = File('${dir.path}/test/fixtures/dim-link/$name');
     if (candidate.existsSync()) return candidate.path;
-    final pkg = File('${dir.path}/scripts/ci/check-dim-link-raw-keys.mjs');
-    if (pkg.existsSync()) {
+    final marker = File('${dir.path}/scripts/ci/check-dim-link-raw-keys.mjs');
+    if (marker.existsSync()) {
       final f = File('${dir.path}/test/fixtures/dim-link/$name');
       if (f.existsSync()) return f.path;
     }
@@ -51,32 +48,30 @@ String _repoFixture(String name) {
     if (parent.path == dir.path) break;
     dir = parent;
   }
-  for (final c in candidates) {
-    final f = File(c);
-    if (f.existsSync()) return f.path;
-  }
-  fail('missing fixture test/fixtures/dim-link/$name (cwd=${Directory.current.path})');
-}
-
-Map<String, Object?> _readJson(String name) {
-  return jsonDecode(File(_repoFixture(name)).readAsStringSync())
-      as Map<String, Object?>;
-}
-
-CachedDimLoadout _loadoutFromFixture(String name) {
-  final text = File(_repoFixture(name)).readAsStringSync();
-  final parsed = parseCachedDimLoadouts(text);
-  expect(parsed.isOk, isTrue, reason: name);
-  expect(parsed.loadouts, isNotEmpty, reason: name);
-  return parsed.loadouts.first;
+  fail(
+    'missing fixture test/fixtures/dim-link/$name '
+    '(cwd=${Directory.current.path})',
+  );
 }
 
 Map<int, String> _catalogSlots() {
-  final raw = _readJson('catalog-slots.json');
+  final raw =
+      jsonDecode(File(_repoFixture('catalog-slots.json')).readAsStringSync())
+          as Map<String, Object?>;
   final map = raw['catalogSlotByHash'] as Map<String, Object?>;
   return {
     for (final e in map.entries) int.parse(e.key): e.value as String,
   };
+}
+
+CachedDimLoadout _loadoutFromFixture(String name) {
+  final parsed = parseCachedDimLoadouts(
+    File(_repoFixture(name)).readAsStringSync(),
+  );
+  if (!parsed.isOk || parsed.loadouts.isEmpty) {
+    fail('$name must parse: ${parsed.detail}');
+  }
+  return parsed.loadouts.first;
 }
 
 MockBuild _matrixShell(CachedDimLoadout loadout) {
@@ -95,59 +90,125 @@ MockBuild _matrixShell(CachedDimLoadout loadout) {
   );
 }
 
-/// Canonical resolved snapshot every consumer must agree on.
-class _ResolvedSnap {
-  const _ResolvedSnap({
+/// Expected resolved snapshot — string literals only (never echo loadout).
+class _Expected {
+  const _Expected({
     required this.weapons,
     required this.armor,
     required this.mods,
     required this.subclass,
-    required this.fragments,
     required this.aspects,
+    required this.fragments,
+    this.fillInNoWeaponSlots = const {},
   });
 
   final Map<String, String> weapons;
   final Map<String, String> armor;
   final List<String> mods;
   final String subclass;
-  final List<String> fragments;
   final List<String> aspects;
+  final List<String> fragments;
 
-  Map<String, Object?> toJson() => {
-        'weapons': weapons,
-        'armor': armor,
-        'mods': mods,
-        'subclass': subclass,
-        'fragments': fragments,
-        'aspects': aspects,
-      };
+  /// Weapon wires that Fill In must report as `No weapon in DIM link`.
+  final Set<String> fillInNoWeaponSlots;
 }
 
-_ResolvedSnap _snapFromPieces(
-  FillInDimLoadoutPieces pieces,
-  CachedDimLoadout loadout,
-) {
-  final plugs = splitSubclassPlugs(loadout.subclassPlugs);
-  return _ResolvedSnap(
+const _expectedByFixture = <String, _Expected>{
+  'a-full-build.json': _Expected(
     weapons: {
-      for (final e in pieces.weaponsBySlot.entries) e.key.wireName: e.value.name,
+      'primary': 'Mint Retrograde',
+      'special': 'Coldheart',
+      'heavy': 'Refurbished A499',
     },
     armor: {
-      for (final e in pieces.armorBySlot.entries) e.key.wireName: e.value.name,
+      'helmet': 'Cenotaph Mask',
+      'arms': 'Syn Gauntlets',
+      'chest': 'Syn Chest',
+      'legs': 'Syn Legs',
+      'class_item': 'Syn Bond',
     },
     mods: [
-      for (final m in loadout.mods)
-        if (m.name.trim().isNotEmpty) m.name.trim(),
+      'Harmonic Siphon',
+      'Bolstering Detonation',
+      'Powerful Attraction',
     ],
-    subclass: loadout.subclass?.name.trim() ?? '',
-    fragments: plugs.fragments,
-    aspects: plugs.aspects,
-  );
+    subclass: 'Strand',
+    aspects: ["Weaver's Trance", 'Mindspun Invocation'],
+    fragments: [
+      'Thread of Generation',
+      'Thread of Warding',
+      'Thread of Continuity',
+    ],
+  ),
+  'b-exotic-weapon.json': _Expected(
+    weapons: {'primary': 'Osteo Striga'},
+    armor: {'helmet': 'Syn Helm'},
+    mods: [],
+    subclass: 'Void',
+    aspects: [],
+    fragments: [],
+    fillInNoWeaponSlots: {'special', 'heavy'},
+  ),
+  'c-missing-weapon-slot.json': _Expected(
+    weapons: {
+      'primary': 'Mint Retrograde',
+      'heavy': 'Refurbished A499',
+    },
+    armor: {'helmet': 'Syn Helm'},
+    mods: [],
+    subclass: 'Solar',
+    aspects: [],
+    fragments: [],
+    fillInNoWeaponSlots: {'special'},
+  ),
+  'd-unknown-item-hash.json': _Expected(
+    weapons: {},
+    armor: {'helmet': 'Syn Helm'},
+    mods: [],
+    subclass: 'Arc',
+    aspects: [],
+    fragments: [],
+    fillInNoWeaponSlots: {'primary', 'special', 'heavy'},
+  ),
+  'e-armor-only.json': _Expected(
+    weapons: {},
+    armor: {
+      'arms': 'Osmiomancy Gloves',
+      'helmet': 'Syn Helm',
+      'chest': 'Syn Chest',
+      'legs': 'Syn Legs',
+      'class_item': 'Syn Bond',
+    },
+    mods: ['Ashes to Assets'],
+    subclass: 'Stasis',
+    aspects: [],
+    fragments: [],
+    fillInNoWeaponSlots: {'primary', 'special', 'heavy'},
+  ),
+  'f-subclass-no-fragments.json': _Expected(
+    weapons: {},
+    armor: {'helmet': 'Syn Helm'},
+    mods: [],
+    subclass: 'Prismatic',
+    aspects: ['Hellion', 'Feed the Void'],
+    fragments: [],
+    fillInNoWeaponSlots: {'primary', 'special', 'heavy'},
+  ),
+};
+
+Map<String, String> _weaponSnap(MockBuild enriched) {
+  const weaponWire = {
+    'Kinetic': 'primary',
+    'Energy': 'special',
+    'Power': 'heavy',
+  };
+  return {
+    for (final r in buildsMockWeaponRows(build: enriched))
+      if (r.itemName != 'Not in DIM link') weaponWire[r.slotLabel]!: r.itemName,
+  };
 }
 
-_ResolvedSnap _snapFromEnriched(MockBuild enriched, CachedDimLoadout loadout) {
-  final armorRows = buildsMockArmorRows(build: enriched);
-  final weaponRows = buildsMockWeaponRows(build: enriched);
+Map<String, String> _armorSnap(MockBuild enriched) {
   const armorWire = {
     'Helmet': 'helmet',
     'Gauntlets': 'arms',
@@ -155,36 +216,16 @@ _ResolvedSnap _snapFromEnriched(MockBuild enriched, CachedDimLoadout loadout) {
     'Legs': 'legs',
     'Class Item': 'class_item',
   };
-  const weaponWire = {
-    'Kinetic': 'primary',
-    'Energy': 'special',
-    'Power': 'heavy',
+  return {
+    for (final r in buildsMockArmorRows(build: enriched))
+      if (r.itemName != 'Missing') armorWire[r.slotLabel]!: r.itemName,
   };
-  final plugs = splitSubclassPlugs(loadout.subclassPlugs);
-  return _ResolvedSnap(
-    weapons: {
-      for (final r in weaponRows)
-        if (r.itemName != 'Not in DIM link')
-          weaponWire[r.slotLabel]!: r.itemName,
-    },
-    armor: {
-      for (final r in armorRows)
-        if (r.itemName != 'Missing') armorWire[r.slotLabel]!: r.itemName,
-    },
-    mods: [
-      for (final m in loadout.mods)
-        if (m.name.trim().isNotEmpty) m.name.trim(),
-    ],
-    subclass: enriched.subclass.trim().isNotEmpty
-        ? enriched.subclass.trim()
-        : (loadout.subclass?.name.trim() ?? ''),
-    fragments: plugs.fragments,
-    aspects: plugs.aspects,
-  );
 }
 
-List<FillInInventoryItem> _heldInventoryForFull(CachedDimLoadout loadout) {
-  final catalog = _catalogSlots();
+List<FillInInventoryItem> _heldInventory(
+  CachedDimLoadout loadout,
+  Map<int, String> catalog,
+) {
   final pieces = extractFillInPiecesFromDimLoadout(
     loadout,
     slotByItemHash: dimLoadoutSlotByItemHash(
@@ -211,23 +252,148 @@ List<FillInInventoryItem> _heldInventoryForFull(CachedDimLoadout loadout) {
         isExotic: e.value.isExotic,
         guardianClass: null,
       ),
+    // Filler weapons so missing DIM slots still plan substitutes.
+    const FillInInventoryItem(
+      instanceId: 'w-fill-k',
+      itemHash: 9101,
+      name: "Randy's Throwing Knife",
+      slot: EquipmentSlot.primary,
+      isExotic: false,
+      guardianClass: null,
+      weaponType: 'Scout Rifle',
+      damageType: 'Kinetic',
+    ),
+    const FillInInventoryItem(
+      instanceId: 'w-fill-e',
+      itemHash: 9102,
+      name: 'Tatara Gaze',
+      slot: EquipmentSlot.special,
+      isExotic: false,
+      guardianClass: null,
+      weaponType: 'Sniper Rifle',
+      damageType: 'Solar',
+    ),
+    const FillInInventoryItem(
+      instanceId: 'w-fill-p',
+      itemHash: 9103,
+      name: "Temptation's Hook",
+      slot: EquipmentSlot.heavy,
+      isExotic: false,
+      guardianClass: null,
+      weaponType: 'Sword',
+      damageType: 'Arc',
+    ),
+  ];
+}
+
+/// Real [analyzeBuildGaps] against a synthetic vault that omits the exotic.
+BuildGapReport _gapFromFixture({
+  required CachedDimLoadout loadout,
+  required Map<int, String> catalog,
+}) {
+  final pieces = extractFillInPiecesFromDimLoadout(
+    loadout,
+    slotByItemHash: dimLoadoutSlotByItemHash(
+      loadout,
+      catalogSlotByHash: catalog,
+    ),
+  );
+  final exoticName = (pieces.exoticArmorName ?? '').trim();
+  final exoticHash = pieces.exoticArmorHash;
+  if (exoticName.isEmpty || exoticHash == null) {
+    return const BuildGapReport(
+      ideal: BuildGapIdealRequirements(),
+      gaps: [],
+    );
+  }
+
+  // Legendaries only — exotic absent so the gap analyzer reports missingExotic.
+  final candidates = <CandidatePiece>[
+    for (final slot in EquipmentSlot.armorSlots)
+      CandidatePiece(
+        slot: slot,
+        itemHash: 800000 + slot.index,
+        instanceId: 'gap-leg-${slot.wireName}',
+        itemName: 'Syn Legendary ${slot.wireName}',
+        isExotic: false,
+        setBonusKey: 'SynSet',
+        statValues: const {
+          ArmorStatName.health: 20,
+          ArmorStatName.melee: 10,
+          ArmorStatName.grenade: 10,
+          ArmorStatName.superStat: 10,
+          ArmorStatName.classStat: 10,
+          ArmorStatName.weapons: 10,
+        },
+      ),
+  ];
+  return analyzeBuildGaps(
+    BuildGapAnalysisInput(
+      candidates: candidates,
+      constraints: KitConstraints(
+        lockedExoticItemHash: exoticHash,
+        lockedExoticEquivalentHashes: {exoticHash},
+      ),
+      lockedExoticName: exoticName,
+    ),
+  );
+}
+
+List<FillInInventoryItem> _armorPoolFromFixture(
+  CachedDimLoadout loadout,
+  Map<int, String> catalog,
+) {
+  final pieces = extractFillInPiecesFromDimLoadout(
+    loadout,
+    slotByItemHash: dimLoadoutSlotByItemHash(
+      loadout,
+      catalogSlotByHash: catalog,
+    ),
+  );
+  return [
+    for (final e in pieces.armorBySlot.entries)
+      FillInInventoryItem(
+        instanceId: 'pool-${e.key.wireName}',
+        itemHash: e.value.hash,
+        name: e.value.name,
+        slot: e.key,
+        isExotic: e.value.isExotic,
+        guardianClass: GuardianClass.warlock,
+        armorSetHash: e.value.isExotic ? null : 501,
+        location: 'vault',
+        statValues: const {
+          ArmorStatName.health: 20,
+          ArmorStatName.weapons: 10,
+        },
+      ),
+    // Pad remaining slots so coverage / pool UI has a full synthetic set.
+    for (final slot in EquipmentSlot.armorSlots)
+      if (!pieces.armorBySlot.containsKey(slot))
+        FillInInventoryItem(
+          instanceId: 'pool-pad-${slot.wireName}',
+          itemHash: 810000 + slot.index,
+          name: 'Syn Pad ${slot.wireName}',
+          slot: slot,
+          isExotic: false,
+          guardianClass: GuardianClass.warlock,
+          armorSetHash: 501,
+          location: 'vault',
+          statValues: const {
+            ArmorStatName.health: 18,
+            ArmorStatName.weapons: 8,
+          },
+        ),
   ];
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  final catalog = _catalogSlots();
 
   group('fixture set parse', () {
-    test('(a)–(f) parse ok; (g) explicit unreadable not empty build', () {
+    test('(a)–(f) parse ok with literal loadout counts', () {
       final okByFixture = <String, int>{};
-      for (final name in [
-        'a-full-build.json',
-        'b-exotic-weapon.json',
-        'c-missing-weapon-slot.json',
-        'd-unknown-item-hash.json',
-        'e-armor-only.json',
-        'f-subclass-no-fragments.json',
-      ]) {
+      for (final name in _expectedByFixture.keys) {
         final parsed = parseCachedDimLoadouts(
           File(_repoFixture(name)).readAsStringSync(),
         );
@@ -239,15 +405,12 @@ void main() {
       expect(
         okByFixture,
         equals({
-          'a-full-build.json': 1,
-          'b-exotic-weapon.json': 1,
-          'c-missing-weapon-slot.json': 1,
-          'd-unknown-item-hash.json': 1,
-          'e-armor-only.json': 1,
-          'f-subclass-no-fragments.json': 1,
+          for (final name in _expectedByFixture.keys) name: 1,
         }),
       );
+    });
 
+    test('(g) malformed → explicit unreadable, never empty build', () {
       final malformed = parseCachedDimLoadouts(
         File(_repoFixture('g-malformed-truncated.json')).readAsStringSync(),
       );
@@ -262,343 +425,409 @@ void main() {
     });
   });
 
-  group('consumer consistency on fixture (a)', () {
-    late CachedDimLoadout loadout;
-    late Map<int, String> catalog;
-    late _ResolvedSnap expected;
-
-    setUpAll(() {
-      loadout = _loadoutFromFixture('a-full-build.json');
-      catalog = _catalogSlots();
-      final pieces = extractFillInPiecesFromDimLoadout(
-        loadout,
-        slotByItemHash: dimLoadoutSlotByItemHash(
-          loadout,
-          catalogSlotByHash: catalog,
-        ),
-      );
-      expected = _snapFromPieces(pieces, loadout);
-      expect(expected.weapons, {
-        'primary': 'Mint Retrograde',
-        'special': 'Coldheart',
-        'heavy': 'Refurbished A499',
-      });
-      expect(expected.armor.keys, containsAll([
-        'helmet',
-        'arms',
-        'chest',
-        'legs',
-        'class_item',
-      ]));
-      expect(expected.subclass, 'Strand');
-      expect(expected.fragments, isNotEmpty);
-      expect(expected.aspects, isNotEmpty);
-      expect(expected.mods, isNotEmpty);
-    });
-
-    test('domain-resolve + detail-grid enrichment agree', () {
-      final enriched = enrichMockBuildFromDimLoadout(
-        _matrixShell(loadout),
-        loadout: loadout,
-        catalogSlotByHash: catalog,
-      );
-      final fromEnrich = _snapFromEnriched(enriched, loadout);
-      expect(fromEnrich.toJson(), expected.toJson());
-    });
-
-    test('fill-in-dry-run never yields No weapon in DIM link', () async {
-      final planned = await planFillInForBuild(
-        build: _matrixShell(loadout),
-        loadCaches: () async =>
-            FillInCacheLoadResult.ok(_heldInventoryForFull(loadout)),
-        dimLoadout: loadout,
-        catalogSlotByHash: catalog,
-        random: Random(0),
-      );
-      if (planned == null) {
-        fail('planFillInForBuild returned null for fixture (a)');
-      }
-      final weaponDiffs = [
-        for (final d in planned.diffs)
-          if (EquipmentSlot.weaponSlots.contains(d.slot)) d,
-      ];
-      expect(
-        {
-          for (final d in weaponDiffs) d.slot.wireName: d.currentLabel,
-        },
-        expected.weapons,
-      );
-      expect(
-        weaponDiffs.any((d) => d.currentLabel == kFillInNoWeaponInDimLink),
-        isFalse,
-      );
-
-      final labels = currentLabelsForFillInBuild(
-        build: planned.build,
-        dimLoadout: loadout,
-        catalogSlotByHash: catalog,
-      );
-      expect(
-        {
-          for (final e in labels.entries)
-            if (EquipmentSlot.weaponSlots.contains(e.key)) e.key.wireName: e.value,
-        },
-        expected.weapons,
-      );
-
-      final steps = newUiFillInDryRunSteps(
-        build: planned.build,
-        diffs: planned.diffs,
-      );
-      final weaponsStep = steps.singleWhere((s) => s.title == 'Weapons');
-      expect(
-        weaponsStep.items.any(
-          (i) => i.text.contains(kFillInNoWeaponInDimLink),
-        ),
-        isFalse,
-      );
-    });
-
-    test('apply-dry-run fingerprint weapons/armor/subclass match', () {
-      final enriched = enrichMockBuildFromDimLoadout(
-        _matrixShell(loadout),
-        loadout: loadout,
-        catalogSlotByHash: catalog,
-      );
-      final worn = wornLoadoutFromSavedBuild(
-        build: enriched,
-        dimLoadout: loadout,
-        catalogSlotByHash: catalog,
-      );
-      if (worn == null) {
-        fail('wornLoadoutFromSavedBuild returned null for fixture (a)');
-      }
-      // Worn fingerprint uses kinetic/energy/power wires.
-      expect(
-        {
-          for (final e in worn.weapons.entries)
-            if ((e.value.name ?? '').trim().isNotEmpty) e.key: e.value.name!.trim(),
-        },
-        {
-          'kinetic': 'Mint Retrograde',
-          'energy': 'Coldheart',
-          'power': 'Refurbished A499',
-        },
-      );
-      expect(
-        {
-          for (final e in worn.armor.entries)
-            if ((e.value.name ?? '').trim().isNotEmpty) e.key: e.value.name!.trim(),
-        },
-        expected.armor,
-      );
-      expect(worn.subclass.name?.trim(), expected.subclass);
-    });
-
-    test('optimize consumer sees same weapon slots on enriched build', () {
-      final enriched = enrichMockBuildFromDimLoadout(
-        _matrixShell(loadout),
-        loadout: loadout,
-        catalogSlotByHash: catalog,
-      );
-      // Optimize reads MockBuild slots / keywords — no second DIM decode.
-      final keywords = weaponOptimizeKeywordsForBuild(enriched);
-      expect(keywords, contains('Strand'));
-      expect(keywords, contains('Coldheart'));
-      expect(
-        {
-          for (final s in enriched.slots)
-            if (s.slot == 'primary' ||
-                s.slot == 'special' ||
-                s.slot == 'heavy')
-              s.slot: s.pieceName,
-        },
-        expected.weapons,
-      );
-      expect(enriched.exoticWeapon, 'Coldheart');
-    });
-
-    test('armor-pool-gap driver uses same armor/weapon resolve', () {
-      final enriched = enrichMockBuildFromDimLoadout(
-        _matrixShell(loadout),
-        loadout: loadout,
-        catalogSlotByHash: catalog,
-      );
-      final fromEnrich = _snapFromEnriched(enriched, loadout);
-      expect(fromEnrich.armor, expected.armor);
-      expect(fromEnrich.weapons, expected.weapons);
-      // Gap report with null report shows empty — still keyed off same build.
-      expect(enriched.slots, isNotEmpty);
-    });
-
-    testWidgets('detail tabs + grid share resolved gear', (tester) async {
-      final enriched = enrichMockBuildFromDimLoadout(
-        _matrixShell(loadout),
-        loadout: loadout,
-        catalogSlotByHash: catalog,
-      );
-      final plugs = splitSubclassPlugs(loadout.subclassPlugs);
-      const derived = BuildsMockDerivedName(
-        classLabel: 'Warlock',
-        elementLabel: 'Strand',
-        superLabel: 'Needlestorm',
-        exoticArmor: 'Cenotaph Mask',
-        exoticWeapon: 'Coldheart',
-        synergy: null,
-        duplicateSuffix: null,
-        sourceName: 'Synthetic Full Build',
-      );
-
+  group('consumer-level malformed link', () {
+    testWidgets('unreadable panel shows visible error, not empty build',
+        (tester) async {
+      final base = buildFlapTheme(brightness: Brightness.dark);
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(
-            brightness: Brightness.dark,
-            extensions: const <ThemeExtension<dynamic>>[NewUiTokens.dark],
+          theme: base.copyWith(
+            extensions: <ThemeExtension<dynamic>>[
+              base.extension<FlapPalette>()!,
+            ],
           ),
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: Column(
-                children: [
-                  SizedBox(
-                    width: 360,
-                    height: 280,
-                    child: NewUiBuildCard(
-                      loadout: enriched,
-                      derivedName: derived,
-                    ),
-                  ),
-                  SizedBox(
-                    height: 420,
-                    child: NewUiWeaponsTab(
-                      loadout: enriched,
-                      rankBySynergy: false,
-                      onSynergyChanged: (_) {},
-                    ),
-                  ),
-                  SizedBox(
-                    height: 520,
-                    child: NewUiSubclassTab(
-                      subclass: enriched.subclass,
-                      abilities: plugs.abilities,
-                      aspects: plugs.aspects,
-                      fragments: plugs.fragments,
-                      rankBySynergy: false,
-                      onSynergyChanged: (_) {},
-                      armorMods: [
-                        for (final m in loadout.mods) m.name,
-                      ],
-                      artifactPerks: const [],
-                    ),
-                  ),
-                  SizedBox(
-                    height: 120,
-                    child: NewUiGapReportTab(report: null),
-                  ),
-                ],
-              ),
+          home: const Scaffold(
+            body: DimLoadoutDetailsPanel(
+              status: DimLoadoutsPanelStatus.unreadable,
             ),
           ),
         ),
       );
       await tester.pump();
-
-      expect(find.text('Mint Retrograde'), findsWidgets);
-      expect(find.text('Coldheart'), findsWidgets);
-      expect(find.text('Refurbished A499'), findsWidgets);
-      expect(find.text('Not in DIM link'), findsNothing);
-      expect(find.text('Cenotaph Mask'), findsWidgets);
-      expect(find.textContaining('Strand'), findsWidgets);
-      expect(find.text('Thread of Generation'), findsWidgets);
-      expect(find.text("Weaver's Trance"), findsWidgets);
-      expect(find.text('Harmonic Siphon'), findsWidgets);
-      expect(find.text('No gaps for this build.'), findsOneWidget);
+      expect(find.byKey(const Key('dim_loadout_details_unreadable')), findsOneWidget);
+      expect(find.text('DIM link details unreadable'), findsOneWidget);
+      expect(find.text('DIM LINK DETAILS'), findsNothing);
     });
   });
 
-  group('fixture edge shapes', () {
-    test('(c) missing energy weapon slot is absent for all resolve paths', () {
-      final loadout = _loadoutFromFixture('c-missing-weapon-slot.json');
-      final catalog = _catalogSlots();
-      final pieces = extractFillInPiecesFromDimLoadout(
-        loadout,
-        slotByItemHash: dimLoadoutSlotByItemHash(
-          loadout,
+  for (final entry in _expectedByFixture.entries) {
+    final fixtureName = entry.key;
+    final expected = entry.value;
+
+    group('consumers · $fixtureName', () {
+      late CachedDimLoadout loadout;
+      late MockBuild enriched;
+      late ({List<String> abilities, List<String> aspects, List<String> fragments})
+          plugs;
+
+      setUp(() {
+        loadout = _loadoutFromFixture(fixtureName);
+        enriched = enrichMockBuildFromDimLoadout(
+          _matrixShell(loadout),
+          loadout: loadout,
           catalogSlotByHash: catalog,
-        ),
-      );
-      expect(pieces.weaponsBySlot.containsKey(EquipmentSlot.special), isFalse);
-      expect(pieces.weaponsBySlot[EquipmentSlot.primary]?.name, 'Mint Retrograde');
-      expect(
-        pieces.weaponsBySlot[EquipmentSlot.heavy]?.name,
-        'Refurbished A499',
-      );
+        );
+        plugs = splitSubclassPlugs(loadout.subclassPlugs);
+      });
 
-      final enriched = enrichMockBuildFromDimLoadout(
-        _matrixShell(loadout),
-        loadout: loadout,
-        catalogSlotByHash: catalog,
-      );
-      final rows = buildsMockWeaponRows(build: enriched);
-      expect(
-        rows.singleWhere((r) => r.slotLabel == 'Energy').itemName,
-        'Not in DIM link',
-      );
-      expect(
-        rows.singleWhere((r) => r.slotLabel == 'Kinetic').itemName,
-        'Mint Retrograde',
-      );
-    });
-
-    test('(d) unknown hash without catalog stays unmapped', () {
-      final loadout = _loadoutFromFixture('d-unknown-item-hash.json');
-      final pieces = extractFillInPiecesFromDimLoadout(
-        loadout,
-        slotByItemHash: dimLoadoutSlotByItemHash(
+      test('domain-resolve + detail-grid agree on literal snap', () {
+        final pieces = extractFillInPiecesFromDimLoadout(
           loadout,
-          catalogSlotByHash: _catalogSlots(),
-        ),
-      );
-      expect(
-        pieces.weaponsBySlot.keys.toList(),
-        isEmpty,
-        reason: 'retired/unknown hash 999999001 has no catalog slot',
-      );
-      expect(pieces.armorBySlot[EquipmentSlot.helmet]?.name, 'Syn Helm');
-    });
+          slotByItemHash: dimLoadoutSlotByItemHash(
+            loadout,
+            catalogSlotByHash: catalog,
+          ),
+        );
+        expect(
+          {
+            for (final e in pieces.weaponsBySlot.entries)
+              e.key.wireName: e.value.name,
+          },
+          expected.weapons,
+        );
+        expect(
+          {
+            for (final e in pieces.armorBySlot.entries)
+              e.key.wireName: e.value.name,
+          },
+          expected.armor,
+        );
+        expect(_weaponSnap(enriched), expected.weapons);
+        expect(_armorSnap(enriched), expected.armor);
+        expect(enriched.subclass, expected.subclass);
+        expect(plugs.aspects, expected.aspects);
+        expect(plugs.fragments, expected.fragments);
+        expect(
+          [
+            for (final m in loadout.mods)
+              if (m.name.trim().isNotEmpty) m.name.trim(),
+          ],
+          expected.mods,
+        );
+      });
 
-    test('(e) armor-only: no weapons; armor+mods present', () {
-      final loadout = _loadoutFromFixture('e-armor-only.json');
-      final pieces = extractFillInPiecesFromDimLoadout(loadout);
-      expect(
-        {
-          for (final e in pieces.weaponsBySlot.entries) e.key.wireName: e.value.name,
-        },
-        isEmpty,
-        reason: 'armor-only fixture must list zero weapons',
-      );
-      expect(pieces.armorBySlot.length, 5);
-      expect(loadout.mods.map((m) => m.name), contains('Ashes to Assets'));
-    });
+      test('match driver binds unique shareId', () {
+        const shareByFixture = {
+          'a-full-build.json': 'syn-dim-a-full',
+          'b-exotic-weapon.json': 'syn-dim-b-exotic-weapon',
+          'c-missing-weapon-slot.json': 'syn-dim-c-missing-weapon',
+          'd-unknown-item-hash.json': 'syn-dim-d-unknown-hash',
+          'e-armor-only.json': 'syn-dim-e-armor-only',
+          'f-subclass-no-fragments.json': 'syn-dim-f-no-fragments',
+        };
+        const nameByFixture = {
+          'a-full-build.json': 'Synthetic Full Build',
+          'b-exotic-weapon.json': 'Synthetic Exotic Weapon',
+          'c-missing-weapon-slot.json': 'Synthetic Missing Energy',
+          'd-unknown-item-hash.json': 'Synthetic Unknown Hash',
+          'e-armor-only.json': 'Synthetic Armor Only',
+          'f-subclass-no-fragments.json': 'Synthetic No Fragments',
+        };
+        final shareId = shareByFixture[fixtureName]!;
+        final match = matchCachedDimLoadout(
+          dimLink: 'https://dim.gg/$shareId/Syn',
+          loadouts: [loadout],
+        );
+        expect(match.kind, CachedDimLoadoutMatchKind.matched);
+        expect(match.loadout?.shareId, shareId);
+        expect(match.loadout?.name, nameByFixture[fixtureName]);
+      });
 
-    test('(f) subclass aspects without fragments', () {
-      final loadout = _loadoutFromFixture('f-subclass-no-fragments.json');
-      final plugs = splitSubclassPlugs(loadout.subclassPlugs);
-      expect(plugs.aspects, isNotEmpty);
-      expect(plugs.fragments, isEmpty);
-    });
+      test('fill-in-dry-run weapons match literals / No weapon slots', () async {
+        final planned = await planFillInForBuild(
+          build: _matrixShell(loadout),
+          loadCaches: () async =>
+              FillInCacheLoadResult.ok(_heldInventory(loadout, catalog)),
+          dimLoadout: loadout,
+          catalogSlotByHash: catalog,
+          random: Random(0),
+        );
+        if (planned == null) {
+          fail('planFillInForBuild returned null for $fixtureName');
+        }
+        final weaponDiffs = [
+          for (final d in planned.diffs)
+            if (EquipmentSlot.weaponSlots.contains(d.slot)) d,
+        ];
+        final labels = {
+          for (final d in weaponDiffs) d.slot.wireName: d.currentLabel,
+        };
+        for (final e in expected.weapons.entries) {
+          expect(labels[e.key], e.value, reason: '$fixtureName ${e.key}');
+        }
+        for (final wire in expected.fillInNoWeaponSlots) {
+          expect(
+            labels[wire],
+            kFillInNoWeaponInDimLink,
+            reason: '$fixtureName missing $wire',
+          );
+        }
+        if (fixtureName == 'a-full-build.json') {
+          expect(
+            weaponDiffs.every((d) => d.currentLabel != kFillInNoWeaponInDimLink),
+            isTrue,
+          );
+          expect(
+            weaponDiffs.every((d) => d.isHeld && !d.wouldSubstitute),
+            isTrue,
+          );
+        }
+      });
 
-    test('(b) exotic weapon resolves to kinetic via catalog', () {
-      final loadout = _loadoutFromFixture('b-exotic-weapon.json');
-      final enriched = enrichMockBuildFromDimLoadout(
-        _matrixShell(loadout),
-        loadout: loadout,
-        catalogSlotByHash: _catalogSlots(),
-      );
-      expect(enriched.exoticWeapon, 'Osteo Striga');
-      expect(
-        enriched.slots.singleWhere((s) => s.slot == 'primary').pieceName,
-        'Osteo Striga',
-      );
+      test('apply-dry-run fingerprint matches literal weapons/armor/subclass', () {
+        final worn = wornLoadoutFromSavedBuild(
+          build: enriched,
+          dimLoadout: loadout,
+          catalogSlotByHash: catalog,
+        );
+        if (worn == null) {
+          fail('wornLoadoutFromSavedBuild null for $fixtureName');
+        }
+        const wornWeapon = {
+          'primary': 'kinetic',
+          'special': 'energy',
+          'heavy': 'power',
+        };
+        expect(
+          {
+            for (final e in worn.weapons.entries)
+              if ((e.value.name ?? '').trim().isNotEmpty)
+                e.key: e.value.name!.trim(),
+          },
+          {
+            for (final e in expected.weapons.entries)
+              wornWeapon[e.key]!: e.value,
+          },
+        );
+        expect(
+          {
+            for (final e in worn.armor.entries)
+              if ((e.value.name ?? '').trim().isNotEmpty)
+                e.key: e.value.name!.trim(),
+          },
+          expected.armor,
+        );
+        expect(worn.subclass.name?.trim() ?? '', expected.subclass);
+      });
+
+      test('optimize consumer keywords + slots from enrichment', () {
+        final keywords = weaponOptimizeKeywordsForBuild(enriched);
+        if (expected.subclass.isNotEmpty) {
+          expect(keywords, contains(expected.subclass));
+        }
+        expect(
+          {
+            for (final s in enriched.slots)
+              if (s.slot == 'primary' ||
+                  s.slot == 'special' ||
+                  s.slot == 'heavy')
+                s.slot: s.pieceName,
+          },
+          expected.weapons,
+        );
+      });
+
+      test('armor-pool-gap: placeDimMods + analyzeBuildGaps + pool coverage',
+          () async {
+        final placed = placeDimMods(mods: loadout.mods, build: enriched);
+        final armorRows = buildsMockArmorRows(
+          build: enriched,
+          modsBySlot: placed.bySlot,
+        );
+        expect(
+          {
+            for (final r in armorRows)
+              if (r.itemName != 'Missing')
+                {
+                  'Helmet': 'helmet',
+                  'Gauntlets': 'arms',
+                  'Chest': 'chest',
+                  'Legs': 'legs',
+                  'Class Item': 'class_item',
+                }[r.slotLabel]!: r.itemName,
+          },
+          expected.armor,
+        );
+        for (final mod in expected.mods) {
+          final placedNames = [
+            for (final list in placed.bySlot.values) ...list,
+          ];
+          expect(
+            placedNames.any((n) => n.contains(mod)),
+            isTrue,
+            reason: 'mod $mod for $fixtureName',
+          );
+        }
+
+        final gap = _gapFromFixture(loadout: loadout, catalog: catalog);
+        if (fixtureName == 'a-full-build.json') {
+          expect(gap.hasGaps, isTrue);
+          expect(gap.gaps.first.kind, BuildGapKind.missingExotic);
+          expect(gap.gaps.first.exoticName, 'Cenotaph Mask');
+          expect(gap.gaps.first.summary, contains('Cenotaph Mask'));
+        } else if (fixtureName == 'e-armor-only.json') {
+          expect(gap.hasGaps, isTrue);
+          expect(gap.gaps.first.exoticName, 'Osmiomancy Gloves');
+        } else {
+          expect(gap.hasGaps, isFalse);
+        }
+
+        final pool = _armorPoolFromFixture(loadout, catalog);
+        final optimize = BuildsOptimizeController(
+          loadArmorItems: () async => pool,
+          knownSetKeys: const {'set:501'},
+        );
+        await optimize.refreshArmorCsv();
+        expect(optimize.disabledReason, isNull);
+        expect(optimize.armorItems, isNotEmpty);
+        final coverage = optimize.coverageForClass(GuardianClass.warlock);
+        if (coverage == null) {
+          fail('coverageForClass null with synthetic armor pool');
+        }
+        expect(coverage.setUniverseCount, greaterThanOrEqualTo(1));
+        for (final name in expected.armor.values) {
+          expect(
+            optimize.armorItems.any((i) => i.name == name),
+            isTrue,
+            reason: 'armor pool missing $name',
+          );
+        }
+      });
+
+      testWidgets('detail/grid widgets show literal gear', (tester) async {
+        String? exoticWeapon;
+        for (final name in expected.weapons.values) {
+          if (name == 'Coldheart' || name == 'Osteo Striga') {
+            exoticWeapon = name;
+            break;
+          }
+        }
+        final exoticArmorLabel = expected.armor['helmet'] == 'Cenotaph Mask'
+            ? 'Cenotaph Mask'
+            : (expected.armor['arms'] == 'Osmiomancy Gloves'
+                ? 'Osmiomancy Gloves'
+                : '—');
+        final derived = BuildsMockDerivedName(
+          classLabel: 'Warlock',
+          elementLabel: expected.subclass.isEmpty ? '—' : expected.subclass,
+          superLabel: null,
+          exoticArmor: exoticArmorLabel,
+          exoticWeapon: exoticWeapon ?? '—',
+          synergy: null,
+          duplicateSuffix: null,
+          sourceName: loadout.name,
+        );
+        final gap = _gapFromFixture(loadout: loadout, catalog: catalog);
+        final pool = _armorPoolFromFixture(loadout, catalog);
+        final optimize = BuildsOptimizeController(
+          loadArmorItems: () async => pool,
+          knownSetKeys: const {'set:501'},
+        );
+        await optimize.refreshArmorCsv();
+
+        final base = buildFlapTheme(brightness: Brightness.dark);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: base.copyWith(
+              extensions: <ThemeExtension<dynamic>>[
+                base.extension<FlapPalette>()!,
+                NewUiTokens.dark,
+              ],
+            ),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: 360,
+                      height: 280,
+                      child: NewUiBuildCard(
+                        loadout: enriched,
+                        derivedName: derived,
+                      ),
+                    ),
+                    SizedBox(
+                      height: 420,
+                      child: NewUiWeaponsTab(
+                        loadout: enriched,
+                        rankBySynergy: false,
+                        onSynergyChanged: (_) {},
+                      ),
+                    ),
+                    BuildsMockArmorTable(
+                      rows: buildsMockArmorRows(build: enriched),
+                    ),
+                    SizedBox(
+                      height: 720,
+                      child: NewUiSubclassTab(
+                        subclass: expected.subclass,
+                        abilities: plugs.abilities,
+                        aspects: expected.aspects,
+                        fragments: expected.fragments,
+                        rankBySynergy: false,
+                        onSynergyChanged: (_) {},
+                        armorMods: expected.mods,
+                        artifactPerks: const [],
+                      ),
+                    ),
+                    if (gap.hasGaps) ...[
+                      SizedBox(
+                        height: 640,
+                        child: NewUiGapReportTab(report: gap),
+                      ),
+                      BuildsGapReportSection(report: gap),
+                    ] else
+                      SizedBox(
+                        height: 120,
+                        child: NewUiGapReportTab(report: gap),
+                      ),
+                    SizedBox(
+                      height: 360,
+                      child: BuildsArmorPoolPanel(
+                        controller: optimize,
+                        guardianClass: GuardianClass.warlock,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        for (final name in expected.weapons.values) {
+          expect(find.text(name), findsWidgets, reason: name);
+        }
+        if (expected.weapons.length == 3) {
+          expect(find.text('Not in DIM link'), findsNothing);
+        }
+        for (final name in expected.armor.values) {
+          expect(find.text(name), findsWidgets, reason: name);
+        }
+        if (expected.subclass.isNotEmpty) {
+          expect(find.textContaining(expected.subclass), findsWidgets);
+        }
+        for (final a in expected.aspects) {
+          expect(find.text(a), findsWidgets, reason: a);
+        }
+        for (final f in expected.fragments) {
+          expect(find.text(f), findsWidgets, reason: f);
+        }
+        for (final m in expected.mods) {
+          expect(find.text(m), findsWidgets, reason: m);
+        }
+        if (gap.hasGaps) {
+          expect(find.textContaining('missing exotic'), findsWidgets);
+          expect(
+            find.byKey(const Key('builds_gap_report_section')),
+            findsOneWidget,
+          );
+        } else {
+          expect(find.byKey(const Key('new_ui_detail_gap_empty')), findsOneWidget);
+        }
+        expect(find.byKey(const Key('builds_armor_pool_panel')), findsOneWidget);
+      });
     });
-  });
+  }
 }

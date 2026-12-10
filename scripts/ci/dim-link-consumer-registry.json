@@ -1,4 +1,11 @@
 {
+  "definingPaths": [
+    "flutter/packages/domain/lib/src/dim_loadouts/parse_cached_dim_loadouts.dart",
+    "flutter/packages/domain/lib/src/fill_in/fill_in_dim_loadout.dart",
+    "flutter/packages/domain/lib/src/dim_loadouts/match_cached_dim_loadout.dart",
+    "flutter/apps/windows_host/lib/fill_in/fill_in_build_mapper.dart",
+    "flutter/apps/windows_host/lib/new_ui/apply/saved_build_fingerprint.dart"
+  ],
   "publicApi": [
     "parseCachedDimLoadouts",
     "extractFillInPiecesFromDimLoadout",
@@ -7,13 +14,6 @@
     "dimItemTypeToWornWire",
     "matchCachedDimLoadout",
     "wornLoadoutFromSavedBuild"
-  ],
-  "definingPaths": [
-    "flutter/packages/domain/lib/src/dim_loadouts/parse_cached_dim_loadouts.dart",
-    "flutter/packages/domain/lib/src/fill_in/fill_in_dim_loadout.dart",
-    "flutter/packages/domain/lib/src/dim_loadouts/match_cached_dim_loadout.dart",
-    "flutter/apps/windows_host/lib/fill_in/fill_in_build_mapper.dart",
-    "flutter/apps/windows_host/lib/new_ui/apply/saved_build_fingerprint.dart"
   ],
   "consumers": [
     {
@@ -115,7 +115,10 @@
     {
       "id": "optimize-via-enrichment",
       "label": "Optimize (reads enriched MockBuild slots; no direct resolver call)",
-      "paths": [],
+      "paths": [
+        "flutter/apps/windows_host/lib/optimize/builds_optimize_controller.dart",
+        "flutter/apps/windows_host/lib/optimize/weapon_optimize_apply.dart"
+      ],
       "apis": [],
       "fixtureDriver": "optimize",
       "notes": "Optimize consumes MockBuild after BuildsMockEnrichmentCache / enrichMockBuildFromDimLoadout."
@@ -123,7 +126,12 @@
     {
       "id": "armor-pool-gap-via-enrichment",
       "label": "Armor pool + gap report (enriched MockBuild / reports)",
-      "paths": [],
+      "paths": [
+        "flutter/apps/windows_host/lib/optimize/builds_armor_pool_panel.dart",
+        "flutter/apps/windows_host/lib/new_ui/detail/new_ui_armor_pool_tab.dart",
+        "flutter/apps/windows_host/lib/new_ui/detail/new_ui_gap_report_tab.dart",
+        "flutter/apps/windows_host/lib/builds_mock/builds_gap_report_section.dart"
+      ],
       "apis": [],
       "fixtureDriver": "armor-pool-gap",
       "notes": "Detail tabs read enriched slots + gap reports derived from the same resolve path."
@@ -136,6 +144,26 @@
       ],
       "apis": ["extractFillInPiecesFromDimLoadout"],
       "fixtureDriver": "domain-resolve",
+      "isDefining": true
+    },
+    {
+      "id": "domain-parse",
+      "label": "Domain compiled DIM loadouts parser (definition)",
+      "paths": [
+        "flutter/packages/domain/lib/src/dim_loadouts/parse_cached_dim_loadouts.dart"
+      ],
+      "apis": ["parseCachedDimLoadouts"],
+      "fixtureDriver": "parse",
+      "isDefining": true
+    },
+    {
+      "id": "domain-match",
+      "label": "Domain matchCachedDimLoadout (definition)",
+      "paths": [
+        "flutter/packages/domain/lib/src/dim_loadouts/match_cached_dim_loadout.dart"
+      ],
+      "apis": ["matchCachedDimLoadout"],
+      "fixtureDriver": "match",
       "isDefining": true
     }
   ]

@@ -5,11 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   checkAllowlistOnlyShrinks,
+  checkNonDimOnlyShrinks,
   findingsOutsideAllowlist,
   findRawKeyReadsInText,
   isAllowedDecoderPath,
   isScannedDartPath,
+  nonDimDimTypeViolations,
   parseAllowlist,
+  parseNonDimSources,
   scanDimLinkRawKeys,
 } from "../../scripts/ci/check-dim-link-raw-keys.mjs";
 
@@ -49,6 +52,38 @@ ok("assignments are not reads", () => {
   if (f.length) throw new Error(`assignment flagged: ${JSON.stringify(f)}`);
 });
 
+ok("comparisons m['items']==null are reads (not assignment)", () => {
+  const f = findRawKeyReadsInText(
+    "if (m['items']==null) return; if (m['mods'] != null) {}",
+  );
+  const keys = new Set(f.map((x) => x.key));
+  if (!keys.has("items") || !keys.has("mods")) {
+    throw new Error(`==null must count as read: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("multi-line subscript is detected", () => {
+  const f = findRawKeyReadsInText("final x = m[\n'items'\n];");
+  if (!f.some((x) => x.key === "items")) {
+    throw new Error(`multi-line miss: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("remove / containsKey / putIfAbsent with banned keys fire", () => {
+  const f = findRawKeyReadsInText(`
+    m.remove('items');
+    m.containsKey("bucketHash");
+    m.putIfAbsent('equipped', () => []);
+  `);
+  const keys = new Set(f.map((x) => x.key));
+  for (const k of ["items", "bucketHash", "equipped"]) {
+    if (!keys.has(k)) throw new Error(`method miss ${k}: ${JSON.stringify(f)}`);
+  }
+  if (!f.every((x) => x.kind === "method")) {
+    throw new Error(`expected method kind: ${JSON.stringify(f)}`);
+  }
+});
+
 ok("comments do not trip the scan", () => {
   const f = findRawKeyReadsInText(
     "// map['items'] is parsed in the decoder\n/* row['subclass'] */\n",
@@ -78,16 +113,12 @@ ok("decoder path is allowed; random lib path is scanned", () => {
 
 ok("planted violation in temp tree fails outside allowlist", () => {
   const root = mkdtempSync(join(tmpdir(), "dim-raw-"));
-  const lib = join(
-    root,
-    "flutter/apps/windows_host/lib/evil",
-  );
+  const lib = join(root, "flutter/apps/windows_host/lib/evil");
   mkdirSync(lib, { recursive: true });
   writeFileSync(
     join(lib, "evil_dim.dart"),
     "dynamic read(Map m) => m['items'];\n",
   );
-  // Need a decoder file so scanned > 0 paths that are allowed exist optionally
   const dec = join(
     root,
     "flutter/packages/domain/lib/src/dim_loadouts",
@@ -99,23 +130,30 @@ ok("planted violation in temp tree fails outside allowlist", () => {
   );
   const { findings, scanned } = scanDimLinkRawKeys(root);
   if (scanned < 2) throw new Error(`expected ≥2 scanned, got ${scanned}`);
-  const unexpected = findingsOutsideAllowlist(findings, []);
+  const unexpected = findingsOutsideAllowlist(findings, [], []);
   if (!unexpected.some((f) => f.path.includes("evil_dim.dart"))) {
     throw new Error(`planted miss: ${JSON.stringify(findings)}`);
   }
-  // Decoder path findings are skipped inside scanDimLinkRawKeys
   if (findings.some((f) => f.path.includes("parse_cached_dim_loadouts"))) {
     throw new Error("decoder module must stay quiet");
   }
 });
 
-ok("allowlist covers planted path", () => {
+ok("allowlist covers planted path; nonDim excludes findings", () => {
   const findings = [
     {
       path: "flutter/apps/windows_host/lib/evil/evil_dim.dart",
       key: "items",
       line: 1,
       excerpt: "m['items']",
+      kind: "subscript",
+    },
+    {
+      path: "flutter/packages/bungie/lib/src/profile/inventory_parse.dart",
+      key: "items",
+      line: 2,
+      excerpt: "d['items']",
+      kind: "subscript",
     },
   ];
   const allow = parseAllowlist([
@@ -123,32 +161,48 @@ ok("allowlist covers planted path", () => {
       consumer: "evil planted",
       path: "flutter/apps/windows_host/lib/evil/evil_dim.dart",
       keys: ["items"],
-      fixPr: "TBD",
+      symbol: "read",
+      fixPr: "issue-pending",
     },
   ]);
-  if (findingsOutsideAllowlist(findings, allow).length) {
-    throw new Error("allowlist should cover");
+  const nonDim = parseNonDimSources([
+    {
+      path: "flutter/packages/bungie/lib/src/profile/inventory_parse.dart",
+      reason: "bungie profile",
+    },
+  ]);
+  if (findingsOutsideAllowlist(findings, allow, nonDim).length) {
+    throw new Error("allowlist+nonDim should cover");
   }
+});
+
+ok("nonDimDimTypeViolations fires on CachedDimLoadout ref", () => {
+  const hits = nonDimDimTypeViolations(
+    [{ path: "flutter/x.dart", reason: "x" }],
+    new Map([["flutter/x.dart", "CachedDimLoadout? loadout;\n"]]),
+  );
+  if (!hits.length) throw new Error("expected dim type violation");
 });
 
 ok("allowlist shrink: added entry fails", () => {
   const root = mkdtempSync(join(tmpdir(), "dim-allow-"));
   mkdirSync(join(root, "scripts/ci"), { recursive: true });
-  const rel = "scripts/ci/dim-link-raw-keys-allowlist.json";
   writeFileSync(
-    join(root, rel),
+    join(root, "scripts/ci/dim-link-raw-keys-allowlist.json"),
     JSON.stringify([
       {
         consumer: "a",
         path: "flutter/a.dart",
         keys: ["items"],
-        fixPr: "TBD",
+        symbol: "aFn",
+        fixPr: "issue-pending",
       },
       {
         consumer: "b",
         path: "flutter/b.dart",
         keys: ["mods"],
-        fixPr: "TBD",
+        symbol: "bFn",
+        fixPr: "issue-pending",
       },
     ]),
   );
@@ -156,13 +210,15 @@ ok("allowlist shrink: added entry fails", () => {
     repoRoot: root,
     preferredBase: "origin/main",
     sh: (cmd) => {
+      if (String(cmd).includes("rev-parse")) return "abc";
       if (String(cmd).includes("git show")) {
         return JSON.stringify([
           {
             consumer: "a",
             path: "flutter/a.dart",
             keys: ["items"],
-            fixPr: "TBD",
+            symbol: "aFn",
+            fixPr: "issue-pending",
           },
         ]);
       }
@@ -170,6 +226,67 @@ ok("allowlist shrink: added entry fails", () => {
     },
   });
   if (r.ok) throw new Error("expected fail on allowlist growth");
+});
+
+ok("allowlist shrink: key widening on same path::consumer fails", () => {
+  const root = mkdtempSync(join(tmpdir(), "dim-allow-wide-"));
+  mkdirSync(join(root, "scripts/ci"), { recursive: true });
+  writeFileSync(
+    join(root, "scripts/ci/dim-link-raw-keys-allowlist.json"),
+    JSON.stringify([
+      {
+        consumer: "bulk_fill_in_engine MockBuild JSON round-trip (not DIM link decode)",
+        path: "flutter/apps/windows_host/lib/fill_in/bulk_fill_in_engine.dart",
+        keys: ["subclass", "items", "equipped", "bucketHash"],
+        symbol: "decodeMockBuildSnapshot",
+        fixPr: "issue-pending",
+      },
+    ]),
+  );
+  const r = checkAllowlistOnlyShrinks({
+    repoRoot: root,
+    preferredBase: "origin/main",
+    sh: (cmd) => {
+      if (String(cmd).includes("rev-parse")) return "abc";
+      if (String(cmd).includes("git show")) {
+        return JSON.stringify([
+          {
+            consumer:
+              "bulk_fill_in_engine MockBuild JSON round-trip (not DIM link decode)",
+            path: "flutter/apps/windows_host/lib/fill_in/bulk_fill_in_engine.dart",
+            keys: ["subclass"],
+            symbol: "decodeMockBuildSnapshot",
+            fixPr: "issue-pending",
+          },
+        ]);
+      }
+      throw new Error(`unexpected sh: ${cmd}`);
+    },
+  });
+  if (r.ok) throw new Error("expected fail on key widening");
+  if (!String(r.reason).includes("widened")) {
+    throw new Error(`expected widened reason: ${r.reason}`);
+  }
+});
+
+ok("allowlist shrink: BASE_REF unresolved fails closed", () => {
+  const root = mkdtempSync(join(tmpdir(), "dim-allow-base-"));
+  mkdirSync(join(root, "scripts/ci"), { recursive: true });
+  writeFileSync(
+    join(root, "scripts/ci/dim-link-raw-keys-allowlist.json"),
+    "[]",
+  );
+  const r = checkAllowlistOnlyShrinks({
+    repoRoot: root,
+    preferredBase: "origin/main",
+    sh: (cmd) => {
+      if (String(cmd).includes("rev-parse")) {
+        throw new Error("fatal: Needed a single revision");
+      }
+      throw new Error(`unexpected sh: ${cmd}`);
+    },
+  });
+  if (r.ok) throw new Error("expected fail when BASE_REF missing");
 });
 
 ok("allowlist shrink: removal ok", () => {
@@ -182,30 +299,56 @@ ok("allowlist shrink: removal ok", () => {
         consumer: "a",
         path: "flutter/a.dart",
         keys: ["items"],
-        fixPr: "TBD",
+        symbol: "aFn",
+        fixPr: "issue-pending",
       },
     ]),
   );
   const r = checkAllowlistOnlyShrinks({
     repoRoot: root,
     preferredBase: "origin/main",
-    sh: () =>
-      JSON.stringify([
+    sh: (cmd) => {
+      if (String(cmd).includes("rev-parse")) return "abc";
+      return JSON.stringify([
         {
           consumer: "a",
           path: "flutter/a.dart",
           keys: ["items"],
-          fixPr: "TBD",
+          symbol: "aFn",
+          fixPr: "issue-pending",
         },
         {
           consumer: "b",
           path: "flutter/b.dart",
           keys: ["mods"],
-          fixPr: "TBD",
+          symbol: "bFn",
+          fixPr: "issue-pending",
         },
-      ]),
+      ]);
+    },
   });
   if (!r.ok) throw new Error(r.reason);
+});
+
+ok("nonDim shrink: growth fails", () => {
+  const root = mkdtempSync(join(tmpdir(), "dim-nondim-"));
+  mkdirSync(join(root, "scripts/ci"), { recursive: true });
+  writeFileSync(
+    join(root, "scripts/ci/dim-link-non-dim-raw-sources.json"),
+    JSON.stringify([
+      { path: "flutter/a.dart", reason: "a" },
+      { path: "flutter/b.dart", reason: "b" },
+    ]),
+  );
+  const r = checkNonDimOnlyShrinks({
+    repoRoot: root,
+    preferredBase: "origin/main",
+    sh: (cmd) => {
+      if (String(cmd).includes("rev-parse")) return "abc";
+      return JSON.stringify([{ path: "flutter/a.dart", reason: "a" }]);
+    },
+  });
+  if (r.ok) throw new Error("expected nonDim growth fail");
 });
 
 console.log("check-dim-link-raw-keys.self-test: ok");

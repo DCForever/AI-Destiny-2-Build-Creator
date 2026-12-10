@@ -1,0 +1,22 @@
+[
+  {
+    "path": "flutter/packages/bungie/lib/src/profile/character_loadouts.dart",
+    "reason": "Bungie profile character loadouts JSON — not compiled DIM-link decode."
+  },
+  {
+    "path": "flutter/packages/bungie/lib/src/profile/inventory_parse.dart",
+    "reason": "Bungie inventory profile items/bucketHash — not compiled DIM-link decode."
+  },
+  {
+    "path": "flutter/packages/manifest/lib/src/raw/raw_types.dart",
+    "reason": "Destiny definition raw['itemType'] — not compiled DIM-link decode."
+  },
+  {
+    "path": "flutter/packages/domain/lib/src/pilot_review/pilot_matrix.dart",
+    "reason": "Offline pilot matrix fixture parse — not compiled DIM-link decode."
+  },
+  {
+    "path": "flutter/packages/domain/lib/src/warlock_matrix/parse_warlock_matrix.dart",
+    "reason": "Warlock community matrix JSON/CSV parse — not compiled DIM-link decode."
+  }
+]
