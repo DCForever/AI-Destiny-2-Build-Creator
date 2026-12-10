@@ -119,18 +119,31 @@ function isInsideMatchingCall(body, pos, re) {
 /**
  * True if the addColumn / ADD COLUMN site at `pos` is if-missing guarded:
  * - inside `*IfMissing(` args or `*IfMissing` function body
- * - or preceding ~240 chars open an `if (` + contains/missing column check
+ * - or preceding ~320 chars open an `if (` + contains/missing column check
+ * - or PRAGMA table_info / columnNames → hadColumn/hasColumn gate
  */
 export function isIfMissingGuarded(body, pos) {
   if (isInsideIfMissingCall(body, pos)) return true;
   if (isInsideIfMissingFunction(body, pos)) return true;
-  const windowStart = Math.max(0, pos - 240);
+  const windowStart = Math.max(0, pos - 320);
   const before = body.slice(windowStart, pos);
   if (/_?addColumnIfMissing\s*\(\s*$/i.test(before)) return true;
   if (/\w*IfMissing\s*\(\s*$/i.test(before)) return true;
   // Inline: if (!cols.contains(...)) { ... addColumn
   if (
     /if\s*\(\s*!?\s*[\w.]*contain/i.test(before) &&
+    /\{[^}]*$/s.test(before)
+  ) {
+    return true;
+  }
+  // PRAGMA table_info / columnNames → hadColumn / hasColumn gate:
+  //   final cols = await ex.columnNames(...);
+  //   final hadColumn = cols.contains('x');
+  //   if (!hadColumn) { exec(... ADD COLUMN ...); }
+  if (
+    /(?:columnNames|table_info)\s*\(/i.test(before) &&
+    /\.contains\s*\(/i.test(before) &&
+    /if\s*\(\s*!\s*(?:hadColumn|hasColumn)\s*\)/i.test(before) &&
     /\{[^}]*$/s.test(before)
   ) {
     return true;
@@ -145,9 +158,127 @@ const ADD_COLUMN_CALL_RE = /\b(?:\w+\.)?addColumn\s*\(/g;
  * `\baddColumn\b` does not match inside `addColumnIfMissing`.
  */
 const ADD_COLUMN_TEAROFF_RE = /\b(?:\w+\.)?addColumn\b(?!\s*\()/g;
-/** `customStatement('… ADD COLUMN …')` (single-line string args). */
+/** `customStatement('… ADD COLUMN …')` (string literal args). */
 const CUSTOM_STATEMENT_ADD_COLUMN_RE =
   /\bcustomStatement\s*\(\s*(['"`])(?:\\.|(?!\1)[\s\S])*?\bADD\s+COLUMN\b(?:\\.|(?!\1)[\s\S])*?\1/gi;
+/**
+ * `customStatement(<non-literal>)` — dynamic SQL bypass (Skeptic #121).
+ * Matches identifier / dotted receiver args, not string/raw literals.
+ */
+const CUSTOM_STATEMENT_VAR_RE =
+  /\bcustomStatement\s*\(\s*(?![\'"`])([A-Za-z_][\w.]*)\s*\)/g;
+/**
+ * Find `exec(` / `execute(` calls whose argument text contains ADD COLUMN.
+ * Uses paren matching so multi-line / triple-quoted Dart strings stay accurate.
+ * @param {string} clean
+ * @returns {{ index: number }[]}
+ */
+export function findExecAddColumnCalls(clean) {
+  const out = [];
+  const re = /\b(?:exec|execute)\s*\(/gi;
+  let m;
+  while ((m = re.exec(clean))) {
+    const open = m.index + m[0].length - 1;
+    let depth = 0;
+    let end = -1;
+    for (let i = open; i < clean.length; i++) {
+      if (clean[i] === "(") depth += 1;
+      else if (clean[i] === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+    if (end < 0) continue;
+    const args = clean.slice(open + 1, end);
+    if (/\bADD\s+COLUMN\b/i.test(args)) {
+      out.push({ index: m.index });
+    }
+  }
+  return out;
+}
+
+/**
+ * Narrow allowlist for the generic customStatement executor pipe.
+ * Match on repo-relative path suffix + enclosing function name — never a
+ * line number (Skeptic #121 follow-up).
+ *
+ * DriftEnsureUpgradeExecutor.exec splits multi-statement SQL and forwards
+ * each part via customStatement(part). Call sites must still guard ADD
+ * COLUMN; this entry only exempts the generic forwarder.
+ */
+export const CUSTOM_STATEMENT_VAR_ALLOWLIST = [
+  {
+    pathSuffix: "flutter/packages/db/lib/src/ensure_upgrades.dart",
+    functionName: "exec",
+    detail: "DriftEnsureUpgradeExecutor.exec → customStatement(part)",
+  },
+];
+
+const NON_FUNCTION_NAMES = new Set([
+  "if",
+  "for",
+  "while",
+  "switch",
+  "catch",
+  "do",
+  "else",
+  "try",
+  "sync",
+  "async",
+]);
+
+/**
+ * Enclosing Dart function/method name for index `pos`, or null.
+ * @param {string} body
+ * @param {number} pos
+ * @returns {string|null}
+ */
+export function enclosingFunctionName(body, pos) {
+  // Prefer typed/async method forms: `Future<void> exec(...) async {`
+  // and skip control-flow (`for (`, `if (`).
+  const re =
+    /\b(?:Future(?:\s*<[^>]*>)?\s+|void\s+|int\s+|bool\s+|String\s+|dynamic\s+)?([A-Za-z_][\w]*)\s*\([^;{}]*\)\s*(?:async\s*)?\{/g;
+  let best = null;
+  let bestOpen = -1;
+  let m;
+  while ((m = re.exec(body))) {
+    if (NON_FUNCTION_NAMES.has(m[1])) continue;
+    const openBrace = m.index + m[0].length - 1;
+    if (openBrace >= pos) continue;
+    let depth = 0;
+    for (let i = openBrace; i < body.length; i++) {
+      if (body[i] === "{") depth += 1;
+      else if (body[i] === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          if (pos > openBrace && pos < i && openBrace >= bestOpen) {
+            best = m[1];
+            bestOpen = openBrace;
+          }
+          break;
+        }
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * @param {string} filePath
+ * @param {string} clean
+ * @param {number} pos
+ */
+export function isAllowlistedCustomStatementVar(filePath, clean, pos) {
+  const norm = (filePath || "").replace(/\\/g, "/");
+  const fn = enclosingFunctionName(clean, pos);
+  if (!fn) return false;
+  return CUSTOM_STATEMENT_VAR_ALLOWLIST.some(
+    (a) => norm.endsWith(a.pathSuffix) && fn === a.functionName,
+  );
+}
 
 /**
  * Collect bare addColumn / ADD COLUMN sites in a source file.
@@ -185,6 +316,16 @@ export function findBareAddColumns(src, filePath = "") {
   CUSTOM_STATEMENT_ADD_COLUMN_RE.lastIndex = 0;
   while ((m = CUSTOM_STATEMENT_ADD_COLUMN_RE.exec(clean))) {
     consider(m.index, "customStatement(... ADD COLUMN ...)");
+  }
+
+  CUSTOM_STATEMENT_VAR_RE.lastIndex = 0;
+  while ((m = CUSTOM_STATEMENT_VAR_RE.exec(clean))) {
+    if (isAllowlistedCustomStatementVar(filePath, clean, m.index)) continue;
+    consider(m.index, `customStatement(<var: ${m[1]}>)`);
+  }
+
+  for (const hit of findExecAddColumnCalls(clean)) {
+    consider(hit.index, "exec/execute(... ADD COLUMN ...)");
   }
 
   return findings;
