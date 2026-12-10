@@ -175,17 +175,22 @@ void main() {
       );
       await tester.pump();
 
-      for (final id in ['super', 'class', 'jump', 'melee', 'grenade']) {
+      const expectedAbilityDescriptions = <String, String>{
+        'super': 'Hurl a beam of Arc energy.',
+        'class': 'Conjure a well of Light that heals allies.',
+        'jump': 'Jump while airborne to activate glide.',
+        'melee': 'Slam into the ground dealing Arc damage.',
+        'grenade': 'A grenade that periodically damages enemies.',
+      };
+      for (final entry in expectedAbilityDescriptions.entries) {
         expect(
-          find.byKey(Key('new_ui_subclass_slot_icon_$id')),
+          find.byKey(Key('new_ui_subclass_slot_icon_${entry.key}')),
           findsOneWidget,
         );
         final desc = tester.widget<Text>(
-          find.byKey(Key('new_ui_subclass_slot_desc_$id')),
+          find.byKey(Key('new_ui_subclass_slot_desc_${entry.key}')),
         );
-        expect(desc.data, isNotNull);
-        expect(desc.data!.trim(), isNotEmpty);
-        expect(desc.data, isNot('From the DIM link'));
+        expect(desc.data, entry.value);
       }
 
       expect(
@@ -193,16 +198,24 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.byKey(const Key('new_ui_subclass_aspects_desc_0')),
-        findsOneWidget,
+        tester
+            .widget<Text>(
+              find.byKey(const Key('new_ui_subclass_aspects_desc_0')),
+            )
+            .data,
+        'Defeating targets creates Ionic Traces.',
       );
       expect(
         find.byKey(const Key('new_ui_subclass_fragments_icon_0')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const Key('new_ui_subclass_fragments_desc_0')),
-        findsOneWidget,
+        tester
+            .widget<Text>(
+              find.byKey(const Key('new_ui_subclass_fragments_desc_0')),
+            )
+            .data,
+        'Arc weapon final blows create an Ionic Trace.',
       );
     },
   );
