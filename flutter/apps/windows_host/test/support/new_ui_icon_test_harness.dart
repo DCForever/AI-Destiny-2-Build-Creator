@@ -136,7 +136,9 @@ Future<void> expectResolvedIconImage(
     reason: 'Expected decoded RawImage under $finder (got empty/fallback).',
   );
   final rawWidget = tester.widget<RawImage>(raw);
-  expect(rawWidget.image, isNotNull);
+  expect(rawWidget.image, isA<ui.Image>());
+  expect(rawWidget.image!.width, greaterThan(0));
+  expect(rawWidget.image!.height, greaterThan(0));
   expect(
     host.widget,
     anyOf(isA<NewUiBungieIcon>(), isA<BungieContentIcon>(), isA<Image>()),
