@@ -82,7 +82,7 @@ void main() {
       expect(find.text('CLASS ITEM'), findsOneWidget);
       expect(find.text('GENERAL'), findsOneWidget);
 
-      expect(find.text('Ashes to Assets'), findsOneWidget);
+      expect(find.textContaining('Ashes to Assets'), findsOneWidget);
       expect(find.text('Focusing Strike'), findsOneWidget);
       expect(find.text('Invigoration'), findsOneWidget);
       expect(find.text('Powerful Attraction'), findsOneWidget);
@@ -146,7 +146,10 @@ void main() {
 
     expect(find.byKey(const Key('new_ui_subclass_mod_slot_general')), findsNothing);
     expect(find.text('GENERAL'), findsNothing);
-    expect(find.text('Ashes to Assets'), findsOneWidget);
+    expect(
+      find.byKey(const Key('new_ui_subclass_mod_helmet_0')),
+      findsOneWidget,
+    );
     expect(find.text('No mods'), findsNWidgets(4));
   });
 

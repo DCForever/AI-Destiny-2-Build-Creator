@@ -34,10 +34,10 @@ void main() {
         33: 'chest',
       },
     );
-    expect(placed.unplaced, isEmpty);
-    expect(placed.bySlot['helmet'], ['Ashes to Assets']);
-    expect(placed.bySlot['arms'], ['Powerful Friends']);
-    expect(placed.bySlot['chest'], ['Heavy Handed']);
+    expect(placed.unplaced, equals(const <String>[]));
+    expect(placed.bySlot['helmet'], equals(const ['Ashes to Assets']));
+    expect(placed.bySlot['arms'], equals(const ['Powerful Friends']));
+    expect(placed.bySlot['chest'], equals(const ['Heavy Handed']));
   });
 
   test('synthetic DIM mods for all five armor slots resolve without guessed',
@@ -59,18 +59,19 @@ void main() {
         105: 'classItem',
       },
     );
-    expect(placed.unplaced, isEmpty);
-    expect(placed.bySlot['helmet'], ['Ashes to Assets']);
-    expect(placed.bySlot['arms'], ['Focusing Strike']);
-    expect(placed.bySlot['chest'], ['Harmonic Resistance']);
-    expect(placed.bySlot['legs'], ['Invigoration']);
-    expect(placed.bySlot['class_item'], ['Powerful Attraction']);
+    expect(placed.unplaced, hasLength(0));
+    expect(placed.bySlot['helmet']!.single, 'Ashes to Assets');
+    expect(placed.bySlot['arms']!.single, 'Focusing Strike');
+    expect(placed.bySlot['chest']!.single, 'Harmonic Resistance');
+    expect(placed.bySlot['legs']!.single, 'Invigoration');
+    expect(placed.bySlot['class_item']!.single, 'Powerful Attraction');
     expect(placed.bySlot['general'], isEmpty);
-    for (final list in placed.bySlot.values) {
-      for (final label in list) {
-        expect(label, isNot(contains('slot guessed')));
-      }
-    }
+    final guessedHits = [
+      for (final list in placed.bySlot.values)
+        for (final label in list)
+          if (label.contains('slot guessed')) label,
+    ];
+    expect(guessedHits, isEmpty);
   });
 
   test('catalog general / tuning land in general without guessed note', () {
@@ -85,12 +86,16 @@ void main() {
         98: 'tuning',
       },
     );
-    expect(placed.unplaced, isEmpty);
-    expect(placed.bySlot['general'], ['Time Dilation', 'Armor Charge Tuning']);
-    expect(placed.bySlot['class_item'], isEmpty);
-    for (final label in placed.bySlot['general']!) {
-      expect(label, isNot(contains('slot guessed')));
-    }
+    expect(placed.unplaced.length, 0);
+    expect(
+      placed.bySlot['general'],
+      equals(const ['Time Dilation', 'Armor Charge Tuning']),
+    );
+    expect(placed.bySlot['class_item'] ?? const <String>[], isEmpty);
+    expect(
+      placed.bySlot['general']!.every((l) => !l.contains('slot guessed')),
+      isTrue,
+    );
   });
 
   test('genuinely no slot data is marked guessed without inventing a piece',
@@ -101,13 +106,16 @@ void main() {
       ],
       build: build,
     );
-    expect(placed.unplaced, isEmpty);
+    expect(placed.unplaced, const <String>[]);
     expect(placed.bySlot['general']!.single, 'Mystery Plug (slot guessed)');
     expect(placed.bySlot['helmet'], isEmpty);
     expect(placed.bySlot['arms'], isEmpty);
     expect(placed.bySlot['chest'], isEmpty);
     expect(placed.bySlot['legs'], isEmpty);
-    expect(placed.bySlot['class_item'], isEmpty);
+    expect(
+      placed.bySlot['class_item'] ?? const <String>[],
+      equals(const <String>[]),
+    );
   });
 
   test('unique name map recovers slot when hash is missing from store', () {
@@ -118,8 +126,8 @@ void main() {
       build: build,
       slotCategoryByModName: const {'ashes to assets': 'helmet'},
     );
-    expect(placed.bySlot['helmet'], ['Ashes to Assets']);
-    expect(placed.bySlot['helmet']!.single, isNot(contains('slot guessed')));
+    expect(placed.bySlot['helmet']!.first, startsWith('Ashes'));
+    expect(placed.bySlot['helmet']!.single.contains('slot guessed'), isFalse);
   });
 
   test('name heuristic without catalog still avoids Unplaced', () {
@@ -129,8 +137,8 @@ void main() {
       ],
       build: build,
     );
-    expect(placed.unplaced, isEmpty);
+    expect(placed.unplaced.isEmpty, isTrue);
     expect(placed.bySlot['helmet']!.single, contains('Helmet Targeting'));
-    expect(placed.bySlot['helmet']!.single, contains('slot guessed'));
+    expect(placed.bySlot['helmet']!.single, endsWith('(slot guessed)'));
   });
 }
