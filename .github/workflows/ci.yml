@@ -56,6 +56,20 @@ jobs:
       - name: Ban paid InsertSocketPlug / dismantle / DeleteItem
         run: node scripts/ci/check-bungie-writes.mjs
 
+      - name: Self-test DIM-link raw key boundary fixtures
+        run: node test/ci/check-dim-link-raw-keys.self-test.mjs
+
+      - name: Ban raw DIM loadout Map/JSON key reads outside decoder
+        run: node scripts/ci/check-dim-link-raw-keys.mjs
+        env:
+          BASE_REF: origin/${{ github.base_ref || 'main' }}
+
+      - name: Self-test DIM-link consumer registry fixtures
+        run: node test/ci/check-dim-link-consumer-registry.self-test.mjs
+
+      - name: Require every DIM resolver call site in consumer registry
+        run: node scripts/ci/check-dim-link-consumer-registry.mjs
+
       - name: Self-test monorepo layout fixtures
         run: node test/ci/check-monorepo-layout.self-test.mjs
 

@@ -1,0 +1,142 @@
+{
+  "publicApi": [
+    "parseCachedDimLoadouts",
+    "extractFillInPiecesFromDimLoadout",
+    "dimLoadoutSlotByItemHash",
+    "enrichMockBuildFromDimLoadout",
+    "dimItemTypeToWornWire",
+    "matchCachedDimLoadout",
+    "wornLoadoutFromSavedBuild"
+  ],
+  "definingPaths": [
+    "flutter/packages/domain/lib/src/dim_loadouts/parse_cached_dim_loadouts.dart",
+    "flutter/packages/domain/lib/src/fill_in/fill_in_dim_loadout.dart",
+    "flutter/packages/domain/lib/src/dim_loadouts/match_cached_dim_loadout.dart",
+    "flutter/apps/windows_host/lib/fill_in/fill_in_build_mapper.dart",
+    "flutter/apps/windows_host/lib/new_ui/apply/saved_build_fingerprint.dart"
+  ],
+  "consumers": [
+    {
+      "id": "storage-reader",
+      "label": "DIM loadouts storage reader",
+      "paths": [
+        "flutter/packages/storage/lib/src/dim_loadouts/dim_loadouts_reader.dart"
+      ],
+      "apis": ["parseCachedDimLoadouts"],
+      "fixtureDriver": "parse"
+    },
+    {
+      "id": "builds-match",
+      "label": "Builds library DIM match binding",
+      "paths": [
+        "flutter/apps/windows_host/lib/builds_mock/builds_mock_controller.dart"
+      ],
+      "apis": ["matchCachedDimLoadout"],
+      "fixtureDriver": "match"
+    },
+    {
+      "id": "builds-enrichment",
+      "label": "Builds detail / grid enrichment cache",
+      "paths": [
+        "flutter/apps/windows_host/lib/builds_mock/builds_mock_presentation.dart"
+      ],
+      "apis": ["enrichMockBuildFromDimLoadout"],
+      "fixtureDriver": "detail-grid"
+    },
+    {
+      "id": "fill-in-mapper",
+      "label": "Fill In mapper (definition + internal resolve)",
+      "paths": [
+        "flutter/apps/windows_host/lib/fill_in/fill_in_build_mapper.dart"
+      ],
+      "apis": [
+        "dimLoadoutSlotByItemHash",
+        "enrichMockBuildFromDimLoadout",
+        "extractFillInPiecesFromDimLoadout",
+        "dimItemTypeToWornWire"
+      ],
+      "fixtureDriver": "fill-in-dry-run",
+      "isDefining": true
+    },
+    {
+      "id": "fill-in-plan",
+      "label": "Fill In dry-run planner",
+      "paths": [
+        "flutter/apps/windows_host/lib/fill_in/fill_in_plan_one.dart"
+      ],
+      "apis": [
+        "enrichMockBuildFromDimLoadout",
+        "extractFillInPiecesFromDimLoadout",
+        "dimLoadoutSlotByItemHash"
+      ],
+      "fixtureDriver": "fill-in-dry-run"
+    },
+    {
+      "id": "fill-in-dialog",
+      "label": "Fill In dialog labels / enrich",
+      "paths": [
+        "flutter/apps/windows_host/lib/fill_in/fill_in_dialog.dart"
+      ],
+      "apis": [
+        "enrichMockBuildFromDimLoadout",
+        "extractFillInPiecesFromDimLoadout",
+        "dimLoadoutSlotByItemHash"
+      ],
+      "fixtureDriver": "fill-in-dry-run"
+    },
+    {
+      "id": "fill-in-weapon-apply",
+      "label": "Fill In weapon apply after optimize",
+      "paths": [
+        "flutter/apps/windows_host/lib/fill_in/fill_in_weapon_apply.dart"
+      ],
+      "apis": ["enrichMockBuildFromDimLoadout"],
+      "fixtureDriver": "fill-in-dry-run"
+    },
+    {
+      "id": "apply-fingerprint",
+      "label": "Apply dry-run saved-build fingerprint",
+      "paths": [
+        "flutter/apps/windows_host/lib/new_ui/apply/saved_build_fingerprint.dart"
+      ],
+      "apis": ["dimItemTypeToWornWire", "wornLoadoutFromSavedBuild"],
+      "fixtureDriver": "apply-dry-run",
+      "isDefining": true
+    },
+    {
+      "id": "apply-worn-helpers",
+      "label": "Apply worn loadout helpers",
+      "paths": [
+        "flutter/apps/windows_host/lib/new_ui/apply/worn_loadout.dart"
+      ],
+      "apis": ["wornLoadoutFromSavedBuild"],
+      "fixtureDriver": "apply-dry-run"
+    },
+    {
+      "id": "optimize-via-enrichment",
+      "label": "Optimize (reads enriched MockBuild slots; no direct resolver call)",
+      "paths": [],
+      "apis": [],
+      "fixtureDriver": "optimize",
+      "notes": "Optimize consumes MockBuild after BuildsMockEnrichmentCache / enrichMockBuildFromDimLoadout."
+    },
+    {
+      "id": "armor-pool-gap-via-enrichment",
+      "label": "Armor pool + gap report (enriched MockBuild / reports)",
+      "paths": [],
+      "apis": [],
+      "fixtureDriver": "armor-pool-gap",
+      "notes": "Detail tabs read enriched slots + gap reports derived from the same resolve path."
+    },
+    {
+      "id": "domain-extract",
+      "label": "Domain Fill In piece extract (definition)",
+      "paths": [
+        "flutter/packages/domain/lib/src/fill_in/fill_in_dim_loadout.dart"
+      ],
+      "apis": ["extractFillInPiecesFromDimLoadout"],
+      "fixtureDriver": "domain-resolve",
+      "isDefining": true
+    }
+  ]
+}

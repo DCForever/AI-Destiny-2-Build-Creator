@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "generatedAtPt": "2026-12-09T20:34:00-08:00",
+  "manifestVersion": "syn-dim-link-validation-1",
+  "loadouts": [
+    {
+      "shareId": "syn-dim-f-no-fragments",
+      "name": "Synthetic No Fragments",
+      "classType": 2,
+      "subclass": { "hash": 800006, "name": "Prismatic" },
+      "exotic": null,
+      "items": [
+        {
+          "hash": 700501,
+          "name": "Syn Helm",
+          "itemType": "Helmet",
+          "tier": "Legendary"
+        }
+      ],
+      "subclassPlugs": [
+        {
+          "hash": 810101,
+          "name": "Healing Grenade",
+          "description": "ability"
+        },
+        {
+          "hash": 810102,
+          "name": "Incinerator Snap",
+          "description": "ability"
+        },
+        {
+          "hash": 810103,
+          "name": "Phoenix Dive",
+          "description": "ability"
+        },
+        {
+          "hash": 810104,
+          "name": "Healing Rift",
+          "description": "ability"
+        },
+        {
+          "hash": 810105,
+          "name": "Song of Flame",
+          "description": "super"
+        },
+        {
+          "hash": 820101,
+          "name": "Hellion",
+          "description": "aspect"
+        },
+        {
+          "hash": 820102,
+          "name": "Feed the Void",
+          "description": "aspect"
+        }
+      ],
+      "mods": [],
+      "artifactSeason": null,
+      "artifactPerks": [],
+      "statConstraints": null,
+      "notes": "Synthetic fixture (f): subclass with abilities+aspects and no fragments."
+    }
+  ]
+}

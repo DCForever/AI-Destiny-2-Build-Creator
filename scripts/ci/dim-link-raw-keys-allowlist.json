@@ -1,0 +1,44 @@
+[
+  {
+    "consumer": "bulk_fill_in_engine MockBuild JSON round-trip (not DIM link decode)",
+    "path": "flutter/apps/windows_host/lib/fill_in/bulk_fill_in_engine.dart",
+    "keys": ["subclass"],
+    "fixPr": "TBD"
+  },
+  {
+    "consumer": "worn_loadout character backup JSON (not DIM link decode)",
+    "path": "flutter/apps/windows_host/lib/new_ui/apply/worn_loadout.dart",
+    "keys": ["subclass", "mods"],
+    "fixPr": "TBD"
+  },
+  {
+    "consumer": "bungie character_loadouts profile parse (not DIM link decode)",
+    "path": "flutter/packages/bungie/lib/src/profile/character_loadouts.dart",
+    "keys": ["items"],
+    "fixPr": "TBD"
+  },
+  {
+    "consumer": "bungie inventory_parse profile items (not DIM link decode)",
+    "path": "flutter/packages/bungie/lib/src/profile/inventory_parse.dart",
+    "keys": ["bucketHash", "items"],
+    "fixPr": "TBD"
+  },
+  {
+    "consumer": "pilot_matrix offline fixture parse (not DIM link decode)",
+    "path": "flutter/packages/domain/lib/src/pilot_review/pilot_matrix.dart",
+    "keys": ["subclass"],
+    "fixPr": "TBD"
+  },
+  {
+    "consumer": "warlock_matrix CSV/JSON parse (not DIM link decode)",
+    "path": "flutter/packages/domain/lib/src/warlock_matrix/parse_warlock_matrix.dart",
+    "keys": ["subclass", "mods"],
+    "fixPr": "TBD"
+  },
+  {
+    "consumer": "manifest raw Destiny definition itemType (not DIM link decode)",
+    "path": "flutter/packages/manifest/lib/src/raw/raw_types.dart",
+    "keys": ["itemType"],
+    "fixPr": "TBD"
+  }
+]

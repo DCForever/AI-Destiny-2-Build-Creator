@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "generatedAtPt": "2026-12-09T20:34:00-08:00",
+  "manifestVersion": "syn-dim-link-validation-1",
+  "loadouts": [
+    {
+      "shareId": "syn-dim-e-armor-only",
+      "name": "Synthetic Armor Only",
+      "classType": 2,
+      "subclass": { "hash": 800005, "name": "Stasis" },
+      "exotic": {
+        "hash": 700401,
+        "name": "Osmiomancy Gloves",
+        "description": "Synthetic exotic arms."
+      },
+      "items": [
+        {
+          "hash": 700401,
+          "name": "Osmiomancy Gloves",
+          "itemType": "Gauntlets",
+          "tier": "Exotic"
+        },
+        {
+          "hash": 700402,
+          "name": "Syn Helm",
+          "itemType": "Helmet",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 700403,
+          "name": "Syn Chest",
+          "itemType": "Chest Armor",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 700404,
+          "name": "Syn Legs",
+          "itemType": "Leg Armor",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 700405,
+          "name": "Syn Bond",
+          "itemType": "Class Item",
+          "tier": "Legendary"
+        }
+      ],
+      "subclassPlugs": [],
+      "mods": [
+        {
+          "hash": 840101,
+          "name": "Ashes to Assets",
+          "description": ""
+        }
+      ],
+      "artifactSeason": null,
+      "artifactPerks": [],
+      "statConstraints": null,
+      "notes": "Synthetic fixture (e): armor only, no weapons."
+    }
+  ]
+}
