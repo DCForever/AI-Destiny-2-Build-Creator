@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "generatedAtPt": "2026-12-09T20:34:00-08:00",
+  "manifestVersion": "syn-dim-link-validation-1",
+  "loadouts": [
+    {
+      "shareId": "syn-dim-b-exotic-weapon",
+      "name": "Synthetic Exotic Weapon",
+      "classType": 2,
+      "subclass": { "hash": 800002, "name": "Void" },
+      "exotic": null,
+      "items": [
+        {
+          "hash": 700101,
+          "name": "Syn Helm",
+          "itemType": "Helmet",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 92001,
+          "name": "Osteo Striga",
+          "itemType": "Submachine Gun",
+          "tier": "Exotic"
+        }
+      ],
+      "subclassPlugs": [],
+      "mods": [],
+      "artifactSeason": null,
+      "artifactPerks": [],
+      "statConstraints": null,
+      "notes": "Synthetic fixture (b): exotic weapon only in kinetic."
+    }
+  ]
+}

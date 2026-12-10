@@ -1,0 +1,10 @@
+{
+  "description": "Synthetic catalog slot wires for category itemType weapons. No real user data.",
+  "catalogSlotByHash": {
+    "91001": "Kinetic",
+    "91002": "Energy",
+    "91003": "Power",
+    "92001": "Kinetic",
+    "93001": "Energy"
+  }
+}

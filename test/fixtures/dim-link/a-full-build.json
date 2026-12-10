@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "generatedAtPt": "2026-12-09T20:34:00-08:00",
+  "manifestVersion": "syn-dim-link-validation-1",
+  "loadouts": [
+    {
+      "shareId": "syn-dim-a-full",
+      "name": "Synthetic Full Build",
+      "classType": 2,
+      "subclass": {
+        "hash": 800001,
+        "name": "Strand",
+        "superName": "Needlestorm"
+      },
+      "exotic": {
+        "hash": 700001,
+        "name": "Cenotaph Mask",
+        "description": "Synthetic exotic helmet."
+      },
+      "items": [
+        {
+          "hash": 700001,
+          "name": "Cenotaph Mask",
+          "itemType": "Helmet",
+          "tier": "Exotic"
+        },
+        {
+          "hash": 700002,
+          "name": "Syn Gauntlets",
+          "itemType": "Gauntlets",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 700003,
+          "name": "Syn Chest",
+          "itemType": "Chest Armor",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 700004,
+          "name": "Syn Legs",
+          "itemType": "Leg Armor",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 700005,
+          "name": "Syn Bond",
+          "itemType": "Class Item",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 91001,
+          "name": "Mint Retrograde",
+          "itemType": "Hand Cannon",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 91002,
+          "name": "Coldheart",
+          "itemType": "Trace Rifle",
+          "tier": "Exotic"
+        },
+        {
+          "hash": 91003,
+          "name": "Refurbished A499",
+          "itemType": "Rocket Launcher",
+          "tier": "Legendary"
+        }
+      ],
+      "subclassPlugs": [
+        {
+          "hash": 810001,
+          "name": "Threadling Grenade",
+          "description": "ability"
+        },
+        {
+          "hash": 810002,
+          "name": "Arcane Needle",
+          "description": "ability"
+        },
+        {
+          "hash": 810003,
+          "name": "Weaver's Call",
+          "description": "ability"
+        },
+        {
+          "hash": 810004,
+          "name": "Bleak Watcher",
+          "description": "ability"
+        },
+        {
+          "hash": 810005,
+          "name": "Needlestorm",
+          "description": "super"
+        },
+        {
+          "hash": 820001,
+          "name": "Weaver's Trance",
+          "description": "aspect"
+        },
+        {
+          "hash": 820002,
+          "name": "Mindspun Invocation",
+          "description": "aspect"
+        },
+        {
+          "hash": 830001,
+          "name": "Thread of Generation",
+          "description": "fragment"
+        },
+        {
+          "hash": 830002,
+          "name": "Thread of Warding",
+          "description": "fragment"
+        },
+        {
+          "hash": 830003,
+          "name": "Thread of Continuity",
+          "description": "fragment"
+        }
+      ],
+      "mods": [
+        {
+          "hash": 840001,
+          "name": "Harmonic Siphon",
+          "description": "Helmet mod"
+        },
+        {
+          "hash": 840002,
+          "name": "Bolstering Detonation",
+          "description": "Arms mod"
+        },
+        {
+          "hash": 840003,
+          "name": "Powerful Attraction",
+          "description": "Class item mod"
+        }
+      ],
+      "artifactSeason": 27,
+      "artifactPerks": [],
+      "statConstraints": null,
+      "notes": "Synthetic fixture (a): full build — 3 category weapons, 5 armor, mods, aspects+fragments."
+    }
+  ]
+}

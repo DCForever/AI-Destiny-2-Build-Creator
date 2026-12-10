@@ -1,0 +1,16 @@
+[
+  {
+    "consumer": "bulk_fill_in_engine MockBuild JSON round-trip (not DIM link decode)",
+    "path": "flutter/apps/windows_host/lib/fill_in/bulk_fill_in_engine.dart",
+    "keys": ["subclass"],
+    "symbol": "decodeMockBuildSnapshot",
+    "fixPr": "https://github.com/DCForever/AI-Destiny-2-Build-Creator/issues/129"
+  },
+  {
+    "consumer": "worn_loadout character backup JSON (not DIM link decode)",
+    "path": "flutter/apps/windows_host/lib/new_ui/apply/worn_loadout.dart",
+    "keys": ["subclass", "mods"],
+    "symbol": "WornLoadout.fromJson",
+    "fixPr": "https://github.com/DCForever/AI-Destiny-2-Build-Creator/issues/130"
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "generatedAtPt": "2026-12-09T20:34:00-08:00",
+  "manifestVersion": "syn-dim-link-validation-1",
+  "loadouts": [
+    {
+      "shareId": "syn-dim-c-missing-weapon",
+      "name": "Synthetic Missing Energy",
+      "classType": 2,
+      "subclass": { "hash": 800003, "name": "Solar" },
+      "exotic": null,
+      "items": [
+        {
+          "hash": 700201,
+          "name": "Syn Helm",
+          "itemType": "Helmet",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 91001,
+          "name": "Mint Retrograde",
+          "itemType": "Hand Cannon",
+          "tier": "Legendary"
+        },
+        {
+          "hash": 91003,
+          "name": "Refurbished A499",
+          "itemType": "Rocket Launcher",
+          "tier": "Legendary"
+        }
+      ],
+      "subclassPlugs": [],
+      "mods": [],
+      "artifactSeason": null,
+      "artifactPerks": [],
+      "statConstraints": null,
+      "notes": "Synthetic fixture (c): kinetic + power present; energy missing."
+    }
+  ]
+}
