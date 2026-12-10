@@ -9,6 +9,7 @@ import '../../builds_mock/builds_mock_presentation.dart';
 import '../apply/auto_backup_build.dart';
 import '../apply/character_backup_build_store.dart';
 import '../theme/new_ui_tokens.dart';
+import '../widgets/new_ui_bungie_icon.dart';
 import 'new_ui_exotic_tiles.dart';
 import 'new_ui_focus_stat_chip.dart';
 import 'new_ui_focus_stats.dart';
@@ -215,16 +216,41 @@ class _Header extends StatelessWidget {
     final tokens = NewUiTokens.of(context);
     final visual = officialElementVisual(loadout.subclass);
     final iconSize = compact ? 14.0 : 16.0;
-    // Mockup uses a solid element square (not the official SVG glyph).
     final swatch = visual?.color ?? tokens.hairlineStrong;
+    final subclassLabel = loadout.subclass.trim();
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
+          key: Key('new_ui_build_card_subclass_seal_${loadout.id}'),
           width: iconSize,
           height: iconSize,
           margin: const EdgeInsets.only(right: NewUiTokens.spaceSm, top: 1),
-          color: swatch,
+          color: visual == null ? swatch : null,
+          child: visual == null
+              ? null
+              : NewUiBungieIcon(
+                  key: Key(
+                    'new_ui_build_card_subclass_icon_${loadout.id}',
+                  ),
+                  pathOrUrl: visual.iconPath,
+                  size: iconSize,
+                  semanticLabel:
+                      subclassLabel.isEmpty ? 'Subclass' : subclassLabel,
+                  fallback: Center(
+                    child: Text(
+                      subclassLabel.isNotEmpty
+                          ? subclassLabel[0].toUpperCase()
+                          : '?',
+                      style: TextStyle(
+                        fontSize: iconSize * 0.7,
+                        height: 1,
+                        color: visual.color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
         ),
         Expanded(
           child: Column(

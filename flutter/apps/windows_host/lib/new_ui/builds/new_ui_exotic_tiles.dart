@@ -1,7 +1,7 @@
-import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/new_ui_tokens.dart';
+import '../widgets/new_ui_bungie_icon.dart';
 
 class NewUiExoticRow extends StatelessWidget {
   const NewUiExoticRow({
@@ -90,9 +90,13 @@ class NewUiExoticTile extends StatelessWidget {
           Row(
             children: [
               if (iconPath != null && iconPath!.isNotEmpty) ...[
-                BungieContentIcon(
-                  pathOrUrl: iconPath!,
+                NewUiBungieIcon(
+                  key: Key(
+                    'new_ui_exotic_tile_icon_${label.toLowerCase().replaceAll(' ', '_')}',
+                  ),
+                  pathOrUrl: iconPath,
                   size: 12,
+                  semanticLabel: trimmed,
                   fallback: const SizedBox.shrink(),
                 ),
                 const SizedBox(width: NewUiTokens.spaceXs),

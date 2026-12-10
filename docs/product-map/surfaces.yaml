@@ -2701,9 +2701,11 @@ surfaces:
     parent: shell.nav.builds
     notes: >
       Behind settings.new-ui-preview. Focus-stat chips (top 3 by value, 100+
-      marker), subclass chip, signal-rule sidebar selection, subclass filter
-      chip row, compact Grid/List, Recent applies panel (last 20). Legacy cards
-      unchanged when toggle OFF.
+      marker + Armor 3.0 DestinyStatDefinition glyphs), subclass chip with
+      official element icon, grid card subclass seal uses element glyph,
+      signal-rule sidebar selection, subclass filter chip row, compact
+      Grid/List, Recent applies panel (last 20). Legacy cards unchanged when
+      toggle OFF.
     status: active
     platforms:
       flutter-windows:
@@ -2716,15 +2718,18 @@ surfaces:
     area: shell
     parent: shell.nav.builds
     notes: >
-      Behind settings.new-ui-preview. Breadcrumb header, action group (Apply
-      primary), five tabs with mockup layouts (Overview; Subclass slots;
-      Weapons three current cards in a row + recommended table with Add to
-      build; Armor pool two-column Optimize/Results + set counts; Gap report
-      titled missing rows + Find in Catalog via host Catalog nav). Fill In
-      opens a right dry-run drawer with Sets/Stats/Weapons/Aspects steps
-      (legacy dialog when toggle OFF). Shared session rankBySynergy. 0–200
-      stat bars, set bonuses with catalog perk text, Creator claims (new UI
-      only). Legacy detail unchanged when toggle OFF.
+      Behind settings.new-ui-preview. Breadcrumb header (exotic armor icon
+      when catalog/DIM hash resolves; else element-color seal), subclass
+      chip with element glyph, action group (Apply primary), five tabs with
+      mockup layouts (Overview; Subclass slots with ability/aspect/fragment
+      icons + one-line Bungie descriptions when resolved; Weapons three
+      current cards in a row + recommended table with Add to build; Armor
+      pool two-column Optimize/Results + set counts; Gap report titled
+      missing rows + Find in Catalog via host Catalog nav). Fill In opens a
+      right dry-run drawer with Sets/Stats/Weapons/Aspects steps (legacy
+      dialog when toggle OFF). Shared session rankBySynergy. 0–200 stat bars,
+      set bonuses with catalog perk text, Creator claims (new UI only).
+      Legacy detail unchanged when toggle OFF.
     status: active
     platforms:
       flutter-windows:

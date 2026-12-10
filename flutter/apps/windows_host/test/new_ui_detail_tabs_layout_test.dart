@@ -1,6 +1,7 @@
 import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_build_detail_page.dart';
+import 'package:destiny2_windows_host/new_ui/detail/subclass_plug_presentation.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
@@ -76,9 +77,10 @@ Future<void> _pumpDetail(
           fillInEnabled: fillInEnabled,
           onFillInApply: () => fillInTapped = true,
           optimizeController: optimizeController,
-          subclassAbilities: const ['Nova Bomb'],
-          subclassAspects: const ['Bleed'],
-          subclassFragments: const ['Echo of Underworld'],
+          subclassAbilities: subclassPlugsFromNames(const ['Nova Bomb']),
+          subclassAspects: subclassPlugsFromNames(const ['Bleed']),
+          subclassFragments:
+              subclassPlugsFromNames(const ['Echo of Underworld']),
           artifactPerks: const ['Anti-Barrier Pulse'],
         ),
       ),

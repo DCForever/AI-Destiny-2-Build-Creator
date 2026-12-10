@@ -60,6 +60,7 @@ import '../new_ui/detail/new_ui_save_as_build_dialog.dart';
 import '../new_ui/detail/new_ui_weapons_tab.dart';
 import '../new_ui/detail/new_ui_set_bonus_descriptions.dart';
 import '../new_ui/detail/new_ui_set_bonus_perk_line.dart';
+import '../new_ui/detail/subclass_plug_presentation.dart';
 import '../new_ui/settings/new_ui_auto_backup_cleanup_page.dart';
 import 'package:destiny2_db/destiny2_db.dart';
 part 'builds_mock_page_rail.dart';
