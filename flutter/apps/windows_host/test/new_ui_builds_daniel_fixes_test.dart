@@ -135,41 +135,52 @@ void main() {
   });
 
   group('#13 close detail back to grid', () {
-    Future<void> openDetail(WidgetTester tester) async {
+    Future<BuildsMockController> openDetail(WidgetTester tester) async {
       final controller = _controller([_baseBuild(id: 'd1')]);
       await _pumpBuilds(tester, controller: controller);
       await tester.tap(find.byKey(const Key('new_ui_build_card_d1')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byKey(const Key('new_ui_build_detail_d1')), findsOneWidget);
       expect(controller.showingBuildDetail, isTrue);
+      expect(
+        tester.widgetList(find.byKey(const Key('new_ui_build_detail_d1'))).length,
+        1,
+      );
+      return controller;
     }
 
     testWidgets('back button returns to grid', (tester) async {
-      await openDetail(tester);
+      final controller = await openDetail(tester);
       await tester.tap(find.byKey(const Key('new_ui_detail_back')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
-      expect(find.byKey(const Key('new_ui_build_detail_d1')), findsNothing);
+      expect(controller.showingBuildDetail, equals(false));
+      expect(find.byKey(const Key('new_ui_build_card_d1')), findsOneWidget);
+      expect(find.byKey(const Key('new_ui_detail_back')), findsNothing);
     });
 
     testWidgets('Escape returns to grid', (tester) async {
-      await openDetail(tester);
+      final controller = await openDetail(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
-      expect(find.byKey(const Key('new_ui_build_detail_d1')), findsNothing);
+      expect(controller.showingBuildDetail, isNot(true));
+      expect(
+        tester.widgetList(find.byKey(const Key('new_ui_builds_grid_3'))).length,
+        1,
+      );
     });
 
     testWidgets('Builds breadcrumb returns to grid', (tester) async {
-      await openDetail(tester);
+      final controller = await openDetail(tester);
       await tester.tap(find.byKey(const Key('new_ui_detail_breadcrumb_builds')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
-      expect(find.byKey(const Key('new_ui_build_detail_d1')), findsNothing);
+      expect(controller.showingBuildDetail, isNot(isTrue));
+      expect(
+        tester.widgetList(find.byKey(const Key('new_ui_builds_browse'))).length,
+        1,
+      );
     });
 
     testWidgets('filters survive open/close', (tester) async {
@@ -184,24 +195,22 @@ void main() {
       await _pumpBuilds(tester, controller: controller);
       controller.setQuery('Keep');
       await tester.pump();
-      expect(controller.query, 'Keep');
-      expect(controller.visibleBuildCount, 1);
+      expect(controller.visibleBuildCount, equals(1));
 
       await tester.tap(find.byKey(const Key('new_ui_build_card_f1')));
       await tester.pump();
       await tester.tap(find.byKey(const Key('new_ui_detail_back')));
       await tester.pump();
 
-      expect(controller.query, 'Keep');
-      expect(controller.visibleBuildCount, 1);
-      expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
+      expect(controller.query, equals('Keep'));
+      expect(find.byKey(const Key('new_ui_build_card_f1')), findsOneWidget);
+      expect(find.byKey(const Key('new_ui_build_card_f2')), findsNothing);
     });
   });
 
   group('#11 Class Item armor row', () {
     test('always emits Class Item; Not in DIM link when absent', () {
       final rows = overviewArmorRows(build: _baseBuild(id: 'a1'));
-      expect(rows, hasLength(5));
       expect(
         rows.map((r) => r.slotLabel).toList(),
         ['Helmet', 'Gauntlets', 'Chest', 'Legs', 'Class Item'],
@@ -267,7 +276,7 @@ void main() {
       );
       final enriched = enrichMockBuildFromDimLoadout(shell, loadout: loadout);
       final rows = overviewArmorRows(build: enriched);
-      expect(rows, hasLength(5));
+      expect(rows.length, 5);
       expect(
         rows.singleWhere((r) => r.slotLabel == 'Class Item').itemName,
         'Syn Bond',
@@ -292,19 +301,11 @@ void main() {
 
   group('#5 plain stat sub-line', () {
     test('formatStatBar200Subline uses Target and current tier', () {
-      expect(
-        formatStatBar200Subline(value: 100, target: 100),
-        'Target 100 · current tier 10',
-      );
-      expect(
-        formatStatBar200Subline(value: 70),
-        'Current tier 7',
-      );
-      expect(formatStatBar200Subline(value: 100, target: 100), isNot(contains('batch')));
-      expect(
-        formatStatBar200Subline(value: 100, target: 100),
-        isNot(contains('start of secondary')),
-      );
+      final withTarget = formatStatBar200Subline(value: 100, target: 100);
+      expect(withTarget, 'Target 100 · current tier 10');
+      expect(withTarget.contains('batch'), isFalse);
+      expect(withTarget.contains('start of secondary'), isFalse);
+      expect(formatStatBar200Subline(value: 70), 'Current tier 7');
     });
 
     testWidgets('stat bars render plain sub-line without jargon', (tester) async {
@@ -332,8 +333,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Target 100 · current tier 10'), findsOneWidget);
-      expect(find.textContaining('batch'), findsNothing);
-      expect(find.textContaining('start of secondary'), findsNothing);
+      expect(tester.widgetList(find.textContaining('batch')).length, 0);
+      expect(
+        tester.widgetList(find.textContaining('start of secondary')).length,
+        0,
+      );
     });
   });
 
