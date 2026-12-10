@@ -219,6 +219,7 @@ void main() {
 
   group('fixture set parse', () {
     test('(a)–(f) parse ok; (g) explicit unreadable not empty build', () {
+      final okByFixture = <String, int>{};
       for (final name in [
         'a-full-build.json',
         'b-exotic-weapon.json',
@@ -230,9 +231,22 @@ void main() {
         final parsed = parseCachedDimLoadouts(
           File(_repoFixture(name)).readAsStringSync(),
         );
-        expect(parsed.isOk, isTrue, reason: name);
-        expect(parsed.loadouts, isNotEmpty, reason: name);
+        if (!parsed.isOk) {
+          fail('$name must parse: ${parsed.detail}');
+        }
+        okByFixture[name] = parsed.loadouts.length;
       }
+      expect(
+        okByFixture,
+        equals({
+          'a-full-build.json': 1,
+          'b-exotic-weapon.json': 1,
+          'c-missing-weapon-slot.json': 1,
+          'd-unknown-item-hash.json': 1,
+          'e-armor-only.json': 1,
+          'f-subclass-no-fragments.json': 1,
+        }),
+      );
 
       final malformed = parseCachedDimLoadouts(
         File(_repoFixture('g-malformed-truncated.json')).readAsStringSync(),
@@ -240,8 +254,11 @@ void main() {
       expect(malformed.status, CachedDimLoadoutsParseStatus.unreadable);
       expect(malformed.catalog, isNull);
       expect(malformed.loadouts, isEmpty);
-      expect(malformed.detail, isNotNull);
-      expect(malformed.detail!.trim(), isNotEmpty);
+      final detail = malformed.detail?.trim() ?? '';
+      if (detail.isEmpty) {
+        fail('malformed fixture must surface a non-empty parse detail');
+      }
+      expect(detail.toLowerCase(), contains('json'));
     });
   });
 
@@ -298,9 +315,11 @@ void main() {
         catalogSlotByHash: catalog,
         random: Random(0),
       );
-      expect(planned, isNotNull);
+      if (planned == null) {
+        fail('planFillInForBuild returned null for fixture (a)');
+      }
       final weaponDiffs = [
-        for (final d in planned!.diffs)
+        for (final d in planned.diffs)
           if (EquipmentSlot.weaponSlots.contains(d.slot)) d,
       ];
       expect(
@@ -351,11 +370,13 @@ void main() {
         dimLoadout: loadout,
         catalogSlotByHash: catalog,
       );
-      expect(worn, isNotNull);
+      if (worn == null) {
+        fail('wornLoadoutFromSavedBuild returned null for fixture (a)');
+      }
       // Worn fingerprint uses kinetic/energy/power wires.
       expect(
         {
-          for (final e in worn!.weapons.entries)
+          for (final e in worn.weapons.entries)
             if ((e.value.name ?? '').trim().isNotEmpty) e.key: e.value.name!.trim(),
         },
         {
@@ -382,7 +403,8 @@ void main() {
       );
       // Optimize reads MockBuild slots / keywords — no second DIM decode.
       final keywords = weaponOptimizeKeywordsForBuild(enriched);
-      expect(keywords, isA<List<String>>());
+      expect(keywords, contains('Strand'));
+      expect(keywords, contains('Coldheart'));
       expect(
         {
           for (final s in enriched.slots)
@@ -536,13 +558,24 @@ void main() {
           catalogSlotByHash: _catalogSlots(),
         ),
       );
-      expect(pieces.weaponsBySlot, isEmpty);
+      expect(
+        pieces.weaponsBySlot.keys.toList(),
+        isEmpty,
+        reason: 'retired/unknown hash 999999001 has no catalog slot',
+      );
+      expect(pieces.armorBySlot[EquipmentSlot.helmet]?.name, 'Syn Helm');
     });
 
     test('(e) armor-only: no weapons; armor+mods present', () {
       final loadout = _loadoutFromFixture('e-armor-only.json');
       final pieces = extractFillInPiecesFromDimLoadout(loadout);
-      expect(pieces.weaponsBySlot, isEmpty);
+      expect(
+        {
+          for (final e in pieces.weaponsBySlot.entries) e.key.wireName: e.value.name,
+        },
+        isEmpty,
+        reason: 'armor-only fixture must list zero weapons',
+      );
       expect(pieces.armorBySlot.length, 5);
       expect(loadout.mods.map((m) => m.name), contains('Ashes to Assets'));
     });
