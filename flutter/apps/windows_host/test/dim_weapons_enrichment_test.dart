@@ -126,9 +126,12 @@ void main() {
         enriched.slots.where((s) => s.slot == 'primary' || s.slot == 'special' || s.slot == 'heavy'),
         isEmpty,
       );
-      expect(enriched.exoticWeapon, isEmpty);
+      expect(enriched.exoticWeapon, '');
       final rows = buildsMockWeaponRows(build: enriched);
-      expect(rows.every((r) => r.itemName == 'Not in DIM link'), isTrue);
+      expect(
+        rows.map((r) => r.itemName).toSet(),
+        equals({'Not in DIM link'}),
+      );
     });
 
     test('no weapons in DIM link still yields Not in DIM link', () {
@@ -140,7 +143,7 @@ void main() {
       final rows = buildsMockWeaponRows(build: enriched);
       expect(rows, hasLength(3));
       expect(rows.every((r) => r.itemName == 'Not in DIM link'), isTrue);
-      expect(enriched.exoticWeapon, isEmpty);
+      expect(enriched.exoticWeapon.isEmpty, isTrue);
     });
   });
 
