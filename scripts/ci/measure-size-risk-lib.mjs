@@ -134,83 +134,179 @@ export function addedOrRemovedBodies(patch) {
   return out.join("\n");
 }
 
-/**
- * Extract the finder expression from `expect(FINDER, findsOneWidget|findsWidgets)`.
- * Uses a greedy capture so nested commas inside the finder stay intact.
- * @param {string} line
- * @param {"findsOneWidget"|"findsWidgets"} matcher
- * @returns {string|null}
- */
-export function extractExpectFinder(line, matcher) {
-  if (!line || (matcher !== "findsOneWidget" && matcher !== "findsWidgets")) {
-    return null;
-  }
-  const re = new RegExp(
-    String.raw`\bexpect\s*\(\s*(.+)\s*,\s*${matcher}\s*\)`,
-  );
-  const m = String(line).match(re);
-  if (!m) return null;
-  return m[1].replace(/\s+/g, " ").trim();
+const FINDER_MATCHERS = new Set([
+  "findsOneWidget",
+  "findsWidgets",
+  "findsNothing",
+]);
+
+/** Collapse runs of whitespace for finder comparison. */
+export function collapseExpectWhitespace(s) {
+  return String(s || "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /**
- * True only for a real findsOneWidget → findsWidgets downgrade: the same
- * finder expression appears on a removed (-) line with findsOneWidget and an
- * added (+) line with findsWidgets inside the same unified-diff file hunk.
+ * Drop a trailing `reason:` named arg so it does not pollute the finder /
+ * matcher capture (`expect(f, findsOneWidget, reason: '…')`).
+ */
+export function stripExpectReasonArg(s) {
+  return String(s || "").replace(
+    /,\s*reason\s*:\s*(?:'[^']*'|"[^"]*"|[^),]+)\s*/gi,
+    "",
+  );
+}
+
+function parenDeltaIgnoringStrings(chunk) {
+  let delta = 0;
+  let quote = null;
+  for (let i = 0; i < chunk.length; i++) {
+    const ch = chunk[i];
+    if (quote) {
+      if (ch === "\\" && i + 1 < chunk.length) {
+        i += 1;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      quote = ch;
+      continue;
+    }
+    if (ch === "(") delta += 1;
+    else if (ch === ")") delta -= 1;
+  }
+  return delta;
+}
+
+/**
+ * Join `expect(` bodies that span multiple diff lines into one statement
+ * each (paren-balanced). Non-expect lines are ignored for finder pairing.
+ * @param {string[]} lines
+ * @returns {string[]}
+ */
+export function joinExpectStatements(lines) {
+  const stmts = [];
+  let buf = "";
+  let depth = 0;
+  let inExpect = false;
+  for (const raw of lines || []) {
+    const line = String(raw);
+    if (!inExpect) {
+      if (!/\bexpect\s*\(/.test(line)) continue;
+      inExpect = true;
+      buf = line;
+      depth = parenDeltaIgnoringStrings(line);
+      if (depth <= 0) {
+        stmts.push(buf);
+        buf = "";
+        inExpect = false;
+        depth = 0;
+      }
+      continue;
+    }
+    buf += ` ${line.trim()}`;
+    depth += parenDeltaIgnoringStrings(line);
+    if (depth <= 0) {
+      stmts.push(buf);
+      buf = "";
+      inExpect = false;
+      depth = 0;
+    }
+  }
+  if (buf.trim()) stmts.push(buf);
+  return stmts;
+}
+
+/**
+ * Extract the finder expression from `expect(FINDER, matcher[, reason: …])`.
+ * Joining / reason-strip / whitespace collapse happen before the capture.
+ * @param {string} line
+ * @param {"findsOneWidget"|"findsWidgets"|"findsNothing"} matcher
+ * @returns {string|null}
+ */
+export function extractExpectFinder(line, matcher) {
+  if (!line || !FINDER_MATCHERS.has(matcher)) return null;
+  const cleaned = collapseExpectWhitespace(stripExpectReasonArg(line));
+  const re = new RegExp(
+    String.raw`\bexpect\s*\(\s*(.+)\s*,\s*${matcher}\s*(?:,\s*)?\)`,
+  );
+  const m = cleaned.match(re);
+  if (!m) return null;
+  // Drop all whitespace so `find.text( 'X' )` matches `find.text('X')`.
+  return collapseExpectWhitespace(m[1]).replace(/\s+/g, "");
+}
+
+/**
+ * True for a real findsOneWidget → findsWidgets (or findsNothing) downgrade:
+ * the same finder appears on a removed (-) expect with findsOneWidget and an
+ * added (+) expect with the looser matcher in the same file (any hunks).
+ * Multi-line expects are joined; reason: stripped; whitespace collapsed.
  * Co-occurrence in a brand-new test file (all + lines) does not qualify.
  *
  * @param {string} patch unified test patch (CI gate hunks already stripped)
  * @returns {boolean}
  */
 export function hasSameFinderOneToWidgetsDowngrade(patch) {
-  if (!patch) return false;
-  let inHunk = false;
-  /** @type {string[]} */
-  let removed = [];
-  /** @type {string[]} */
-  let added = [];
+  return hasSameFinderMatcherDowngrade(patch, ["findsWidgets", "findsNothing"]);
+}
 
-  const flush = () => {
-    if (!removed.length || !added.length) {
-      removed = [];
-      added = [];
-      return false;
-    }
-    const oneFinders = new Set();
-    for (const line of removed) {
-      const f = extractExpectFinder(line, "findsOneWidget");
-      if (f) oneFinders.add(f);
-    }
-    if (!oneFinders.size) {
-      removed = [];
-      added = [];
-      return false;
-    }
-    for (const line of added) {
-      const f = extractExpectFinder(line, "findsWidgets");
-      if (f && oneFinders.has(f)) {
-        removed = [];
-        added = [];
-        return true;
-      }
-    }
-    removed = [];
-    added = [];
-    return false;
+/**
+ * @param {string} patch
+ * @param {string[]} toMatchers
+ * @returns {boolean}
+ */
+export function hasSameFinderMatcherDowngrade(patch, toMatchers) {
+  if (!patch) return false;
+  const targets = (toMatchers || []).filter((m) => FINDER_MATCHERS.has(m));
+  if (!targets.length) return false;
+
+  /** @type {Map<string, { removed: string[], added: string[] }>} */
+  const files = new Map();
+  let cur = null;
+  let inHunk = false;
+
+  const fileState = (path) => {
+    if (!files.has(path)) files.set(path, { removed: [], added: [] });
+    return files.get(path);
   };
 
   for (const line of patch.split("\n")) {
-    if (/^diff --git /.test(line) || line.startsWith("@@")) {
-      if (inHunk && flush()) return true;
-      inHunk = line.startsWith("@@");
+    const dm = line.match(/^diff --git a\/(.+) b\/(.+)$/);
+    if (dm) {
+      cur = dm[2];
+      inHunk = false;
       continue;
     }
-    if (!inHunk) continue;
+    if (line.startsWith("@@")) {
+      inHunk = true;
+      continue;
+    }
+    if (!cur || !inHunk) continue;
     if (line.startsWith("---") || line.startsWith("+++")) continue;
-    if (line.startsWith("-")) removed.push(line.slice(1));
-    else if (line.startsWith("+")) added.push(line.slice(1));
+    const st = fileState(cur);
+    if (line.startsWith("-")) st.removed.push(line.slice(1));
+    else if (line.startsWith("+")) st.added.push(line.slice(1));
   }
-  return inHunk && flush();
+
+  for (const st of files.values()) {
+    if (!st.removed.length || !st.added.length) continue;
+    const oneFinders = new Set();
+    for (const stmt of joinExpectStatements(st.removed)) {
+      const f = extractExpectFinder(stmt, "findsOneWidget");
+      if (f) oneFinders.add(f);
+    }
+    if (!oneFinders.size) continue;
+    for (const stmt of joinExpectStatements(st.added)) {
+      for (const matcher of targets) {
+        const f = extractExpectFinder(stmt, matcher);
+        if (f && oneFinders.has(f)) return true;
+      }
+    }
+  }
+  return false;
 }
 
 /** Keep only added (+) body lines; drop removals, context, and file headers. */

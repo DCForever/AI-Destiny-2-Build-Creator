@@ -449,6 +449,7 @@ INSERT INTO build_variants (
           beforeCols,
           containsAll(['artifact_hash', 'artifact_name', 'artifact_config']),
         );
+        expect(beforeCols.length, beforeCols.toSet().length);
 
         await applyEnsureUpgrades(ex);
 
@@ -457,6 +458,7 @@ INSERT INTO build_variants (
           afterCols,
           containsAll(['artifact_hash', 'artifact_name', 'artifact_config']),
         );
+        expect(afterCols.length, afterCols.toSet().length);
 
         final intact = raw
             .select(
@@ -516,12 +518,14 @@ INSERT INTO build_variants (
         final beforePartial = await ex.columnNames('build_variants');
         expect(beforePartial, contains('artifact_name'));
         expect(beforePartial, isNot(contains('artifact_hash')));
+        expect(beforePartial.length, beforePartial.toSet().length);
 
         await applyEnsureUpgrades(ex);
 
         final afterPartial = await ex.columnNames('build_variants');
         expect(afterPartial, contains('artifact_hash'));
         expect(afterPartial, contains('artifact_name'));
+        expect(afterPartial.length, afterPartial.toSet().length);
 
         final partialRow = raw
             .select(

@@ -233,14 +233,16 @@ ok("test-weakening does not flag new test file that uses both matchers", () => {
 });
 
 ok("test-weakening does not flag different finders one→widgets in same hunk", () => {
+  // Finder A loses findsOneWidget without a same-finder widgets/nothing add;
+  // finder B gains findsWidgets without a same-finder findsOneWidget remove.
   const testPatch = [
     "diff --git a/test/a_test.dart b/test/a_test.dart",
     "--- a/test/a_test.dart",
     "+++ b/test/a_test.dart",
     "@@ -1,2 +1,2 @@",
     "-expect(find.byKey(cardKey), findsOneWidget);",
-    "-expect(find.text('Name'), findsNothing);",
-    "+expect(find.byKey(cardKey), findsNothing);",
+    "-expect(find.text('Name'), findsNWidgets(2));",
+    "+expect(find.byKey(cardKey), findsNWidgets(2));",
     "+expect(find.text('Name'), findsWidgets);",
   ].join("\n");
   const r = measureSizeRisk({
@@ -267,6 +269,201 @@ ok("test-weakening does not flag different finders one→widgets in same hunk", 
     "find.text('X')"
   ) {
     throw new Error("extractExpectFinder failed for findsWidgets");
+  }
+});
+
+ok("test-weakening (a) multi-line expect one→widgets is flagged", () => {
+  const testPatch = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1,4 +1,4 @@",
+    "-expect(",
+    "-  find.text('X'),",
+    "-  findsOneWidget,",
+    "-);",
+    "+expect(",
+    "+  find.text('X'),",
+    "+  findsWidgets,",
+    "+);",
+  ].join("\n");
+  if (!hasSameFinderOneToWidgetsDowngrade(testPatch)) {
+    throw new Error("multi-line expect downgrade must flag");
+  }
+  const r = measureSizeRisk({
+    numstat: "1\t0\tlib/x.dart",
+    nameStatus: "M\tlib/x.dart\nM\ttest/a_test.dart",
+    prodPatch: "void f() {}",
+    testPatch,
+    allPaths: ["lib/x.dart", "test/a_test.dart"],
+  });
+  if (!r.flags.includes("test-weakening")) throw new Error(JSON.stringify(r));
+});
+
+ok("test-weakening (b) expect with reason: one→widgets is flagged", () => {
+  const testPatch = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1,1 +1,1 @@",
+    "-expect(find.text('X'), findsOneWidget, reason: 'exact once');",
+    "+expect(find.text('X'), findsWidgets, reason: 'at least one');",
+  ].join("\n");
+  if (!hasSameFinderOneToWidgetsDowngrade(testPatch)) {
+    throw new Error("reason: expect downgrade must flag");
+  }
+  const r = measureSizeRisk({
+    numstat: "1\t0\tlib/x.dart",
+    nameStatus: "M\tlib/x.dart\nM\ttest/a_test.dart",
+    prodPatch: "void f() {}",
+    testPatch,
+    allPaths: ["lib/x.dart", "test/a_test.dart"],
+  });
+  if (!r.flags.includes("test-weakening")) throw new Error(JSON.stringify(r));
+});
+
+ok("test-weakening (c) whitespace-only finder differences still flag", () => {
+  const testPatch = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1,1 +1,1 @@",
+    "-expect(find.text( 'X' ), findsOneWidget);",
+    "+expect(find.text('X'), findsWidgets);",
+  ].join("\n");
+  if (!hasSameFinderOneToWidgetsDowngrade(testPatch)) {
+    throw new Error("whitespace-normalized finder downgrade must flag");
+  }
+});
+
+ok("test-weakening (d) same finder across two hunks is flagged", () => {
+  const testPatch = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -10,1 +10,0 @@",
+    "-expect(find.text('X'), findsOneWidget);",
+    "@@ -40,0 +39,1 @@",
+    "+expect(find.text('X'), findsWidgets);",
+  ].join("\n");
+  if (!hasSameFinderOneToWidgetsDowngrade(testPatch)) {
+    throw new Error("cross-hunk same-finder downgrade must flag");
+  }
+  const r = measureSizeRisk({
+    numstat: "1\t0\tlib/x.dart",
+    nameStatus: "M\tlib/x.dart\nM\ttest/a_test.dart",
+    prodPatch: "void f() {}",
+    testPatch,
+    allPaths: ["lib/x.dart", "test/a_test.dart"],
+  });
+  if (!r.flags.includes("test-weakening")) throw new Error(JSON.stringify(r));
+});
+
+ok("test-weakening (e) same-finder findsOneWidget→findsNothing is flagged", () => {
+  const testPatch = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    "@@ -1,1 +1,1 @@",
+    "-expect(find.text('X'), findsOneWidget);",
+    "+expect(find.text('X'), findsNothing);",
+  ].join("\n");
+  if (!hasSameFinderOneToWidgetsDowngrade(testPatch)) {
+    throw new Error("one→nothing downgrade must flag");
+  }
+  const r = measureSizeRisk({
+    numstat: "1\t0\tlib/x.dart",
+    nameStatus: "M\tlib/x.dart\nM\ttest/a_test.dart",
+    prodPatch: "void f() {}",
+    testPatch,
+    allPaths: ["lib/x.dart", "test/a_test.dart"],
+  });
+  if (!r.flags.includes("test-weakening")) throw new Error(JSON.stringify(r));
+});
+
+ok("Skeptic MUST1 a–d are red on 51ba4d3e lib and green with fix", () => {
+  const cases = {
+    multiline: [
+      "diff --git a/test/a_test.dart b/test/a_test.dart",
+      "--- a/test/a_test.dart",
+      "+++ b/test/a_test.dart",
+      "@@ -1,4 +1,4 @@",
+      "-expect(",
+      "-  find.text('X'),",
+      "-  findsOneWidget,",
+      "-);",
+      "+expect(",
+      "+  find.text('X'),",
+      "+  findsWidgets,",
+      "+);",
+    ].join("\n"),
+    reason: [
+      "diff --git a/test/a_test.dart b/test/a_test.dart",
+      "--- a/test/a_test.dart",
+      "+++ b/test/a_test.dart",
+      "@@ -1,1 +1,1 @@",
+      "-expect(find.text('X'), findsOneWidget, reason: 'once');",
+      "+expect(find.text('X'), findsWidgets, reason: 'any');",
+    ].join("\n"),
+    whitespace: [
+      "diff --git a/test/a_test.dart b/test/a_test.dart",
+      "--- a/test/a_test.dart",
+      "+++ b/test/a_test.dart",
+      "@@ -1,1 +1,1 @@",
+      "-expect(find.text( 'X' ), findsOneWidget);",
+      "+expect(find.text('X'), findsWidgets);",
+    ].join("\n"),
+    crossHunk: [
+      "diff --git a/test/a_test.dart b/test/a_test.dart",
+      "--- a/test/a_test.dart",
+      "+++ b/test/a_test.dart",
+      "@@ -10,1 +10,0 @@",
+      "-expect(find.text('X'), findsOneWidget);",
+      "@@ -40,0 +39,1 @@",
+      "+expect(find.text('X'), findsWidgets);",
+    ].join("\n"),
+  };
+  for (const [name, patch] of Object.entries(cases)) {
+    if (!hasSameFinderOneToWidgetsDowngrade(patch)) {
+      throw new Error(`fixed lib missed ${name}`);
+    }
+  }
+  const tmp = mkdtempSync(join(tmpdir(), "msr-must1-"));
+  try {
+    const oldSrc = execFileSync(
+      "git",
+      ["show", "51ba4d3e:scripts/ci/measure-size-risk-lib.mjs"],
+      { encoding: "utf8" },
+    );
+    const oldLib = join(tmp, "measure-size-risk-lib.mjs");
+    writeFileSync(oldLib, oldSrc);
+    for (const [name, patch] of Object.entries(cases)) {
+      const probe = join(tmp, `probe-${name}.mjs`);
+      writeFileSync(
+        probe,
+        [
+          "import { hasSameFinderOneToWidgetsDowngrade } from './measure-size-risk-lib.mjs';",
+          `const patch = ${JSON.stringify(patch)};`,
+          "const hit = hasSameFinderOneToWidgetsDowngrade(patch);",
+          "if (hit) {",
+          `  console.error('51ba4d3e must MISS ${name} (red expected)');`,
+          "  process.exit(1);",
+          "}",
+          `console.log('RED 51ba4d3e missed ${name} as expected');`,
+        ].join("\n"),
+      );
+      const red = spawnSync(process.execPath, [probe], {
+        encoding: "utf8",
+        cwd: tmp,
+      });
+      if (red.status !== 0) {
+        throw new Error(
+          `red proof ${name} failed: status=${red.status}\n${red.stdout}\n${red.stderr}`,
+        );
+      }
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
   }
 });
 

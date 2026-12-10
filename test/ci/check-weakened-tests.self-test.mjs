@@ -996,7 +996,7 @@ ok("assert-in-skipped: conditional if (x) return; does NOT count as early-exit",
   const headSrc = [
     "void main() {",
     "  test('x', () {",
-    "    if (skipMe) return;",
+    "    if (value == null) return;",
     "    expect(value, 1);",
     "  });",
     "}",
@@ -1022,6 +1022,94 @@ ok("assert-in-skipped: conditional if (x) return; does NOT count as early-exit",
   if (f.some((x) => x.kind === "assert-in-skipped-test")) {
     throw new Error(
       `conditional return assert edit must stay clean: ${JSON.stringify(f)}`,
+    );
+  }
+});
+
+ok("assert-in-skipped: if (true) return; DOES count as early-exit", () => {
+  const headSrc = [
+    "void main() {",
+    "  test('x', () {",
+    "    if (true) return;",
+    "    expect(value, 1);",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const dead = findUnreachableAssertLineRanges(headSrc);
+  if (!dead.some((r) => r.reason === "early-return")) {
+    throw new Error(`if (true) return must be early-return: ${JSON.stringify(dead)}`);
+  }
+  const expectLine =
+    headSrc.split("\n").findIndex((l) => l.includes("expect(value")) + 1;
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    `@@ -${expectLine},1 +${expectLine},1 @@`,
+    "-    expect(value, 0);",
+    "+    expect(value, 1);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff, [], { readHeadFile: () => headSrc });
+  if (
+    !f.some(
+      (x) =>
+        x.kind === "assert-in-skipped-test" && x.detail.includes("early-return"),
+    )
+  ) {
+    throw new Error(`expected if (true) early-return finding: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("assert-in-skipped: if (kSkip) return; DOES count as early-exit", () => {
+  const headSrc = [
+    "void main() {",
+    "  test('x', () {",
+    "    if (kSkip) return;",
+    "    expect(value, 1);",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const dead = findUnreachableAssertLineRanges(headSrc);
+  if (!dead.some((r) => r.reason === "early-return")) {
+    throw new Error(`if (kSkip) return must be early-return: ${JSON.stringify(dead)}`);
+  }
+  const expectLine =
+    headSrc.split("\n").findIndex((l) => l.includes("expect(value")) + 1;
+  const diff = [
+    "diff --git a/test/a_test.dart b/test/a_test.dart",
+    "--- a/test/a_test.dart",
+    "+++ b/test/a_test.dart",
+    `@@ -${expectLine},1 +${expectLine},1 @@`,
+    "-    expect(value, 0);",
+    "+    expect(value, 1);",
+  ].join("\n");
+  const f = analyzeWeakenedDiff(diff, [], { readHeadFile: () => headSrc });
+  if (
+    !f.some(
+      (x) =>
+        x.kind === "assert-in-skipped-test" && x.detail.includes("early-return"),
+    )
+  ) {
+    throw new Error(`expected if (kSkip) early-return finding: ${JSON.stringify(f)}`);
+  }
+});
+
+ok("assert-in-skipped: ordinary if (ready) return; control stays exempt", () => {
+  const headSrc = [
+    "void main() {",
+    "  test('x', () {",
+    "    if (ready) return;",
+    "    expect(value, 1);",
+    "  });",
+    "}",
+    "",
+  ].join("\n");
+  const dead = findUnreachableAssertLineRanges(headSrc);
+  if (dead.some((r) => r.reason === "early-return")) {
+    throw new Error(
+      `ordinary if (ready) return must stay exempt: ${JSON.stringify(dead)}`,
     );
   }
 });
