@@ -167,6 +167,13 @@ List<FillInInventoryItem> _fillerWeaponsInventory() {
 FillInCacheLoader _loader(List<FillInInventoryItem> items) =>
     () async => FillInCacheLoadResult.ok(items);
 
+List<FillInSlotDiff> _weaponDiffs(FillInPlanOneResult plan) {
+  return [
+    for (final d in plan.diffs)
+      if (EquipmentSlot.weaponSlots.contains(d.slot)) d,
+  ];
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -184,10 +191,10 @@ void main() {
           dimLoadout: loadout,
           random: Random(0),
         );
-        expect(withoutMaps, isNotNull);
-        final withoutWeaponDiffs = withoutMaps!.diffs
-            .where((d) => EquipmentSlot.weaponSlots.contains(d.slot))
-            .toList();
+        if (withoutMaps == null) {
+          fail('planFillInForBuild without catalog maps returned null');
+        }
+        final withoutWeaponDiffs = _weaponDiffs(withoutMaps);
         expect(
           withoutWeaponDiffs.any(
             (d) => d.currentLabel == kFillInNoWeaponInDimLink,
@@ -203,14 +210,19 @@ void main() {
           catalogSlotByHash: _catalogSlots,
           random: Random(0),
         );
-        expect(withMaps, isNotNull);
-        final weaponDiffs = withMaps!.diffs
-            .where((d) => EquipmentSlot.weaponSlots.contains(d.slot))
-            .toList();
-        expect(weaponDiffs, hasLength(3));
+        if (withMaps == null) {
+          fail('planFillInForBuild with catalog maps returned null');
+        }
+        final weaponDiffs = _weaponDiffs(withMaps);
         expect(
-          weaponDiffs.map((d) => d.currentLabel).toSet(),
-          equals({'Mint Retrograde', 'Coldheart', 'Refurbished A499'}),
+          {
+            for (final d in weaponDiffs) d.slot: d.currentLabel,
+          },
+          equals({
+            EquipmentSlot.primary: 'Mint Retrograde',
+            EquipmentSlot.special: 'Coldheart',
+            EquipmentSlot.heavy: 'Refurbished A499',
+          }),
         );
         expect(
           weaponDiffs.every((d) => d.currentLabel != kFillInNoWeaponInDimLink),
@@ -224,12 +236,9 @@ void main() {
           diffs: withMaps.diffs,
         );
         final weaponsStep = steps.singleWhere((s) => s.title == 'Weapons');
-        expect(weaponsStep.items, hasLength(3));
         expect(
-          weaponsStep.items.every(
-            (i) => i.marker == NewUiFillInDryRunMarker.keep,
-          ),
-          isTrue,
+          weaponsStep.items.map((i) => i.marker).toList(),
+          everyElement(NewUiFillInDryRunMarker.keep),
         );
         expect(
           weaponsStep.items.any(
@@ -250,11 +259,14 @@ void main() {
           catalogSlotByHash: _catalogSlots,
           random: Random(0),
         );
-        expect(planned, isNotNull);
-        final weaponDiffs = planned!.diffs
-            .where((d) => EquipmentSlot.weaponSlots.contains(d.slot))
-            .toList();
-        expect(weaponDiffs, hasLength(3));
+        if (planned == null) {
+          fail('empty-weapons planFillInForBuild returned null');
+        }
+        final weaponDiffs = _weaponDiffs(planned);
+        expect(
+          weaponDiffs.map((d) => d.slot).toSet(),
+          equals(EquipmentSlot.weaponSlots.toSet()),
+        );
         expect(
           weaponDiffs.every(
             (d) => d.currentLabel == kFillInNoWeaponInDimLink,
@@ -263,11 +275,13 @@ void main() {
         );
         expect(weaponDiffs.every((d) => d.wouldSubstitute), isTrue);
         expect(
-          weaponDiffs.map((d) => d.substituteLabel).toSet(),
+          {
+            for (final d in weaponDiffs) d.slot: d.substituteLabel,
+          },
           equals({
-            "Randy's Throwing Knife",
-            'Tatara Gaze',
-            "Temptation's Hook",
+            EquipmentSlot.primary: "Randy's Throwing Knife",
+            EquipmentSlot.special: 'Tatara Gaze',
+            EquipmentSlot.heavy: "Temptation's Hook",
           }),
         );
 
@@ -283,10 +297,8 @@ void main() {
           isTrue,
         );
         expect(
-          weaponsStep.items.every(
-            (i) => i.marker == NewUiFillInDryRunMarker.change,
-          ),
-          isTrue,
+          weaponsStep.items.map((i) => i.marker).toList(),
+          everyElement(NewUiFillInDryRunMarker.change),
         );
       },
     );
@@ -299,21 +311,25 @@ void main() {
         catalogSlotByHash: _catalogSlots,
         random: Random(0),
       );
-      expect(planned, isNotNull);
+      if (planned == null) {
+        fail('kept-weapons planFillInForBuild returned null');
+      }
       // planFillInForBuild never writes Bungie; Apply path only mutates the
       // MockBuild draft via applyFillInDiffsToBuild (covered elsewhere).
-      expect(planned!.diffs.where((d) => d.wouldSubstitute), isEmpty);
+      expect(planned.diffs.where((d) => d.wouldSubstitute), isEmpty);
       expect(
-        planned.build.slots
-            .where(
-              (s) =>
-                  s.slot == 'primary' ||
-                  s.slot == 'special' ||
-                  s.slot == 'heavy',
-            )
-            .map((s) => s.pieceName)
-            .toSet(),
-        equals({'Mint Retrograde', 'Coldheart', 'Refurbished A499'}),
+        {
+          for (final s in planned.build.slots)
+            if (s.slot == 'primary' ||
+                s.slot == 'special' ||
+                s.slot == 'heavy')
+              s.slot: s.pieceName,
+        },
+        equals({
+          'primary': 'Mint Retrograde',
+          'special': 'Coldheart',
+          'heavy': 'Refurbished A499',
+        }),
       );
     });
   });
