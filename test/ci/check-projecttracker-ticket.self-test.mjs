@@ -2,15 +2,9 @@
 /**
  * Fixtures for scripts/ci/check-projecttracker-ticket*.mjs
  *
- * Cases from the ProjectTracker CI gate brief:
- * 1. feat title, no ID, no marker -> FAIL
- * 2. feat + FEAT- ID / fix + BUG- ID -> PASS
- * 3. malformed FEAT-2026-12-10-001 only -> FAIL
- * 4. no-ticket: with empty reason -> FAIL
- * 5. no-ticket: docs-only follow-up -> PASS
- * 6. chore: title, no labels -> PASS
- * 7. missing payload on PR run -> FAIL
- * Plus: title Update X, label bug, no ID -> FAIL
+ * Original brief cases 1–7 + label bug, plus Skeptic YELLOW widening:
+ * fences/comments, enhancement/type labels, feature:/bug:/colon-less,
+ * unset event fail-closed, placeholder no-ticket reasons, bracket/emoji titles.
  */
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,6 +16,7 @@ import {
   isFeatureOrFixPr,
   labelsMarkFeatOrFix,
   loadPrContextFromEnv,
+  stripIgnoredBodyRegions,
   titleIsFeatOrFix,
 } from "../../scripts/ci/check-projecttracker-ticket-lib.mjs";
 import { main as ticketMain } from "../../scripts/ci/check-projecttracker-ticket.mjs";
@@ -143,7 +138,6 @@ ok("7. missing payload on a PR run -> FAIL", () => {
     throw new Error(message);
   }
 
-  // main() also exits/throws fail-closed
   try {
     ticketMain({
       env: { GITHUB_EVENT_NAME: "pull_request" },
@@ -269,9 +263,6 @@ ok("title helpers cover scope and breaking forms", () => {
   ]) {
     if (!titleIsFeatOrFix(t)) throw new Error(t);
   }
-  if (titleIsFeatOrFix("feature: not conventional")) {
-    throw new Error("feature: alone is not a conventional prefix");
-  }
   if (isFeatureOrFixPr({ title: "docs: x", labels: ["feat"] }) !== true) {
     throw new Error("feat label should require ticket");
   }
@@ -286,4 +277,242 @@ ok("whitespace-only no-ticket reason fails", () => {
   expectFail(r);
 });
 
+// --- Skeptic YELLOW: fences / HTML comments ---
+
+ok("ticket ID only inside ``` fence does not pass", () => {
+  const body = [
+    "Looks documented.",
+    "```",
+    "FEAT-20261210-001",
+    "```",
+    "No real ticket outside.",
+  ].join("\n");
+  if (bodyHasTicketId(body)) throw new Error("fenced ID must not count");
+  if (TICKET_VISIBLE(body)) throw new Error("strip failed");
+  const r = checkProjectTrackerTicket({
+    title: "feat: fenced only",
+    body,
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("ticket ID only inside ~~~ fence does not pass", () => {
+  const body = "~~~\nBUG-20261210-099\n~~~\n";
+  if (bodyHasTicketId(body)) throw new Error("tilde-fenced ID must not count");
+  const r = checkProjectTrackerTicket({
+    title: "fix: tilde fence",
+    body,
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("ticket ID only inside HTML comment does not pass", () => {
+  const body = "Intro.\n<!-- FEAT-20261210-001 -->\nOutro.";
+  if (bodyHasTicketId(body)) throw new Error("comment ID must not count");
+  const r = checkProjectTrackerTicket({
+    title: "feat: comment only",
+    body,
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("no-ticket line only inside fence does not pass", () => {
+  const body = ["```", "no-ticket: hidden in fence", "```", ""].join("\n");
+  const marker = findNoTicketMarker(body);
+  if (marker.found) throw new Error("fenced no-ticket must not count");
+  const r = checkProjectTrackerTicket({
+    title: "feat: fenced exemption",
+    body,
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("no-ticket line only inside HTML comment does not pass", () => {
+  const body = "<!--\nno-ticket: hidden in comment\n-->\n";
+  const marker = findNoTicketMarker(body);
+  if (marker.found) throw new Error("comment no-ticket must not count");
+  const r = checkProjectTrackerTicket({
+    title: "feat: comment exemption",
+    body,
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("ticket ID outside fence still passes when fence also has text", () => {
+  const body = [
+    "Refs FEAT-20261210-001",
+    "```",
+    "example FEAT-20990101-999",
+    "```",
+  ].join("\n");
+  const r = checkProjectTrackerTicket({
+    title: "feat: real + fenced",
+    body,
+    labels: [],
+  });
+  expectPass(r);
+  if (r.ticketId !== "FEAT-20261210-001") throw new Error(r.ticketId);
+});
+
+// --- Skeptic YELLOW: widened labels ---
+
+ok("label enhancement requires ticket", () => {
+  if (!labelsMarkFeatOrFix(["enhancement"])) {
+    throw new Error("enhancement label");
+  }
+  const r = checkProjectTrackerTicket({
+    title: "Update docs chrome",
+    body: "Polish only.",
+    labels: ["enhancement"],
+  });
+  expectFail(r);
+});
+
+ok("label type/bug requires ticket", () => {
+  if (!labelsMarkFeatOrFix(["type/bug"])) throw new Error("type/bug");
+  const r = checkProjectTrackerTicket({
+    title: "Update X",
+    body: "no id",
+    labels: ["type/bug"],
+  });
+  expectFail(r);
+});
+
+ok("label kind/feature requires ticket", () => {
+  if (!labelsMarkFeatOrFix(["kind/feature"])) throw new Error("kind/feature");
+  const r = checkProjectTrackerTicket({
+    title: "More buttons",
+    body: "no id",
+    labels: ["kind/feature"],
+  });
+  expectFail(r);
+});
+
+ok("label type/feat and kind/fix and a/b/enhancement require ticket", () => {
+  for (const label of ["type/feat", "kind/fix", "team/a/enhancement"]) {
+    if (!labelsMarkFeatOrFix([label])) throw new Error(label);
+  }
+});
+
+// --- Skeptic YELLOW: widened titles ---
+
+ok("title feature: requires ticket", () => {
+  if (!titleIsFeatOrFix("feature: not only conventional")) {
+    throw new Error("feature: should count");
+  }
+  const r = checkProjectTrackerTicket({
+    title: "feature: inventory filter",
+    body: "No ticket yet.",
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("title bug: requires ticket", () => {
+  if (!titleIsFeatOrFix("bug: crash")) throw new Error("bug:");
+  const r = checkProjectTrackerTicket({
+    title: "bug: null deref",
+    body: "needs id",
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("colon-less title Fix the thing requires ticket", () => {
+  if (!titleIsFeatOrFix("Fix the thing")) throw new Error("Fix the thing");
+  if (!titleIsFeatOrFix("feat something new")) throw new Error("feat word");
+  const r = checkProjectTrackerTicket({
+    title: "Fix the thing",
+    body: "still no ticket",
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("bracket prefix [fix] requires ticket", () => {
+  if (!titleIsFeatOrFix("[fix] crash on empty set")) {
+    throw new Error("[fix]");
+  }
+  const r = checkProjectTrackerTicket({
+    title: "[Fix] crash on empty set",
+    body: "no id",
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("emoji before fix: requires ticket", () => {
+  if (!titleIsFeatOrFix("🐛 fix: null guard")) {
+    throw new Error("emoji fix:");
+  }
+  const r = checkProjectTrackerTicket({
+    title: "🐛 fix: null guard",
+    body: "no id",
+    labels: [],
+  });
+  expectFail(r);
+});
+
+ok("[WIP] feat: still requires ticket after tag strip", () => {
+  if (!titleIsFeatOrFix("[WIP] feat: behind tag")) {
+    throw new Error("[WIP] feat:");
+  }
+});
+
+// --- Skeptic YELLOW: unset / unknown event ---
+
+ok("unset GITHUB_EVENT_NAME fails closed", () => {
+  let threw = false;
+  let message = "";
+  try {
+    loadPrContextFromEnv({ env: {} });
+  } catch (err) {
+    threw = true;
+    message = err instanceof Error ? err.message : String(err);
+  }
+  if (!threw) throw new Error("expected fail on unset event name");
+  if (!/GITHUB_EVENT_NAME is unset/i.test(message)) {
+    throw new Error(message);
+  }
+});
+
+ok("unknown GITHUB_EVENT_NAME fails closed", () => {
+  let threw = false;
+  try {
+    loadPrContextFromEnv({ env: { GITHUB_EVENT_NAME: "mystery_event" } });
+  } catch (err) {
+    threw = true;
+    if (!/Unknown GITHUB_EVENT_NAME/i.test(String(err.message || err))) {
+      throw err;
+    }
+  }
+  if (!threw) throw new Error("expected fail on unknown event");
+});
+
+// --- Skeptic YELLOW: placeholder no-ticket reasons ---
+
+ok("no-ticket placeholder reasons fail", () => {
+  for (const reason of ["none", "n/a", "na", "-", "tbd", "N/A", "TBD"]) {
+    const r = checkProjectTrackerTicket({
+      title: "feat: placeholder",
+      body: `no-ticket: ${reason}\n`,
+      labels: [],
+    });
+    expectFail(r, reason);
+    if (!/placeholder reason/i.test(r.message)) {
+      throw new Error(`${reason}: ${r.message}`);
+    }
+  }
+});
+
 console.log("check-projecttracker-ticket self-test: ok");
+
+/** Helper: visible body still has a ticket ID after strip (for fence tests). */
+function TICKET_VISIBLE(body) {
+  return /\b(?:FEAT|BUG)-\d{8}-\d{3,}\b/.test(stripIgnoredBodyRegions(body));
+}
