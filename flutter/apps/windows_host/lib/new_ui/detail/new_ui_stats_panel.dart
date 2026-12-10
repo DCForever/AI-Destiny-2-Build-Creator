@@ -84,9 +84,10 @@ class NewUiStatsPanel extends StatelessWidget {
         Divider(height: 1, thickness: 1, color: tokens.hairline),
         const SizedBox(height: NewUiTokens.spaceXs),
         Text(
-          // ASCII-only legend so goldens do not tofu pipe/en-dash glyphs.
-          '| 100 (start of secondary) · hatch 100-200 · | target · '
-          'dashed = short of target',
+          // Plain legend — no "batch" / "start of secondary" jargon.
+          'Each row: Target N · current tier (value ÷ 10). '
+          'Dashed outline = short of target.',
+          key: const Key('new_ui_stats_legend'),
           style: TextStyle(color: tokens.muted, fontSize: 9.5, height: 1.2),
         ),
       ],

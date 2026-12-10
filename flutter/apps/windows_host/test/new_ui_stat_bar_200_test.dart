@@ -27,6 +27,19 @@ void main() {
     expect(formatStatBar200Text(value: 130, target: 200), isNot(contains('secondary')));
   });
 
+  test('formatStatBar200Subline is plain Target/tier without jargon', () {
+    expect(
+      formatStatBar200Subline(value: 100, target: 100),
+      'Target 100 · current tier 10',
+    );
+    expect(formatStatBar200Subline(value: 55), 'Current tier 5');
+    expect(formatStatBar200Subline(value: 100, target: 100), isNot(contains('batch')));
+    expect(
+      formatStatBar200Subline(value: 100, target: 100),
+      isNot(contains('start of secondary')),
+    );
+  });
+
   test('formatStatBar200Text: no target → / 200; set target → / target', () {
     expect(formatStatBar200Text(value: 70), '70 / 200');
     expect(formatStatBar200Text(value: 90, target: 100), '90 / 100');

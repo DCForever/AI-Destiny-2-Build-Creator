@@ -20,6 +20,7 @@ extension _BuildsMockDetail on _BuildsMockPageState {
       builds: builds,
       cardLayout: _controller.cardLayout,
       onCardLayoutChanged: _controller.setCardLayout,
+      gridScrollController: _buildsGridScroll,
       bulkFillInAction:
           widget.bulkFillInEnabled ? _bulkFillInAction(context) : null,
       cleanupBanner: _showAutoBackupCleanupBanner

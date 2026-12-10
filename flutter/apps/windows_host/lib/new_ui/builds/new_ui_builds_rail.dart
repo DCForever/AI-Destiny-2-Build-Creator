@@ -1,11 +1,7 @@
-import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../../builds_mock/builds_mock_controller.dart';
-import '../../builds_mock/builds_mock_derived_name.dart';
-import '../../builds_mock/builds_mock_models.dart';
 import '../theme/new_ui_tokens.dart';
-import 'new_ui_build_card.dart';
 import 'new_ui_builds_filters.dart';
 import 'new_ui_subclass_chip.dart';
 
@@ -18,18 +14,19 @@ const List<String> kNewUiSubclassFilterOrder = [
   'Prismatic',
 ];
 
-/// New-UI builds library rail: dense search, subclass chips, filters, sidebar.
+/// New-UI builds library rail: dense search, subclass chips, and filters.
+///
+/// The left build-list sidebar was removed — the browse grid is the only
+/// build picker (Daniel Builds markup #6).
 class NewUiBuildsRail extends StatelessWidget {
   const NewUiBuildsRail({
     super.key,
     required this.controller,
     required this.searchController,
-    required this.sidebarItems,
   });
 
   final BuildsMockController controller;
   final TextEditingController searchController;
-  final List<NewUiSidebarBuildItem> sidebarItems;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +47,7 @@ class NewUiBuildsRail extends StatelessWidget {
           child: Row(
             children: [
               Text(
-                'BUILDS',
+                'FILTERS',
                 style: TextStyle(
                   color: tokens.muted,
                   fontSize: 10,
@@ -60,8 +57,6 @@ class NewUiBuildsRail extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                // Class label (e.g. Warlock) is not on BuildsMockController —
-                // mockup shows it; we omit rather than invent.
                 '$visible of $total',
                 key: const Key('new_ui_builds_count'),
                 style: TextStyle(
@@ -177,121 +172,8 @@ class NewUiBuildsRail extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: NewUiTokens.spaceSm),
-        Expanded(child: _sidebarList(tokens)),
+        const Spacer(),
       ],
     );
   }
-
-  Widget _sidebarList(NewUiTokens tokens) {
-    return ListView.builder(
-      key: const Key('builds_mock_sidebar_list'),
-      padding: EdgeInsets.zero,
-      itemExtent: NewUiTokens.sidebarRowHeight,
-      itemCount: sidebarItems.length,
-      itemBuilder: (context, i) {
-        final item = sidebarItems[i];
-        final selected = item.selected;
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            key: Key('builds_mock_sidebar_${item.buildId}'),
-            onTap: item.onSelect,
-            child: Container(
-              height: NewUiTokens.sidebarRowHeight,
-              padding: const EdgeInsets.symmetric(
-                horizontal: NewUiTokens.spaceSm,
-              ),
-              decoration: BoxDecoration(
-                border: Border(
-                  left: BorderSide(
-                    color: selected ? tokens.signal : Colors.transparent,
-                    width: 2,
-                  ),
-                  bottom: BorderSide(color: tokens.hairline),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    margin: const EdgeInsets.only(right: NewUiTokens.spaceXs),
-                    color: item.elementVisual?.color ?? tokens.hairlineStrong,
-                  ),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: tokens.foreground,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            height: 1.15,
-                          ),
-                        ),
-                        Text(
-                          item.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: tokens.muted,
-                            fontSize: 10,
-                            fontFamily: 'monospace',
-                            height: 1.1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class NewUiSidebarBuildItem {
-  const NewUiSidebarBuildItem({
-    required this.buildId,
-    required this.title,
-    required this.subtitle,
-    required this.subclass,
-    required this.selected,
-    required this.onSelect,
-    this.elementVisual,
-  });
-
-  final String buildId;
-  final String title;
-  final String subtitle;
-  final String subclass;
-  final bool selected;
-  final VoidCallback onSelect;
-  final DestinyOfficialVisual? elementVisual;
-}
-
-NewUiSidebarBuildItem newUiSidebarItemFor({
-  required MockBuild build,
-  required BuildsMockDerivedName derived,
-  required bool selected,
-  required VoidCallback onSelect,
-}) {
-  return NewUiSidebarBuildItem(
-    buildId: build.id,
-    title: newUiBuildCardTitle(build, derived),
-    subtitle: derived.sourceName,
-    subclass: build.subclass,
-    selected: selected,
-    onSelect: onSelect,
-    elementVisual: officialElementVisual(build.subclass),
-  );
 }

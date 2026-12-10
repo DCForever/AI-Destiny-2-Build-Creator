@@ -26,6 +26,7 @@ import 'package:destiny2_windows_host/new_ui/builds/new_ui_build_card.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_gap_report_tab.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_subclass_tab.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_weapons_tab.dart';
+import 'package:destiny2_windows_host/new_ui/detail/subclass_plug_presentation.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/optimize/builds_armor_pool_panel.dart';
 import 'package:destiny2_windows_host/optimize/builds_optimize_controller.dart';
@@ -218,7 +219,8 @@ Map<String, String> _armorSnap(MockBuild enriched) {
   };
   return {
     for (final r in buildsMockArmorRows(build: enriched))
-      if (r.itemName != 'Missing') armorWire[r.slotLabel]!: r.itemName,
+      if (r.itemName != 'Missing' && r.itemName != 'Not in DIM link')
+        armorWire[r.slotLabel]!: r.itemName,
   };
 }
 
@@ -637,7 +639,7 @@ void main() {
         expect(
           {
             for (final r in armorRows)
-              if (r.itemName != 'Missing')
+              if (r.itemName != 'Missing' && r.itemName != 'Not in DIM link')
                 {
                   'Helmet': 'helmet',
                   'Gauntlets': 'arms',
@@ -774,9 +776,9 @@ void main() {
                       height: 720,
                       child: NewUiSubclassTab(
                         subclass: enriched.subclass,
-                        abilities: plugs.abilities,
-                        aspects: plugs.aspects,
-                        fragments: plugs.fragments,
+                        abilities: subclassPlugsFromNames(plugs.abilities),
+                        aspects: subclassPlugsFromNames(plugs.aspects),
+                        fragments: subclassPlugsFromNames(plugs.fragments),
                         rankBySynergy: false,
                         onSynergyChanged: (_) {},
                         armorMods: resolvedModNames,

@@ -136,6 +136,11 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         onSaveAsBuild: isAutoBackupBuild(build)
             ? () => _promoteAutoBackup(build)
             : null,
+        onClose: () {
+          _detailTab = 'detail';
+          _optimize.closePanel();
+          _controller.closeBuildDetail();
+        },
       );
     }
 

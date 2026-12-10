@@ -23,6 +23,21 @@ String formatStatBar200Text({
   return '$clamped / $denom';
 }
 
+/// Plain-language sub-line under each stat (no "batch" / "secondary" jargon).
+///
+/// Examples: `Target 100 · current tier 10`, `Current tier 7`.
+String formatStatBar200Subline({
+  required int value,
+  int? target,
+}) {
+  final clamped = value.clamp(0, kNewUiStatBarMax);
+  final tier = clamped ~/ 10;
+  if (target != null) {
+    return 'Target $target · current tier $tier';
+  }
+  return 'Current tier $tier';
+}
+
 /// Named enhanced (101–200) benefit lines from sandbox [statBenefits].
 ///
 /// Uses public [sandbox.computeBenefitsAt] only (no sandbox edits): lines at
@@ -113,9 +128,11 @@ class StatBar200 extends StatelessWidget {
                 value: clamped,
               ));
     final text = formatStatBar200Text(value: clamped, target: safeTarget);
+    final subline = formatStatBar200Subline(value: clamped, target: safeTarget);
     final benefitJoined = benefits.join(', ');
     final semantics = [
       text,
+      subline,
       if (benefitJoined.isNotEmpty) benefitJoined,
       if (shortBy > 0) 'short by $shortBy',
     ].join(', ');
@@ -191,6 +208,18 @@ class StatBar200 extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.right,
+                  ),
+                  Text(
+                    subline,
+                    key: Key('stat_bar_200_subline_$slug'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.right,
+                    style: TextStyle(
+                      color: tokens.muted,
+                      fontSize: 9.5,
+                      height: 1.15,
+                    ),
                   ),
                   for (var i = 0; i < benefits.length; i++)
                     Text(
