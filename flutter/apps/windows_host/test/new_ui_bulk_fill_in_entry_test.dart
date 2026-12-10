@@ -161,7 +161,10 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
+    expect(
+      tester.widgetList(find.byKey(const Key('new_ui_builds_browse'))).length,
+      equals(1),
+    );
     final entry = find.byKey(const Key('builds_mock_bulk_fill_in'));
     expect(entry.evaluate().length, equals(1));
     expect(find.text('Fill In all builds'), findsOneWidget);
@@ -200,7 +203,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_card_layout')), findsOneWidget);
     expect(find.byKey(const Key('builds_mock_bulk_fill_in')), findsNothing);
   });
 }
