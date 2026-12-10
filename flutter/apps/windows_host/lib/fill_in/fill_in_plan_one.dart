@@ -30,6 +30,9 @@ class FillInPlanOneResult {
 
 /// Plan Fill In for a single [build] against DIM caches.
 ///
+/// Pass [catalogSlotByHash] / [manifestBucketByHash] so compiled DIM weapon
+/// categories resolve the same way as Builds detail (#125).
+///
 /// Returns null when caches are missing/unreadable.
 Future<FillInPlanOneResult?> planFillInForBuild({
   required MockBuild build,
@@ -38,18 +41,32 @@ Future<FillInPlanOneResult?> planFillInForBuild({
   CachedDimLoadout? dimLoadout,
   GuardianClass guardianClass = GuardianClass.warlock,
   Random? random,
+  Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) async {
   final loaded = await loadCaches();
   if (!loaded.isOk) return null;
 
-  var working = enrichMockBuildFromDimLoadout(build, loadout: dimLoadout);
+  var working = enrichMockBuildFromDimLoadout(
+    build,
+    loadout: dimLoadout,
+    catalogSlotByHash: catalogSlotByHash,
+    manifestBucketByHash: manifestBucketByHash,
+  );
   final mapped = mapMockBuildForFillIn(
     build: working,
     inventory: loaded.items,
     guardianClass: guardianClass,
     dimLoadout: dimLoadout,
+    catalogSlotByHash: catalogSlotByHash,
+    manifestBucketByHash: manifestBucketByHash,
   );
-  working = enrichMockBuildFromDimLoadout(working, loadout: dimLoadout);
+  working = enrichMockBuildFromDimLoadout(
+    working,
+    loadout: dimLoadout,
+    catalogSlotByHash: catalogSlotByHash,
+    manifestBucketByHash: manifestBucketByHash,
+  );
 
   final report = matchFillIn(
     inventory: mapped.inventory,
@@ -74,6 +91,8 @@ Future<FillInPlanOneResult?> planFillInForBuild({
   final currentLabels = currentLabelsForFillInBuild(
     build: working,
     dimLoadout: dimLoadout,
+    catalogSlotByHash: catalogSlotByHash,
+    manifestBucketByHash: manifestBucketByHash,
   );
 
   var diffs = planFillInSubstitutes(
@@ -120,18 +139,31 @@ Future<FillInPlanOneResult?> planFillInForBuild({
 }
 
 /// Per-slot current labels from DIM buckets + assignments (dialog parity).
+///
+/// Uses the same [dimLoadoutSlotByItemHash] resolution as Builds enrichment
+/// so category `itemType` weapons (Hand Cannon, …) label Kinetic/Energy/Power.
 Map<EquipmentSlot, String> currentLabelsForFillInBuild({
   required MockBuild build,
   CachedDimLoadout? dimLoadout,
+  Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) {
   final labels = <EquipmentSlot, String>{};
 
+  FillInDimLoadoutPieces? dimPieces;
   if (dimLoadout != null) {
-    final pieces = extractFillInPiecesFromDimLoadout(dimLoadout);
-    for (final entry in pieces.armorBySlot.entries) {
+    dimPieces = extractFillInPiecesFromDimLoadout(
+      dimLoadout,
+      slotByItemHash: dimLoadoutSlotByItemHash(
+        dimLoadout,
+        catalogSlotByHash: catalogSlotByHash,
+        manifestBucketByHash: manifestBucketByHash,
+      ),
+    );
+    for (final entry in dimPieces.armorBySlot.entries) {
       labels[entry.key] = entry.value.name;
     }
-    for (final entry in pieces.weaponsBySlot.entries) {
+    for (final entry in dimPieces.weaponsBySlot.entries) {
       labels[entry.key] = entry.value.name;
     }
   }
@@ -157,12 +189,9 @@ Map<EquipmentSlot, String> currentLabelsForFillInBuild({
         placedOnCombatSlot = true;
       }
     }
-    if (!placedOnCombatSlot && dimLoadout != null) {
-      final pieces = extractFillInPiecesFromDimLoadout(dimLoadout);
-      if (pieces.exoticArmorSlot != null) {
-        labels.putIfAbsent(pieces.exoticArmorSlot!, () => exoticArmor);
-        placedOnCombatSlot = true;
-      }
+    if (!placedOnCombatSlot && dimPieces?.exoticArmorSlot != null) {
+      labels.putIfAbsent(dimPieces!.exoticArmorSlot!, () => exoticArmor);
+      placedOnCombatSlot = true;
     }
     if (!placedOnCombatSlot) {
       labels.putIfAbsent(EquipmentSlot.exoticArmor, () => exoticArmor);

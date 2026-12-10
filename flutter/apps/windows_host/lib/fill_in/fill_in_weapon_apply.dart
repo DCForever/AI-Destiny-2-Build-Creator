@@ -33,16 +33,25 @@ Future<WeaponFillInApplyResult?> applyWeaponFillInAfterOptimize({
   CachedDimLoadout? dimLoadout,
   GuardianClass guardianClass = GuardianClass.warlock,
   Random? random,
+  Map<int, String> catalogSlotByHash = const {},
+  Map<int, int> manifestBucketByHash = const {},
 }) async {
   final loaded = await loadCaches();
   if (!loaded.isOk) return null;
 
-  var working = enrichMockBuildFromDimLoadout(build, loadout: dimLoadout);
+  var working = enrichMockBuildFromDimLoadout(
+    build,
+    loadout: dimLoadout,
+    catalogSlotByHash: catalogSlotByHash,
+    manifestBucketByHash: manifestBucketByHash,
+  );
   final mapped = mapMockBuildForFillIn(
     build: working,
     inventory: loaded.items,
     guardianClass: guardianClass,
     dimLoadout: dimLoadout,
+    catalogSlotByHash: catalogSlotByHash,
+    manifestBucketByHash: manifestBucketByHash,
   );
   final report = matchFillIn(
     inventory: mapped.inventory,
