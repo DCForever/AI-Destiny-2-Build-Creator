@@ -9,34 +9,9 @@ extension _BuildsMockRail on _BuildsMockPageState {
   }
 
   Widget _buildNewUiRail(BuildContext context) {
-    final builds = _controller.visibleBuilds;
-    final dupes = buildsMockDerivedNameDuplicateIndices(
-      builds: builds,
-      enrich: _enrichBuild,
-      loadoutFor: _controller.dimLoadoutFor,
-    );
-    final items = <NewUiSidebarBuildItem>[
-      for (final build in builds)
-        () {
-          final loadout = _controller.dimLoadoutFor(build);
-          final enriched = _enrichBuild(build, loadout);
-          final derived = deriveBuildsMockName(
-            build: enriched,
-            loadout: loadout,
-            duplicateIndexWithinClass: dupes[build.id] ?? 1,
-          );
-          return newUiSidebarItemFor(
-            build: enriched,
-            derived: derived,
-            selected: build.id == _controller.selectedId,
-            onSelect: () => _controller.openBuildDetail(build.id),
-          );
-        }(),
-    ];
     return NewUiBuildsRail(
       controller: _controller,
       searchController: _search,
-      sidebarItems: items,
     );
   }
 

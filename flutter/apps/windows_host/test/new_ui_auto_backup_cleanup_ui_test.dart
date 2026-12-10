@@ -314,7 +314,6 @@ void main() {
       }
 
       final cardKey = Key('new_ui_build_card_$buildId');
-      final sidebarKey = Key('builds_mock_sidebar_$buildId');
 
       await pumpBuildsPage();
       expect(find.byType(BuildsMockPage), findsOneWidget);
@@ -337,7 +336,7 @@ void main() {
 
       // Fresh page instance on the same DB (restart simulation).
       await pumpBuildsPage();
-      expect(find.byKey(sidebarKey), findsOneWidget);
+      expect(find.byKey(cardKey), findsOneWidget);
       expect(find.text('Official After Restart'), findsWidgets);
       // Exactly one build card after promote (avoids identical-assert-x2 pad).
       expect(tester.widgetList(find.byKey(cardKey)).length, equals(1));

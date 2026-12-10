@@ -18,6 +18,7 @@ class NewUiBuildsBrowse extends StatelessWidget {
     this.bulkFillInAction,
     this.recentApplies,
     this.cleanupBanner,
+    this.gridScrollController,
   });
 
   final List<MockBuild> builds;
@@ -31,6 +32,9 @@ class NewUiBuildsBrowse extends StatelessWidget {
 
   /// Optional weekly auto-backup cleanup banner.
   final Widget? cleanupBanner;
+
+  /// Preserves grid/list scroll when returning from build detail.
+  final ScrollController? gridScrollController;
 
   static const double _kGridTwoColBreakpoint = 900;
 
@@ -104,6 +108,7 @@ class NewUiBuildsBrowse extends StatelessWidget {
                 constraints.maxWidth < _kGridTwoColBreakpoint ? 2 : 3;
             return GridView.builder(
               key: Key('new_ui_builds_grid_$cols'),
+              controller: gridScrollController,
               padding: const EdgeInsets.all(NewUiTokens.spaceMd),
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: cols,
@@ -121,6 +126,7 @@ class NewUiBuildsBrowse extends StatelessWidget {
       case BuildsMockCardLayout.list:
         return ListView.builder(
           key: const Key('new_ui_builds_list'),
+          controller: gridScrollController,
           padding: const EdgeInsets.all(NewUiTokens.spaceMd),
           itemCount: builds.length,
           itemBuilder: (context, i) {

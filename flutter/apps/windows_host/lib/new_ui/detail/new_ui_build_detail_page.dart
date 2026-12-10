@@ -2,6 +2,7 @@ import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
 import 'package:destiny2_ui_flutter/destiny2_ui_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../builds_mock/builds_mock_derived_name.dart';
@@ -26,6 +27,7 @@ import 'new_ui_set_bonuses_panel.dart';
 import 'new_ui_stats_panel.dart';
 import 'new_ui_subclass_tab.dart';
 import 'new_ui_weapons_tab.dart';
+import 'overview_source_and_armor.dart';
 import 'subclass_plug_presentation.dart';
 
 enum NewUiDetailTab {
@@ -88,6 +90,7 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.fillInPreviewDiffs,
     this.computeFillInPreview,
     this.onSaveAsBuild,
+    this.onClose,
   });
 
   final MockBuild build;
@@ -99,6 +102,9 @@ class NewUiBuildDetailPage extends StatefulWidget {
   final VoidCallback? onOptimize;
   /// Promote an auto-backup to a user build (optional rename dialog upstream).
   final VoidCallback? onSaveAsBuild;
+
+  /// Return to the Builds grid (back button, Esc, breadcrumb).
+  final VoidCallback? onClose;
   final bool fillInEnabled;
   final bool optimizeEnabled;
   final FillInSavedBuildPlan? fillInPlan;
@@ -235,6 +241,14 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
     (widget.onFillInApply ?? widget.onFillIn)?.call();
   }
 
+  void _handleEscape() {
+    if (_fillInDrawerOpen) {
+      _closeFillInDrawer();
+      return;
+    }
+    widget.onClose?.call();
+  }
+
   bool get _rankBySynergy =>
       widget.optimizeController?.rankBySynergy ?? false;
 
@@ -266,12 +280,18 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
   @override
   Widget build(BuildContext context) {
     final tokens = NewUiTokens.of(context);
-    return ColoredBox(
-      color: tokens.panel,
-      child: Column(
-        key: Key('new_ui_build_detail_${widget.build.id}'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.escape): _handleEscape,
+      },
+      child: Focus(
+        autofocus: true,
+        child: ColoredBox(
+          color: tokens.panel,
+          child: Column(
+            key: Key('new_ui_build_detail_${widget.build.id}'),
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
               NewUiTokens.spaceLg,
@@ -294,6 +314,7 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
               optimizeEnabled: widget.optimizeEnabled,
               onOpenDimLink: widget.onOpenDimLink,
               onSaveAsBuild: widget.onSaveAsBuild,
+              onClose: widget.onClose,
             ),
           ),
           // Compact host/apply caption — only when Apply is actually disabled
@@ -409,7 +430,9 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
               ),
             ),
           ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -493,6 +516,7 @@ class _Header extends StatelessWidget {
     this.optimizeEnabled = false,
     this.onOpenDimLink,
     this.onSaveAsBuild,
+    this.onClose,
   });
 
   final MockBuild loadout;
@@ -509,6 +533,7 @@ class _Header extends StatelessWidget {
   final bool optimizeEnabled;
   final Future<void> Function(Uri uri)? onOpenDimLink;
   final VoidCallback? onSaveAsBuild;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -538,13 +563,28 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Builds / $classLabel / $element',
-          key: const Key('new_ui_detail_breadcrumb'),
-          style: TextStyle(
-            color: tokens.muted,
-            fontSize: 10.5,
-          ),
+        Row(
+          children: [
+            if (onClose != null) ...[
+              IconButton(
+                key: const Key('new_ui_detail_back'),
+                tooltip: 'Back to Builds',
+                icon: Icon(Icons.arrow_back, size: 18, color: tokens.muted),
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                onPressed: onClose,
+              ),
+              const SizedBox(width: NewUiTokens.spaceXs),
+            ],
+            Expanded(
+              child: _DetailBreadcrumb(
+                classLabel: classLabel,
+                element: element,
+                onBuildsTap: onClose,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: NewUiTokens.spaceXs),
         Row(
@@ -883,6 +923,43 @@ class _Tab extends StatelessWidget {
   }
 }
 
+class _DetailBreadcrumb extends StatelessWidget {
+  const _DetailBreadcrumb({
+    required this.classLabel,
+    required this.element,
+    this.onBuildsTap,
+  });
+
+  final String classLabel;
+  final String element;
+  final VoidCallback? onBuildsTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    final muted = TextStyle(color: tokens.muted, fontSize: 10.5);
+    final link = TextStyle(
+      color: tokens.signal,
+      fontSize: 10.5,
+      fontWeight: FontWeight.w600,
+    );
+    return Row(
+      key: const Key('new_ui_detail_breadcrumb'),
+      children: [
+        if (onBuildsTap != null)
+          InkWell(
+            key: const Key('new_ui_detail_breadcrumb_builds'),
+            onTap: onBuildsTap,
+            child: Text('Builds', style: link),
+          )
+        else
+          Text('Builds', style: muted),
+        Text(' / $classLabel / $element', style: muted),
+      ],
+    );
+  }
+}
+
 class _OverviewTab extends StatelessWidget {
   const _OverviewTab({
     required this.loadout,
@@ -911,12 +988,16 @@ class _OverviewTab extends StatelessWidget {
       armorItems: armorItems,
       setBonusKeyByItemHash: setBonusKeyByItemHash,
     );
-    final armorRows = buildsMockArmorRows(build: loadout, plan: fillInPlan);
+    final armorRows = overviewArmorRows(build: loadout, plan: fillInPlan);
     final weaponRows = buildsMockWeaponRows(build: loadout, plan: fillInPlan);
     final creator = (loadout.creator ?? '').trim();
     final does = (loadout.does ?? '').trim();
+    final note = (loadout.note ?? '').trim();
     final proposal = (loadout.armorSetProposal ?? '').trim();
     final loop = loadout.loop.trim();
+    final hasGameplayLoop = mockBuildHasGameplayLoop(loadout);
+    final sourceTitle = loadout.name.trim();
+    final sourceDescription = does.isNotEmpty ? does : note;
 
     return ListView(
       key: const Key('new_ui_detail_overview'),
@@ -925,13 +1006,19 @@ class _OverviewTab extends StatelessWidget {
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 720;
             final loopPanel = _Panel(
-              key: const Key('new_ui_detail_loop'),
-              title: 'LOOP',
-              trailing: creator.isEmpty ? null : 'Source: $creator',
+              key: Key(
+                hasGameplayLoop
+                    ? 'new_ui_detail_loop'
+                    : 'new_ui_detail_source_panel',
+              ),
+              title: hasGameplayLoop ? 'LOOP' : 'SOURCE',
+              trailing: hasGameplayLoop && creator.isNotEmpty
+                  ? 'Source: $creator'
+                  : null,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (loop.isNotEmpty)
+                  if (hasGameplayLoop)
                     Text(
                       loop,
                       style: TextStyle(
@@ -939,7 +1026,31 @@ class _OverviewTab extends StatelessWidget {
                         fontSize: 12,
                         height: 1.3,
                       ),
+                    )
+                  else ...[
+                    Text(
+                      sourceTitle.isEmpty ? '—' : sourceTitle,
+                      key: const Key('new_ui_detail_source_title'),
+                      style: TextStyle(
+                        color: tokens.foreground,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                      ),
                     ),
+                    if (sourceDescription.isNotEmpty) ...[
+                      const SizedBox(height: NewUiTokens.spaceXs),
+                      Text(
+                        sourceDescription,
+                        key: const Key('new_ui_detail_source_description'),
+                        style: TextStyle(
+                          color: tokens.foreground,
+                          fontSize: 12,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ],
                   const SizedBox(height: NewUiTokens.spaceSm),
                   _Kv(label: 'Does', value: does.isEmpty ? '—' : does),
                   _Kv(

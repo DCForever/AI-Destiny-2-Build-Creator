@@ -190,6 +190,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   late final BuildsOptimizeController _optimize;
   late final bool _ownsOptimize;
   late final TextEditingController _search;
+  late final ScrollController _buildsGridScroll;
   final BuildsMockEnrichmentCache _enrichmentCache = BuildsMockEnrichmentCache();
   Map<String, FillInSavedBuildPlan> _savedFillInPlans =
       const <String, FillInSavedBuildPlan>{};
@@ -264,6 +265,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
         );
     _optimize.addListener(_onOptimize);
     _search = TextEditingController(text: _controller.query);
+    _buildsGridScroll = ScrollController();
     if (_ownsController) {
       _startOrHoldMatrixLoad();
     }
@@ -1263,6 +1265,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     _controller.removeListener(_onController);
     _optimize.removeListener(_onOptimize);
     _search.dispose();
+    _buildsGridScroll.dispose();
     if (_ownsController) _controller.dispose();
     if (_ownsOptimize) _optimize.dispose();
     super.dispose();
@@ -1444,12 +1447,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       );
     }
     if (_controller.showingBuildDetail) {
-      if (widget.newUiEnabled) {
-        return NewUiBuildsWorkspace(
-          rail: _buildRail(context),
-          detail: _buildBuildDetail(context),
-        );
-      }
+      // Full-bleed detail: grid (not the old left build list) is the picker.
       return _buildBuildDetail(context);
     }
     if (widget.newUiEnabled) {

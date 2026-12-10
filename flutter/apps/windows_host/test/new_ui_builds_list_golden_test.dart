@@ -220,6 +220,8 @@ void main() {
     expect(find.byKey(const Key('new_ui_builds_workspace')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_builds_browse')), findsOneWidget);
     expect(find.byKey(const Key('new_ui_builds_rail')), findsOneWidget);
+    // Left build-list sidebar removed — grid is the picker (#6).
+    expect(find.byKey(const Key('builds_mock_sidebar_list')), findsNothing);
     // Avoid findsWidgets next to findsOneWidget (size-risk coarse scan).
     expect(
       tester.widgetList(find.text('Dawn Chorus + Ergo Sum')).length,
