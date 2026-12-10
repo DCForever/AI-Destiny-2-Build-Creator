@@ -89,17 +89,9 @@ List<BuildsMockArmorRow> buildsMockArmorRows({
     final slot = byWire[entry.$1];
     final name = slot?.pieceName.trim() ?? '';
     final mods = modsBySlot[entry.$1] ?? const <String>[];
-    final isClassItem = entry.$1 == 'class_item';
-    // Always emit Class Item (Overview needs the fifth armor row). Other
-    // slots still skip when empty unless mods landed there.
-    if (name.isEmpty && slot == null && mods.isEmpty && !isClassItem) {
-      continue;
-    }
-    // Absent from DIM / build slots → same placeholder weapons use.
-    // Present slot with blank name → Missing (filled-in gap).
-    final display = name.isEmpty
-        ? (slot == null ? 'Not in DIM link' : 'Missing')
-        : name;
+    // Always emit a row when mods land on this slot (no Unplaced group).
+    if (name.isEmpty && slot == null && mods.isEmpty) continue;
+    final display = name.isEmpty ? 'Missing' : name;
     rows.add(
       BuildsMockArmorRow(
         slotLabel: entry.$2,

@@ -6,8 +6,8 @@ import 'package:destiny2_windows_host/builds_mock/builds_mock_controller.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_fixture.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_page.dart';
-import 'package:destiny2_windows_host/builds_mock/builds_mock_presentation.dart';
 import 'package:destiny2_windows_host/fill_in/fill_in_build_mapper.dart';
+import 'package:destiny2_windows_host/new_ui/detail/overview_source_and_armor.dart';
 import 'package:destiny2_windows_host/new_ui/theme/new_ui_tokens.dart';
 import 'package:destiny2_windows_host/new_ui/widgets/stat_bar_200.dart';
 import 'package:destiny2_windows_host/theme/flap_theme.dart';
@@ -200,7 +200,7 @@ void main() {
 
   group('#11 Class Item armor row', () {
     test('always emits Class Item; Not in DIM link when absent', () {
-      final rows = buildsMockArmorRows(build: _baseBuild(id: 'a1'));
+      final rows = overviewArmorRows(build: _baseBuild(id: 'a1'));
       expect(rows, hasLength(5));
       expect(
         rows.map((r) => r.slotLabel).toList(),
@@ -266,7 +266,7 @@ void main() {
         stats: const [],
       );
       final enriched = enrichMockBuildFromDimLoadout(shell, loadout: loadout);
-      final rows = buildsMockArmorRows(build: enriched);
+      final rows = overviewArmorRows(build: enriched);
       expect(rows, hasLength(5));
       expect(
         rows.singleWhere((r) => r.slotLabel == 'Class Item').itemName,

@@ -27,6 +27,7 @@ import 'new_ui_set_bonuses_panel.dart';
 import 'new_ui_stats_panel.dart';
 import 'new_ui_subclass_tab.dart';
 import 'new_ui_weapons_tab.dart';
+import 'overview_source_and_armor.dart';
 import 'subclass_plug_presentation.dart';
 
 enum NewUiDetailTab {
@@ -987,7 +988,7 @@ class _OverviewTab extends StatelessWidget {
       armorItems: armorItems,
       setBonusKeyByItemHash: setBonusKeyByItemHash,
     );
-    final armorRows = buildsMockArmorRows(build: loadout, plan: fillInPlan);
+    final armorRows = overviewArmorRows(build: loadout, plan: fillInPlan);
     final weaponRows = buildsMockWeaponRows(build: loadout, plan: fillInPlan);
     final creator = (loadout.creator ?? '').trim();
     final does = (loadout.does ?? '').trim();

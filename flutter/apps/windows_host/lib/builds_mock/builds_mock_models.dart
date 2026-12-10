@@ -197,9 +197,6 @@ class MockBuild {
   final List<MockSlotAssignment> slots;
 
   /// One-line build loop / description (hybrid card top).
-  ///
-  /// Matrix builds may store `name · creator` here for card copy (DBD-43).
-  /// Overview treats that pattern as Source, not a gameplay Loop.
   final String loop;
 
   final MockArtifact artifact;
@@ -322,25 +319,6 @@ class MockBuild {
       isOptimized: isOptimized ?? this.isOptimized,
     );
   }
-}
-
-/// True when [build.loop] is real gameplay loop text.
-///
-/// Matrix rows put `name` / `name · creator` into [MockBuild.loop] for card
-/// subtitles (DBD-43). That is Source, not a Loop — Overview must not invent
-/// loop copy from it.
-bool mockBuildHasGameplayLoop(MockBuild build) {
-  final loop = build.loop.trim();
-  if (loop.isEmpty) return false;
-  final name = build.name.trim();
-  final creator = (build.creator ?? '').trim();
-  if (name.isNotEmpty && loop == name) return false;
-  if (name.isNotEmpty &&
-      creator.isNotEmpty &&
-      loop == '$name · $creator') {
-    return false;
-  }
-  return true;
 }
 
 class MockHeldCell {

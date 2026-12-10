@@ -219,8 +219,7 @@ Map<String, String> _armorSnap(MockBuild enriched) {
   };
   return {
     for (final r in buildsMockArmorRows(build: enriched))
-      if (r.itemName != 'Missing' && r.itemName != 'Not in DIM link')
-        armorWire[r.slotLabel]!: r.itemName,
+      if (r.itemName != 'Missing') armorWire[r.slotLabel]!: r.itemName,
   };
 }
 
@@ -639,7 +638,7 @@ void main() {
         expect(
           {
             for (final r in armorRows)
-              if (r.itemName != 'Missing' && r.itemName != 'Not in DIM link')
+              if (r.itemName != 'Missing')
                 {
                   'Helmet': 'helmet',
                   'Gauntlets': 'arms',
