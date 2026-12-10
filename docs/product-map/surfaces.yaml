@@ -157,16 +157,17 @@ surfaces:
     area: shell
     parent: shell.nav.builds
     notes: >
-      AppBar-only entry gated by Settings Bulk Fill In (default OFF).
-      Dry-run → Confirm → progress/Cancel → Undo. Reuses Fill In engine;
-      complete-fill only; app store only; never Bungie. Daniel approved
-      2026-12-04 3:52 PM PT.
+      Settings Bulk Fill In gate (default OFF). Legacy UI: Builds AppBar
+      action. New UI preview: Builds list toolbar action (same
+      builds_mock_bulk_fill_in key + BulkFillInDialog). Dry-run → Confirm →
+      progress/Cancel → Undo. Reuses Fill In engine; complete-fill only; app
+      store only; never Bungie. Daniel approved 2026-12-04 3:52 PM PT.
     status: active
     platforms:
       flutter-windows:
         status: done
         route: /builds
-        notes: "builds_mock_bulk_fill_in AppBar + BulkFillInDialog"
+        notes: "AppBar (legacy) or new_ui browse toolbar + BulkFillInDialog"
   - id: shell.nav.builds.gap-report
     title: Per-build armor gap report
     kind: surface
@@ -2671,7 +2672,8 @@ surfaces:
     parent: settings.signed-in
     notes: >
       SwitchListTile default OFF. Persists settings/bulk_fill_in_enabled.txt
-      (1/0). Gates Builds AppBar Bulk Fill In only — no Settings entry button.
+      (1/0). Gates Builds Bulk Fill In entry (legacy AppBar or New UI browse
+      toolbar) — no Settings entry button.
     status: active
     platforms:
       flutter-windows:
@@ -2727,7 +2729,8 @@ surfaces:
       ability/aspect/fragment icons + one-line Bungie descriptions when
       resolved, armor mods as a slot-grouped grid (Helmet→Class Item;
       General only when needed; empty slot shows No mods); Weapons three
-      current cards in a row + recommended table with Add to build; Armor
+      current cards in a row + recommended table with select-then-Add to
+      build (draft-only); Armor
       pool two-column Optimize/Results + set counts; Gap report titled
       missing rows + Find in Catalog via host Catalog nav). Header
       Optimize switches to Armor pool and runs the local DIM Armor CSV kit

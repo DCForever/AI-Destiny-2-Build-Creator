@@ -21,8 +21,9 @@ extension _BuildsMockDetail on _BuildsMockPageState {
       cardLayout: _controller.cardLayout,
       onCardLayoutChanged: _controller.setCardLayout,
       gridScrollController: _buildsGridScroll,
-      bulkFillInAction:
-          widget.bulkFillInEnabled ? _bulkFillInAction(context) : null,
+      bulkFillInAction: widget.bulkFillInEnabled
+          ? _bulkFillInAction(context, newUiStyle: true)
+          : null,
       cleanupBanner: _showAutoBackupCleanupBanner
           ? NewUiAutoBackupCleanupBanner(
               untouchedCount: _untouchedAutoBackupCount,

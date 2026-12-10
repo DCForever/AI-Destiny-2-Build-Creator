@@ -128,6 +128,11 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
         armorModsBySlot: placed.bySlot,
         weaponRecommendations:
             _newUiWeaponRecommendations(_optimize.weaponRecommendations),
+        onAddWeaponToBuild: (rec) {
+          final live = _controller.selected;
+          if (live == null) return;
+          _addWeaponRecommendationToDraft(live, rec);
+        },
         onFindInCatalog: widget.onOpenCatalog,
         onSaveAsBuild: isAutoBackupBuild(build)
             ? () => _promoteAutoBackup(build)
@@ -508,11 +513,22 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
                 ? 'In build'
                 : (pick.owned ? 'Owned' : 'Not owned'),
             canAdd: pick.owned && !alreadyInBuild,
+            isExotic: item.isExotic,
           ),
         );
       }
     }
     return out;
+  }
+
+  /// Draft-only weapon add from New UI Weapons tab (never Bungie write/equip).
+  void _addWeaponRecommendationToDraft(
+    MockBuild build,
+    NewUiWeaponRecommendation rec,
+  ) {
+    final updated = applyWeaponRecommendationToDraft(build: build, rec: rec);
+    if (updated == null) return;
+    _controller.replaceBuild(updated);
   }
 
   bool _isWeaponWire(String slot) {
