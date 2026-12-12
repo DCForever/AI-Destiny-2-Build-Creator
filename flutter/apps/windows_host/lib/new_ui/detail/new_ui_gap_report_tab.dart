@@ -48,49 +48,61 @@ class NewUiGapReportTab extends StatelessWidget {
       );
     }
 
-    return SingleChildScrollView(
-      key: const Key('new_ui_detail_gap'),
-      padding: const EdgeInsets.all(NewUiTokens.spaceLg),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 880;
-          final left = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _IdealPanel(report: r),
-              const SizedBox(height: NewUiTokens.spaceMd),
-              _MissingPanel(
-                report: r,
-                onFindInCatalog: onFindInCatalog,
-                onOpenWeapons: onOpenWeapons,
-              ),
-            ],
-          );
-          final right = _BestOwnedPanel(
-            report: r,
-            stats: stats,
-            targets: targets,
-          );
-          if (wide) {
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, viewportConstraints) {
+        final content = LayoutBuilder(
+          builder: (context, constraints) {
+            final wide = constraints.maxWidth >= 880;
+            final left = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: left),
-                const SizedBox(width: NewUiTokens.spaceLg),
-                Expanded(child: right),
+                _IdealPanel(report: r),
+                const SizedBox(height: NewUiTokens.spaceMd),
+                _MissingPanel(
+                  report: r,
+                  onFindInCatalog: onFindInCatalog,
+                  onOpenWeapons: onOpenWeapons,
+                ),
               ],
             );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              left,
-              const SizedBox(height: NewUiTokens.spaceMd),
-              right,
-            ],
+            final right = _BestOwnedPanel(
+              report: r,
+              stats: stats,
+              targets: targets,
+            );
+            if (wide) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: left),
+                  const SizedBox(width: NewUiTokens.spaceLg),
+                  Expanded(child: right),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                left,
+                const SizedBox(height: NewUiTokens.spaceMd),
+                right,
+              ],
+            );
+          },
+        );
+        if (viewportConstraints.maxHeight >= 600) {
+          return Padding(
+            key: const Key('new_ui_detail_gap'),
+            padding: const EdgeInsets.all(NewUiTokens.spaceLg),
+            child: content,
           );
-        },
-      ),
+        }
+        return SingleChildScrollView(
+          key: const Key('new_ui_detail_gap'),
+          padding: const EdgeInsets.all(NewUiTokens.spaceLg),
+          child: content,
+        );
+      },
     );
   }
 }
@@ -126,9 +138,8 @@ class _IdealPanel extends StatelessWidget {
       if (key.isEmpty) continue;
       final gap = _setGap(key);
       final met = gap == null;
-      final owned = met
-          ? g.minPieces
-          : gap.ownedSlots.length.clamp(0, g.minPieces);
+      final owned =
+          met ? g.minPieces : gap.ownedSlots.length.clamp(0, g.minPieces);
       rows.add(
         _IdealRow(
           label: '${g.minPieces}pc $key',
@@ -177,8 +188,7 @@ class _IdealPanel extends StatelessWidget {
     );
   }
 
-  bool _hasGapKind(BuildGapKind kind) =>
-      report.gaps.any((g) => g.kind == kind);
+  bool _hasGapKind(BuildGapKind kind) => report.gaps.any((g) => g.kind == kind);
 
   BuildGap? _setGap(String setBonusKey) {
     for (final g in report.gaps) {

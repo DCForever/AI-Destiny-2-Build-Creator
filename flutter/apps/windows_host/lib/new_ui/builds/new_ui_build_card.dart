@@ -70,9 +70,8 @@ class NewUiBuildCard extends StatelessWidget {
     final sourceLine = isBackup
         ? kAutoBackupSourceLine
         : (creator.isEmpty ? derivedName.sourceName : creator);
-    final border = selected
-        ? tokens.signal.withValues(alpha: 0.55)
-        : tokens.hairline;
+    final border =
+        selected ? tokens.signal.withValues(alpha: 0.55) : tokens.hairline;
 
     return Material(
       key: Key('new_ui_build_card_${loadout.id}'),
@@ -91,70 +90,70 @@ class NewUiBuildCard extends StatelessWidget {
             padding: const EdgeInsets.all(NewUiTokens.spaceMd),
             child: _BuildCardViewport(
               child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Header(
-                  title: title,
-                  loadout: loadout,
-                  sourceLine: isBackup
-                      ? kAutoBackupSourceLine
-                      : derivedName.sourceName,
-                  status: status,
-                  compact: compact,
-                ),
-                const SizedBox(height: NewUiTokens.spaceXs),
-                NewUiExoticRow(
-                  armor: loadout.exoticArmor,
-                  weapon: loadout.exoticWeapon,
-                  armorIcon: exoticArmorIconPath,
-                  weaponIcon: exoticWeaponIconPath,
-                ),
-                if (!isBackup && loop.isNotEmpty) ...[
+                mainAxisSize: MainAxisSize.max,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Header(
+                    title: title,
+                    loadout: loadout,
+                    sourceLine: isBackup
+                        ? kAutoBackupSourceLine
+                        : derivedName.sourceName,
+                    status: status,
+                    compact: compact,
+                  ),
                   const SizedBox(height: NewUiTokens.spaceXs),
-                  Text(
-                    loop,
-                    key: Key('new_ui_loop_${loadout.id}'),
-                    maxLines: (loadout.buildId ?? '').isEmpty ? 2 : 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: tokens.muted,
-                      fontSize: 11,
-                      height: 1.25,
+                  NewUiExoticRow(
+                    armor: loadout.exoticArmor,
+                    weapon: loadout.exoticWeapon,
+                    armorIcon: exoticArmorIconPath,
+                    weaponIcon: exoticWeaponIconPath,
+                  ),
+                  if (!isBackup && loop.isNotEmpty) ...[
+                    const SizedBox(height: NewUiTokens.spaceXs),
+                    Text(
+                      loop,
+                      key: Key('new_ui_loop_${loadout.id}'),
+                      maxLines: (loadout.buildId ?? '').isEmpty ? 2 : 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: tokens.muted,
+                        fontSize: 11,
+                        height: 1.25,
+                      ),
                     ),
-                  ),
-                ],
-                if (bonuses.isNotEmpty) ...[
+                  ],
+                  if (bonuses.isNotEmpty) ...[
+                    const SizedBox(height: NewUiTokens.spaceXs),
+                    Wrap(
+                      spacing: NewUiTokens.spaceXs,
+                      runSpacing: NewUiTokens.spaceXs,
+                      children: [
+                        for (final b in bonuses)
+                          NewUiSetChip(label: '${b.pieces}pc ${b.setName}'),
+                      ],
+                    ),
+                  ],
+                  if (focus.isNotEmpty) ...[
+                    const SizedBox(height: NewUiTokens.spaceXs),
+                    Wrap(
+                      key: Key('new_ui_focus_row_${loadout.id}'),
+                      spacing: NewUiTokens.spaceXs,
+                      runSpacing: NewUiTokens.spaceXs,
+                      children: [
+                        for (final s in focus)
+                          NewUiFocusStatChip(
+                            label: s.label,
+                            value: s.value,
+                          ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: NewUiTokens.spaceXs),
-                  Wrap(
-                    spacing: NewUiTokens.spaceXs,
-                    runSpacing: NewUiTokens.spaceXs,
-                    children: [
-                      for (final b in bonuses)
-                        NewUiSetChip(label: '${b.pieces}pc ${b.setName}'),
-                    ],
+                  _Footer(
+                    loadout: loadout,
+                    sourceLine: sourceLine,
                   ),
-                ],
-                if (focus.isNotEmpty) ...[
-                  const SizedBox(height: NewUiTokens.spaceXs),
-                  Wrap(
-                    key: Key('new_ui_focus_row_${loadout.id}'),
-                    spacing: NewUiTokens.spaceXs,
-                    runSpacing: NewUiTokens.spaceXs,
-                    children: [
-                      for (final s in focus)
-                        NewUiFocusStatChip(
-                          label: s.label,
-                          value: s.value,
-                        ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: NewUiTokens.spaceXs),
-                _Footer(
-                  loadout: loadout,
-                  sourceLine: sourceLine,
-                ),
                 ],
               ),
             ),
@@ -174,8 +173,10 @@ class _BuildCardViewport extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width =
-            constraints.maxWidth < 240 ? 240.0 : constraints.maxWidth;
+        if (constraints.maxHeight >= 300 && constraints.maxWidth >= 240) {
+          return child;
+        }
+        final width = constraints.maxWidth < 240 ? 240.0 : constraints.maxWidth;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
