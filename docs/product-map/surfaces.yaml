@@ -2707,8 +2707,11 @@ surfaces:
       official element icon, grid card subclass seal uses element glyph,
       filters rail (no left build-list sidebar — grid is the picker),
       subclass filter chip row, compact Grid/List, Recent applies panel
-      (last 20). Legacy cards unchanged when toggle OFF.
+      (last 20), and the matrix build ID on every card. Search includes the
+      full ID or numeric suffix. Legacy cards show IDs too.
     status: active
+    rules:
+      - BR-WXM-003
     platforms:
       flutter-windows:
         status: done
@@ -2740,8 +2743,12 @@ surfaces:
       Sets/Stats/Weapons/Aspects steps (legacy dialog when toggle OFF).
       Shared session rankBySynergy. 0–200 stat bars with plain Target/tier
       sub-lines, set bonuses with catalog perk text, Creator claims (new
-      UI only). Legacy detail unchanged when toggle OFF.
+      UI only), plus matrix build ID and read-only possible-replacement links.
+      Dangling targets are labeled not found; target details show reverse
+      links. Legacy detail shows the build ID.
     status: active
+    rules:
+      - BR-WXM-003
     platforms:
       flutter-windows:
         status: done

@@ -114,7 +114,7 @@ class NewUiBuildCard extends StatelessWidget {
                   Text(
                     loop,
                     key: Key('new_ui_loop_${loadout.id}'),
-                    maxLines: 2,
+                    maxLines: (loadout.buildId ?? '').isEmpty ? 2 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: tokens.muted,
@@ -165,6 +165,21 @@ class NewUiBuildCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if ((loadout.buildId ?? '').isNotEmpty) ...[
+                      const SizedBox(width: NewUiTokens.spaceXs),
+                      Text(
+                        loadout.buildId!,
+                        key: Key('new_ui_build_id_${loadout.id}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: tokens.muted,
+                          fontSize: 10,
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                      const SizedBox(width: NewUiTokens.spaceXs),
+                    ],
                     NewUiSubclassChip(subclass: loadout.subclass),
                   ],
                 ),
@@ -268,17 +283,19 @@ class _Header extends StatelessWidget {
                   height: 1.2,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                sourceLine,
-                maxLines: isAutoBackupBuild(loadout) ? 2 : 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: tokens.muted,
-                  fontSize: 10.5,
-                  fontFamily: 'monospace',
+              if ((loadout.buildId ?? '').isEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  sourceLine,
+                  maxLines: isAutoBackupBuild(loadout) ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: tokens.muted,
+                    fontSize: 10.5,
+                    fontFamily: 'monospace',
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

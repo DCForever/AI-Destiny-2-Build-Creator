@@ -208,6 +208,14 @@ class _BrowseCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: neonMono(color: palette.muted, fontSize: 11),
                 ),
+                if ((loadout.buildId ?? '').isNotEmpty)
+                  Text(
+                    loadout.buildId!,
+                    key: Key('builds_mock_build_id_${loadout.id}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: neonMono(color: palette.muted, fontSize: 10),
+                  ),
                 if (!filled) ...[
                   const SizedBox(height: 6),
                   Align(

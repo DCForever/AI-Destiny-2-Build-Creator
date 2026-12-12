@@ -4658,6 +4658,11 @@
   ],
   "transitions": [
     {
+      "from": "shell-nav-builds-new-ui-detail",
+      "to": "shell-nav-builds-new-ui-detail",
+      "action": "Open possible replacement"
+    },
+    {
       "from": "build-library",
       "to": "build-create-draft-general",
       "action": "New build"

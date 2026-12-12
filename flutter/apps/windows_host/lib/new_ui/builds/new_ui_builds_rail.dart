@@ -77,7 +77,7 @@ class NewUiBuildsRail extends StatelessWidget {
               controller: searchController,
               style: TextStyle(color: tokens.foreground, fontSize: 12),
               decoration: InputDecoration(
-                hintText: 'Search name, exotic, set, creator.',
+                hintText: 'Search name, ID, exotic, set, creator.',
                 hintStyle: TextStyle(color: tokens.muted, fontSize: 11),
                 isDense: true,
                 prefixIcon: Icon(Icons.search, size: 16, color: tokens.muted),

@@ -50,6 +50,8 @@ void main() {
         exoticName: 'Osmiomancy Gloves',
         subclassKey: 'stasis',
         name: 'easy pvp warlock',
+        buildId: 'wlk-1622',
+        possibleReplacementFor: 'wlk-0068',
         creator: 'Fixture',
         loop: 'coldsnap grenade loop with Bleak Watcher',
         note: 'Uses: Funnelweb, Battle Scar',
@@ -64,6 +66,14 @@ void main() {
       expect(build.usesWeaponNames, contains('Battle Scar'));
       expect(build.does, 'pvp coldsnap');
       expect(build.note, 'Uses: Funnelweb, Battle Scar');
+      expect(build.id, 'matrix_0');
+      expect(build.buildId, 'wlk-1622');
+      expect(build.possibleReplacementFor, 'wlk-0068');
+      expect(build.copyWith(isOptimized: true).buildId, 'wlk-1622');
+      expect(
+        build.copyWith(isOptimized: true).possibleReplacementFor,
+        'wlk-0068',
+      );
     },
   );
 

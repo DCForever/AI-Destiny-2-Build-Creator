@@ -74,9 +74,14 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
     final optimizeDisabledReason = buildsOptimizeDisabledReason(_optimize);
 
     if (widget.newUiEnabled) {
+      final buildIdLinks = MockBuildIdLinks.fromBuilds(
+        _controller.fixture.builds,
+      );
       return NewUiBuildDetailPage(
         build: displayWithStats,
         derivedName: derived,
+        buildIdLinks: buildIdLinks,
+        onOpenBuild: _controller.openBuildDetail,
         fillInPlan: plan,
         armorItems: _optimize.armorItems,
         setBonusKeyByItemHash: _optimize.setBonusKeyByItemHash,
@@ -174,6 +179,12 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
                   exoticWeaponIconPath: icons.exoticWeaponIconPath,
                 ),
               ),
+              if ((displayBuild.buildId ?? '').isNotEmpty)
+                Text(
+                  displayBuild.buildId!,
+                  key: Key('builds_mock_detail_build_id_${build.id}'),
+                  style: neonMono(color: palette.muted, fontSize: 10),
+                ),
             ],
           ),
         ),

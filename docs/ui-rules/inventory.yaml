@@ -93,8 +93,9 @@ pages:
                     kind: surface
                     title: Build detail (New UI preview)
                     notes: |
-                      Behind settings.new-ui-preview. Breadcrumb header with back/close + clickable Builds segment (Esc closes; returns to grid keeping filters/ scroll where practical; exotic armor icon when catalog/DIM hash resolves; else element-color seal), subclass chip with element glyph, action group (Apply primary), five tabs with mockup layouts (Overview Source-or-Loop + Armor incl. Class Item; Subclass slots with ability/aspect/fragment icons + one-line Bungie descriptions when resolved, armor mods as a slot-grouped grid (Helmet→Class Item; General only when needed; empty slot shows No mods); Weapons three current cards in a row + recommended table with select-then-Add to build (draft-only); Armor pool two-column Optimize/Results + set counts; Gap report titled missing rows + Find in Catalog via host Catalog nav). Header Optimize switches to Armor pool and runs the local DIM Armor CSV kit search (confirm-only Use this result; never Bungie write/equip). Missing CSV shows the import message on that tab instead of a dead header control. Fill In opens a right dry-run drawer with Sets/Stats/Weapons/Aspects steps (legacy dialog when toggle OFF). Shared session rankBySynergy. 0–200 stat bars with plain Target/tier sub-lines, set bonuses with catalog perk text, Creator claims (new UI only). Legacy detail unchanged when toggle OFF.
-                    rules: []
+                      Behind settings.new-ui-preview. Breadcrumb header with back/close + clickable Builds segment (Esc closes; returns to grid keeping filters/ scroll where practical; exotic armor icon when catalog/DIM hash resolves; else element-color seal), subclass chip with element glyph, action group (Apply primary), five tabs with mockup layouts (Overview Source-or-Loop + Armor incl. Class Item; Subclass slots with ability/aspect/fragment icons + one-line Bungie descriptions when resolved, armor mods as a slot-grouped grid (Helmet→Class Item; General only when needed; empty slot shows No mods); Weapons three current cards in a row + recommended table with select-then-Add to build (draft-only); Armor pool two-column Optimize/Results + set counts; Gap report titled missing rows + Find in Catalog via host Catalog nav). Header Optimize switches to Armor pool and runs the local DIM Armor CSV kit search (confirm-only Use this result; never Bungie write/equip). Missing CSV shows the import message on that tab instead of a dead header control. Fill In opens a right dry-run drawer with Sets/Stats/Weapons/Aspects steps (legacy dialog when toggle OFF). Shared session rankBySynergy. 0–200 stat bars with plain Target/tier sub-lines, set bonuses with catalog perk text, Creator claims (new UI only), plus matrix build ID and read-only possible-replacement links. Dangling targets are labeled not found; target details show reverse links. Legacy detail shows the build ID.
+                    rules:
+                      - BR-WXM-003
                     children:
                       - id: shell.nav.builds.new-ui-apply-backup
                         kind: surface
@@ -118,8 +119,9 @@ pages:
                     kind: surface
                     title: Builds list (New UI preview)
                     notes: |
-                      Behind settings.new-ui-preview. Focus-stat chips (top 3 by value, 100+ marker + Armor 3.0 DestinyStatDefinition glyphs), subclass chip with official element icon, grid card subclass seal uses element glyph, filters rail (no left build-list sidebar — grid is the picker), subclass filter chip row, compact Grid/List, Recent applies panel (last 20). Legacy cards unchanged when toggle OFF.
-                    rules: []
+                      Behind settings.new-ui-preview. Focus-stat chips (top 3 by value, 100+ marker + Armor 3.0 DestinyStatDefinition glyphs), subclass chip with official element icon, grid card subclass seal uses element glyph, filters rail (no left build-list sidebar — grid is the picker), subclass filter chip row, compact Grid/List, Recent applies panel (last 20), and the matrix build ID on every card. Search includes the full ID or numeric suffix. Legacy cards show IDs too.
+                    rules:
+                      - BR-WXM-003
                     children:
                       - id: shell.nav.builds.new-ui-apply-log
                         kind: surface
@@ -5035,7 +5037,8 @@ pages:
       - id: flow.builds.new-ui-list.browse
         kind: surface
         title: Builds list (New UI)
-        rules: []
+        rules:
+          - BR-WXM-003
         atlas:
           - shell-nav-builds-new-ui-list
   - id: flow-flow-builds-new-ui-detail
@@ -5051,7 +5054,8 @@ pages:
       - id: flow.builds.new-ui-detail.detail
         kind: surface
         title: Build detail (New UI)
-        rules: []
+        rules:
+          - BR-WXM-003
         atlas:
           - shell-nav-builds-new-ui-detail
   - id: flow-flow-catalog-new-ui

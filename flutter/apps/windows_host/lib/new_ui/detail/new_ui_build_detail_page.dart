@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../builds_mock/builds_mock_build_id_links.dart';
 import '../../builds_mock/builds_mock_derived_name.dart';
 import '../../builds_mock/builds_mock_gear_tables.dart';
 import '../../builds_mock/builds_mock_models.dart';
@@ -90,6 +91,8 @@ class NewUiBuildDetailPage extends StatefulWidget {
     this.fillInPreviewDiffs,
     this.computeFillInPreview,
     this.onSaveAsBuild,
+    this.buildIdLinks = const MockBuildIdLinks(),
+    this.onOpenBuild,
     this.onClose,
   });
 
@@ -134,6 +137,8 @@ class NewUiBuildDetailPage extends StatefulWidget {
   /// Same resolution path as grid exotic tiles ([resolveBuildsMockSegmentIcons]).
   /// Null → keep the element-color seal fallback.
   final String? exoticArmorIconPath;
+  final MockBuildIdLinks buildIdLinks;
+  final void Function(String rowId)? onOpenBuild;
 
   final List<SubclassPlugPresentation> subclassAbilities;
   final List<SubclassPlugPresentation> subclassAspects;
@@ -324,6 +329,8 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
               optimizeEnabled: widget.optimizeEnabled,
               onOpenDimLink: widget.onOpenDimLink,
               onSaveAsBuild: widget.onSaveAsBuild,
+              buildIdLinks: widget.buildIdLinks,
+              onOpenBuild: widget.onOpenBuild,
               onClose: widget.onClose,
             ),
           ),
@@ -526,6 +533,8 @@ class _Header extends StatelessWidget {
     this.optimizeEnabled = false,
     this.onOpenDimLink,
     this.onSaveAsBuild,
+    this.buildIdLinks = const MockBuildIdLinks(),
+    this.onOpenBuild,
     this.onClose,
   });
 
@@ -543,6 +552,8 @@ class _Header extends StatelessWidget {
   final bool optimizeEnabled;
   final Future<void> Function(Uri uri)? onOpenDimLink;
   final VoidCallback? onSaveAsBuild;
+  final MockBuildIdLinks buildIdLinks;
+  final void Function(String rowId)? onOpenBuild;
   final VoidCallback? onClose;
 
   @override
@@ -647,6 +658,18 @@ class _Header extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if ((loadout.buildId ?? '').isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      loadout.buildId!,
+                      key: const Key('new_ui_detail_build_id'),
+                      style: TextStyle(
+                        color: tokens.muted,
+                        fontSize: 10.5,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: NewUiTokens.spaceXs),
                   Wrap(
                     spacing: NewUiTokens.spaceSm,
@@ -655,6 +678,28 @@ class _Header extends StatelessWidget {
                     children: [
                       NewUiSubclassChip(subclass: loadout.subclass),
                       NewUiStatusBadge(status: status),
+                      if ((loadout.possibleReplacementFor ?? '').isNotEmpty)
+                        _ReplacementLinkChip(
+                          key: Key(
+                            'new_ui_replacement_for_${loadout.possibleReplacementFor}',
+                          ),
+                          label:
+                              'Possible replacement for ${loadout.possibleReplacementFor}',
+                          targetRowId: buildIdLinks.rowIdFor(
+                            loadout.possibleReplacementFor,
+                          ),
+                          onOpenBuild: onOpenBuild,
+                        ),
+                      for (final replacementId
+                          in buildIdLinks.replacementsFor(loadout.buildId))
+                        _ReplacementLinkChip(
+                          key: Key(
+                            'new_ui_possible_replacement_$replacementId',
+                          ),
+                          label: 'Possible replacement: $replacementId',
+                          targetRowId: buildIdLinks.rowIdFor(replacementId),
+                          onOpenBuild: onOpenBuild,
+                        ),
                     ],
                   ),
                 ],
@@ -679,6 +724,55 @@ class _Header extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _ReplacementLinkChip extends StatelessWidget {
+  const _ReplacementLinkChip({
+    super.key,
+    required this.label,
+    required this.targetRowId,
+    this.onOpenBuild,
+  });
+
+  final String label;
+  final String? targetRowId;
+  final void Function(String rowId)? onOpenBuild;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    final rowId = targetRowId;
+    final callback = onOpenBuild;
+    final found = rowId != null;
+    final clickable = found && callback != null;
+    final text = found ? label : '$label (not found)';
+    return Semantics(
+      button: clickable,
+      enabled: clickable,
+      label: text,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: clickable ? () => callback(rowId) : null,
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+            decoration: BoxDecoration(
+              border: Border.all(color: tokens.hairlineStrong),
+              borderRadius: BorderRadius.circular(2),
+            ),
+            child: Text(
+              text,
+              style: TextStyle(
+                color: tokens.muted,
+                fontSize: 10,
+                fontWeight: clickable ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
