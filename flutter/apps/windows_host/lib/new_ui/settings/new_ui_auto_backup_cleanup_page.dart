@@ -74,27 +74,39 @@ class _NewUiAutoBackupCleanupPageState
       });
       return;
     }
-    final listed = await listAutoBackupBuilds(widget.db, widget.userId);
-    if (!mounted) return;
-    setState(() {
-      _rows = [
-        for (final row in listed)
-          AutoBackupCleanupRow(
-            buildId: row.build.id,
-            name: row.build.name,
-            createdAt: row.build.backupCreatedAt ?? row.build.createdAt,
-            untouched: row.untouched,
-          ),
-      ];
-      _loading = false;
-    });
+    try {
+      final listed = await listAutoBackupBuilds(widget.db, widget.userId);
+      if (!mounted) return;
+      setState(() {
+        _rows = [
+          for (final row in listed)
+            AutoBackupCleanupRow(
+              buildId: row.build.id,
+              name: row.build.name,
+              createdAt: row.build.backupCreatedAt ?? row.build.createdAt,
+              untouched: row.untouched,
+            ),
+        ];
+        _loading = false;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Auto-backup cleanup load failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+      setState(() => _loading = false);
+    }
   }
 
   Future<void> _setBannerEnabled(bool value) async {
-    await setAutoBackupCleanupBannerEnabled(widget.db, value);
-    if (!mounted) return;
-    setState(() => _bannerEnabled = value);
-    widget.onBannerEnabledChanged?.call(value);
+    try {
+      await setAutoBackupCleanupBannerEnabled(widget.db, value);
+      if (!mounted) return;
+      setState(() => _bannerEnabled = value);
+      widget.onBannerEnabledChanged?.call(value);
+    } catch (error, stackTrace) {
+      debugPrint('Auto-backup cleanup banner update failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   Future<void> _confirmDelete() async {
@@ -182,7 +194,7 @@ class _NewUiAutoBackupCleanupPageState
     final selectable = _rows.where((r) => r.untouched).length;
     final selectedCount = _selected.length;
 
-    return ColoredBox(
+    return Material(
       key: const Key('new_ui_auto_backup_cleanup_page'),
       color: tokens.panel,
       child: ListView(

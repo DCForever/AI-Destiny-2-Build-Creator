@@ -70,9 +70,8 @@ class NewUiBuildCard extends StatelessWidget {
     final sourceLine = isBackup
         ? kAutoBackupSourceLine
         : (creator.isEmpty ? derivedName.sourceName : creator);
-    final border = selected
-        ? tokens.signal.withValues(alpha: 0.55)
-        : tokens.hairline;
+    final border =
+        selected ? tokens.signal.withValues(alpha: 0.55) : tokens.hairline;
 
     return Material(
       key: Key('new_ui_build_card_${loadout.id}'),
@@ -89,106 +88,171 @@ class NewUiBuildCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(2),
             ),
             padding: const EdgeInsets.all(NewUiTokens.spaceMd),
-            child: Column(
-              mainAxisSize: MainAxisSize.max,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Header(
-                  title: title,
-                  loadout: loadout,
-                  sourceLine: isBackup
-                      ? kAutoBackupSourceLine
-                      : derivedName.sourceName,
-                  status: status,
-                  compact: compact,
-                ),
-                const SizedBox(height: NewUiTokens.spaceXs),
-                NewUiExoticRow(
-                  armor: loadout.exoticArmor,
-                  weapon: loadout.exoticWeapon,
-                  armorIcon: exoticArmorIconPath,
-                  weaponIcon: exoticWeaponIconPath,
-                ),
-                if (!isBackup && loop.isNotEmpty) ...[
-                  const SizedBox(height: NewUiTokens.spaceXs),
-                  Text(
-                    loop,
-                    key: Key('new_ui_loop_${loadout.id}'),
-                    maxLines: (loadout.buildId ?? '').isEmpty ? 2 : 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: tokens.muted,
-                      fontSize: 11,
-                      height: 1.25,
-                    ),
+            child: _BuildCardViewport(
+              child: Column(
+                mainAxisSize: MainAxisSize.max,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Header(
+                    title: title,
+                    loadout: loadout,
+                    sourceLine: isBackup
+                        ? kAutoBackupSourceLine
+                        : derivedName.sourceName,
+                    status: status,
+                    compact: compact,
                   ),
-                ],
-                if (bonuses.isNotEmpty) ...[
                   const SizedBox(height: NewUiTokens.spaceXs),
-                  Wrap(
-                    spacing: NewUiTokens.spaceXs,
-                    runSpacing: NewUiTokens.spaceXs,
-                    children: [
-                      for (final b in bonuses)
-                        NewUiSetChip(label: '${b.pieces}pc ${b.setName}'),
-                    ],
+                  NewUiExoticRow(
+                    armor: loadout.exoticArmor,
+                    weapon: loadout.exoticWeapon,
+                    armorIcon: exoticArmorIconPath,
+                    weaponIcon: exoticWeaponIconPath,
                   ),
-                ],
-                if (focus.isNotEmpty) ...[
-                  const SizedBox(height: NewUiTokens.spaceXs),
-                  Wrap(
-                    key: Key('new_ui_focus_row_${loadout.id}'),
-                    spacing: NewUiTokens.spaceXs,
-                    runSpacing: NewUiTokens.spaceXs,
-                    children: [
-                      for (final s in focus)
-                        NewUiFocusStatChip(
-                          label: s.label,
-                          value: s.value,
-                        ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: NewUiTokens.spaceXs),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        // MockBuild has creator but no date field — omit date.
-                        sourceLine,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: tokens.muted,
-                          fontSize: 10.5,
-                          fontFamily: 'monospace',
-                        ),
+                  if (!isBackup && loop.isNotEmpty) ...[
+                    const SizedBox(height: NewUiTokens.spaceXs),
+                    Text(
+                      loop,
+                      key: Key('new_ui_loop_${loadout.id}'),
+                      maxLines: (loadout.buildId ?? '').isEmpty ? 2 : 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: tokens.muted,
+                        fontSize: 11,
+                        height: 1.25,
                       ),
                     ),
-                    if ((loadout.buildId ?? '').isNotEmpty) ...[
-                      const SizedBox(width: NewUiTokens.spaceXs),
-                      Text(
-                        loadout.buildId!,
-                        key: Key('new_ui_build_id_${loadout.id}'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: tokens.muted,
-                          fontSize: 10,
-                          fontFamily: 'monospace',
-                        ),
-                      ),
-                      const SizedBox(width: NewUiTokens.spaceXs),
-                    ],
-                    NewUiSubclassChip(subclass: loadout.subclass),
                   ],
-                ),
-              ],
+                  if (bonuses.isNotEmpty) ...[
+                    const SizedBox(height: NewUiTokens.spaceXs),
+                    Wrap(
+                      spacing: NewUiTokens.spaceXs,
+                      runSpacing: NewUiTokens.spaceXs,
+                      children: [
+                        for (final b in bonuses)
+                          NewUiSetChip(label: '${b.pieces}pc ${b.setName}'),
+                      ],
+                    ),
+                  ],
+                  if (focus.isNotEmpty) ...[
+                    const SizedBox(height: NewUiTokens.spaceXs),
+                    Wrap(
+                      key: Key('new_ui_focus_row_${loadout.id}'),
+                      spacing: NewUiTokens.spaceXs,
+                      runSpacing: NewUiTokens.spaceXs,
+                      children: [
+                        for (final s in focus)
+                          NewUiFocusStatChip(
+                            label: s.label,
+                            value: s.value,
+                          ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: NewUiTokens.spaceXs),
+                  _Footer(
+                    loadout: loadout,
+                    sourceLine: sourceLine,
+                  ),
+                ],
+              ),
             ),
-
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BuildCardViewport extends StatelessWidget {
+  const _BuildCardViewport({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxHeight >= 300 && constraints.maxWidth >= 240) {
+          return child;
+        }
+        final width = constraints.maxWidth < 240 ? 240.0 : constraints.maxWidth;
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: width,
+            child: SingleChildScrollView(child: child),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  const _Footer({required this.loadout, required this.sourceLine});
+
+  final MockBuild loadout;
+  final String sourceLine;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    final source = Text(
+      sourceLine,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: tokens.muted,
+        fontSize: 10.5,
+        fontFamily: 'monospace',
+      ),
+    );
+    final buildId = (loadout.buildId ?? '').isNotEmpty
+        ? Text(
+            loadout.buildId!,
+            key: Key('new_ui_build_id_${loadout.id}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: tokens.muted,
+              fontSize: 10,
+              fontFamily: 'monospace',
+            ),
+          )
+        : null;
+    final subclass = NewUiSubclassChip(subclass: loadout.subclass);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth > 240) {
+          return Row(
+            children: [
+              Expanded(child: source),
+              if (buildId != null) ...[
+                const SizedBox(width: NewUiTokens.spaceXs),
+                buildId,
+                const SizedBox(width: NewUiTokens.spaceXs),
+              ],
+              subclass,
+            ],
+          );
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(width: 120, child: source),
+              if (buildId != null) ...[
+                const SizedBox(width: NewUiTokens.spaceXs),
+                buildId,
+                const SizedBox(width: NewUiTokens.spaceXs),
+              ],
+              subclass,
+            ],
+          ),
+        );
+      },
     );
   }
 }

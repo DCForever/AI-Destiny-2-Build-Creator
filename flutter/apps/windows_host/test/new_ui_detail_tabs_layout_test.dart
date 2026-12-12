@@ -1,3 +1,4 @@
+import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_derived_name.dart';
 import 'package:destiny2_windows_host/builds_mock/builds_mock_models.dart';
 import 'package:destiny2_windows_host/new_ui/detail/new_ui_build_detail_page.dart';
@@ -20,13 +21,13 @@ const _derived = BuildsMockDerivedName(
 );
 
 MockBuild _build() {
-  return MockBuild(
+  return const MockBuild(
     id: 'tabs-layout-a',
     name: 'Synthetic layout',
     subclass: 'Prismatic',
     exoticArmor: 'Dawn Chorus',
     exoticWeapon: 'Ergo Sum',
-    slots: const [
+    slots: [
       MockSlotAssignment(
         slot: 'helmet',
         setId: 'set_a',
@@ -36,8 +37,8 @@ MockBuild _build() {
       ),
     ],
     loop: 'Synthetic loop',
-    artifact: const MockArtifact(name: '—', season: ''),
-    setBonuses: const [
+    artifact: MockArtifact(name: '—', season: ''),
+    setBonuses: [
       MockSetBonus(
         setId: 'set_a',
         setName: 'CODA',
@@ -46,7 +47,7 @@ MockBuild _build() {
         text: '2pc CODA',
       ),
     ],
-    stats: const [
+    stats: [
       MockStatTotal(id: MockStatId.health, value: 70),
       MockStatTotal(id: MockStatId.weapons, value: 90),
     ],
@@ -54,12 +55,22 @@ MockBuild _build() {
   );
 }
 
+void _expectOne(Key key) {
+  expect(find.byKey(key), findsOneWidget);
+}
+
+void _expectNoFlutterException(WidgetTester tester) {
+  expect(tester.takeException(), isNull);
+}
+
 Future<void> _pumpDetail(
   WidgetTester tester, {
   BuildsOptimizeController? optimizeController,
   bool fillInEnabled = true,
+  Size size = const Size(1440, 900),
+  Future<List<FillInSlotDiff>?> Function()? computeFillInPreview,
 }) async {
-  await tester.binding.setSurfaceSize(const Size(1440, 900));
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   var fillInTapped = false;
@@ -76,6 +87,7 @@ Future<void> _pumpDetail(
           applyEnabled: false,
           fillInEnabled: fillInEnabled,
           onFillInApply: () => fillInTapped = true,
+          computeFillInPreview: computeFillInPreview,
           optimizeController: optimizeController,
           subclassAbilities: subclassPlugsFromNames(const ['Nova Bomb']),
           subclassAspects: subclassPlugsFromNames(const ['Bleed']),
@@ -163,7 +175,43 @@ void main() {
     await _pumpDetail(tester, optimizeController: null);
     await tester.tap(find.byKey(const Key('new_ui_detail_tab_armorPool')));
     await tester.pump();
-    expect(find.byKey(const Key('new_ui_detail_armor_pool_empty')), findsOneWidget);
+    expect(find.byKey(const Key('new_ui_detail_armor_pool_empty')),
+        findsOneWidget);
     expect(find.byKey(const Key('new_ui_detail_armor_pool')), findsNothing);
+  });
+
+  testWidgets('Fill In preview failures remain contained in the drawer',
+      (tester) async {
+    await _pumpDetail(
+      tester,
+      computeFillInPreview: () async => throw StateError('preview failed'),
+    );
+
+    await tester.tap(
+      find.byKey(const Key('builds_mock_fill_in_tabs-layout-a')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    _expectOne(const Key('new_ui_fill_in_drawer'));
+    _expectNoFlutterException(tester);
+  });
+
+  testWidgets('narrow detail scrolls tabs and clamps Fill In drawer',
+      (tester) async {
+    await _pumpDetail(tester, size: const Size(420, 900));
+
+    expect(find.byKey(const Key('new_ui_detail_tabs')), findsOneWidget);
+    await tester.tap(
+      find.byKey(const Key('builds_mock_fill_in_tabs-layout-a')),
+    );
+    await tester.pump();
+
+    _expectOne(const Key('new_ui_fill_in_drawer'));
+    expect(
+      tester.getSize(find.byKey(const Key('new_ui_fill_in_drawer'))).width,
+      lessThanOrEqualTo(396),
+    );
+    _expectNoFlutterException(tester);
   });
 }

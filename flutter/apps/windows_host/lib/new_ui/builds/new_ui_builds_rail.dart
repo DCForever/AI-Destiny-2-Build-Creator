@@ -33,8 +33,10 @@ class NewUiBuildsRail extends StatelessWidget {
     final tokens = NewUiTokens.of(context);
     final visible = controller.visibleBuildCount;
     final total = controller.totalBuildCount;
-    return Column(
+    return _BuildsRailViewport(
+      child: Column(
       key: const Key('new_ui_builds_rail'),
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
@@ -176,8 +178,31 @@ class NewUiBuildsRail extends StatelessWidget {
             ],
           ),
         ),
-        const Spacer(),
-      ],
+        ],
+      ),
+    );
+  }
+}
+
+class _BuildsRailViewport extends StatelessWidget {
+  const _BuildsRailViewport({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width =
+            constraints.maxWidth < 240 ? 240.0 : constraints.maxWidth;
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: width,
+            child: SingleChildScrollView(child: child),
+          ),
+        );
+      },
     );
   }
 }
