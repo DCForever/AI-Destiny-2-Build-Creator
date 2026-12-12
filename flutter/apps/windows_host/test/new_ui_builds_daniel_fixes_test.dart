@@ -144,7 +144,15 @@ void main() {
       expect(find.byKey(const Key('new_ui_build_id_matrix_0')), findsOneWidget);
       controller.setCardLayout(BuildsMockCardLayout.list);
       await tester.pump();
-      expect(find.byKey(const Key('new_ui_build_id_matrix_0')), findsOneWidget);
+      expect(controller.cardLayout, BuildsMockCardLayout.list);
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const Key('new_ui_build_id_matrix_0')),
+            )
+            .data,
+        'wlk-1622',
+      );
       await tester.tap(find.byKey(const Key('new_ui_build_card_matrix_0')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
@@ -169,7 +177,7 @@ void main() {
         find.byKey(const Key('new_ui_possible_replacement_wlk-1622')),
       );
       await tester.pump();
-      expect(controller.selectedId, 'matrix_0');
+      expect(controller.selected?.buildId, 'wlk-1622');
     });
 
     testWidgets('dangling replacement is plain text and does not navigate',
@@ -194,7 +202,7 @@ void main() {
       );
       await tester.tap(chip);
       await tester.pump();
-      expect(controller.selectedId, 'matrix_0');
+      expect(controller.selectedId, 'matrix_0', reason: 'dangling chip');
       expect(tester.takeException(), isNull);
     });
   });

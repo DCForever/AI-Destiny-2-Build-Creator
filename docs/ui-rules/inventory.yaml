@@ -5103,7 +5103,8 @@ pages:
       - id: flow.builds.new-ui-apply-backup.detail
         kind: surface
         title: Build detail Apply
-        rules: []
+        rules:
+          - BR-WXM-003
         atlas:
           - shell-nav-builds-new-ui-detail
       - id: flow.builds.new-ui-apply-backup.prompt
@@ -5129,7 +5130,8 @@ pages:
       - id: flow.builds.new-ui-apply-log.apply
         kind: surface
         title: Apply to character
-        rules: []
+        rules:
+          - BR-WXM-003
         atlas:
           - shell-nav-builds-new-ui-detail
       - id: flow.builds.new-ui-apply-log.log
