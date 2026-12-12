@@ -100,8 +100,10 @@ bool _matches(
   required Set<String> filledInBuildIds,
 }) {
   if (q.isNotEmpty) {
-    final hay = '${b.name} ${b.exoticArmor} ${b.exoticWeapon} ${b.subclass}'
-        .toLowerCase();
+    final hay =
+        '${b.name} ${b.exoticArmor} ${b.exoticWeapon} ${b.subclass} '
+        '${b.buildId ?? ''}'
+            .toLowerCase();
     if (!hay.contains(q)) return false;
   }
   if (exoticArmor != null &&

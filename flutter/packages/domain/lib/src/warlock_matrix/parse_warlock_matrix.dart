@@ -147,6 +147,8 @@ WarlockMatrixBuild? _buildFromMap(
     exoticName: exoticName,
     subclassKey: subclassKey,
     name: title,
+    buildId: _buildId(item['build_id']),
+    possibleReplacementFor: _buildId(item['possible_replacement_for']),
     creator: _trimmedString(item['creator']),
     dimLink: _trimmedString(item['dim']),
     armorSetProposal: _trimmedString(item['armor_set_proposal']),
@@ -161,6 +163,12 @@ WarlockMatrixBuild? _buildFromMap(
     creatorClaims: _creatorClaims(item['creator_claims']),
     isWeaponExotic: isWeaponExotic,
   );
+}
+
+String? _buildId(Object? value) {
+  final id = _trimmedString(value);
+  if (id == null || !RegExp(r'^wlk-\d{4}$').hasMatch(id)) return null;
+  return id;
 }
 
 String? _trimmedString(Object? value) {

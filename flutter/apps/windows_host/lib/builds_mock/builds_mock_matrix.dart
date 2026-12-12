@@ -65,6 +65,8 @@ MockBuild mockBuildFromWarlockMatrix(
     artifact: const MockArtifact(name: '—', season: '—'),
     setBonuses: const [],
     stats: const [],
+    buildId: row.buildId,
+    possibleReplacementFor: row.possibleReplacementFor,
     creator: creator,
     dimLink: row.dimLink,
     armorSetProposal: row.armorSetProposal,

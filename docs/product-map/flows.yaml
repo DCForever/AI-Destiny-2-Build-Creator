@@ -706,8 +706,9 @@ flows:
     type: path
     priority: P2
     notes: >
-      Settings New UI ON → Builds browse uses new_ui cards (focus-stat chips).
-      Toggle OFF keeps legacy loadout cards byte-identical.
+      Settings New UI ON → Builds browse uses new_ui cards (focus-stat chips
+      and matrix build IDs). Search accepts build IDs. Toggle OFF keeps legacy
+      layout with the same build-ID visibility.
     phases:
       - id: gate
         title: New UI preview gate
@@ -722,7 +723,9 @@ flows:
     priority: P2
     notes: >
       Settings New UI ON → open a build → new_ui detail (header, tabs,
-      0–200 stats, Creator claims). Toggle OFF keeps legacy detail.
+      0–200 stats, Creator claims, matrix build ID and possible-replacement
+      links). Replacement chips open the target detail; dangling IDs stay
+      plain text. Toggle OFF keeps legacy detail.
     phases:
       - id: gate
         title: New UI preview gate

@@ -14,6 +14,12 @@ export const NEW_UI_OUTSIDE_ALLOWLIST = [
   "flutter/packages/storage/lib/src/storage_root.dart",
   "flutter/packages/storage/lib/src/new_ui_enabled_setting.dart",
   "flutter/packages/storage/lib/destiny2_storage.dart",
+  "flutter/apps/windows_host/lib/builds_mock/builds_mock_build_id_links.dart",
+  "flutter/apps/windows_host/lib/builds_mock/builds_mock_logic.dart",
+  "flutter/apps/windows_host/lib/builds_mock/builds_mock_matrix.dart",
+  "flutter/apps/windows_host/lib/builds_mock/builds_mock_models.dart",
+  "flutter/packages/domain/lib/src/warlock_matrix/parse_warlock_matrix.dart",
+  "flutter/packages/domain/lib/src/warlock_matrix/warlock_matrix_build.dart",
 ];
 
 /** Prefix/glob allow for builds_mock entry files. */

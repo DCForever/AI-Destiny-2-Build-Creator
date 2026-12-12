@@ -47,6 +47,8 @@ class WarlockMatrixBuild {
     required this.exoticName,
     required this.subclassKey,
     required this.name,
+    this.buildId,
+    this.possibleReplacementFor,
     this.creator,
     this.dimLink,
     this.armorSetProposal,
@@ -70,6 +72,12 @@ class WarlockMatrixBuild {
 
   /// Build title from the matrix.
   final String name;
+
+  /// Stable matrix identifier (`wlk-NNNN`), when present and valid.
+  final String? buildId;
+
+  /// Matrix build identifier this row may replace, when present and valid.
+  final String? possibleReplacementFor;
 
   /// Optional author label.
   final String? creator;

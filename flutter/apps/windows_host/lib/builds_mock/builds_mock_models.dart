@@ -171,6 +171,8 @@ class MockBuild {
     required this.artifact,
     required this.setBonuses,
     required this.stats,
+    this.buildId,
+    this.possibleReplacementFor,
     this.splitWhy,
     this.creator,
     this.dimLink,
@@ -202,6 +204,12 @@ class MockBuild {
   final MockArtifact artifact;
   final List<MockSetBonus> setBonuses;
   final List<MockStatTotal> stats;
+
+  /// Source matrix identifier. Display/link metadata only; [id] is storage key.
+  final String? buildId;
+
+  /// Source matrix identifier this row may replace.
+  final String? possibleReplacementFor;
 
   final String? splitWhy;
   final String? creator;
@@ -271,6 +279,8 @@ class MockBuild {
     MockArtifact? artifact,
     List<MockSetBonus>? setBonuses,
     List<MockStatTotal>? stats,
+    String? buildId,
+    String? possibleReplacementFor,
     String? splitWhy,
     String? creator,
     String? dimLink,
@@ -299,6 +309,9 @@ class MockBuild {
       artifact: artifact ?? this.artifact,
       setBonuses: setBonuses ?? this.setBonuses,
       stats: stats ?? this.stats,
+      buildId: buildId ?? this.buildId,
+      possibleReplacementFor:
+          possibleReplacementFor ?? this.possibleReplacementFor,
       splitWhy: splitWhy ?? this.splitWhy,
       creator: creator ?? this.creator,
       dimLink: dimLink ?? this.dimLink,

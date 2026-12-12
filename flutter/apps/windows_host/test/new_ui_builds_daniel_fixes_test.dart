@@ -20,6 +20,8 @@ MockBuild _baseBuild({
   String loop = 'Grenade recharge via Soft Touch · keep orbs flowing.',
   String? does,
   String? creator = 'Ace Plays',
+  String? buildId,
+  String? possibleReplacementFor,
   String name = 'Synthetic Source Title',
   List<MockSlotAssignment> slots = const [
     MockSlotAssignment(
@@ -59,6 +61,8 @@ MockBuild _baseBuild({
 }) {
   return MockBuild(
     id: id,
+    buildId: buildId,
+    possibleReplacementFor: possibleReplacementFor,
     name: name,
     subclass: 'Prismatic',
     exoticArmor: 'Dawn Chorus',
@@ -118,6 +122,101 @@ Future<void> _pumpBuilds(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('matrix build IDs and replacement links', () {
+    testWidgets('card and detail show ID; chips navigate and reverse link',
+        (tester) async {
+      final controller = _controller([
+        _baseBuild(
+          id: 'matrix_0',
+          buildId: 'wlk-1622',
+          possibleReplacementFor: 'wlk-0068',
+          name: 'Synthetic replacement',
+        ),
+        _baseBuild(
+          id: 'matrix_1',
+          buildId: 'wlk-0068',
+          name: 'Synthetic target',
+        ),
+      ]);
+      await _pumpBuilds(tester, controller: controller);
+
+      expect(find.byKey(const Key('new_ui_build_id_matrix_0')), findsOneWidget);
+      expect(
+        tester
+            .widget<Tooltip>(
+              find.descendant(
+                of: find.byKey(const Key('new_ui_builds_rail')),
+                matching: find.byType(Tooltip),
+              ),
+            )
+            .message,
+        contains('ID'),
+      );
+      controller.setCardLayout(BuildsMockCardLayout.list);
+      await tester.pump();
+      expect(controller.cardLayout, BuildsMockCardLayout.list);
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const Key('new_ui_build_id_matrix_0')),
+            )
+            .data,
+        'wlk-1622',
+      );
+      await tester.tap(find.byKey(const Key('new_ui_build_card_matrix_0')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.byKey(const Key('new_ui_detail_build_id')), findsOneWidget);
+      expect(
+        find.text('Possible replacement for wlk-0068'),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('new_ui_replacement_for_wlk-0068')),
+      );
+      await tester.pump();
+
+      expect(controller.selectedId, 'matrix_1');
+      expect(controller.showingBuildDetail, isTrue);
+      expect(
+        find.text('Possible replacement: wlk-1622'),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('new_ui_possible_replacement_wlk-1622')),
+      );
+      await tester.pump();
+      expect(controller.selected?.buildId, 'wlk-1622');
+    });
+
+    testWidgets('dangling replacement is plain text and does not navigate',
+        (tester) async {
+      final controller = _controller([
+        _baseBuild(
+          id: 'matrix_0',
+          buildId: 'wlk-1622',
+          possibleReplacementFor: 'wlk-9999',
+        ),
+      ]);
+      await _pumpBuilds(tester, controller: controller);
+      await tester.tap(find.byKey(const Key('new_ui_build_card_matrix_0')));
+      await tester.pump();
+
+      final chip = find.byKey(
+        const Key('new_ui_replacement_for_wlk-9999'),
+      );
+      expect(
+        find.text('Possible replacement for wlk-9999 (not found)'),
+        findsOneWidget,
+      );
+      await tester.tap(chip);
+      await tester.pump();
+      expect(controller.selectedId, 'matrix_0', reason: 'dangling chip');
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   group('#6 grid without left build list', () {
     testWidgets('Builds screen renders grid with no sidebar list',

@@ -160,6 +160,81 @@ void main() {
     expect(parsed.last.dimLink, 'https://dim.gg/syn-weapon/Weapon-row');
   });
 
+  test('parser carries valid matrix IDs and replacement links from all rows', () {
+    final parsed = parseWarlockMatrix({
+      'exotics': {
+        'Aeon Soul': {
+          'solar': {
+            'builds': [
+              {'name': 'Main', 'build_id': ' wlk-0001 '},
+              {'name': 'Missing ID', 'build_id': 1},
+            ],
+            'overflow_builds': [
+              {
+                'name': 'Overflow',
+                'build_id': 'wlk-0002',
+                'possible_replacement_for': ' wlk-0001 ',
+              },
+            ],
+          },
+          'combos': {
+            'combos': {
+              'Synthetic': {
+                'builds': [
+                  {'name': 'Combo', 'build_id': 'wlk-0003'},
+                ],
+              },
+            },
+          },
+        },
+      },
+      'weapons': {
+        'cells': {
+          'Sunshot': {
+            'solar': [
+              {
+                'name': 'Weapon',
+                'build_id': 'wlk-0004',
+                'possible_replacement_for': 123,
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(parsed.map((row) => row.buildId), [
+      'wlk-0001',
+      null,
+      'wlk-0002',
+      'wlk-0003',
+      'wlk-0004',
+    ]);
+    expect(parsed[2].possibleReplacementFor, 'wlk-0001');
+    expect(parsed[4].possibleReplacementFor, isNull);
+  });
+
+  test('parser treats malformed matrix IDs as missing', () {
+    final parsed = parseWarlockMatrix({
+      'exotics': {
+        'Aeon Soul': {
+          'solar': {
+            'builds': [
+              {
+                'name': 'Malformed',
+                'build_id': 'wlk-123',
+                'possible_replacement_for': ' WLK-0001 ',
+              },
+            ],
+          },
+        },
+      },
+    });
+
+    expect(parsed.single.buildId, isNull);
+    expect(parsed.single.possibleReplacementFor, isNull);
+  });
+
   test('fixture Aeon solar sample keeps a synthetic dim link', () {
     final builds = _loadFixture();
     final aeon = builds.firstWhere((b) => b.name == 'Aeon solar sample');

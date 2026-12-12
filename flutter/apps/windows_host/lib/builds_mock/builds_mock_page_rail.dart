@@ -212,6 +212,14 @@ extension _BuildsMockRail on _BuildsMockPageState {
                   overflow: TextOverflow.ellipsis,
                   style: neonMono(color: palette.muted, fontSize: 11),
                 ),
+                if ((enriched.buildId ?? '').isNotEmpty)
+                  Text(
+                    enriched.buildId!,
+                    key: Key('builds_mock_sidebar_build_id_${build.id}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: neonMono(color: palette.muted, fontSize: 10),
+                  ),
               ],
             ),
           ),

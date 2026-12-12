@@ -45,6 +45,28 @@ void main() {
     expect(filtered.single.name, 'Solipsism Strand mismatch');
   });
 
+  test('search matches full and numeric build IDs case-insensitively', () {
+    const build = MockBuild(
+      id: 'matrix_0',
+      buildId: 'wlk-1622',
+      name: 'Synthetic replacement',
+      subclass: 'Prismatic',
+      exoticArmor: 'Chromatic Fire',
+      exoticWeapon: '',
+      slots: const [],
+      loop: 'Synthetic',
+      artifact: const MockArtifact(name: '—', season: '—'),
+      setBonuses: const [],
+      stats: const [],
+    );
+
+    expect(
+      filterMockBuilds(builds: [build], query: 'WLK-1622'),
+      [same(build)],
+    );
+    expect(filterMockBuilds(builds: [build], query: '1622'), [same(build)]);
+  });
+
   test('Solipsism non-Prismatic builds are flagged', () {
     final bad = fixture.builds.where((b) => b.solipsismNotPrismatic);
     expect(bad, isNotEmpty);

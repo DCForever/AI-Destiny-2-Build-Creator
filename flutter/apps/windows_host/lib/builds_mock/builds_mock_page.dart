@@ -29,6 +29,7 @@ import 'apply_sign_in_dialog.dart';
 import 'bulk_fill_in_dialog.dart';
 import 'builds_gap_report_section.dart';
 import 'builds_mock_apply.dart';
+import 'builds_mock_build_id_links.dart';
 import 'builds_mock_controller.dart';
 import 'builds_mock_derived_name.dart';
 import 'builds_mock_derived_title.dart';
