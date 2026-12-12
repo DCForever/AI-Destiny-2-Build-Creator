@@ -8,10 +8,10 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ([string]::IsNullOrWhiteSpace($Source)) {
-  if (-not [string]::IsNullOrWhiteSpace($env:PROJECTTRACKER_DIR)) {
-    $Source = $env:PROJECTTRACKER_DIR
+  if (-not [string]::IsNullOrWhiteSpace($env:PROJECTTRACKER_ROOT)) {
+    $Source = Join-Path $env:PROJECTTRACKER_ROOT 'Projects\Destiny 2 Build Creator'
   } else {
-    Write-Error 'No ProjectTracker source given. Pass -Source <project folder> or set PROJECTTRACKER_DIR.'
+    Write-Error 'No ProjectTracker source given. Pass -Source <project folder> or set PROJECTTRACKER_ROOT.'
     exit 1
   }
 }
@@ -21,7 +21,7 @@ if ([string]::IsNullOrWhiteSpace($Destination)) {
 }
 
 if (-not (Test-Path -LiteralPath $Source -PathType Container)) {
-  Write-Error "ProjectTracker source folder is missing: $Source. Pass -Source or set PROJECTTRACKER_DIR."
+  Write-Error "ProjectTracker source folder is missing: $Source. Pass -Source or set PROJECTTRACKER_ROOT."
   exit 1
 }
 
