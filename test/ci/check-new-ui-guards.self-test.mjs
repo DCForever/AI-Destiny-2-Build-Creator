@@ -33,6 +33,19 @@ ok("allowlist accepts app.dart + builds_mock_page*.dart", () => {
   ) {
     throw new Error("builds_mock_page*.dart must match");
   }
+  for (const path of [
+    "flutter/apps/windows_host/lib/builds_mock/builds_mock_build_id_links.dart",
+    "flutter/apps/windows_host/lib/builds_mock/builds_mock_loadout_card.dart",
+    "flutter/apps/windows_host/lib/builds_mock/builds_mock_logic.dart",
+    "flutter/apps/windows_host/lib/builds_mock/builds_mock_matrix.dart",
+    "flutter/apps/windows_host/lib/builds_mock/builds_mock_models.dart",
+    "flutter/packages/domain/lib/src/warlock_matrix/parse_warlock_matrix.dart",
+    "flutter/packages/domain/lib/src/warlock_matrix/warlock_matrix_build.dart",
+  ]) {
+    if (!isAllowedOutsideNewUi(path)) {
+      throw new Error(`matrix UI plumbing must be allowlisted: ${path}`);
+    }
+  }
 });
 
 ok("boundary fails for file outside allowlist", () => {
