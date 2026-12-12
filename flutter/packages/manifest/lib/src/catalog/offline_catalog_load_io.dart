@@ -4,6 +4,7 @@ import 'package:destiny2_storage/destiny2_storage.dart';
 
 import '../entity_cache.dart';
 import '../types/records.dart';
+import '../types/services.dart';
 import '../types/stores.dart';
 import 'catalog_item.dart';
 import 'catalog_projector.dart';
@@ -91,7 +92,7 @@ Future<OfflineCatalogNativeLoad> _load({
 Future<List<T>> _tryStore<T>(FileEntityCache cache, MvpStoreName store) async {
   try {
     return await cache.getStore<T>(store);
-  } catch (_) {
+  } on EntityCacheException {
     return const [];
   }
 }

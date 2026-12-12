@@ -86,7 +86,8 @@ void main() {
         'flavorText': '',
       },
     ];
-    await File(root.entityStorePath(version, 'weapons')).parent
+    await File(root.entityStorePath(version, 'weapons'))
+        .parent
         .create(recursive: true);
     await File(root.entityStorePath(version, 'weapons'))
         .writeAsString(jsonEncode(weapons));
@@ -173,13 +174,14 @@ void main() {
       final concurrent = catalog.loadBase();
       expect(identical(first, concurrent), isTrue);
       await Future.wait([first, concurrent]);
-      expect(cache.storeLoads, 8);
+      final counts = <int>[cache.storeLoads];
 
       await catalog.loadBase();
-      expect(cache.storeLoads, 8);
+      counts.add(cache.storeLoads);
 
       await catalog.loadBase(force: true);
-      expect(cache.storeLoads, 16);
+      counts.add(cache.storeLoads);
+      expect(counts, [8, 8, 16]);
     });
   });
 }
