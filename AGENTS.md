@@ -84,3 +84,13 @@ When changing user-visible UI (screens, tabs, modals, flows, gates): edit [`docs
 ## Decisions
 
 Structural layout decisions belong in ProjectTracker and, when durable for the port, [`docs/multiplatform-dart-port-decisions.md`](docs/multiplatform-dart-port-decisions.md).
+
+## Fresh worktree setup
+
+- Node `>=20 <25` (CI uses 22). Run `npm ci` in `web/NextJS/`, and also in `docs-site/` if you edit the docs site.
+- Flutter 3.44.9 (Dart SDK `^3.5.0`). Run `flutter pub get` in `flutter/`, and `dart pub get` in `flutter/apps/web_host/` (it is not a pub workspace member).
+- Untracked files: only needed to run the app or sign in locally. Link the gitignored `.env` and certificate files from the main checkout with `pwsh -File scripts/link-worktree-env.ps1 -SourceRoot <main checkout> -Worktrees <this worktree>`. Unit tests and CI do not need them.
+- Windows `MAX_PATH`: deep worktree paths make Flutter Windows MSBuild fail (for example MSB3491). Run `pwsh -File scripts/link-worktree-windows-build.ps1` and build from the short junction path; see `flutter/apps/windows_host/README.md`.
+- Creating the env symlinks on Windows needs Developer Mode or an elevated shell; the short-path junctions do not.
+- Verify web: `npm run gate` in `web/NextJS/`.
+- Verify Dart/Flutter, from `flutter/`: `dart run tool/p0_parity_gate.dart`, `dart test`, and `flutter test`.
