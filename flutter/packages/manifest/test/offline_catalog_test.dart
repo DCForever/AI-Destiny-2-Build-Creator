@@ -250,7 +250,7 @@ void main() {
         [nativeResult.ok, injectedResult.ok],
         [false, false],
       );
-      expect(nativeResult.error, isNotNull);
+      expect(nativeResult.error, contains('FormatException'));
       expect(injectedResult.error, contains('corrupt store json'));
     });
   });
