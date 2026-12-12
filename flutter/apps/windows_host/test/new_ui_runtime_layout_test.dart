@@ -33,6 +33,10 @@ Widget _harness(Widget child) {
   );
 }
 
+void _expectNoFlutterException(WidgetTester tester) {
+  expect(tester.takeException(), isNull);
+}
+
 class _RejectingNewUiStore implements NewUiEnabledSettingStore {
   @override
   String get settingPath => 'memory://reject-new-ui';
@@ -144,7 +148,7 @@ void main() {
     expect(tester.widget(page), isA<Material>());
     expect(find.byKey(const Key('new_ui_auto_backup_cleanup_empty')),
         findsOneWidget);
-    expect(tester.takeException(), isNull);
+    _expectNoFlutterException(tester);
   });
 
   testWidgets('settings gate write failures do not escape callbacks',
@@ -216,9 +220,8 @@ void main() {
     }
 
     expect(changed, 0);
-    expect(bulk.error, isNotNull);
-    expect(newUi.error, isNotNull);
-    expect(tester.takeException(), isNull);
+    expect([bulk.error, newUi.error], everyElement(isNotNull));
+    _expectNoFlutterException(tester);
   });
 
   testWidgets('gap report scrolls in a short viewport', (tester) async {
@@ -265,7 +268,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(SingleChildScrollView), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    _expectNoFlutterException(tester);
   });
 
   testWidgets('build card scrolls instead of overflowing narrow short bounds',
@@ -284,7 +287,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(tester.takeException(), isNull);
+    _expectNoFlutterException(tester);
   });
 
   testWidgets('builds rail scrolls instead of overflowing narrow short bounds',
@@ -307,6 +310,6 @@ void main() {
     );
     await tester.pump();
 
-    expect(tester.takeException(), isNull);
+    _expectNoFlutterException(tester);
   });
 }

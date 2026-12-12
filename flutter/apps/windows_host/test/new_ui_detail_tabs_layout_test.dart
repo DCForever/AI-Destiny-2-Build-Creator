@@ -55,6 +55,14 @@ MockBuild _build() {
   );
 }
 
+void _expectOne(Key key) {
+  expect(find.byKey(key), findsOneWidget);
+}
+
+void _expectNoFlutterException(WidgetTester tester) {
+  expect(tester.takeException(), isNull);
+}
+
 Future<void> _pumpDetail(
   WidgetTester tester, {
   BuildsOptimizeController? optimizeController,
@@ -185,8 +193,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.byKey(const Key('new_ui_fill_in_drawer')), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    _expectOne(const Key('new_ui_fill_in_drawer'));
+    _expectNoFlutterException(tester);
   });
 
   testWidgets('narrow detail scrolls tabs and clamps Fill In drawer',
@@ -199,11 +207,11 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byKey(const Key('new_ui_fill_in_drawer')), findsOneWidget);
+    _expectOne(const Key('new_ui_fill_in_drawer'));
     expect(
       tester.getSize(find.byKey(const Key('new_ui_fill_in_drawer'))).width,
       lessThanOrEqualTo(396),
     );
-    expect(tester.takeException(), isNull);
+    _expectNoFlutterException(tester);
   });
 }
