@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 /// Presentation-only orchestration; host maps picks to [SetsLibraryController].
 class SetsLifecycleController extends ChangeNotifier {
   SetsLifecyclePhase phase = SetsLifecyclePhase.closed;
+  bool _disposed = false;
 
   // Create wizard draft + step machine
   int createStep = 0;
@@ -189,6 +190,19 @@ class SetsLifecycleController extends ChangeNotifier {
       guardianClass: createType == SetType.armor ? createClass : null,
       setBonusGoals: createType == SetType.armor ? createGoals : const [],
     );
+  }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
 

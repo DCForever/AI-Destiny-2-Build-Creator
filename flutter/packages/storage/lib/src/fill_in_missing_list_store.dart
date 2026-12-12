@@ -300,15 +300,13 @@ class FillInMissingListStore {
   String get _tempPath => '$storePath.tmp';
 
   /// Load one build's saved plan, or null when absent.
-  Future<FillInSavedBuildPlan?> loadForBuild(String buildId) async {
-    final all = await _readAll();
-    return all[buildId];
-  }
+  Future<FillInSavedBuildPlan?> loadForBuild(String buildId) =>
+      _guardIo(() async => (await _readAll())[buildId]);
 
   /// Load every saved build plan (empty map when missing).
   ///
   /// Oversized files fail closed with [FillInMissingListStoreException].
-  Future<Map<String, FillInSavedBuildPlan>> loadAll() => _readAll();
+  Future<Map<String, FillInSavedBuildPlan>> loadAll() => _guardIo(_readAll);
 
   /// Upsert [plan] for its [FillInSavedBuildPlan.buildId] only.
   ///
@@ -318,7 +316,10 @@ class FillInMissingListStore {
   /// Remove Fill In plan for [buildId] only (Undo when none existed before).
   ///
   /// Other builds are preserved. No-op when the store or entry is absent.
-  Future<void> clearBuild(String buildId) async {
+  Future<void> clearBuild(String buildId) =>
+      _guardIo(() => _clearBuild(buildId));
+
+  Future<void> _clearBuild(String buildId) async {
     final id = buildId.trim();
     if (id.isEmpty) return;
     final existingFile = File(storePath);
@@ -346,7 +347,10 @@ class FillInMissingListStore {
     );
   }
 
-  Future<void> saveBuildPlan(FillInSavedBuildPlan plan) async {
+  Future<void> saveBuildPlan(FillInSavedBuildPlan plan) =>
+      _guardIo(() => _saveBuildPlan(plan));
+
+  Future<void> _saveBuildPlan(FillInSavedBuildPlan plan) async {
     final id = plan.buildId.trim();
     if (id.isEmpty) {
       throw ArgumentError.value(plan.buildId, 'buildId', 'must be non-empty');
@@ -425,9 +429,27 @@ class FillInMissingListStore {
     return (await _parseFile(file)).builds;
   }
 
+  Future<T> _guardIo<T>(Future<T> Function() operation) async {
+    try {
+      return await operation();
+    } on FileSystemException catch (e) {
+      throw FillInMissingListStoreException('missing_by_build IO: ${e.message}');
+    }
+  }
+
   Future<_ParsedMissingList> _parseFile(File file) async {
-    final bytes = await _readCappedBytes(file);
-    final text = utf8.decode(bytes);
+    late final String text;
+    try {
+      text = utf8.decode(await _readCappedBytes(file));
+    } on FormatException catch (e) {
+      throw FillInMissingListStoreException(
+        'missing_by_build is not valid UTF-8: $e',
+      );
+    } on FileSystemException catch (e) {
+      throw FillInMissingListStoreException(
+        'could not read missing_by_build.json: ${e.message}',
+      );
+    }
     if (text.trim().isEmpty) {
       return const _ParsedMissingList(
         schemaVersion: kFillInMissingListSchemaVersion,

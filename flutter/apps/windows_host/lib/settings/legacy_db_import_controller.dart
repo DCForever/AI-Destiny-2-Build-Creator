@@ -32,6 +32,7 @@ class LegacyDbImportController extends ChangeNotifier {
   LegacyDbImportResult? _result;
   String? _errorMessage;
   bool _confirmReplace = false;
+  bool _disposed = false;
 
   LegacyDbImportPhase get phase => _phase;
   String get sourcePath => _sourcePath;
@@ -160,5 +161,18 @@ class LegacyDbImportController extends ChangeNotifier {
       _errorMessage = e.toString();
     }
     notifyListeners();
+  }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

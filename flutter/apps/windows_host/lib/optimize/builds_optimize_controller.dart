@@ -58,6 +58,7 @@ class BuildsOptimizeController extends ChangeNotifier {
   SoftStatTargets statTargets;
 
   bool _running = false;
+  bool _disposed = false;
   bool _applying = false;
   String? _error;
   String? _disabledReason;
@@ -833,5 +834,18 @@ class BuildsOptimizeController extends ChangeNotifier {
       notifyListeners();
       return null;
     }
+  }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

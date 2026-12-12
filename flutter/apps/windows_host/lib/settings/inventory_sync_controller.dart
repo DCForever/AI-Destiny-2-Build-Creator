@@ -108,6 +108,7 @@ class InventorySyncController extends ChangeNotifier {
   })? improvementSuggestionsRunner;
 
   InventorySyncPhase _phase = InventorySyncPhase.idle;
+  bool _disposed = false;
   int? _itemCount;
   int? _syncVersion;
   String? _lastFullSyncAt;
@@ -407,5 +408,18 @@ class InventorySyncController extends ChangeNotifier {
       return '${text.substring(0, 240)}…';
     }
     return text;
+  }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

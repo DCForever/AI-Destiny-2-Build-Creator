@@ -15,6 +15,7 @@ class NewUiEnabledController extends ChangeNotifier {
   var _enabled = false;
   var _loading = true;
   String? _error;
+  bool _disposed = false;
 
   bool get enabled => _enabled;
   bool get loading => _loading;
@@ -45,5 +46,18 @@ class NewUiEnabledController extends ChangeNotifier {
       notifyListeners();
       rethrow;
     }
+  }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

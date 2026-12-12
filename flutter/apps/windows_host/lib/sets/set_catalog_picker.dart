@@ -64,7 +64,9 @@ class _SetCatalogPickerState extends State<SetCatalogPicker> {
           session: widget.services.oauthSession,
           inventorySync: widget.services.inventorySync,
         );
-    _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load();
+    });
   }
 
   @override

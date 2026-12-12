@@ -34,6 +34,7 @@ class SynergiesLibraryController extends ChangeNotifier {
   SynergyWithLinks? _selected;
   String? _error;
   bool _loading = false;
+  bool _disposed = false;
   String? _typeFilter;
   String _searchQuery = '';
   List<String> _typeFacets = const [];
@@ -444,6 +445,19 @@ class SynergiesLibraryController extends ChangeNotifier {
           required: l.required,
         ),
     ];
+  }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
 

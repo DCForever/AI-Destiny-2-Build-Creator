@@ -328,7 +328,10 @@ class _BuildsLibraryPageState extends State<BuildsLibraryPage> {
       kind: kind,
       classType: className,
     );
-    if (!mounted) return;
+    if (!mounted) {
+      queryController.dispose();
+      return;
+    }
     await showDialog<void>(
       context: context,
       builder: (ctx) {
@@ -403,7 +406,9 @@ class _BuildsLibraryPageState extends State<BuildsLibraryPage> {
         );
       },
     );
-    queryController.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      queryController.dispose();
+    });
   }
 
   /// Section chrome: condensed title role from Flap tokens via theme.

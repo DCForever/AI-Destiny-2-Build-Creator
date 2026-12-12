@@ -52,7 +52,7 @@ class SetsOwnedCompareTable extends StatelessWidget {
           style: neonBody(
             color: palette.foreground,
             fontSize: 13,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
         ),
         const SizedBox(height: kSpace8),

@@ -290,6 +290,7 @@ class _CatalogFilterCollectionsControlState
       confirmLabel: 'Save',
       initialName: '',
     );
+    if (!mounted || !hostContext.mounted) return;
     if (name == null || name.trim().isEmpty) return;
     final trimmed = name.trim();
 
@@ -322,6 +323,7 @@ class _CatalogFilterCollectionsControlState
     }
 
     final err = await widget.onSave!(trimmed);
+    if (!mounted || !hostContext.mounted) return;
     if (err != null && hostContext.mounted) {
       await showCatalogFilterCollectionMessageDialog(
         context: hostContext,
@@ -344,8 +346,10 @@ class _CatalogFilterCollectionsControlState
       confirmLabel: 'Rename',
       initialName: item.name,
     );
+    if (!mounted || !hostContext.mounted) return;
     if (name == null || name.trim().isEmpty) return;
     final err = await widget.onRename!(item.id, name.trim());
+    if (!mounted || !hostContext.mounted) return;
     if (err != null && hostContext.mounted) {
       await showCatalogFilterCollectionMessageDialog(
         context: hostContext,
@@ -367,8 +371,10 @@ class _CatalogFilterCollectionsControlState
       confirmLabel: 'Delete',
       danger: true,
     );
+    if (!mounted || !hostContext.mounted) return;
     if (ok != true) return;
     final err = await widget.onDelete!(item.id);
+    if (!mounted || !hostContext.mounted) return;
     if (err != null && hostContext.mounted) {
       await showCatalogFilterCollectionMessageDialog(
         context: hostContext,
@@ -717,7 +723,8 @@ class _CollectionRow extends StatelessWidget {
                       style: neonBody(
                         color: palette.foreground,
                         fontSize: 12,
-                        fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight:
+                            active ? FontWeight.w500 : FontWeight.w400,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

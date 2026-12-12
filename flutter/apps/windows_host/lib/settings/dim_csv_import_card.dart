@@ -51,7 +51,9 @@ class _DimCsvImportCardState extends State<DimCsvImportCard> {
     _pathController = TextEditingController(text: widget.controller.sourcePath);
     widget.controller.addListener(_onControllerChanged);
     // Page-load cached count (or "not imported yet").
-    widget.controller.loadCachedStatus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.controller.loadCachedStatus();
+    });
   }
 
   @override
@@ -61,6 +63,9 @@ class _DimCsvImportCardState extends State<DimCsvImportCard> {
       oldWidget.controller.removeListener(_onControllerChanged);
       widget.controller.addListener(_onControllerChanged);
       _pathController.text = widget.controller.sourcePath;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.controller.loadCachedStatus();
+      });
     }
   }
 

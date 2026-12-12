@@ -31,6 +31,7 @@ class BuildsLibraryController extends ChangeNotifier {
   final WindowsOAuthSession session;
   final InventorySyncController inventorySync;
   late final BuildsComposeSession core;
+  bool _disposed = false;
 
   // --- Identity / hard-block host state ---
   List<DraftSynergyType> _editDraftTypes = const [];
@@ -985,9 +986,19 @@ class BuildsLibraryController extends ChangeNotifier {
     _applyFinishTarget(target, fallbackCategory: FinishCategory.armor);
     notifyListeners();
   }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
   @override
   void dispose() {
+    _disposed = true;
     core.removeListener(notifyListeners);
+    core.dispose();
     super.dispose();
   }
 }

@@ -123,6 +123,7 @@ class BuildsComposeSession {
       l();
     }
   }
+  void dispose() => _listeners.clear();
 
   /// Hosts may surface identity / finish errors without owning compose state.
   void reportError(String? message) {
