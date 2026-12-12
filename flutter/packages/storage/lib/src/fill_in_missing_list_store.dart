@@ -17,9 +17,10 @@ const int kFillInMissingListMaxBytes = 1 * 1024 * 1024;
 
 /// Thrown when the Fill In missing-list store cannot be read safely.
 class FillInMissingListStoreException implements Exception {
-  FillInMissingListStoreException(this.message);
+  FillInMissingListStoreException(this.message, {this.cause});
 
   final String message;
+  final Object? cause;
 
   @override
   String toString() => message;
@@ -433,7 +434,8 @@ class FillInMissingListStore {
     try {
       return await operation();
     } on FileSystemException catch (e) {
-      throw FillInMissingListStoreException('missing_by_build IO: ${e.message}');
+      final msg = 'missing_by_build IO: ${e.message}';
+      throw FillInMissingListStoreException(msg, cause: e);
     }
   }
 
@@ -444,10 +446,7 @@ class FillInMissingListStore {
     } on FormatException catch (e) {
       throw FillInMissingListStoreException(
         'missing_by_build is not valid UTF-8: $e',
-      );
-    } on FileSystemException catch (e) {
-      throw FillInMissingListStoreException(
-        'could not read missing_by_build.json: ${e.message}',
+        cause: e,
       );
     }
     if (text.trim().isEmpty) {
