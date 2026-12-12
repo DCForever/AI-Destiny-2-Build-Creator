@@ -1325,7 +1325,7 @@ class _KitMatrix extends StatelessWidget {
               style: neonMono(
                 color: color,
                 fontSize: 12,
-                fontWeight: hi || fail ? FontWeight.w600 : FontWeight.w500,
+                fontWeight: hi || fail ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
             if (delta != null && delta != 0)

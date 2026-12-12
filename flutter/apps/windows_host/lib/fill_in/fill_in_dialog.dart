@@ -143,6 +143,7 @@ class _FillInDialogState extends State<FillInDialog> {
   }
 
   Future<void> _runMatch() async {
+    try {
     final loaded = await widget.loadCaches();
     if (!mounted) return;
     if (!loaded.isOk) {
@@ -246,6 +247,16 @@ class _FillInDialogState extends State<FillInDialog> {
       _missing = missing;
       _diffs = diffs;
     });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Could not run Fill In: $e';
+        _result = null;
+        _missing = const [];
+        _diffs = const [];
+      });
+    }
   }
 
   Future<void> _copyMissing() async {

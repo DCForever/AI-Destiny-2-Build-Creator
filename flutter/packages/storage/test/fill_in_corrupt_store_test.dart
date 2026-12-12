@@ -42,4 +42,19 @@ void main() {
 
     expect(await File(path).readAsString(), corrupt);
   });
+
+  test('invalid UTF-8 is reported as a store exception', () async {
+    await File(root.fillInMissingByBuildPath).writeAsBytes(const [0xff]);
+
+    await expectLater(
+      store.loadAll(),
+      throwsA(
+        isA<FillInMissingListStoreException>().having(
+          (e) => e.message,
+          'message',
+          contains('not valid UTF-8'),
+        ),
+      ),
+    );
+  });
 }

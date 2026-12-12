@@ -36,7 +36,9 @@ class _WarlockMatrixPathCardState extends State<WarlockMatrixPathCard> {
     super.initState();
     _pathController = TextEditingController(text: widget.controller.pathField);
     widget.controller.addListener(_onControllerChanged);
-    widget.controller.load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.controller.load();
+    });
   }
 
   @override
@@ -46,7 +48,9 @@ class _WarlockMatrixPathCardState extends State<WarlockMatrixPathCard> {
       oldWidget.controller.removeListener(_onControllerChanged);
       widget.controller.addListener(_onControllerChanged);
       _pathController.text = widget.controller.pathField;
-      widget.controller.load();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.controller.load();
+      });
     }
   }
 

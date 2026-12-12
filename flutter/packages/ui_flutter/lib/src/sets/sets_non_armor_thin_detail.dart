@@ -33,7 +33,7 @@ class SetsNonArmorThinDetail extends StatelessWidget {
             style: neonBody(
               color: palette.foreground,
               fontSize: 16,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: kSpace8),

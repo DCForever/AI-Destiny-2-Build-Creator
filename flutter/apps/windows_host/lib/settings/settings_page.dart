@@ -499,6 +499,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) return;
     final refreshed = await getCharacterBackupsImportAttention(db);
     final bannerAfter = await isAutoBackupCleanupBannerEnabled(db);
+    if (!mounted) return;
     setState(() {
       _autoBackupAttention = refreshed;
       _autoBackupBannerEnabled = bannerAfter;

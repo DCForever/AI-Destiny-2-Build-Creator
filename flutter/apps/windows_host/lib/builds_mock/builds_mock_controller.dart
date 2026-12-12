@@ -66,6 +66,7 @@ class BuildsMockController extends ChangeNotifier {
 
   String? _matrixError;
   bool _matrixLoading = false;
+  bool _disposed = false;
 
   BuildsMockFixture get fixture => _fixture;
   List<MockSetReadiness> get readiness => _readiness;
@@ -379,5 +380,18 @@ class BuildsMockController extends ChangeNotifier {
     }
     out.sort();
     return out;
+  }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

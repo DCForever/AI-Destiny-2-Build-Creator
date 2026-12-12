@@ -87,6 +87,7 @@ class OptimizerController extends ChangeNotifier {
   int _maxResults = kOptimizerDefaultMaxResults; // 50 — full Sets matrix pool
 
   bool _running = false;
+  bool _disposed = false;
   bool _confirming = false;
   String? _error;
   String? _status;
@@ -616,5 +617,18 @@ class OptimizerController extends ChangeNotifier {
       notifyListeners();
       return _error;
     }
+  }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

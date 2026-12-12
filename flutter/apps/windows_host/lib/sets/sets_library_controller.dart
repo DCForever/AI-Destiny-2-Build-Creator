@@ -58,6 +58,7 @@ class SetsLibraryController extends ChangeNotifier {
   SetDetail? _selected;
   String? _error;
   bool _loading = false;
+  bool _disposed = false;
   SetType? _typeFilter;
   String _searchQuery = '';
   List<String> _tagFilters = const [];
@@ -567,5 +568,18 @@ class SetsLibraryController extends ChangeNotifier {
   /// Whether filling [slot] requires BR-SLOT-006 replace confirm.
   bool needsReplaceConfirm(String slot) {
     return slotNeedsReplaceConfirm(slotOccupied: occupantForSlot(slot) != null);
+  }
+
+  void _safeNotify() {
+    if (!_disposed) super.notifyListeners();
+  }
+
+  @override
+  void notifyListeners() => _safeNotify();
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

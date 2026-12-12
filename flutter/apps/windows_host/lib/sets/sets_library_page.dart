@@ -442,7 +442,8 @@ class _SetsLibraryPageState extends State<SetsLibraryPage> {
       nameCtrl.dispose();
     });
 
-    if (!shouldCreate || !mounted || cmd == null) {
+    if (!mounted) return;
+    if (!shouldCreate || cmd == null) {
       _lifecycle.close();
       return;
     }
@@ -1130,6 +1131,7 @@ class _SetsLibraryPageState extends State<SetsLibraryPage> {
         exoticFilter: engineExoticFilter,
         setOpt: setOpt,
       );
+      if (!boardContext.mounted) return;
     }
 
     if (!boardContext.mounted) return;
@@ -1428,7 +1430,8 @@ class _SetsLibraryPageState extends State<SetsLibraryPage> {
           ],
         ),
       );
-      if (ok != true || !mounted) {
+      if (!mounted) return;
+      if (ok != true) {
         setState(() => _statusMessage = 'Replace cancelled');
         return;
       }

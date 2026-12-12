@@ -488,7 +488,12 @@ class _DetailBody extends StatelessWidget {
                   children: [
                     Icon(Icons.auto_awesome, size: 16, color: palette.accent),
                     const SizedBox(width: 8),
-                    Text(artifactName, style: TextStyle(color: palette.accent)),
+                    Expanded(
+                      child: Text(
+                        artifactName,
+                        style: TextStyle(color: palette.accent),
+                      ),
+                    ),
                   ],
                 ),
               ],

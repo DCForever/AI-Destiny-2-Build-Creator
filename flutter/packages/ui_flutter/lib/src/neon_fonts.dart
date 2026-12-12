@@ -49,12 +49,15 @@ TextStyle neonBody({
   TextDecoration? decoration,
   double? height,
 }) {
+  final bundledWeight = (fontWeight?.index ?? 0) >= FontWeight.w500.index
+      ? FontWeight.w500
+      : FontWeight.w400;
   return GoogleFonts.inter(
     color: color,
     fontSize: fontSize ?? kTypeBody.fontSize,
-    fontWeight: fontWeight ?? FontWeight.w400,
+    fontWeight: bundledWeight,
     letterSpacing: letterSpacing,
-    fontStyle: fontStyle,
+    fontStyle: FontStyle.normal,
     decoration: decoration,
     height: height,
   );
@@ -71,12 +74,15 @@ TextStyle neonMono({
   double? height,
   bool tabular = true,
 }) {
+  final bundledWeight = (fontWeight?.index ?? 0) >= FontWeight.w600.index
+      ? FontWeight.w600
+      : FontWeight.w400;
   return GoogleFonts.jetBrainsMono(
     color: color,
     fontSize: fontSize ?? kTypeTally.fontSize,
-    fontWeight: fontWeight ?? FontWeight.w400,
+    fontWeight: bundledWeight,
     letterSpacing: letterSpacing,
-    fontStyle: fontStyle,
+    fontStyle: FontStyle.normal,
     decoration: decoration,
     height: height,
     fontFeatures: tabular
@@ -124,7 +130,15 @@ TextTheme neonTextTheme({
 }
 
 /// Resolved family names (for ThemeData.fontFamily).
-String get neonBodyFontFamily => GoogleFonts.inter().fontFamily ?? kFontBody;
+String get neonBodyFontFamily => GoogleFonts.inter(
+      fontWeight: FontWeight.w400,
+      fontStyle: FontStyle.normal,
+    ).fontFamily ??
+    kFontBody;
 String get neonDisplayFontFamily => kFontDisplay;
 String get neonMonoFontFamily =>
-    GoogleFonts.jetBrainsMono().fontFamily ?? kFontMono;
+    GoogleFonts.jetBrainsMono(
+      fontWeight: FontWeight.w400,
+      fontStyle: FontStyle.normal,
+    ).fontFamily ??
+    kFontMono;

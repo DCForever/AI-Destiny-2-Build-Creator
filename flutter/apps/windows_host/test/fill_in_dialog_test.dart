@@ -136,6 +136,18 @@ void main() {
     expect(find.byKey(const Key('fill_in_copy_missing')), findsNothing);
   });
 
+  testWidgets('cache loader failure is shown in the dialog', (tester) async {
+    await _pumpDialog(
+      tester,
+      build: _build(),
+      loadCaches: () async => throw StateError('cache read failed'),
+    );
+
+    expect(find.byKey(const Key('fill_in_dialog_b01')), findsOneWidget);
+    expect(find.byKey(const Key('fill_in_cache_error')), findsOneWidget);
+    expect(find.textContaining('Could not run Fill In'), findsOneWidget);
+  });
+
   testWidgets('all held shows held chips and no copy-missing', (tester) async {
     final build = _build(
       slots: const [

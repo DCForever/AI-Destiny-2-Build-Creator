@@ -124,6 +124,7 @@ class _OptimizerWorkspaceState extends State<OptimizerWorkspace> {
     if (!mounted) return;
     if (confirmed == true) {
       final applyErr = await _c.confirmPending();
+      if (!mounted) return;
       if (applyErr == null) {
         widget.onApplied?.call();
       }
@@ -176,6 +177,7 @@ class _OptimizerWorkspaceState extends State<OptimizerWorkspace> {
     if (!mounted) return;
     if (confirmed == true) {
       final applyErr = await _c.confirmPending();
+      if (!mounted) return;
       if (applyErr == null) {
         widget.onApplied?.call();
       }

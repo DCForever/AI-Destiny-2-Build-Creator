@@ -238,7 +238,13 @@ void main() {
           missing: <String>['Arms'],
         ),
       ),
-      throwsA(isA<FileSystemException>()),
+      throwsA(
+        isA<FillInMissingListStoreException>().having(
+          (e) => e.cause,
+          'cause',
+          isA<FileSystemException>(),
+        ),
+      ),
     );
 
     final after = await File(path).readAsBytes();

@@ -167,16 +167,16 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
           });
         },
       );
-      widget.onPlansChanged?.call();
       if (!mounted) return;
+      widget.onPlansChanged?.call();
       setState(() {
         _summary = summary;
         _hasUndo = _canUndoThisRun;
         _phase = _BulkPhase.done;
       });
     } catch (e) {
-      widget.onPlansChanged?.call();
       if (!mounted) return;
+      widget.onPlansChanged?.call();
       // S2: leave applying even when snapshot probes fail; Undo only if
       // this run's capture completed (never an older run's leftover file).
       final canUndo = _canUndoThisRun;
@@ -196,8 +196,8 @@ class _BulkFillInDialogState extends State<BulkFillInDialog> {
         onBuildRestored: widget.controller.replaceBuild,
         resolveLiveBuild: _liveBuild,
       );
-      widget.onPlansChanged?.call();
       if (!mounted) return;
+      widget.onPlansChanged?.call();
       setState(() {
         _error = null;
         _hasUndo = false;

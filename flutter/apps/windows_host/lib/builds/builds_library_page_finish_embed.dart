@@ -40,14 +40,25 @@ class _FinishArmorOptimizeEmbedState extends State<_FinishArmorOptimizeEmbed> {
       // Never fall back to userId 0 — match Sets optimizer / library owner.
       resolveUserId: widget.resolveUserId,
     );
-    _optimizer.bindTargetSet(setId: widget.setId, setName: widget.setName);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _optimizer.bindTargetSet(setId: widget.setId, setName: widget.setName);
+      }
+    });
   }
 
   @override
   void didUpdateWidget(covariant _FinishArmorOptimizeEmbed oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.setId != widget.setId || oldWidget.setName != widget.setName) {
-      _optimizer.bindTargetSet(setId: widget.setId, setName: widget.setName);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _optimizer.bindTargetSet(
+            setId: widget.setId,
+            setName: widget.setName,
+          );
+        }
+      });
     }
   }
 

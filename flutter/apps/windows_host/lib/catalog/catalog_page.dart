@@ -250,7 +250,9 @@ class _CatalogPageState extends State<CatalogPage> {
       _queryController.text = seed;
       _lastAppliedSeed = seed;
     }
-    _load();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load();
+    });
   }
 
   @override
@@ -266,13 +268,19 @@ class _CatalogPageState extends State<CatalogPage> {
       _bridge = _createBridge();
     }
     if (servicesChanged || oldWidget.reloadToken != widget.reloadToken) {
-      _load();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _load();
+      });
     }
     if (oldWidget.seedQueryToken != widget.seedQueryToken) {
-      _applySeedQuery(widget.seedQuery);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _applySeedQuery(widget.seedQuery);
+      });
     }
     if (oldWidget.newUiEnabled != widget.newUiEnabled) {
-      _reloadFilterCollections();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reloadFilterCollections();
+      });
     }
   }
 
@@ -468,6 +476,7 @@ class _CatalogPageState extends State<CatalogPage> {
   }
 
   Future<void> _syncSelection() async {
+    try {
     // Sticky family: keep selection if family still visible after refilter.
     if (_mode == CatalogBrowseMode.weapons && _selectedFamily != null) {
       final key = _selectedFamily!.key;
@@ -575,6 +584,10 @@ class _CatalogPageState extends State<CatalogPage> {
     // Keep roll-target profiles aligned after async instance resolve.
     if (!treatArmor) {
       await _loadRollTargetsForSelection();
+    }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _actionMessage = 'Could not update catalog selection: $e');
     }
   }
 
@@ -1593,6 +1606,7 @@ class _CatalogPageState extends State<CatalogPage> {
     } catch (_) {
       // Soft fail — empty state stays; user can open Settings.
     }
+    if (!mounted) return;
     await _load();
   }
 

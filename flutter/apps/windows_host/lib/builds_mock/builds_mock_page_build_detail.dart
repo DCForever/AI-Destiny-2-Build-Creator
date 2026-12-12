@@ -743,6 +743,7 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
               _controller.replaceBuild(restored);
               final r = widget.storageRoot;
               if (r != null) await _loadFillInPlans(r);
+              if (!mounted) return;
             },
           ),
           duration: const Duration(seconds: 8),
@@ -834,6 +835,7 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
                     _controller.replaceBuild(restored);
                     final r = widget.storageRoot;
                     if (r != null) await _loadFillInPlans(r);
+                    if (!mounted) return;
                   },
                 )
               : null,
@@ -845,6 +847,7 @@ extension _BuildsMockBuildDetail on _BuildsMockPageState {
     _controller.replaceBuild(updated);
     final root = widget.storageRoot;
     if (root != null) await _loadFillInPlans(root);
+    if (!mounted) return;
     if (!mounted) return;
     final idx = _optimize.appliedResultIndex ?? 1;
     _showOptimizeToast(messenger, idx);
