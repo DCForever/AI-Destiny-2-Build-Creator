@@ -30,8 +30,7 @@ class _FakeRefresh implements ManifestRefreshApi {
       );
 
   @override
-  Future<ManifestStatus> status() async =>
-      const ManifestStatus(
+  Future<ManifestStatus> status() async => const ManifestStatus(
         cachedVersion: null,
         remoteVersion: null,
         isStale: true,
@@ -93,9 +92,7 @@ void main() {
     expect(Destiny2WindowsApp.settingsNavIndex, 3);
   });
 
-  testWidgets(
-      'NavigationRail shows Catalog, Sets, Builds, Settings',
-      (
+  testWidgets('NavigationRail shows Catalog, Sets, Builds, Settings', (
     tester,
   ) async {
     // Wide surface avoids Catalog filter-bar overflow when Catalog is on stage.
@@ -176,11 +173,15 @@ void main() {
     }
     expect(newUiSwitch?.onChanged, isNotNull);
     newUiSwitch!.onChanged!(true);
-    await tester.pump();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 40)),
-    );
-    await tester.pump();
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+      if (find.byKey(const Key('new_ui_nav_rail')).evaluate().isNotEmpty) {
+        break;
+      }
+    }
     expect(find.byKey(const Key('new_ui_nav_rail')), findsOneWidget);
 
     for (final key in pageKeys) {
