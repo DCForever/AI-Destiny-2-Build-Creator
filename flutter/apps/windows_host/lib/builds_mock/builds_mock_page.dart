@@ -523,11 +523,20 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   @override
   void didUpdateWidget(BuildsMockPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final wasActivated = _activated;
     if (!oldWidget.isActive && widget.isActive) {
       _activate();
-      return;
+      if (!wasActivated) return;
     }
-    if (!_activated || !_ownsController) return;
+    if (!_activated) return;
+    if (!oldWidget.newUiEnabled && widget.newUiEnabled) {
+      final root = widget.storageRoot;
+      if (root != null) {
+        _loadCharacterBackups(root);
+        _loadApplyLog(root);
+      }
+    }
+    if (!_ownsController) return;
     final pathChanged =
         oldWidget.warlockMatrixPath != widget.warlockMatrixPath;
     final resolvedNow = !oldWidget.matrixPathSettingResolved &&

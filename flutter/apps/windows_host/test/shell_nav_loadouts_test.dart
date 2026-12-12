@@ -7,7 +7,12 @@ import 'package:destiny2_storage/destiny2_storage.dart';
 import 'package:destiny2_windows_host/app.dart';
 import 'package:destiny2_windows_host/auth/browser_launcher.dart';
 import 'package:destiny2_windows_host/auth/token_store.dart';
+import 'package:destiny2_windows_host/builds_mock/builds_mock_controller.dart';
+import 'package:destiny2_windows_host/builds_mock/builds_mock_page.dart';
 import 'package:destiny2_windows_host/host_bootstrap.dart';
+import 'package:destiny2_windows_host/new_ui/apply/apply_log_store.dart';
+import 'package:destiny2_windows_host/new_ui/apply/character_backup_build_store.dart';
+import 'package:destiny2_windows_host/theme/flap_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -194,5 +199,61 @@ void main() {
         reason: '$key state was remounted during the rail swap',
       );
     }
+  });
+
+  testWidgets(
+      'BuildsMockPage loads New UI backups and apply log on post-activation toggle',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final controller = BuildsMockController();
+    addTearDown(controller.dispose);
+    var backupLoads = 0;
+    var applyLogLoads = 0;
+
+    Widget buildHost({required bool isActive, required bool newUiEnabled}) {
+      return MaterialApp(
+        theme: buildFlapTheme(brightness: Brightness.light),
+        home: BuildsMockPage(
+          controller: controller,
+          storageRoot: services.storageRoot,
+          isActive: isActive,
+          newUiEnabled: newUiEnabled,
+          backupStoreFactoryForTest: (_) {
+            backupLoads++;
+            return MemoryCharacterBackupStore();
+          },
+          applyLogStoreFactoryForTest: (_) {
+            applyLogLoads++;
+            return MemoryApplyLogStore();
+          },
+        ),
+      );
+    }
+
+    await tester.pumpWidget(buildHost(isActive: false, newUiEnabled: false));
+    await tester.pump();
+    final counts = <List<int>>[
+      [backupLoads, applyLogLoads],
+    ];
+
+    // First activation in Legacy mode does not load New UI backups/apply log.
+    await tester.pumpWidget(buildHost(isActive: true, newUiEnabled: false));
+    await tester.pump();
+    counts.add([backupLoads, applyLogLoads]);
+
+    // Deactivate then re-activate in the same rebuild that enables New UI.
+    await tester.pumpWidget(buildHost(isActive: false, newUiEnabled: false));
+    await tester.pump();
+    await tester.pumpWidget(buildHost(isActive: true, newUiEnabled: true));
+    await tester.pump();
+    counts.add([backupLoads, applyLogLoads]);
+
+    expect(counts, [
+      [0, 0],
+      [0, 0],
+      [1, 1],
+    ]);
   });
 }
