@@ -48,7 +48,7 @@ class NewUiGapReportTab extends StatelessWidget {
       );
     }
 
-    return Padding(
+    return SingleChildScrollView(
       key: const Key('new_ui_detail_gap'),
       padding: const EdgeInsets.all(NewUiTokens.spaceLg),
       child: LayoutBuilder(

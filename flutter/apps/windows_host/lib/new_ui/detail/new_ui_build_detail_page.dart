@@ -222,12 +222,17 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
     });
     final compute = widget.computeFillInPreview;
     if (compute == null) return;
-    final diffs = await compute();
-    if (!mounted || generation != _fillInPreviewGeneration) return;
-    setState(() {
-      _fillInPreviewDiffs =
-          List<FillInSlotDiff>.unmodifiable(diffs ?? const []);
-    });
+    try {
+      final diffs = await compute();
+      if (!mounted || generation != _fillInPreviewGeneration) return;
+      setState(() {
+        _fillInPreviewDiffs =
+            List<FillInSlotDiff>.unmodifiable(diffs ?? const []);
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Fill In preview compute failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   void _closeFillInDrawer() {
@@ -414,36 +419,9 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
                 NewUiTokens.spaceLg,
                 NewUiTokens.spaceMd,
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _tabBody(context)),
-                  if (_fillInDrawerOpen)
-                    NewUiFillInDrawer(
-                      buildTitle: newUiBuildCardTitle(
-                        widget.build,
-                        widget.derivedName,
-                      ),
-                      rankBySynergy: _rankBySynergy,
-                      onSynergyChanged: _onSynergyChanged,
-                      exoticOk: widget.build.exoticArmor.trim().isNotEmpty,
-                      subclassOk: widget.build.subclass.trim().isNotEmpty,
-                      setsOk: _setsOk,
-                      statsOk: widget.build.stats.isNotEmpty,
-                      weaponsOk: _weaponsOk,
-                      steps: newUiFillInDryRunSteps(
-                        build: widget.build,
-                        plan: widget.fillInPlan,
-                        diffs: _fillInPreviewDiffs,
-                        rankBySynergy: _rankBySynergy,
-                      ),
-                      onApply: _onFillInApply,
-                      onSaveMissing: widget.onFillInSaveMissing,
-                      onUndo: widget.onFillInUndo,
-                      onClose: _closeFillInDrawer,
-                      applying: widget.applying,
-                    ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, constraints) =>
+                    _detailBody(context, constraints.maxWidth),
               ),
             ),
           ),
@@ -451,6 +429,40 @@ class _NewUiBuildDetailPageState extends State<NewUiBuildDetailPage> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _detailBody(BuildContext context, double maxWidth) {
+    if (!_fillInDrawerOpen) return _tabBody(context);
+    final drawer = NewUiFillInDrawer(
+      buildTitle: newUiBuildCardTitle(widget.build, widget.derivedName),
+      rankBySynergy: _rankBySynergy,
+      onSynergyChanged: _onSynergyChanged,
+      exoticOk: widget.build.exoticArmor.trim().isNotEmpty,
+      subclassOk: widget.build.subclass.trim().isNotEmpty,
+      setsOk: _setsOk,
+      statsOk: widget.build.stats.isNotEmpty,
+      weaponsOk: _weaponsOk,
+      steps: newUiFillInDryRunSteps(
+        build: widget.build,
+        plan: widget.fillInPlan,
+        diffs: _fillInPreviewDiffs,
+        rankBySynergy: _rankBySynergy,
+      ),
+      onApply: _onFillInApply,
+      onSaveMissing: widget.onFillInSaveMissing,
+      onUndo: widget.onFillInUndo,
+      onClose: _closeFillInDrawer,
+      applying: widget.applying,
+      width: maxWidth < 380 ? maxWidth : 380,
+    );
+    if (maxWidth < 600) return drawer;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: _tabBody(context)),
+        drawer,
+      ],
     );
   }
 
@@ -967,7 +979,10 @@ class _TabStrip extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: tokens.hairline)),
       ),
-      child: Row(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
         children: [
           for (final item in items)
             _Tab(
@@ -977,6 +992,7 @@ class _TabStrip extends StatelessWidget {
               tabKey: Key('new_ui_detail_tab_${item.$1.name}'),
             ),
         ],
+        ),
       ),
     );
   }
@@ -1058,7 +1074,14 @@ class _DetailBreadcrumb extends StatelessWidget {
           )
         else
           Text('Builds', style: muted),
-        Text(' / $classLabel / $element', style: muted),
+        Flexible(
+          child: Text(
+            ' / $classLabel / $element',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: muted,
+          ),
+        ),
       ],
     );
   }
@@ -1501,9 +1524,13 @@ class _WeaponTable extends StatelessWidget {
                   ),
                 ),
                 if (row.note.isNotEmpty)
-                  Text(
-                    row.note,
-                    style: TextStyle(color: tokens.muted, fontSize: 10.5),
+                  Flexible(
+                    child: Text(
+                      row.note,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: tokens.muted, fontSize: 10.5),
+                    ),
                   ),
               ],
             ),

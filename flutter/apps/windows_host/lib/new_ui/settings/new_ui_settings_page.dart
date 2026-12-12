@@ -574,8 +574,13 @@ class _FeaturesCard extends StatelessWidget {
             value: bulkFillIn.enabled,
             loading: bulkFillIn.loading,
             onChanged: (v) async {
-              await bulkFillIn.setEnabled(v);
-              onBulkFillInChanged(v);
+              try {
+                await bulkFillIn.setEnabled(v);
+                onBulkFillInChanged(v);
+              } catch (error, stackTrace) {
+                debugPrint('Bulk Fill In setting update failed: $error');
+                debugPrintStack(stackTrace: stackTrace);
+              }
             },
           ),
           Divider(height: 1, color: tokens.hairline),
@@ -587,8 +592,13 @@ class _FeaturesCard extends StatelessWidget {
             value: newUi.enabled,
             loading: newUi.loading,
             onChanged: (v) async {
-              await newUi.setEnabled(v);
-              onNewUiChanged(v);
+              try {
+                await newUi.setEnabled(v);
+                onNewUiChanged(v);
+              } catch (error, stackTrace) {
+                debugPrint('New UI setting update failed: $error');
+                debugPrintStack(stackTrace: stackTrace);
+              }
             },
           ),
         ],

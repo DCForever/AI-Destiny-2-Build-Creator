@@ -89,8 +89,9 @@ class NewUiBuildCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(2),
             ),
             padding: const EdgeInsets.all(NewUiTokens.spaceMd),
-            child: Column(
-              mainAxisSize: MainAxisSize.max,
+            child: _BuildCardViewport(
+              child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Header(
@@ -150,45 +151,107 @@ class NewUiBuildCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: NewUiTokens.spaceXs),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        // MockBuild has creator but no date field — omit date.
-                        sourceLine,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: tokens.muted,
-                          fontSize: 10.5,
-                          fontFamily: 'monospace',
-                        ),
-                      ),
-                    ),
-                    if ((loadout.buildId ?? '').isNotEmpty) ...[
-                      const SizedBox(width: NewUiTokens.spaceXs),
-                      Text(
-                        loadout.buildId!,
-                        key: Key('new_ui_build_id_${loadout.id}'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: tokens.muted,
-                          fontSize: 10,
-                          fontFamily: 'monospace',
-                        ),
-                      ),
-                      const SizedBox(width: NewUiTokens.spaceXs),
-                    ],
-                    NewUiSubclassChip(subclass: loadout.subclass),
-                  ],
+                _Footer(
+                  loadout: loadout,
+                  sourceLine: sourceLine,
                 ),
-              ],
+                ],
+              ),
             ),
-
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BuildCardViewport extends StatelessWidget {
+  const _BuildCardViewport({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width =
+            constraints.maxWidth < 240 ? 240.0 : constraints.maxWidth;
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: width,
+            child: SingleChildScrollView(child: child),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  const _Footer({required this.loadout, required this.sourceLine});
+
+  final MockBuild loadout;
+  final String sourceLine;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = NewUiTokens.of(context);
+    final source = Text(
+      sourceLine,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        color: tokens.muted,
+        fontSize: 10.5,
+        fontFamily: 'monospace',
+      ),
+    );
+    final buildId = (loadout.buildId ?? '').isNotEmpty
+        ? Text(
+            loadout.buildId!,
+            key: Key('new_ui_build_id_${loadout.id}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: tokens.muted,
+              fontSize: 10,
+              fontFamily: 'monospace',
+            ),
+          )
+        : null;
+    final subclass = NewUiSubclassChip(subclass: loadout.subclass);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth > 240) {
+          return Row(
+            children: [
+              Expanded(child: source),
+              if (buildId != null) ...[
+                const SizedBox(width: NewUiTokens.spaceXs),
+                buildId,
+                const SizedBox(width: NewUiTokens.spaceXs),
+              ],
+              subclass,
+            ],
+          );
+        }
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(width: 120, child: source),
+              if (buildId != null) ...[
+                const SizedBox(width: NewUiTokens.spaceXs),
+                buildId,
+                const SizedBox(width: NewUiTokens.spaceXs),
+              ],
+              subclass,
+            ],
+          ),
+        );
+      },
     );
   }
 }
