@@ -10,6 +10,40 @@ Multi-stack monorepo. Read the stack guide for the area you change.
 
 `CLAUDE.md` at repo root is `@AGENTS.md` (this file).
 
+## Shared agent rules (Layer 1)
+
+Rules for any agent working in this repo (Copilot, Inkling, agy, Cursor, or a Grok Bot).
+
+### Before coding
+- State the goal and the smallest change that meets it in 1-2 sentences before editing.
+- Keep each PR small and focused on one change.
+
+### Safety
+- Never read or print .env, anything under H:\Secrets, tokens, or API keys.
+- Never copy, move, or delete files on D:, E:, Z:, or the NAS without Daniel's live OK.
+- Never force-push. Never merge from a coding session (merges go through the PR merge gate after CI + Skeptic GREEN).
+- If a change deletes or moves user data, migrates stored data, or touches auth or network listeners, stop and flag it for per-PR review by Daniel.
+
+### Commit and PR contract
+Every commit message and PR body states:
+1. Why the change is made.
+2. What changed.
+3. The exact verification command and its result.
+4. Any edits to tests, called out plainly.
+5. The ticket: FEAT-YYYYMMDD-### or BUG-YYYYMMDD-###, or a line no-ticket: <reason>.
+
+### Definition of done
+- Local tests or a manual feature run verify the edit while coding.
+- A PR is done and mergeable only when, on its exact head SHA:
+  - CI is green (0 failed, 0 skipped).
+  - For bot-driven PRs: Skeptic has given GREEN on that SHA, and the merge ask restates the goal, lists each pre-defined validation check with its result, and links directly to proof (CI run, test log, screenshot, or artifact) - "CI green" alone is not proof.
+  - For Daniel-driven sessions: Skeptic review is optional and may be bypassed when Daniel is driving and reviewing the change directly; green CI on the head SHA and direct verification proof still apply.
+- Any new commit voids earlier CI and Skeptic GREEN results.
+
+### ProjectTracker (repo-local copy)
+- Read the repo's local ProjectTracker copy at docs/projecttracker/ (Status.md and the FEAT/BUG ticket) before starting, when it exists. Do not rely on machine-specific vault paths.
+- Refresh the local copy with scripts/sync-projecttracker.ps1: pass -Source <path to this project's ProjectTracker folder>, or set the PROJECTTRACKER_DIR environment variable to that folder. The destination defaults to docs/projecttracker. The script only copies; it never deletes or moves.
+
 ## Layout
 
 Next lives under `web/NextJS/`; Dart/Melos under `flutter/`; shared docs/Spec Kit at monorepo root (`docs/`, `specs/`, `.specify/`). **Enforced:** `node scripts/ci/check-monorepo-layout.mjs` (CI). Do not undo the nest.
