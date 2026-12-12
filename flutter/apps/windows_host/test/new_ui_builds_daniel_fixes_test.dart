@@ -142,6 +142,17 @@ void main() {
       await _pumpBuilds(tester, controller: controller);
 
       expect(find.byKey(const Key('new_ui_build_id_matrix_0')), findsOneWidget);
+      expect(
+        tester
+            .widget<Tooltip>(
+              find.descendant(
+                of: find.byKey(const Key('new_ui_builds_rail')),
+                matching: find.byType(Tooltip),
+              ),
+            )
+            .message,
+        contains('ID'),
+      );
       controller.setCardLayout(BuildsMockCardLayout.list);
       await tester.pump();
       expect(controller.cardLayout, BuildsMockCardLayout.list);

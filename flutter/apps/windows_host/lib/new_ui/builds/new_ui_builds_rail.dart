@@ -72,39 +72,43 @@ class NewUiBuildsRail extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: NewUiTokens.spaceMd),
           child: SizedBox(
             height: 32,
-            child: TextField(
-              key: const Key('builds_mock_search'),
-              controller: searchController,
-              style: TextStyle(color: tokens.foreground, fontSize: 12),
-              decoration: InputDecoration(
-                hintText: 'Search name, ID, exotic, set, creator.',
-                hintStyle: TextStyle(color: tokens.muted, fontSize: 11),
-                isDense: true,
-                prefixIcon: Icon(Icons.search, size: 16, color: tokens.muted),
-                prefixIconConstraints: const BoxConstraints(
-                  minWidth: 32,
-                  minHeight: 32,
+            child: Tooltip(
+              message: 'Search name, ID, exotic, set, creator.',
+              child: TextField(
+                key: const Key('builds_mock_search'),
+                controller: searchController,
+                style: TextStyle(color: tokens.foreground, fontSize: 12),
+                decoration: InputDecoration(
+                  hintText: 'Search name, exotic, set, creator.',
+                  hintStyle: TextStyle(color: tokens.muted, fontSize: 11),
+                  isDense: true,
+                  prefixIcon:
+                      Icon(Icons.search, size: 16, color: tokens.muted),
+                  prefixIconConstraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
+                  filled: true,
+                  fillColor: tokens.panelRaised,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: NewUiTokens.spaceSm,
+                    vertical: NewUiTokens.spaceXs,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(2),
+                    borderSide: BorderSide(color: tokens.hairline),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(2),
+                    borderSide: BorderSide(color: tokens.hairline),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(2),
+                    borderSide: BorderSide(color: tokens.signal),
+                  ),
                 ),
-                filled: true,
-                fillColor: tokens.panelRaised,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: NewUiTokens.spaceSm,
-                  vertical: NewUiTokens.spaceXs,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(2),
-                  borderSide: BorderSide(color: tokens.hairline),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(2),
-                  borderSide: BorderSide(color: tokens.hairline),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(2),
-                  borderSide: BorderSide(color: tokens.signal),
-                ),
+                onChanged: controller.setQuery,
               ),
-              onChanged: controller.setQuery,
             ),
           ),
         ),
