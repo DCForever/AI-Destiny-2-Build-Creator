@@ -7,17 +7,21 @@
 #
 # Usage (from repo root):
 #   pwsh -File scripts/link-projecttracker-requirements.ps1
-#   pwsh -File scripts/link-projecttracker-requirements.ps1 -VaultPath "D:\path\to\ProjectTracker"
+#   pwsh -File scripts/link-projecttracker-requirements.ps1 -VaultPath "<vault folder>"
 
 [CmdletBinding()]
 param(
-  [string]$VaultPath = "C:\Users\Owner\SyncThing\Obsidian\ProjectTracker",
+  [string]$VaultPath = $env:PROJECTTRACKER_ROOT,
   [string]$LinkName = "requirements"
 )
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $linkPath = Join-Path $repoRoot $LinkName
+
+if ([string]::IsNullOrWhiteSpace($VaultPath)) {
+  throw "No ProjectTracker vault path given. Pass -VaultPath <vault folder> or set PROJECTTRACKER_ROOT."
+}
 
 if (-not (Test-Path -LiteralPath $VaultPath)) {
   throw "Vault not found: $VaultPath"
