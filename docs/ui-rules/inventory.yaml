@@ -119,7 +119,7 @@ pages:
                     kind: surface
                     title: Builds list (New UI preview)
                     notes: |
-                      Behind settings.new-ui-preview. Focus-stat chips (top 3 by value, 100+ marker + Armor 3.0 DestinyStatDefinition glyphs), subclass chip with official element icon, grid card subclass seal uses element glyph, filters rail (no left build-list sidebar — grid is the picker), subclass filter chip row, compact Grid/List, Recent applies panel (last 20), and the matrix build ID on every card. Search includes the full ID or numeric suffix. Legacy cards show IDs too.
+                      Behind settings.new-ui-preview. Focus-stat chips (top 3 by value, 100+ marker + Armor 3.0 DestinyStatDefinition glyphs), subclass chip with official element icon, grid card subclass seal uses element glyph, filters rail (no left build-list sidebar — grid is the picker), subclass filter chip row, compact Grid/List, Recent applies panel (last 20), and the matrix build ID on every card. Search includes the full ID or numeric suffix. Legacy card widgets are unchanged.
                     rules:
                       - BR-WXM-003
                     children:

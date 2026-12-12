@@ -2708,7 +2708,7 @@ surfaces:
       filters rail (no left build-list sidebar — grid is the picker),
       subclass filter chip row, compact Grid/List, Recent applies panel
       (last 20), and the matrix build ID on every card. Search includes the
-      full ID or numeric suffix. Legacy cards show IDs too.
+      full ID or numeric suffix. Legacy card widgets are unchanged.
     status: active
     rules:
       - BR-WXM-003

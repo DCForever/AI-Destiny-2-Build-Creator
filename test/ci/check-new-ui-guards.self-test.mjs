@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runNewUiGuards } from "../../scripts/ci/check-new-ui-guards.mjs";
 import {
+  NEW_UI_OUTSIDE_ALLOWLIST,
   findBoundaryViolations,
   findCredentialBanViolations,
   findGoldenLockViolations,
@@ -35,7 +36,6 @@ ok("allowlist accepts app.dart + builds_mock_page*.dart", () => {
   }
   for (const path of [
     "flutter/apps/windows_host/lib/builds_mock/builds_mock_build_id_links.dart",
-    "flutter/apps/windows_host/lib/builds_mock/builds_mock_loadout_card.dart",
     "flutter/apps/windows_host/lib/builds_mock/builds_mock_logic.dart",
     "flutter/apps/windows_host/lib/builds_mock/builds_mock_matrix.dart",
     "flutter/apps/windows_host/lib/builds_mock/builds_mock_models.dart",
@@ -45,6 +45,29 @@ ok("allowlist accepts app.dart + builds_mock_page*.dart", () => {
     if (!isAllowedOutsideNewUi(path)) {
       throw new Error(`matrix UI plumbing must be allowlisted: ${path}`);
     }
+  }
+});
+
+ok("allowlist rejects legacy builds_mock *_card.dart widgets", () => {
+  const legacyCardPath =
+    "flutter/apps/windows_host/lib/builds_mock/builds_mock_loadout_card.dart";
+  if (isAllowedOutsideNewUi(legacyCardPath)) {
+    throw new Error(`${legacyCardPath} must remain outside the allowlist`);
+  }
+  const allowlistedLegacyCards = NEW_UI_OUTSIDE_ALLOWLIST.filter((path) =>
+    /^flutter\/apps\/windows_host\/lib\/builds_mock\/.*_card\.dart$/.test(path),
+  );
+  if (allowlistedLegacyCards.length > 0) {
+    throw new Error(
+      `legacy *_card.dart widgets must not be allowlisted: ${allowlistedLegacyCards.join(", ")}`,
+    );
+  }
+  if (
+    isAllowedOutsideNewUi(
+      "flutter/apps/windows_host/lib/builds_mock/example_legacy_card.dart",
+    )
+  ) {
+    throw new Error("legacy *_card.dart pattern must not match the allowlist");
   }
 });
 

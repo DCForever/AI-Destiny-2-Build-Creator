@@ -15,7 +15,6 @@ export const NEW_UI_OUTSIDE_ALLOWLIST = [
   "flutter/packages/storage/lib/src/new_ui_enabled_setting.dart",
   "flutter/packages/storage/lib/destiny2_storage.dart",
   "flutter/apps/windows_host/lib/builds_mock/builds_mock_build_id_links.dart",
-  "flutter/apps/windows_host/lib/builds_mock/builds_mock_loadout_card.dart",
   "flutter/apps/windows_host/lib/builds_mock/builds_mock_logic.dart",
   "flutter/apps/windows_host/lib/builds_mock/builds_mock_matrix.dart",
   "flutter/apps/windows_host/lib/builds_mock/builds_mock_models.dart",
