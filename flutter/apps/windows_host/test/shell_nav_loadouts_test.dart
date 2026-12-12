@@ -132,4 +132,66 @@ void main() {
     expect(find.text('Build'), findsNothing);
     expect(find.text('Synergy'), findsNothing);
   });
+
+  testWidgets('New UI rail swap preserves mounted page states', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(Destiny2WindowsApp(services: services));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    final pageKeys = <Key>[
+      const Key('catalog_page'),
+      const Key('sets_library_page'),
+      const Key('builds_mock_page_host'),
+      const Key('settings_page'),
+    ];
+    final before = {
+      for (final key in pageKeys)
+        key: tester.state(
+          find.byKey(key, skipOffstage: false),
+        ),
+    };
+
+    final rail = tester.widget<NavigationRail>(
+      find.byKey(const Key('host_nav_rail')),
+    );
+    rail.onDestinationSelected!(Destiny2WindowsApp.settingsNavIndex);
+    await tester.pump();
+
+    Switch? newUiSwitch;
+    for (var i = 0; i < 40; i++) {
+      final finder = find.descendant(
+        of: find.byKey(const Key('settings_new_ui_toggle')),
+        matching: find.byType(Switch),
+      );
+      if (finder.evaluate().isNotEmpty) {
+        newUiSwitch = tester.widget<Switch>(finder);
+        if (newUiSwitch.onChanged != null) break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    expect(newUiSwitch?.onChanged, isNotNull);
+    newUiSwitch!.onChanged!(true);
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 40)),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('new_ui_nav_rail')), findsOneWidget);
+
+    for (final key in pageKeys) {
+      expect(
+        identical(
+          before[key],
+          tester.state(find.byKey(key, skipOffstage: false)),
+        ),
+        isTrue,
+        reason: '$key state was remounted during the rail swap',
+      );
+    }
+  });
 }

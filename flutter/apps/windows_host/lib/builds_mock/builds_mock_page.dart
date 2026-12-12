@@ -101,6 +101,7 @@ class BuildsMockPage extends StatefulWidget {
     this.initialFillInPlansForTest,
     this.backupStoreFactoryForTest,
     this.applyLogStoreFactoryForTest,
+    this.isActive = true,
   });
 
   /// Injectable for tests / widget previews. Page does not dispose it.
@@ -185,6 +186,9 @@ class BuildsMockPage extends StatefulWidget {
   final ApplyLogStoreApi Function(StorageRoot root)?
       applyLogStoreFactoryForTest;
 
+  /// Defers matrix, CSV, DB, manifest, and network work until this page is shown.
+  final bool isActive;
+
   @override
   State<BuildsMockPage> createState() => _BuildsMockPageState();
 }
@@ -221,6 +225,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   Map<int, String> _modSlotCategoryByHash = const {};
   /// Unique lowercase mod name → ModSlotCategory.json (hash-miss fallback).
   Map<String, String> _modSlotCategoryByName = const {};
+  Map<int, String> _catalogSlotByHashCache = const {};
+  bool _activated = false;
+  BuildsMockFixture? _synergyFixture;
+  List<CachedDimLoadout?> _synergyLoadouts = const [];
   /// Item hash → DestinyInventoryItemDefinition inventory.bucketTypeHash
   /// for combat armor/weapon slots (New UI Apply same-build fingerprint).
   final SharedRetryableLoad<Map<int, int>> _manifestBucketLoad =
@@ -273,9 +281,6 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     _optimize.addListener(_onOptimize);
     _search = TextEditingController(text: _controller.query);
     _buildsGridScroll = ScrollController();
-    if (_ownsController) {
-      _startOrHoldMatrixLoad();
-    }
     final injectedPlans = widget.initialFillInPlansForTest;
     if (injectedPlans != null) {
       _savedFillInPlans = Map<String, FillInSavedBuildPlan>.unmodifiable(
@@ -283,10 +288,25 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       );
       _controller.adoptFillInPlans(_savedFillInPlans);
     }
+    final injectedDescs = widget.setBonusDescriptionsBySetAndPieces;
+    if (injectedDescs != null) {
+      _setBonusDescriptionsBySetAndPieces =
+          Map<String, String>.unmodifiable(injectedDescs);
+    }
+    if (widget.isActive) _activate();
+  }
+
+  void _activate() {
+    if (_activated) return;
+    _activated = true;
+    _rebuildSynergyCorporaIfNeeded();
+    if (_ownsController) {
+      _startOrHoldMatrixLoad();
+    }
     final root = widget.storageRoot;
     if (root != null) {
       _loadDimLoadouts(root);
-      if (injectedPlans == null) {
+      if (widget.initialFillInPlansForTest == null) {
         _loadFillInPlans(root);
       }
       _loadOptimizeOverlays(root);
@@ -298,16 +318,8 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     _optimize.refreshArmorCsv();
     _optimize.refreshWeaponsCsv();
     _refreshApplyTarget();
-    final injectedDescs = widget.setBonusDescriptionsBySetAndPieces;
-    if (injectedDescs != null) {
-      _setBonusDescriptionsBySetAndPieces =
-          Map<String, String>.unmodifiable(injectedDescs);
-    }
     _ensureCatalogIcons();
     _ensureModSlotCategories();
-    if (widget.newUiEnabled) {
-      _ensureManifestEquipmentBuckets();
-    }
   }
 
   Map<int, int> get _manifestBucketByHash =>
@@ -355,6 +367,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     if (!mounted || loaded == null || loaded.isEmpty) return;
     setState(() {
       _catalogItems = loaded;
+      _catalogSlotByHashCache = {
+        for (final item in loaded)
+          if ((item.slot ?? '').trim().isNotEmpty) item.hash: item.slot!.trim(),
+      };
       // Slot maps feed weapon enrichment — drop stale empty-weapon hits.
       _enrichmentCache.invalidate();
     });
@@ -492,10 +508,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   }
 
   /// Catalog Kinetic/Energy/Power (and manifest buckets) for DIM weapon rows.
-  Map<int, String> get _catalogSlotByHash => {
-        for (final item in _catalogItems)
-          if ((item.slot ?? '').trim().isNotEmpty) item.hash: item.slot!.trim(),
-      };
+  Map<int, String> get _catalogSlotByHash => _catalogSlotByHashCache;
 
   /// Overlay matched DIM weapons/armor onto a matrix build for display.
   MockBuild _enrichBuild(MockBuild build, [CachedDimLoadout? loadout]) {
@@ -510,7 +523,11 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
   @override
   void didUpdateWidget(BuildsMockPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_ownsController) return;
+    if (!oldWidget.isActive && widget.isActive) {
+      _activate();
+      return;
+    }
+    if (!_activated || !_ownsController) return;
     final pathChanged =
         oldWidget.warlockMatrixPath != widget.warlockMatrixPath;
     final resolvedNow = !oldWidget.matrixPathSettingResolved &&
@@ -1301,12 +1318,37 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     // replaceBuild / adoptDimLoadouts keep build id + share id; clear so
     // identity-aware enrich cannot briefly reuse a prior entry either.
     _enrichmentCache.invalidate();
+    if (_activated) {
+      _rebuildSynergyCorporaIfNeeded();
+    }
+    if (mounted) setState(() {});
+  }
+
+  bool _sameSynergyLoadouts(List<CachedDimLoadout?> next) {
+    if (_synergyLoadouts.length != next.length) return false;
+    for (var i = 0; i < next.length; i++) {
+      if (!identical(_synergyLoadouts[i], next[i])) return false;
+    }
+    return true;
+  }
+
+  void _rebuildSynergyCorporaIfNeeded() {
+    final fixture = _controller.fixture;
+    final loadouts = [
+      for (final build in fixture.builds) _controller.dimLoadoutFor(build),
+    ];
+    if (identical(_synergyFixture, fixture) &&
+        _sameSynergyLoadouts(loadouts)) {
+      return;
+    }
+    _synergyFixture = fixture;
+    _synergyLoadouts = loadouts;
     _optimize.knownSetKeys = {
-      for (final s in _controller.fixture.sets) s.id,
+      for (final set in fixture.sets) set.id,
     };
     // Read-only corpus for Rank-by-synergy set derivation (never writes Mario).
     _optimize.setArmorSetCorpus([
-      for (final b in _controller.fixture.builds)
+      for (final b in fixture.builds)
         ArmorSetCorpusEntry(
           id: b.id,
           exoticName: b.exoticArmor.isNotEmpty ? b.exoticArmor : b.exoticWeapon,
@@ -1320,7 +1362,7 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     ]);
     // Read-only peer Uses corpus for weapon recommendations (DBD-43).
     _optimize.setWeaponPeerCorpus([
-      for (final b in _controller.fixture.builds)
+      for (final b in fixture.builds)
         WeaponPeerCorpusEntry(
           id: b.id,
           exoticName: b.exoticArmor.isNotEmpty ? b.exoticArmor : b.exoticWeapon,
@@ -1338,13 +1380,12 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
     // Read-only peer plugs corpus for aspects/fragments/mods (DBD-44).
     // Prefer matrix/enriched fields; fall back to matched DIM subclass plugs.
     _optimize.setPlugPeerCorpus([
-      for (final b in _controller.fixture.builds)
+      for (final b in fixture.builds)
         plugPeerCorpusEntryForBuild(
           b,
           loadout: _controller.dimLoadoutFor(b),
         ),
     ]);
-    if (mounted) setState(() {});
   }
 
   void _onOptimize() {

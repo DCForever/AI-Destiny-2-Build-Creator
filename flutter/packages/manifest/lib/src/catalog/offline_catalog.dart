@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:destiny2_storage/destiny2_storage.dart';
@@ -11,6 +12,7 @@ import '../types/stores.dart';
 import 'catalog_item.dart';
 import 'catalog_projector.dart';
 import 'filter_catalog.dart';
+import 'offline_catalog_load.dart';
 
 /// Why base catalog is empty when load succeeds with no rows.
 enum CatalogEmptyReason {
@@ -129,6 +131,7 @@ class OfflineCatalog {
   List<CatalogItem> _base = const [];
   String? _loadedVersion;
   OfflineCatalogLoadResult? _lastLoad;
+  Future<OfflineCatalogLoadResult>? _pendingLoad;
 
   /// Weapon definition perk pools (itemHash → columns) from entity stores.
   /// Used for catalog detail can-roll / unowned definition fallback.
@@ -142,8 +145,21 @@ class OfflineCatalog {
   List<WeaponPerkColumn> perkColumnsFor(int itemHash) =>
       _perkColumnsByHash[itemHash] ?? const [];
 
-  /// Load (or reload) base catalog from entity stores.
-  Future<OfflineCatalogLoadResult> loadBase() async {
+  /// Load (or reuse the same-version) base catalog from entity stores.
+  Future<OfflineCatalogLoadResult> loadBase({bool force = false}) {
+    final pending = _pendingLoad;
+    if (pending != null) return pending;
+    final load = _loadBase(force: force);
+    _pendingLoad = load;
+    unawaited(load.whenComplete(() {
+      if (identical(_pendingLoad, load)) {
+        _pendingLoad = null;
+      }
+    }));
+    return load;
+  }
+
+  Future<OfflineCatalogLoadResult> _loadBase({required bool force}) async {
     final pre = _preloaded;
     if (pre != null) {
       _base = pre.items;
@@ -166,6 +182,32 @@ class OfflineCatalog {
           items: const [],
           emptyReason: CatalogEmptyReason.noVersion,
           storeCounts: const {},
+        );
+        return _lastLoad!;
+      }
+
+      if (!force && _loadedVersion == ver && _lastLoad != null) {
+        return _lastLoad!;
+      }
+
+      if (_injectedCache == null &&
+          supportsNativeOfflineCatalogLoad &&
+          storageRoot != null) {
+        final native = await loadOfflineCatalogNative(
+          basePath: storageRoot!.basePath,
+          version: ver,
+        );
+        final anyLoaded = native.storeCounts.values.any((n) => n > 0);
+        _perkColumnsByHash = native.perkColumnsByHash;
+        _base = native.items;
+        _loadedVersion = ver;
+        _lastLoad = OfflineCatalogLoadResult(
+          version: ver,
+          items: native.items,
+          emptyReason: anyLoaded || native.items.isNotEmpty
+              ? CatalogEmptyReason.none
+              : CatalogEmptyReason.noStores,
+          storeCounts: native.storeCounts,
         );
         return _lastLoad!;
       }

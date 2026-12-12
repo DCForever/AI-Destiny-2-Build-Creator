@@ -5,6 +5,23 @@ import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
 import 'package:test/test.dart';
 
+class _CountingCache implements EntityCacheReader {
+  int storeLoads = 0;
+
+  @override
+  String get version => 'counted-v1';
+
+  @override
+  Future<EntityCacheMeta?> getMeta() async => null;
+
+  @override
+  Future<List<T>> getStore<T>(MvpStoreName name) async {
+    storeLoads++;
+    await Future<void>.delayed(Duration.zero);
+    return <T>[];
+  }
+}
+
 void main() {
   late Directory tmp;
   late StorageRoot root;
@@ -146,6 +163,23 @@ void main() {
       expect(result.ok, isTrue);
       expect(result.items, isEmpty);
       expect(result.emptyReason, CatalogEmptyReason.noStores);
+    });
+
+    test('deduplicates concurrent and same-version loads', () async {
+      final cache = _CountingCache();
+      final catalog = OfflineCatalog(cache: cache);
+
+      final first = catalog.loadBase();
+      final concurrent = catalog.loadBase();
+      expect(identical(first, concurrent), isTrue);
+      await Future.wait([first, concurrent]);
+      expect(cache.storeLoads, 8);
+
+      await catalog.loadBase();
+      expect(cache.storeLoads, 8);
+
+      await catalog.loadBase(force: true);
+      expect(cache.storeLoads, 16);
     });
   });
 }

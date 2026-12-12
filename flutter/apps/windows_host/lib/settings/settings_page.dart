@@ -42,6 +42,7 @@ class SettingsPage extends StatefulWidget {
     this.themeMode = ThemeMode.light,
     this.onThemeModeChanged,
     this.openFilePicker,
+    this.isActive = true,
   });
 
   final AppServices services;
@@ -81,6 +82,10 @@ class SettingsPage extends StatefulWidget {
 
   /// When non-null, shows [FlapThemeModeTile] to cycle appearance.
   final ValueChanged<ThemeMode>? onThemeModeChanged;
+
+  /// Defers manifest-status IO while this page is offstage in the host stack.
+  final bool isActive;
+
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
@@ -104,6 +109,7 @@ class _SettingsPageState extends State<SettingsPage> {
   var _ownsMatrixPath = false;
   var _ownsBulkFillIn = false;
   var _ownsNewUi = false;
+  var _activated = false;
 
   @override
   void initState() {
@@ -163,7 +169,21 @@ class _SettingsPageState extends State<SettingsPage> {
     _dimWeaponsImport.addListener(_onGateChanged);
     _legacyImport.addListener(_onGateChanged);
     widget.services.inventorySync.addListener(_onGateChanged);
+    if (widget.isActive) _activate();
+  }
+
+  void _activate() {
+    if (_activated) return;
+    _activated = true;
     _loadStatus();
+  }
+
+  @override
+  void didUpdateWidget(covariant SettingsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      _activate();
+    }
   }
 
   /// Rebuild after gate/sync/matrix changes without marking dirty mid-build
