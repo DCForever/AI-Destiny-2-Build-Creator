@@ -56,6 +56,7 @@ class SetsLibraryPage extends StatefulWidget {
     this.optimizerController,
     this.bridge,
     this.showLegacyQuickCreate = false,
+    this.isActive = true,
   });
 
   final AppServices services;
@@ -71,6 +72,9 @@ class SetsLibraryPage extends StatefulWidget {
 
   /// Test-only: show collapsed inline quick-create rail (not product path).
   final bool showLegacyQuickCreate;
+
+  /// Defers DB/catalog loading while this page is offstage in the host stack.
+  final bool isActive;
 
   @override
   State<SetsLibraryPage> createState() => _SetsLibraryPageState();
@@ -99,6 +103,7 @@ class _SetsLibraryPageState extends State<SetsLibraryPage> {
   Map<int, String> _setBonusKeyByItemHash = const {};
   bool _setBonusFamiliesLoading = false;
   bool _setBonusFamiliesLoaded = false;
+  bool _activated = false;
 
   @override
   void initState() {
@@ -132,9 +137,22 @@ class _SetsLibraryPageState extends State<SetsLibraryPage> {
     _lifecycle = SetsLifecycleController();
     _controller.addListener(_onController);
     widget.services.oauthSession.addListener(_onOauthSession);
+    if (widget.isActive) _activate();
+  }
+
+  void _activate() {
+    if (_activated) return;
+    _activated = true;
     _controller.refresh();
-    // Prefetch set-bonus catalog for create goals (raw table or entity store).
     unawaited(_ensureSetBonusFamilies());
+  }
+
+  @override
+  void didUpdateWidget(covariant SetsLibraryPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      _activate();
+    }
   }
 
   Future<void> _ensureSetBonusFamilies({bool force = false}) async {

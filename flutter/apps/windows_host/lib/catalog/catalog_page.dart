@@ -173,6 +173,10 @@ class _CatalogPageState extends State<CatalogPage> {
   Object? _cachedFamilyOutlineKey;
   List<CatalogGroupOutlineEntry>? _cachedItemOutline;
   Object? _cachedItemOutlineKey;
+  List<CatalogItem>? _ownedRowsBase;
+  List<InventoryItemRecord>? _ownedRowsInventory;
+  Map<int, List<InventoryItemRecord>> _inventoryByHash = const {};
+  List<NewUiCatalogOwnedRow>? _ownedRowsCache;
 
   OwnedCatalogBridge _createBridge() {
     return widget.bridge ??
@@ -1824,13 +1828,27 @@ class _CatalogPageState extends State<CatalogPage> {
   }
 
   List<NewUiCatalogOwnedRow> _newUiOwnedArmorRows() {
-    return [
-      for (final item in _bridge.annotatedBase)
+    final base = _bridge.annotatedBase;
+    final inventory = _bridge.inventory;
+    if (identical(_ownedRowsBase, base) &&
+        identical(_ownedRowsInventory, inventory) &&
+        _ownedRowsCache != null) {
+      return _ownedRowsCache!;
+    }
+    _ownedRowsBase = base;
+    _ownedRowsInventory = inventory;
+    _inventoryByHash = <int, List<InventoryItemRecord>>{};
+    for (final row in inventory) {
+      (_inventoryByHash[row.itemHash] ??= <InventoryItemRecord>[]).add(row);
+    }
+    return _ownedRowsCache = [
+      for (final item in base)
         if (item.ownedCount > 0 &&
             itemMatchesBrowseMode(item, CatalogBrowseMode.armor))
           newUiCatalogRowFromItem(
             item,
-            ownedCopies: _bridge.instancesFor(
+            ownedCopies: projectInstancesForHash(
+              _inventoryByHash[item.hash] ?? const <InventoryItemRecord>[],
               item.hash,
               treatAsArmor: true,
             ),

@@ -73,6 +73,9 @@ class Destiny2WindowsApp extends StatefulWidget {
 class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
   int _index = Destiny2WindowsApp.catalogNavIndex;
   ThemeMode _themeMode = ThemeMode.light;
+  final GlobalKey _pageStackKey = GlobalKey();
+  late final ThemeData _lightTheme;
+  late final ThemeData _darkTheme;
 
   /// Bumped when Catalog is re-selected so IndexedStack reloads after Settings sync.
   int _catalogReloadToken = 0;
@@ -101,6 +104,8 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
   @override
   void initState() {
     super.initState();
+    _lightTheme = buildFlapTheme(brightness: Brightness.light);
+    _darkTheme = buildFlapTheme(brightness: Brightness.dark);
     _bulkFillInEnabled = BulkFillInEnabledController(
       storageRoot: widget.services.storageRoot,
     );
@@ -198,6 +203,7 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
 
   Widget _pageStack() {
     return IndexedStack(
+      key: _pageStackKey,
       index: _index,
       children: [
         CatalogPage(
@@ -214,6 +220,7 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
         SetsLibraryPage(
           key: const Key('sets_library_page'),
           services: widget.services,
+          isActive: _index == Destiny2WindowsApp.setsNavIndex,
         ),
         KeyedSubtree(
           key: ValueKey<String>(
@@ -231,12 +238,14 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
             gapReportsByBuildId: widget.gapReportsByBuildId,
             bulkFillInEnabled: _bulkFillInEnabled.enabled,
             newUiEnabled: _newUiEnabled.enabled,
+            isActive: _index == Destiny2WindowsApp.buildsMockNavIndex,
             onOpenCatalog: _openCatalogWithSetQuery,
           ),
         ),
         SettingsPage(
           key: const Key('settings_page'),
           services: widget.services,
+          isActive: _index == Destiny2WindowsApp.settingsNavIndex,
           themeMode: _themeMode,
           onThemeModeChanged: (m) => setState(() => _themeMode = m),
           onWarlockMatrixPathSaved: _onMatrixPathSaved,
@@ -295,8 +304,8 @@ class _Destiny2WindowsAppState extends State<Destiny2WindowsApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Destiny 2 Build Creator',
-      theme: buildFlapTheme(brightness: Brightness.light),
-      darkTheme: buildFlapTheme(brightness: Brightness.dark),
+      theme: _lightTheme,
+      darkTheme: _darkTheme,
       themeMode: _themeMode,
       home: Scaffold(
         backgroundColor: Colors.transparent,

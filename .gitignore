@@ -4,6 +4,7 @@
 docs-site/node_modules/
 docs-site/dist/
 docs-site/.astro/
+docs/projecttracker
 
 # monorepo / Next app (web/NextJS)
 web/NextJS/node_modules/
