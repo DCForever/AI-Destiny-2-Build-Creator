@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,7 +7,12 @@ import 'package:destiny2_storage/destiny2_storage.dart';
 import 'package:test/test.dart';
 
 class _CountingCache implements EntityCacheReader {
+  _CountingCache({this.populated = true, this.throwDecodeError = false});
+
+  bool populated;
+  bool throwDecodeError;
   int storeLoads = 0;
+  Completer<void>? gate;
 
   @override
   String get version => 'counted-v1';
@@ -17,7 +23,30 @@ class _CountingCache implements EntityCacheReader {
   @override
   Future<List<T>> getStore<T>(MvpStoreName name) async {
     storeLoads++;
-    await Future<void>.delayed(Duration.zero);
+    final activeGate = gate;
+    if (activeGate != null && !activeGate.isCompleted) {
+      await activeGate.future;
+    } else {
+      await Future<void>.delayed(Duration.zero);
+    }
+    if (throwDecodeError && name == MvpStoreName.weapons) {
+      throw const FormatException('corrupt store json');
+    }
+    if (populated && name == MvpStoreName.exoticArmor) {
+      return <ExoticArmorRecord>[
+        const ExoticArmorRecord(
+          hash: 200,
+          name: 'Synthoceps',
+          searchName: 'synthoceps',
+          classType: DestinyClassName.titan,
+          slot: ArmorSlotName.gauntlets,
+          intrinsic: NamedDescription(
+            name: 'Biotic Enhancements',
+            description: 'Improved melee.',
+          ),
+        ),
+      ].cast<T>();
+    }
     return <T>[];
   }
 }
@@ -182,6 +211,47 @@ void main() {
       await catalog.loadBase(force: true);
       counts.add(cache.storeLoads);
       expect(counts, [8, 8, 16]);
+    });
+
+    test('retries empty noStores loads and honors force during in-flight load',
+        () async {
+      final cache = _CountingCache(populated: false);
+      final catalog = OfflineCatalog(cache: cache);
+
+      final empty = await catalog.loadBase();
+      expect(empty.emptyReason, CatalogEmptyReason.noStores);
+
+      // Same version now has stores; non-forced load retries instead of
+      // returning the stale empty result.
+      cache.populated = true;
+      final gate = Completer<void>();
+      cache.gate = gate;
+      final inFlight = catalog.loadBase();
+      final forced = catalog.loadBase(force: true);
+      expect(identical(inFlight, forced), isFalse);
+      gate.complete();
+      final results = await Future.wait([inFlight, forced]);
+      expect(results.last.items, hasLength(1));
+      expect(cache.storeLoads, 24);
+    });
+
+    test('surfaces corrupt store decode errors on native and injected caches',
+        () async {
+      const version = 'corrupt-v1';
+      await writeEntityFixtures(version);
+      await File(root.entityStorePath(version, 'mods'))
+          .writeAsString('{broken');
+
+      final nativeResult = await OfflineCatalog(storageRoot: root).loadBase();
+      final injectedResult = await OfflineCatalog(
+        cache: _CountingCache(throwDecodeError: true),
+      ).loadBase();
+      expect(
+        [nativeResult.ok, injectedResult.ok],
+        [false, false],
+      );
+      expect(nativeResult.error, isNotNull);
+      expect(injectedResult.error, contains('corrupt store json'));
     });
   });
 }

@@ -320,7 +320,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
       // Warm OfflineCatalog for Catalog's next loadBase (tab select reloads too).
       try {
-        await widget.services.offlineCatalog.loadBase();
+        await widget.services.offlineCatalog.loadBase(force: true);
       } catch (_) {
         // Non-fatal: Catalog retries on next visit / reloadToken.
       }

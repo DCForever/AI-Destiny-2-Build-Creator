@@ -1,4 +1,4 @@
-import '../../src/catalog/catalog_item.dart';
+import 'catalog_item.dart';
 import '../types/records.dart';
 
 typedef OfflineCatalogNativeLoad = ({

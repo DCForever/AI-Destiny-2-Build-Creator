@@ -148,8 +148,10 @@ class OfflineCatalog {
   /// Load (or reuse the same-version) base catalog from entity stores.
   Future<OfflineCatalogLoadResult> loadBase({bool force = false}) {
     final pending = _pendingLoad;
-    if (pending != null) return pending;
-    final load = _loadBase(force: force);
+    if (pending != null && !force) return pending;
+    final load = pending != null
+        ? pending.then((_) => _loadBase(force: true))
+        : _loadBase(force: force);
     _pendingLoad = load;
     unawaited(load.whenComplete(() {
       if (identical(_pendingLoad, load)) {
@@ -186,8 +188,14 @@ class OfflineCatalog {
         return _lastLoad!;
       }
 
-      if (!force && _loadedVersion == ver && _lastLoad != null) {
-        return _lastLoad!;
+      final cached = _lastLoad;
+      if (!force &&
+          _loadedVersion == ver &&
+          cached != null &&
+          cached.ok &&
+          cached.emptyReason == CatalogEmptyReason.none &&
+          cached.items.isNotEmpty) {
+        return cached;
       }
 
       if (_injectedCache == null &&
@@ -327,8 +335,6 @@ class OfflineCatalog {
     try {
       return await cache.getStore<T>(store);
     } on EntityCacheException {
-      return const [];
-    } catch (_) {
       return const [];
     }
   }
