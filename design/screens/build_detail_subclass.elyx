@@ -1,0 +1,519 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+import "design/components/nav_rail.elyx" as nav
+import "design/components/table.elyx" as table
+import "design/blocks/detail_header.elyx" as header
+
+export buildDetailSubclass = frame {
+  doc: "Build detail Subclass tab — abilities, aspects, fragments, armor mods.",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/detail/new_ui_subclass_tab.dart"
+  },
+  left: 0px,
+  top: 0px,
+  width: lengths.lengths.screenWidth,
+  height: lengths.lengths.screenHeight,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.colors.background,
+  overflow: .clip,
+  children: [rail, splitter, main],
+
+  rail = frame : nav.navRailBuilds {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+
+  splitter = frame {
+    width: lengths.lengths.hairline,
+    height: 100%,
+    fill: colors.colors.hairlineStrong
+  }
+
+  main = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column}},
+    children: [pageHeader, content],
+
+    pageHeader = frame : header.detailHeaderFilled {
+      width: 100%,
+
+      tabs {
+        tabOverview {
+          fill[0].color: colors.colors.muted,
+          font-style: "Medium"
+        }
+
+        tabSubclass {
+          fill[0].color: colors.colors.foreground,
+          font-style: "Bold"
+        }
+      }
+    }
+
+    content = frame {
+      width: 100%,
+      height: 100%,
+      layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceLg}},
+      padding: lengths.lengths.spaceLg,
+      children: [subHead, abilities, aspects, fragments, mods, note],
+
+      subHead = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [subTitle, syn],
+
+        subTitle = text {
+          fill: colors.colors.foreground,
+          contents: "SUBCLASS · PRISMATIC",
+          font-size: numbers.fontSize.label,
+          font-style: "Bold",
+          letter-spacing: numbers.letterSpacing.section
+        }
+
+        syn = frame : table.synergyToggleOff {}
+      }
+
+      abilities = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr, 1fr, 1fr, 1fr],
+            column-gap: lengths.lengths.spaceSm
+          }
+        },
+        children: [ab1, ab2, ab3, ab4, ab5],
+
+        ab1 = frame {
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceSm,
+          children: [ab1l, ab1n],
+
+          ab1l = text {
+            fill: colors.colors.muted,
+            contents: "SUPER",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          ab1n = text {
+            fill: colors.colors.foreground,
+            contents: "Well of Radiance",
+            font-size: numbers.fontSize.caption,
+            font-style: "SemiBold"
+          }
+        }
+
+        ab2 = frame {
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceSm,
+          children: [ab2l, ab2n],
+
+          ab2l = text {
+            fill: colors.colors.muted,
+            contents: "CLASS ABILITY",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          ab2n = text {
+            fill: colors.colors.foreground,
+            contents: "Phoenix Dive",
+            font-size: numbers.fontSize.caption,
+            font-style: "SemiBold"
+          }
+        }
+
+        ab3 = frame {
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceSm,
+          children: [ab3l, ab3n],
+
+          ab3l = text {
+            fill: colors.colors.muted,
+            contents: "JUMP",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          ab3n = text {
+            fill: colors.colors.foreground,
+            contents: "Strafe Glide",
+            font-size: numbers.fontSize.caption,
+            font-style: "SemiBold"
+          }
+        }
+
+        ab4 = frame {
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceSm,
+          children: [ab4l, ab4n],
+
+          ab4l = text {
+            fill: colors.colors.muted,
+            contents: "MELEE",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          ab4n = text {
+            fill: colors.colors.foreground,
+            contents: "Celestial Fire",
+            font-size: numbers.fontSize.caption,
+            font-style: "SemiBold"
+          }
+        }
+
+        ab5 = frame {
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceSm,
+          children: [ab5l, ab5n],
+
+          ab5l = text {
+            fill: colors.colors.muted,
+            contents: "GRENADE",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          ab5n = text {
+            fill: colors.colors.foreground,
+            contents: "Vortex Grenade",
+            font-size: numbers.fontSize.caption,
+            font-style: "SemiBold"
+          }
+        }
+      }
+
+      aspects = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceSm}},
+        children: [asHead, asRow],
+
+        asHead = text {
+          fill: colors.colors.foreground,
+          contents: "ASPECTS · 2 of 2",
+          font-size: numbers.fontSize.label,
+          font-style: "Bold",
+          letter-spacing: numbers.letterSpacing.section
+        }
+
+        asRow = frame {
+          width: 100%,
+          layout: {
+            stack: {
+              direction: .row,
+              align-items: .center,
+              item-gap: lengths.lengths.spaceSm
+            }
+          },
+          children: [as1, as2],
+
+          as1 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            fill: colors.colors.panelRaised,
+            border: {color: colors.colors.hairline, width: 1px},
+            padding: lengths.lengths.spaceSm,
+            children: as1t,
+
+            as1t = text {
+              width: .auto,
+              fill: colors.colors.foreground,
+              contents: "Starcrossed",
+              font-size: numbers.fontSize.bodySm,
+              font-style: "SemiBold"
+            }
+          }
+
+          as2 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            fill: colors.colors.panelRaised,
+            border: {color: colors.colors.hairline, width: 1px},
+            padding: lengths.lengths.spaceSm,
+            children: as2t,
+
+            as2t = text {
+              width: .auto,
+              fill: colors.colors.foreground,
+              contents: "Feed the Void",
+              font-size: numbers.fontSize.bodySm,
+              font-style: "SemiBold"
+            }
+          }
+        }
+      }
+
+      fragments = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceSm}},
+        children: [frHead, frRow],
+
+        frHead = text {
+          fill: colors.colors.foreground,
+          contents: "FRAGMENTS · 3 of 5",
+          font-size: numbers.fontSize.label,
+          font-style: "Bold",
+          letter-spacing: numbers.letterSpacing.section
+        }
+
+        frRow = frame {
+          width: 100%,
+          layout: {
+            stack: {
+              direction: .row,
+              align-items: .center,
+              item-gap: lengths.lengths.spaceSm
+            }
+          },
+          children: [fr1, fr2, fr3, fr4, fr5],
+
+          fr1 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            fill: colors.colors.panelRaised,
+            border: {color: colors.colors.hairline, width: 1px},
+            padding: lengths.lengths.spaceSm,
+            children: fr1t,
+
+            fr1t = text {
+              width: .auto,
+              fill: colors.colors.foreground,
+              contents: "Echo of Vestige",
+              font-size: numbers.fontSize.caption
+            }
+          }
+
+          fr2 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            fill: colors.colors.panelRaised,
+            border: {color: colors.colors.hairline, width: 1px},
+            padding: lengths.lengths.spaceSm,
+            children: fr2t,
+
+            fr2t = text {
+              width: .auto,
+              fill: colors.colors.foreground,
+              contents: "Facet of Courage",
+              font-size: numbers.fontSize.caption
+            }
+          }
+
+          fr3 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            fill: colors.colors.panelRaised,
+            border: {color: colors.colors.hairline, width: 1px},
+            padding: lengths.lengths.spaceSm,
+            children: fr3t,
+
+            fr3t = text {
+              width: .auto,
+              fill: colors.colors.foreground,
+              contents: "Facet of Grace",
+              font-size: numbers.fontSize.caption
+            }
+          }
+
+          fr4 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            border: {color: colors.colors.hairlineStrong, width: 1px, dash: 3px},
+            padding: lengths.lengths.spaceSm,
+            children: fr4t,
+
+            fr4t = text {
+              width: .auto,
+              fill: colors.colors.muted,
+              contents: "Open slot",
+              font-size: numbers.fontSize.caption,
+              font-style: "Italic"
+            }
+          }
+
+          fr5 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            border: {color: colors.colors.hairlineStrong, width: 1px, dash: 3px},
+            padding: lengths.lengths.spaceSm,
+            children: fr5t,
+
+            fr5t = text {
+              width: .auto,
+              fill: colors.colors.muted,
+              contents: "Open slot",
+              font-size: numbers.fontSize.caption,
+              font-style: "Italic"
+            }
+          }
+        }
+      }
+
+      mods = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceSm}},
+        children: [modHead, modGrid],
+
+        modHead = text {
+          fill: colors.colors.foreground,
+          contents: "ARMOR MODS",
+          font-size: numbers.fontSize.label,
+          font-style: "Bold",
+          letter-spacing: numbers.letterSpacing.section
+        }
+
+        modGrid = frame {
+          width: 100%,
+          layout: {
+            grid: {
+              columns: [1fr, 1fr, 1fr, 1fr, 1fr],
+              column-gap: lengths.lengths.spaceSm
+            }
+          },
+          children: [m1, m2, m3, m4, m5],
+
+          m1 = frame {
+            layout: {stack: {direction: .column, item-gap: 4px}},
+            fill: colors.colors.panelRaised,
+            border: colors.colors.hairline,
+            padding: lengths.lengths.spaceSm,
+            children: [m1l, m1v],
+
+            m1l = text {
+              fill: colors.colors.muted,
+              contents: "HELMET",
+              font-size: numbers.fontSize.labelXs
+            }
+
+            m1v = text {
+              fill: colors.colors.foreground,
+              contents: "Ashes to Assets",
+              font-size: numbers.fontSize.caption
+            }
+          }
+
+          m2 = frame {
+            layout: {stack: {direction: .column, item-gap: 4px}},
+            fill: colors.colors.panelRaised,
+            border: colors.colors.hairline,
+            padding: lengths.lengths.spaceSm,
+            children: [m2l, m2v],
+
+            m2l = text {
+              fill: colors.colors.muted,
+              contents: "GAUNTLETS",
+              font-size: numbers.fontSize.labelXs
+            }
+
+            m2v = text {
+              fill: colors.colors.muted,
+              contents: "No mods",
+              font-size: numbers.fontSize.caption,
+              font-style: "Italic"
+            }
+          }
+
+          m3 = frame {
+            layout: {stack: {direction: .column, item-gap: 4px}},
+            fill: colors.colors.panelRaised,
+            border: colors.colors.hairline,
+            padding: lengths.lengths.spaceSm,
+            children: [m3l, m3v],
+
+            m3l = text {
+              fill: colors.colors.muted,
+              contents: "CHEST",
+              font-size: numbers.fontSize.labelXs
+            }
+
+            m3v = text {
+              fill: colors.colors.muted,
+              contents: "No mods",
+              font-size: numbers.fontSize.caption,
+              font-style: "Italic"
+            }
+          }
+
+          m4 = frame {
+            layout: {stack: {direction: .column, item-gap: 4px}},
+            fill: colors.colors.panelRaised,
+            border: colors.colors.hairline,
+            padding: lengths.lengths.spaceSm,
+            children: [m4l, m4v],
+
+            m4l = text {
+              fill: colors.colors.muted,
+              contents: "LEGS",
+              font-size: numbers.fontSize.labelXs
+            }
+
+            m4v = text {
+              fill: colors.colors.foreground,
+              contents: "Grenade Kickstart",
+              font-size: numbers.fontSize.caption
+            }
+          }
+
+          m5 = frame {
+            layout: {stack: {direction: .column, item-gap: 4px}},
+            fill: colors.colors.panelRaised,
+            border: colors.colors.hairline,
+            padding: lengths.lengths.spaceSm,
+            children: [m5l, m5v],
+
+            m5l = text {
+              fill: colors.colors.muted,
+              contents: "CLASS ITEM",
+              font-size: numbers.fontSize.labelXs
+            }
+
+            m5v = text {
+              fill: colors.colors.muted,
+              contents: "No mods",
+              font-size: numbers.fontSize.caption,
+              font-style: "Italic"
+            }
+          }
+        }
+      }
+
+      note = frame {
+        width: 100%,
+        fill: colors.colors.signalDim,
+        padding: lengths.lengths.spaceMd,
+        children: noteT,
+
+        noteT = text {
+          fill: colors.colors.muted,
+          contents: "Subclass changes are written to the build draft only. Equipping from Apply to character needs no confirmation, except one optional backup of what you're wearing.",
+          font-size: numbers.fontSize.caption
+        }
+      }
+    }
+  }
+}

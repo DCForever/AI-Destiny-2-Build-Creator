@@ -1,0 +1,348 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+import "design/tokens/strings.elyx" as strings
+import "design/components/nav_rail.elyx" as nav
+import "design/components/chips.elyx" as chips
+import "design/components/table.elyx" as table
+import "design/components/build_card.elyx" as cards
+
+export buildsListScreen = frame {
+  doc: "Builds workspace — filters rail + build card grid (synthetic).",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/builds/new_ui_builds_workspace.dart"
+  },
+  left: 0px,
+  top: 0px,
+  width: lengths.lengths.screenWidth,
+  height: lengths.lengths.screenHeight,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.colors.background,
+  overflow: .clip,
+  children: [rail, splitter, body],
+
+  rail = frame : nav.navRailBuilds {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+
+  splitter = frame {
+    width: lengths.lengths.hairline,
+    height: 100%,
+    fill: colors.colors.hairlineStrong
+  }
+
+  body = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {align-items: .stretch}},
+    children: [filterRail, filterSplit, browse],
+
+    filterRail = frame {
+      width: lengths.lengths.filterRailWidth,
+      height: 100%,
+      layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceMd}},
+      fill: colors.colors.panel,
+      padding: lengths.lengths.spaceMd,
+      children: [filtersTitle, search, elementGrid, dropdowns],
+
+      filtersTitle = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [ftLabel, ftCount],
+
+        ftLabel = text {
+          fill: colors.colors.muted,
+          contents: strings.builds.filters,
+          font-size: numbers.fontSize.label,
+          font-style: "SemiBold",
+          letter-spacing: numbers.letterSpacing.rail
+        }
+
+        ftCount = text {
+          fill: colors.colors.muted,
+          contents: "3 of 12",
+          font-size: numbers.fontSize.caption,
+          font-family: "JetBrains Mono"
+        }
+      }
+
+      search = frame : table.searchField {
+        width: 100%,
+
+        searchHint {
+          contents: strings.builds.searchHint
+        }
+      }
+
+      elementGrid = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr, 1fr],
+            rows: [.auto, .auto],
+            column-gap: lengths.lengths.spaceXs,
+            row-gap: lengths.lengths.spaceXs
+          }
+        },
+        children: [eSolar, eArc, eVoid, eStasis, eStrand, ePrism],
+
+        eSolar = frame : chips.chipSolar {
+          width: 100%
+        }
+
+        eArc = frame : chips.chipBase {
+          width: 100%,
+          border[0].color: colors.colors.elementArc,
+
+          chipLabel {
+            fill[0].color: colors.colors.elementArc,
+            contents: "Arc"
+          }
+        }
+
+        eVoid = frame : chips.chipBase {
+          width: 100%,
+          border[0].color: colors.colors.elementVoid,
+
+          chipLabel {
+            fill[0].color: colors.colors.elementVoid,
+            contents: "Void"
+          }
+        }
+
+        eStasis = frame : chips.chipBase {
+          width: 100%,
+          border[0].color: colors.colors.elementStasis,
+
+          chipLabel {
+            fill[0].color: colors.colors.elementStasis,
+            contents: "Stasis"
+          }
+        }
+
+        eStrand = frame : chips.chipBase {
+          width: 100%,
+          border[0].color: colors.colors.elementStrand,
+
+          chipLabel {
+            fill[0].color: colors.colors.elementStrand,
+            contents: "Strand"
+          }
+        }
+
+        ePrism = frame : chips.chipPrismatic {
+          width: 100%
+        }
+      }
+
+      dropdowns = frame {
+        width: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr],
+            rows: [.auto, .auto],
+            column-gap: lengths.lengths.spaceXs,
+            row-gap: lengths.lengths.spaceXs
+          }
+        },
+        children: [dArmor, dWeapon, dSet, dReady],
+
+        dArmor = frame {
+          layout: {stack: {direction: .column, item-gap: 2px}},
+          border: colors.colors.hairlineStrong,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceSm,
+          children: [dArmorL, dArmorV],
+
+          dArmorL = text {
+            fill: colors.colors.muted,
+            contents: "Exotic armor",
+            font-size: numbers.fontSize.label
+          }
+
+          dArmorV = text {
+            fill: colors.colors.foreground,
+            contents: "Any",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+
+        dWeapon = frame {
+          layout: {stack: {direction: .column, item-gap: 2px}},
+          border: colors.colors.hairlineStrong,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceSm,
+          children: [dWeaponL, dWeaponV],
+
+          dWeaponL = text {
+            fill: colors.colors.muted,
+            contents: "Exotic weapon",
+            font-size: numbers.fontSize.label
+          }
+
+          dWeaponV = text {
+            fill: colors.colors.foreground,
+            contents: "Any",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+
+        dSet = frame {
+          layout: {stack: {direction: .column, item-gap: 2px}},
+          border: colors.colors.hairlineStrong,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceSm,
+          children: [dSetL, dSetV],
+
+          dSetL = text {
+            fill: colors.colors.muted,
+            contents: "Set",
+            font-size: numbers.fontSize.label
+          }
+
+          dSetV = text {
+            fill: colors.colors.foreground,
+            contents: "Any",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+
+        dReady = frame {
+          layout: {stack: {direction: .column, item-gap: 2px}},
+          border: colors.colors.hairlineStrong,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceSm,
+          children: [dReadyL, dReadyV],
+
+          dReadyL = text {
+            fill: colors.colors.muted,
+            contents: "Readiness",
+            font-size: numbers.fontSize.label
+          }
+
+          dReadyV = text {
+            fill: colors.colors.foreground,
+            contents: "Any",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+      }
+    }
+
+    filterSplit = frame {
+      width: lengths.lengths.hairline,
+      height: 100%,
+      fill: colors.colors.hairlineStrong
+    }
+
+    browse = frame {
+      width: 100%,
+      height: 100%,
+      layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceMd}},
+      fill: colors.colors.panel,
+      padding: lengths.lengths.spaceMd,
+      children: [toolbar, grid],
+
+      toolbar = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [titles, viewToggle],
+
+        titles = frame {
+          layout: {stack: {direction: .column, item-gap: 2px}},
+          children: [tBuilds, tSub],
+
+          tBuilds = text {
+            fill: colors.colors.foreground,
+            contents: strings.builds.title,
+            font-size: numbers.fontSize.titleLg,
+            font-style: "SemiBold"
+          }
+
+          tSub = text {
+            fill: colors.colors.muted,
+            contents: strings.builds.subtitle,
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+
+        viewToggle = frame {
+          width: .auto,
+          height: .auto,
+          layout: {
+            stack: {
+              direction: .row,
+              align-items: .center,
+              item-gap: lengths.lengths.spaceXs
+            }
+          },
+          border: {color: colors.colors.hairlineStrong, width: 1px},
+          corner-radius: 2px,
+          children: [vGrid, vList],
+
+          vGrid = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            fill: colors.colors.panelRaised,
+            padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
+            children: vGridT,
+
+            vGridT = text {
+              width: .auto,
+              fill: colors.colors.foreground,
+              contents: strings.builds.grid,
+              font-size: numbers.fontSize.bodySm,
+              font-style: "SemiBold"
+            }
+          }
+
+          vList = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
+            children: vListT,
+
+            vListT = text {
+              width: .auto,
+              fill: colors.colors.muted,
+              contents: strings.builds.list,
+              font-size: numbers.fontSize.bodySm
+            }
+          }
+        }
+      }
+
+      grid = frame {
+        width: 100%,
+        height: 100%,
+        layout: {
+          grid: {
+            columns: [1fr, 1fr, 1fr],
+            rows: [.auto, .auto],
+            column-gap: lengths.lengths.spaceMd,
+            row-gap: lengths.lengths.spaceMd
+          }
+        },
+        children: [card1, card2, card3],
+
+        card1 = frame : cards.buildCard {
+          width: 100%,
+          height: lengths.lengths.cardGridExtent
+        }
+
+        card2 = frame : cards.buildCardFilled {
+          width: 100%,
+          height: lengths.lengths.cardGridExtent
+        }
+
+        card3 = frame : cards.buildCardSolar {
+          width: 100%,
+          height: lengths.lengths.cardGridExtent
+        }
+      }
+    }
+  }
+}

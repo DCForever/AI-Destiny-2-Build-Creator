@@ -1,0 +1,508 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+import "design/tokens/strings.elyx" as strings
+import "design/components/nav_rail.elyx" as nav
+import "design/components/buttons.elyx" as buttons
+import "design/components/chips.elyx" as chips
+
+export settingsScreen = frame {
+  doc: "Settings — account, sync, features, appearance, manifest (synthetic).",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/settings/new_ui_settings_page.dart"
+  },
+  left: 0px,
+  top: 0px,
+  width: lengths.lengths.screenWidth,
+  height: lengths.lengths.screenHeight,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.colors.background,
+  overflow: .clip,
+  children: [rail, splitter, body],
+
+  rail = frame : nav.navRailSettings {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+
+  splitter = frame {
+    width: lengths.lengths.hairline,
+    height: 100%,
+    fill: colors.colors.hairlineStrong
+  }
+
+  body = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceLg}},
+    padding: lengths.lengths.spaceLg,
+    children: [header, columns],
+
+    header = frame {
+      layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceXs}},
+      children: [title, sub],
+
+      title = text {
+        fill: colors.colors.foreground,
+        contents: strings.settings.title,
+        font-size: numbers.fontSize.display,
+        font-style: "Bold"
+      }
+
+      sub = text {
+        fill: colors.colors.muted,
+        contents: strings.settings.subtitle,
+        font-size: numbers.fontSize.bodyLg
+      }
+    }
+
+    columns = frame {
+      width: 100%,
+      height: 100%,
+      layout: {grid: {columns: [1fr, 1fr], column-gap: lengths.lengths.spaceMd}},
+      children: [leftCol, rightCol],
+
+      leftCol = frame {
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceMd}},
+        children: [accountCard, syncCard, matrixCard],
+
+        accountCard = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceMd}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: lengths.lengths.radiusSettings,
+          padding: lengths.lengths.spaceLg,
+          children: [accHead, accCopy, accBtns, secretsNote],
+
+          accHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [accTitle, accBadge],
+
+            accTitle = text {
+              fill: colors.colors.muted,
+              contents: strings.settings.bungieAccount,
+              font-size: numbers.fontSize.label,
+              font-style: "Bold",
+              letter-spacing: numbers.letterSpacing.rail
+            }
+
+            accBadge = frame : chips.chipBase {
+              border[0].color: colors.colors.warning,
+
+              chipLabel {
+                fill[0].color: colors.colors.warning,
+                contents: strings.settings.notSignedIn
+              }
+            }
+          }
+
+          accCopy = text {
+            fill: colors.colors.foreground,
+            contents: "Sign in with Bungie to sync inventory and loadouts. The app never dismantles or deletes anything.",
+            font-size: numbers.fontSize.bodyLg
+          }
+
+          accBtns = frame {
+            layout: {stack: {item-gap: lengths.lengths.spaceSm}},
+            children: [signIn, signOut],
+
+            signIn = frame : buttons.btnPrimary {
+              btnLabel {
+                contents: strings.settings.signIn
+              }
+            }
+
+            signOut = frame : buttons.btnSecondary {
+              btnLabel {
+                contents: strings.settings.signOut
+              }
+            }
+          }
+
+          secretsNote = frame {
+            width: 100%,
+            fill: colors.colors.panel,
+            padding: lengths.lengths.spaceMd,
+            children: secretsText,
+
+            secretsText = text {
+              fill: colors.colors.muted,
+              contents: strings.settings.secretsNote,
+              font-size: numbers.fontSize.caption
+            }
+          }
+        }
+
+        syncCard = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceMd}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: lengths.lengths.radiusSettings,
+          padding: lengths.lengths.spaceLg,
+          children: [syncHead, syncMeta, syncBtns, syncStatus],
+
+          syncHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [syncTitle, syncTrail],
+
+            syncTitle = text {
+              fill: colors.colors.muted,
+              contents: strings.settings.inventorySync,
+              font-size: numbers.fontSize.label,
+              font-style: "Bold",
+              letter-spacing: numbers.letterSpacing.rail
+            }
+
+            syncTrail = text {
+              fill: colors.colors.muted,
+              contents: "Read only",
+              font-size: numbers.fontSize.caption
+            }
+          }
+
+          syncMeta = text {
+            fill: colors.colors.foreground,
+            contents: "Last sync: Never · Source: Bungie profile + DIM CSV import",
+            font-size: numbers.fontSize.bodyLg
+          }
+
+          syncBtns = frame {
+            layout: {
+              stack: {
+                item-gap: lengths.lengths.spaceSm,
+                wrap: .true,
+                line-gap: lengths.lengths.spaceSm
+              }
+            },
+            children: [b1, b2, b3, b4],
+
+            b1 = frame : buttons.btnSecondary {
+              btnLabel {
+                contents: "Sync Inventory"
+              }
+            }
+
+            b2 = frame : buttons.btnSecondary {
+              btnLabel {
+                contents: "Import DIM CSV"
+              }
+            }
+
+            b3 = frame : buttons.btnSecondary {
+              btnLabel {
+                contents: "Import DIM Weapons CSV"
+              }
+            }
+
+            b4 = frame : buttons.btnSecondary {
+              btnLabel {
+                contents: "Import legacy DB"
+              }
+            }
+          }
+
+          syncStatus = text {
+            fill: colors.colors.muted,
+            contents: "DIM armor: not imported · DIM weapons: not imported",
+            font-size: numbers.fontSize.caption
+          }
+        }
+
+        matrixCard = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceMd}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: lengths.lengths.radiusSettings,
+          padding: lengths.lengths.spaceLg,
+          children: [mxHead, mxPath, mxBtn],
+
+          mxHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [mxTitle, mxBadge],
+
+            mxTitle = text {
+              fill: colors.colors.muted,
+              contents: strings.settings.warlockMatrix,
+              font-size: numbers.fontSize.label,
+              font-style: "Bold",
+              letter-spacing: numbers.letterSpacing.rail
+            }
+
+            mxBadge = frame : chips.chipBase {
+              border[0].color: colors.colors.success,
+
+              chipLabel {
+                fill[0].color: colors.colors.success,
+                contents: "Loaded"
+              }
+            }
+          }
+
+          mxPath = text {
+            fill: colors.colors.foreground,
+            contents: "…\\warlock-matrix.json",
+            font-size: numbers.fontSize.bodyLg,
+            font-family: "JetBrains Mono"
+          }
+
+          mxBtn = frame : buttons.btnSecondary {
+            btnLabel {
+              contents: "Change file"
+            }
+          }
+        }
+      }
+
+      rightCol = frame {
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceMd}},
+        children: [featCard, appearCard, manCard],
+
+        featCard = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceMd}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: lengths.lengths.radiusSettings,
+          padding: lengths.lengths.spaceLg,
+          children: [featHead, featBulk, featNewUi],
+
+          featHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [featTitle, featTrail],
+
+            featTitle = text {
+              fill: colors.colors.muted,
+              contents: strings.settings.features,
+              font-size: numbers.fontSize.label,
+              font-style: "Bold",
+              letter-spacing: numbers.letterSpacing.rail
+            }
+
+            featTrail = text {
+              fill: colors.colors.muted,
+              contents: "New features ship off by default",
+              font-size: numbers.fontSize.caption
+            }
+          }
+
+          featBulk = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [featBulkText, toggleOff],
+
+            featBulkText = frame {
+              layout: {stack: {direction: .column, item-gap: 2px}},
+              children: [fb1, fb2],
+
+              fb1 = text {
+                fill: colors.colors.foreground,
+                contents: "Bulk Fill In",
+                font-size: numbers.fontSize.bodyLg,
+                font-style: "SemiBold"
+              }
+
+              fb2 = text {
+                fill: colors.colors.muted,
+                contents: "Show the Bulk Fill In action on Builds.",
+                font-size: numbers.fontSize.caption
+              }
+            }
+
+            toggleOff = shape {
+              width: 36px,
+              height: 20px,
+              fill: colors.colors.trackEmpty,
+              type: .rect,
+              corner-radius: 10px
+            }
+          }
+
+          featNewUi = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [featNewText, toggleOn],
+
+            featNewText = frame {
+              layout: {stack: {direction: .column, item-gap: 2px}},
+              children: [fn1, fn2],
+
+              fn1 = text {
+                fill: colors.colors.foreground,
+                contents: "New UI (preview)",
+                font-size: numbers.fontSize.bodyLg,
+                font-style: "SemiBold"
+              }
+
+              fn2 = text {
+                fill: colors.colors.muted,
+                contents: "Restyled shell and pages · default off · preference persists.",
+                font-size: numbers.fontSize.caption
+              }
+            }
+
+            toggleOn = shape {
+              width: 36px,
+              height: 20px,
+              fill: colors.colors.signal,
+              type: .rect,
+              corner-radius: 10px
+            }
+          }
+        }
+
+        appearCard = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceMd}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: lengths.lengths.radiusSettings,
+          padding: lengths.lengths.spaceLg,
+          children: [apTitle, seg],
+
+          apTitle = text {
+            fill: colors.colors.muted,
+            contents: strings.settings.appearance,
+            font-size: numbers.fontSize.label,
+            font-style: "Bold",
+            letter-spacing: numbers.letterSpacing.rail
+          }
+
+          seg = frame {
+            width: 100%,
+            layout: {
+              stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}
+            },
+            border: colors.colors.hairlineStrong,
+            corner-radius: 2px,
+            children: [segSys, segDark, segLight],
+
+            segSys = frame {
+              width: .auto,
+              height: .auto,
+              layout: {stack: {align-items: .center}},
+              padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
+              children: tSys,
+
+              tSys = text {
+                width: .auto,
+                fill: colors.colors.muted,
+                contents: "System",
+                font-size: numbers.fontSize.bodySm
+              }
+            }
+
+            segDark = frame {
+              width: .auto,
+              height: .auto,
+              layout: {stack: {align-items: .center}},
+              fill: colors.colors.panel,
+              padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
+              children: tDark,
+
+              tDark = text {
+                width: .auto,
+                fill: colors.colors.foreground,
+                contents: "Neutral charcoal",
+                font-size: numbers.fontSize.bodySm,
+                font-style: "SemiBold"
+              }
+            }
+
+            segLight = frame {
+              width: .auto,
+              height: .auto,
+              layout: {stack: {align-items: .center}},
+              padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
+              children: tLight,
+
+              tLight = text {
+                width: .auto,
+                fill: colors.colors.muted,
+                contents: "Neutral stage",
+                font-size: numbers.fontSize.bodySm
+              }
+            }
+          }
+        }
+
+        manCard = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceMd}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: lengths.lengths.radiusSettings,
+          padding: lengths.lengths.spaceLg,
+          children: [manHead, manMeta, manBtn],
+
+          manHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [manTitle, manBadge],
+
+            manTitle = text {
+              fill: colors.colors.muted,
+              contents: strings.settings.manifest,
+              font-size: numbers.fontSize.label,
+              font-style: "Bold",
+              letter-spacing: numbers.letterSpacing.rail
+            }
+
+            manBadge = frame : chips.chipBase {
+              border[0].color: colors.colors.success,
+
+              chipLabel {
+                fill[0].color: colors.colors.success,
+                contents: "Ready"
+              }
+            }
+          }
+
+          manMeta = text {
+            fill: colors.colors.foreground,
+            contents: "Version: synthetic-245114 · Entity cache: Built · 56 armor sets",
+            font-size: numbers.fontSize.bodyLg
+          }
+
+          manBtn = frame : buttons.btnSecondary {
+            btnLabel {
+              contents: "Refresh manifest"
+            }
+          }
+        }
+      }
+    }
+  }
+}

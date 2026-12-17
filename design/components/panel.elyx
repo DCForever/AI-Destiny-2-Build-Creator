@@ -1,0 +1,96 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+
+@variants(panelSettings)
+export panel = frame {
+  doc: "Raised content panel with section kicker.",
+  left: 0px,
+  top: 0px,
+  width: 320px,
+  layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceSm}},
+  fill: colors.colors.panelRaised,
+  border: {color: colors.colors.hairline, width: lengths.lengths.hairline},
+  corner-radius: lengths.lengths.radiusCard,
+  padding: lengths.lengths.spaceMd,
+  children: [panelHeader, panelBody],
+
+  panelHeader = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [panelTitle, panelTrailing],
+
+    panelTitle = text {
+      width: .auto,
+      fill: colors.colors.foreground,
+      contents: "SECTION",
+      font-size: numbers.fontSize.label,
+      font-style: "Bold",
+      letter-spacing: numbers.letterSpacing.section
+    }
+
+    panelTrailing = text {
+      width: .auto,
+      fill: colors.colors.muted,
+      contents: "",
+      font-size: numbers.fontSize.caption
+    }
+  }
+
+  panelBody = frame {
+    width: 100%,
+    height: 40px,
+    layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceSm}},
+    children: bodyPlaceholder,
+
+    bodyPlaceholder = text {
+      fill: colors.colors.muted,
+      contents: "Body",
+      font-size: numbers.fontSize.bodySm
+    }
+  }
+}
+
+panelSettings = frame : panel {
+  left: 400px,
+  top: 0px,
+  corner-radius: lengths.lengths.radiusSettings,
+  padding-top: lengths.lengths.spaceLg,
+  padding-left: lengths.lengths.spaceLg,
+  padding-bottom: lengths.lengths.spaceLg,
+  padding-right: lengths.lengths.spaceLg,
+
+  panelHeader {
+    panelTitle {
+      fill[0].color: colors.colors.muted,
+      letter-spacing: numbers.letterSpacing.rail
+    }
+  }
+}
+
+export sectionKicker = text {
+  left: 0px,
+  top: 160px,
+  width: .auto,
+  fill: colors.colors.foreground,
+  contents: "SECTION",
+  font-size: numbers.fontSize.label,
+  font-style: "Bold",
+  letter-spacing: numbers.letterSpacing.section
+}
+
+export hairlineRule = frame {
+  left: 0px,
+  top: 200px,
+  width: 320px,
+  height: lengths.lengths.hairline,
+  fill: colors.colors.hairlineStrong
+}
+
+export splitterV = frame {
+  left: 360px,
+  top: 160px,
+  width: lengths.lengths.hairline,
+  height: 80px,
+  fill: colors.colors.hairlineStrong
+}

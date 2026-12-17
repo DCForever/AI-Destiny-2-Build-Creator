@@ -1,0 +1,89 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+
+export tableHeaderCell = text {
+  left: 0px,
+  top: 0px,
+  width: 120px,
+  fill: colors.colors.muted,
+  contents: "HEADER",
+  font-size: numbers.fontSize.label,
+  font-style: "SemiBold",
+  letter-spacing: numbers.letterSpacing.label
+}
+
+export tableCell = text {
+  left: 160px,
+  top: 0px,
+  width: 120px,
+  fill: colors.colors.foreground,
+  contents: "Cell",
+  font-size: numbers.fontSize.bodyLg
+}
+
+export tableCellMuted = text {
+  left: 320px,
+  top: 0px,
+  width: 120px,
+  fill: colors.colors.muted,
+  contents: "Cell",
+  font-size: numbers.fontSize.bodyLg
+}
+
+export tableCellExotic = text {
+  left: 480px,
+  top: 0px,
+  width: 120px,
+  fill: colors.colors.exoticGold,
+  contents: "Exotic",
+  font-size: numbers.fontSize.bodyLg,
+  font-style: "SemiBold"
+}
+
+export searchField = frame {
+  left: 0px,
+  top: 60px,
+  width: 420px,
+  height: lengths.lengths.searchHeight,
+  layout: {stack: {align-items: .center}},
+  fill: colors.colors.panelRaised,
+  border: {color: colors.colors.hairlineStrong, width: lengths.lengths.hairline},
+  corner-radius: lengths.lengths.radiusControl,
+  padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
+  children: searchHint,
+
+  searchHint = text {
+    width: 100%,
+    fill: colors.colors.muted,
+    contents: "Search…",
+    font-size: numbers.fontSize.bodyLg
+  }
+}
+
+@variants(synergyToggleOff)
+export synergyToggle = frame {
+  left: 0px,
+  top: 140px,
+  layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}},
+  padding: [lengths.lengths.spaceSm, lengths.lengths.spaceMd],
+  children: synergyLabel,
+
+  synergyLabel = text {
+    width: .auto,
+    fill: colors.colors.signal,
+    contents: "Synergy on",
+    font-size: numbers.fontSize.caption,
+    font-style: "SemiBold"
+  }
+}
+
+synergyToggleOff = frame : synergyToggle {
+  left: 180px,
+  top: 140px,
+
+  synergyLabel {
+    fill[0].color: colors.colors.muted,
+    contents: "Synergy off"
+  }
+}

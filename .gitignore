@@ -109,3 +109,7 @@ dim-armor*.csv
 # UI polish golden failure dumps / local capture out
 flutter/apps/windows_host/test/failures/
 .ui-polish-out/
+
+# Elyx local dependency copies (never commit)
+/elyx_deps/
+

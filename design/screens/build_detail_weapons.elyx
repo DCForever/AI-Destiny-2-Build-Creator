@@ -1,0 +1,355 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+import "design/tokens/strings.elyx" as strings
+import "design/components/nav_rail.elyx" as nav
+import "design/components/table.elyx" as table
+import "design/blocks/detail_header.elyx" as header
+
+export buildDetailWeapons = frame {
+  doc: "Build detail Weapons tab — current slots + synergy recommendations.",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/detail/new_ui_weapons_tab.dart"
+  },
+  left: 0px,
+  top: 0px,
+  width: lengths.lengths.screenWidth,
+  height: lengths.lengths.screenHeight,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.colors.background,
+  overflow: .clip,
+  children: [rail, splitter, main],
+
+  rail = frame : nav.navRailBuilds {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+
+  splitter = frame {
+    width: lengths.lengths.hairline,
+    height: 100%,
+    fill: colors.colors.hairlineStrong
+  }
+
+  main = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column}},
+    children: [pageHeader, content],
+
+    pageHeader = frame : header.detailHeaderFilled {
+      width: 100%,
+
+      tabs {
+        tabOverview {
+          fill[0].color: colors.colors.muted,
+          font-style: "Medium"
+        }
+
+        tabWeapons {
+          fill[0].color: colors.colors.foreground,
+          font-style: "Bold"
+        }
+      }
+    }
+
+    content = frame {
+      width: 100%,
+      height: 100%,
+      layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceLg}},
+      padding: lengths.lengths.spaceLg,
+      children: [curHead, curRow, recHead, recTable],
+
+      curHead = text {
+        fill: colors.colors.foreground,
+        contents: strings.detail.currentWeapons,
+        font-size: numbers.fontSize.label,
+        font-style: "Bold",
+        letter-spacing: numbers.letterSpacing.section
+      }
+
+      curRow = frame {
+        width: 100%,
+        layout: {
+          grid: {columns: [1fr, 1fr, 1fr], column-gap: lengths.lengths.spaceMd}
+        },
+        children: [kSlot, eSlot, pSlot],
+
+        kSlot = frame {
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: colors.colors.panelRaised,
+          border: {color: colors.colors.hairline, dash: 3px},
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [kL, kV],
+
+          kL = text {
+            fill: colors.colors.muted,
+            contents: "KINETIC",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          kV = text {
+            fill: colors.colors.muted,
+            contents: "Empty in the link",
+            font-size: numbers.fontSize.bodySm,
+            font-style: "Italic"
+          }
+        }
+
+        eSlot = frame {
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: colors.colors.panelRaised,
+          border: {color: colors.colors.hairline, dash: 3px},
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [eL, eV],
+
+          eL = text {
+            fill: colors.colors.muted,
+            contents: "ENERGY",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          eV = text {
+            fill: colors.colors.muted,
+            contents: "Empty in the link",
+            font-size: numbers.fontSize.bodySm,
+            font-style: "Italic"
+          }
+        }
+
+        pSlot = frame {
+          layout: {stack: {direction: .column, item-gap: 4px}},
+          fill: colors.colors.panelRaised,
+          border: {
+            color: colors.colors.exoticGold,
+            width: lengths.lengths.exoticStripe,
+            sides: .left
+          },
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [pL, pV, pS],
+
+          pL = text {
+            fill: colors.colors.muted,
+            contents: "POWER",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          pV = text {
+            fill: colors.colors.exoticGold,
+            contents: "Ergo Sum",
+            font-size: numbers.fontSize.bodyLg,
+            font-style: "SemiBold"
+          }
+
+          pS = text {
+            fill: colors.colors.muted,
+            contents: "Exotic · From the DIM link",
+            font-size: numbers.fontSize.caption
+          }
+        }
+      }
+
+      recHead = frame {
+        width: 100%,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        children: [recTitleBlock, syn],
+
+        recTitleBlock = frame {
+          layout: {stack: {direction: .column, item-gap: 2px}},
+          children: [recTitle, recSub],
+
+          recTitle = text {
+            fill: colors.colors.foreground,
+            contents: strings.detail.recommended,
+            font-size: numbers.fontSize.label,
+            font-style: "Bold",
+            letter-spacing: numbers.letterSpacing.section
+          }
+
+          recSub = text {
+            fill: colors.colors.muted,
+            contents: "Ranked by synergy with the chosen sets",
+            font-size: numbers.fontSize.caption
+          }
+        }
+
+        syn = frame : table.synergyToggle {}
+      }
+
+      recTable = frame {
+        width: 100%,
+        layout: {stack: {direction: .column}},
+        fill: colors.colors.panelRaised,
+        border: colors.colors.hairlineStrong,
+        corner-radius: 2px,
+        children: [rh, rr1, rr2, rr3],
+
+        rh = frame {
+          width: 100%,
+          layout: {
+            grid: {
+              columns: [90px, 1fr, 1fr, 110px],
+              column-gap: lengths.lengths.spaceMd,
+              align-items: .center
+            }
+          },
+          border: {color: colors.colors.hairline, sides: .bottom},
+          padding: [lengths.lengths.spaceSm, lengths.lengths.spaceMd],
+          children: [h1, h2, h3, h4],
+
+          h1 = text {
+            fill: colors.colors.muted,
+            width: .auto,
+            contents: "SLOT",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          h2 = text {
+            fill: colors.colors.muted,
+            width: .auto,
+            contents: "WEAPON",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          h3 = text {
+            fill: colors.colors.muted,
+            width: .auto,
+            contents: "WHY IT FITS",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          h4 = text {
+            fill: colors.colors.muted,
+            width: .auto,
+            contents: "INVENTORY",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+        }
+
+        rr1 = frame {
+          width: 100%,
+          layout: {
+            grid: {
+              columns: [90px, 1fr, 1fr, 110px],
+              column-gap: lengths.lengths.spaceMd,
+              align-items: .center
+            }
+          },
+          border: {color: colors.colors.hairline, sides: .bottom},
+          padding: [lengths.lengths.spaceSm, lengths.lengths.spaceMd],
+          children: [c1, c2, c3, c4],
+
+          c1 = text {
+            fill: colors.colors.muted,
+            contents: "KINETIC",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          c2 = text {
+            fill: colors.colors.foreground,
+            contents: "Seventh Seraph Carbine · Kinetic Auto Rifle",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          c3 = text {
+            fill: colors.colors.muted,
+            contents: "Warmind Charge synergy with the set proposal",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          c4 = text {
+            fill: colors.colors.foreground,
+            contents: "Owned",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+
+        rr2 = frame {
+          width: 100%,
+          layout: {
+            grid: {
+              columns: [90px, 1fr, 1fr, 110px],
+              column-gap: lengths.lengths.spaceMd,
+              align-items: .center
+            }
+          },
+          border: {color: colors.colors.hairline, sides: .bottom},
+          padding: [lengths.lengths.spaceSm, lengths.lengths.spaceMd],
+          children: [d1, d2, d3, d4],
+
+          d1 = text {
+            fill: colors.colors.muted,
+            contents: "ENERGY",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          d2 = text {
+            fill: colors.colors.foreground,
+            contents: "Seventh Seraph CQC-12 · Solar Shotgun",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          d3 = text {
+            fill: colors.colors.muted,
+            contents: "Fits CODA Between Poles loop",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          d4 = text {
+            fill: colors.colors.foreground,
+            contents: "Owned",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+
+        rr3 = frame {
+          width: 100%,
+          layout: {
+            grid: {
+              columns: [90px, 1fr, 1fr, 110px],
+              column-gap: lengths.lengths.spaceMd,
+              align-items: .center
+            }
+          },
+          padding: [lengths.lengths.spaceSm, lengths.lengths.spaceMd],
+          children: [e1, e2, e3, e4],
+
+          e1 = text {
+            fill: colors.colors.muted,
+            contents: "POWER",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          e2 = text {
+            fill: colors.colors.exoticGold,
+            contents: "Ergo Sum · Exotic Sword",
+            font-size: numbers.fontSize.bodySm,
+            font-style: "SemiBold"
+          }
+
+          e3 = text {
+            fill: colors.colors.muted,
+            contents: "Exotic weapon that keeps the amplified loop going",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          e4 = text {
+            fill: colors.colors.signal,
+            contents: "In build",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+      }
+    }
+  }
+}

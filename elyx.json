@@ -1,0 +1,27 @@
+{
+  "baseAppearance": "dark",
+  "assets": {
+    "include": [
+      "design/assets",
+      "web/NextJS/public",
+      "flutter/packages/ui_flutter/assets/destiny-icons",
+      "flutter/packages/ui_flutter/assets/bungie-content",
+      "flutter/apps/web_host/web/images"
+    ]
+  },
+  "fonts": {
+    "include": [
+      "design/fonts",
+      "flutter/apps/windows_host/assets/google_fonts",
+      "flutter/packages/ui_flutter/assets/fonts"
+    ]
+  },
+  "code": {
+    "include": [
+      "web/NextJS/src/components/ui"
+    ]
+  },
+  "git": {
+    "flow": "relaxed"
+  }
+}

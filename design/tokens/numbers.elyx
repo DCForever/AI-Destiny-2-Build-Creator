@@ -1,0 +1,50 @@
+// Number tokens — font sizes, weights, tracking, opacities, layout breakpoints.
+export fontSize = tokens {
+  labelXs: 9,
+  label: 10,
+  caption: 10.5,
+  bodySm: 11,
+  body: 11.5,
+  bodyMd: 12,
+  bodyLg: 12.5,
+  titleSm: 13,
+  title: 13.5,
+  titleLg: 16,
+  headline: 18,
+  pageTitle: 22,
+  display: 28
+}
+
+export fontWeight = tokens {
+  regular: 400,
+  medium: 500,
+  semibold: 600,
+  bold: 700
+}
+
+export letterSpacing = tokens {
+  none: 0,
+  tight: 0.02,
+  section: 0.06,
+  label: 0.08,
+  rail: 0.1,
+  wide: 0.12
+}
+
+export opacity = tokens {
+  mutedChip: 0.55,
+  selectedBorder: 0.55,
+  selectedRow: 0.18,
+  elementWash: 0.18,
+  elementBorder: 0.7
+}
+
+export layout = tokens {
+  overviewSplit: 720,
+  armorPoolSplit: 720,
+  gapSplit: 880,
+  settingsSplit: 900,
+  buildsGridCols: 900,
+  drawerReplace: 600,
+  modsWrap: 720
+}

@@ -1,0 +1,102 @@
+// Synthetic fixture copy only — no real Bungie IDs, tokens, or share links.
+export nav = tokens {
+  catalog: "Catalog",
+  sets: "Sets",
+  builds: "Builds",
+  settings: "Settings"
+}
+
+export catalog = tokens {
+  title: "Catalog",
+  subtitle: "Owned armor, joined to the entity manifest. Aggregates only.",
+  searchHint: "Find in Catalog.",
+  railTitle: "SAVED FILTER COLLECTIONS",
+  railBlurb: "A collection stores filters, not items. Applying one never changes your inventory.",
+  saveFilters: "+ Save current filters",
+  rowHint: "10 of 10 rows · click a set to include, again to exclude.",
+  colItem: "ITEM",
+  colSlot: "SLOT",
+  colSet: "SET",
+  colTopStat: "TOP STAT",
+  colOwned: "OWNED"
+}
+
+export builds = tokens {
+  title: "Builds",
+  subtitle: "Open a build to see its armor pool and run Optimize or Fill In.",
+  filters: "FILTERS",
+  searchHint: "Search name, exotic, set, creator.",
+  grid: "Grid",
+  list: "List",
+  exoticArmor: "EXOTIC ARMOR",
+  exoticWeapon: "EXOTIC WEAPON",
+  recentApplies: "Recent applies",
+  noApplies: "No applies yet"
+}
+
+export detail = tokens {
+  fillIn: "Fill In",
+  optimize: "Optimize",
+  apply: "Apply to character",
+  saveAs: "Save as build",
+  overview: "Overview",
+  subclass: "Subclass",
+  weapons: "Weapons",
+  armorPool: "Armor pool",
+  gapReport: "Gap report",
+  loop: "LOOP",
+  armor: "ARMOR",
+  stats: "STATS",
+  setBonuses: "SET BONUSES",
+  creatorClaims: "CREATOR CLAIMS",
+  currentWeapons: "CURRENT WEAPONS",
+  recommended: "RECOMMENDED WEAPONS",
+  aspects: "ASPECTS",
+  fragments: "FRAGMENTS",
+  armorMods: "ARMOR MODS",
+  artifactPerks: "ARTIFACT PERKS",
+  idealNeed: "IDEAL SET WOULD NEED",
+  missingShort: "MISSING OR SHORT",
+  bestOwned: "YOUR BEST FROM OWNED INVENTORY"
+}
+
+export settings = tokens {
+  title: "Settings",
+  subtitle: "Connection, data and features. Sign-in lives first, and sign-out is clearly separate.",
+  bungieAccount: "BUNGIE ACCOUNT",
+  inventorySync: "INVENTORY SYNC",
+  warlockMatrix: "WARLOCK MATRIX",
+  features: "FEATURES",
+  autoBackups: "AUTO-BACKUPS",
+  appearance: "APPEARANCE",
+  manifest: "MANIFEST",
+  notSignedIn: "Not signed in",
+  signedIn: "Signed in",
+  signIn: "Sign in to Bungie",
+  signOut: "Sign out",
+  secretsNote: "Secrets and tokens stay on this PC. This screen never displays them."
+}
+
+export fixtures = tokens {
+  buildTitle: "Dawn Chorus + Ergo Sum",
+  buildMeta: "Highest Damage Ergo Sum Warlock Build - Ace Plays",
+  breadcrumb: "Builds / Warlock / Prismatic",
+  className: "Warlock",
+  element: "Prismatic",
+  exoticArmor: "Dawn Chorus",
+  exoticWeapon: "Ergo Sum",
+  setCoda: "CODA",
+  setSeraph: "Seventh Seraph",
+  setSolipsism: "Solipsism",
+  statusNotFilled: "Not filled in yet",
+  statusFilled: "Filled In",
+  statusOptimized: "Optimized",
+  statusReady: "Ready",
+  statusAutoBackup: "Auto backup",
+  loopCopy: "Slide to get amplified, deal damage, and the set keeps printing orbs for restoration and radiant.",
+  setProposal: "2pc CODA + 2pc Seventh Seraph",
+  sourceCreator: "Source: Ace Plays",
+  solarBuildTitle: "Seventh Seraph + Ergo Sum",
+  solipsismBuildTitle: "Solipsism Prismatic Loop",
+  solipsismProposal: "4pc Solipsism"
+}
