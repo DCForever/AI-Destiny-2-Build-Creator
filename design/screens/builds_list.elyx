@@ -1,10 +1,12 @@
-import "design/components/chips.elyx" as chips
+use "flutter/apps/windows_host/assets/google_fonts/JetBrainsMono-Regular.ttf"
+
 import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
-import "design/components/build_card.elyx" as cards
 import "design/tokens/strings.elyx" as strings
 import "design/components/nav_rail.elyx" as nav
+import "design/components/chips.elyx" as chips
+import "design/components/build_card.elyx" as cards
 import "design/components/table.elyx" as table
 
 export buildsListScreen = frame {
