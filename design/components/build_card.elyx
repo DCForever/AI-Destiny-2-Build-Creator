@@ -1,8 +1,8 @@
+import "design/components/chips.elyx" as chips
 import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
 import "design/tokens/strings.elyx" as strings
-import "design/components/chips.elyx" as chips
 
 @variants(buildCardFilled, buildCardSolar)
 export buildCard = frame {
@@ -184,7 +184,7 @@ export buildCard = frame {
       fill: colors.colors.muted,
       contents: "Ace Plays",
       font-size: numbers.fontSize.caption,
-      font-family: "JetBrains Mono"
+      font-family: "Inter"
     }
 
     subclass = frame : chips.chipPrismatic {
