@@ -428,15 +428,75 @@ ok("Skeptic MUST1 a–d are red on 51ba4d3e lib and green with fix", () => {
       throw new Error(`fixed lib missed ${name}`);
     }
   }
+  // Inline fixture of pre-fix hasSameFinderOneToWidgetsDowngrade (PR #123 tip
+  // 51ba4d3e). That SHA was squash-merged and is unreachable from main / fresh
+  // clones, so git show 51ba4d3e:… fails under Actions fetch-depth:0.
+  const preFixSameFinderLib = `
+export function extractExpectFinder(line, matcher) {
+  if (!line || (matcher !== "findsOneWidget" && matcher !== "findsWidgets")) {
+    return null;
+  }
+  const re = new RegExp(
+    String.raw\`\\bexpect\\s*\\(\\s*(.+)\\s*,\\s*\${matcher}\\s*\\)\`,
+  );
+  const m = String(line).match(re);
+  if (!m) return null;
+  return m[1].replace(/\\s+/g, " ").trim();
+}
+
+export function hasSameFinderOneToWidgetsDowngrade(patch) {
+  if (!patch) return false;
+  let inHunk = false;
+  let removed = [];
+  let added = [];
+
+  const flush = () => {
+    if (!removed.length || !added.length) {
+      removed = [];
+      added = [];
+      return false;
+    }
+    const oneFinders = new Set();
+    for (const line of removed) {
+      const f = extractExpectFinder(line, "findsOneWidget");
+      if (f) oneFinders.add(f);
+    }
+    if (!oneFinders.size) {
+      removed = [];
+      added = [];
+      return false;
+    }
+    for (const line of added) {
+      const f = extractExpectFinder(line, "findsWidgets");
+      if (f && oneFinders.has(f)) {
+        removed = [];
+        added = [];
+        return true;
+      }
+    }
+    removed = [];
+    added = [];
+    return false;
+  };
+
+  for (const line of patch.split("\\n")) {
+    if (/^diff --git /.test(line) || line.startsWith("@@")) {
+      if (inHunk && flush()) return true;
+      inHunk = line.startsWith("@@");
+      continue;
+    }
+    if (!inHunk) continue;
+    if (line.startsWith("---") || line.startsWith("+++")) continue;
+    if (line.startsWith("-")) removed.push(line.slice(1));
+    else if (line.startsWith("+")) added.push(line.slice(1));
+  }
+  return inHunk && flush();
+}
+`.trim();
   const tmp = mkdtempSync(join(tmpdir(), "msr-must1-"));
   try {
-    const oldSrc = execFileSync(
-      "git",
-      ["show", "51ba4d3e:scripts/ci/measure-size-risk-lib.mjs"],
-      { encoding: "utf8" },
-    );
     const oldLib = join(tmp, "measure-size-risk-lib.mjs");
-    writeFileSync(oldLib, oldSrc);
+    writeFileSync(oldLib, preFixSameFinderLib);
     for (const [name, patch] of Object.entries(cases)) {
       const probe = join(tmp, `probe-${name}.mjs`);
       writeFileSync(
