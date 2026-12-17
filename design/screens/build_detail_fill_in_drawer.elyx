@@ -290,6 +290,7 @@ export buildDetailFillInDrawer = frame {
         }
 
         note = text {
+          width: 100%,
           fill: colors.colors.muted,
           contents: "Writes to the build draft only. Your Guardian and Bungie inventory are unchanged until you choose Apply to character.",
           font-size: numbers.fontSize.labelXs

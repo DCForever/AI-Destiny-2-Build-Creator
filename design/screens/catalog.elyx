@@ -66,6 +66,7 @@ export catalogScreen = frame {
         }
 
         railBlurb = text {
+          width: 100%,
           fill: colors.colors.muted,
           contents: strings.catalog.railBlurb,
           font-size: numbers.fontSize.bodySm

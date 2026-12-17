@@ -194,8 +194,9 @@ export buildDetailWeapons = frame {
           width: 100%,
           layout: {
             grid: {
-              columns: [2fr, 4fr, 4fr, 2fr],
-              column-gap: lengths.lengths.spaceMd
+              columns: [90px, 1fr, 1fr, 110px],
+              column-gap: lengths.lengths.spaceMd,
+              align-items: .center
             }
           },
           border: {color: colors.colors.hairline, sides: .bottom},
@@ -204,6 +205,7 @@ export buildDetailWeapons = frame {
 
           h1 = text {
             fill: colors.colors.muted,
+            width: .auto,
             contents: "SLOT",
             font-size: numbers.fontSize.labelXs,
             font-style: "SemiBold"
@@ -211,6 +213,7 @@ export buildDetailWeapons = frame {
 
           h2 = text {
             fill: colors.colors.muted,
+            width: .auto,
             contents: "WEAPON",
             font-size: numbers.fontSize.labelXs,
             font-style: "SemiBold"
@@ -218,6 +221,7 @@ export buildDetailWeapons = frame {
 
           h3 = text {
             fill: colors.colors.muted,
+            width: .auto,
             contents: "WHY IT FITS",
             font-size: numbers.fontSize.labelXs,
             font-style: "SemiBold"
@@ -225,6 +229,7 @@ export buildDetailWeapons = frame {
 
           h4 = text {
             fill: colors.colors.muted,
+            width: .auto,
             contents: "INVENTORY",
             font-size: numbers.fontSize.labelXs,
             font-style: "SemiBold"
@@ -235,8 +240,9 @@ export buildDetailWeapons = frame {
           width: 100%,
           layout: {
             grid: {
-              columns: [2fr, 4fr, 4fr, 2fr],
-              column-gap: lengths.lengths.spaceMd
+              columns: [90px, 1fr, 1fr, 110px],
+              column-gap: lengths.lengths.spaceMd,
+              align-items: .center
             }
           },
           border: {color: colors.colors.hairline, sides: .bottom},
@@ -272,8 +278,9 @@ export buildDetailWeapons = frame {
           width: 100%,
           layout: {
             grid: {
-              columns: [2fr, 4fr, 4fr, 2fr],
-              column-gap: lengths.lengths.spaceMd
+              columns: [90px, 1fr, 1fr, 110px],
+              column-gap: lengths.lengths.spaceMd,
+              align-items: .center
             }
           },
           border: {color: colors.colors.hairline, sides: .bottom},
@@ -309,8 +316,9 @@ export buildDetailWeapons = frame {
           width: 100%,
           layout: {
             grid: {
-              columns: [2fr, 4fr, 4fr, 2fr],
-              column-gap: lengths.lengths.spaceMd
+              columns: [90px, 1fr, 1fr, 110px],
+              column-gap: lengths.lengths.spaceMd,
+              align-items: .center
             }
           },
           padding: [lengths.lengths.spaceSm, lengths.lengths.spaceMd],

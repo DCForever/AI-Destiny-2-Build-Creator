@@ -215,16 +215,27 @@ export buildDetailSubclass = frame {
         }
 
         asRow = frame {
-          layout: {stack: {item-gap: lengths.lengths.spaceSm}},
+          width: 100%,
+          layout: {
+            stack: {
+              direction: .row,
+              align-items: .center,
+              item-gap: lengths.lengths.spaceSm
+            }
+          },
           children: [as1, as2],
 
           as1 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairline, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: as1t,
 
             as1t = text {
+              width: .auto,
               fill: colors.colors.foreground,
               contents: "Starcrossed",
               font-size: numbers.fontSize.bodySm,
@@ -233,12 +244,16 @@ export buildDetailSubclass = frame {
           }
 
           as2 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairline, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: as2t,
 
             as2t = text {
+              width: .auto,
               fill: colors.colors.foreground,
               contents: "Feed the Void",
               font-size: numbers.fontSize.bodySm,
@@ -262,16 +277,27 @@ export buildDetailSubclass = frame {
         }
 
         frRow = frame {
-          layout: {stack: {item-gap: lengths.lengths.spaceSm}},
+          width: 100%,
+          layout: {
+            stack: {
+              direction: .row,
+              align-items: .center,
+              item-gap: lengths.lengths.spaceSm
+            }
+          },
           children: [fr1, fr2, fr3, fr4, fr5],
 
           fr1 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairline, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: fr1t,
 
             fr1t = text {
+              width: .auto,
               fill: colors.colors.foreground,
               contents: "Echo of Vestige",
               font-size: numbers.fontSize.caption
@@ -279,12 +305,16 @@ export buildDetailSubclass = frame {
           }
 
           fr2 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairline, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: fr2t,
 
             fr2t = text {
+              width: .auto,
               fill: colors.colors.foreground,
               contents: "Facet of Courage",
               font-size: numbers.fontSize.caption
@@ -292,12 +322,16 @@ export buildDetailSubclass = frame {
           }
 
           fr3 = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairline, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: fr3t,
 
             fr3t = text {
+              width: .auto,
               fill: colors.colors.foreground,
               contents: "Facet of Grace",
               font-size: numbers.fontSize.caption
@@ -305,11 +339,15 @@ export buildDetailSubclass = frame {
           }
 
           fr4 = frame {
-            border: {color: colors.colors.hairlineStrong, dash: 3px},
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            border: {color: colors.colors.hairlineStrong, width: 1px, dash: 3px},
             padding: lengths.lengths.spaceSm,
             children: fr4t,
 
             fr4t = text {
+              width: .auto,
               fill: colors.colors.muted,
               contents: "Open slot",
               font-size: numbers.fontSize.caption,
@@ -318,11 +356,15 @@ export buildDetailSubclass = frame {
           }
 
           fr5 = frame {
-            border: {color: colors.colors.hairlineStrong, dash: 3px},
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
+            border: {color: colors.colors.hairlineStrong, width: 1px, dash: 3px},
             padding: lengths.lengths.spaceSm,
             children: fr5t,
 
             fr5t = text {
+              width: .auto,
               fill: colors.colors.muted,
               contents: "Open slot",
               font-size: numbers.fontSize.caption,

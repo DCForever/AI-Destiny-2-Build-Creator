@@ -268,18 +268,29 @@ export buildsListScreen = frame {
         }
 
         viewToggle = frame {
-          height: 28px,
-          layout: {stack: {}},
-          border: colors.colors.hairlineStrong,
+          width: .auto,
+          height: .auto,
+          layout: {
+            stack: {
+              direction: .row,
+              align-items: .center,
+              item-gap: lengths.lengths.spaceXs
+            }
+          },
+          border: {color: colors.colors.hairlineStrong, width: 1px},
           corner-radius: 2px,
           children: [vGrid, vList],
 
           vGrid = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
             fill: colors.colors.panelRaised,
             padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
             children: vGridT,
 
             vGridT = text {
+              width: .auto,
               fill: colors.colors.foreground,
               contents: strings.builds.grid,
               font-size: numbers.fontSize.bodySm,
@@ -288,10 +299,14 @@ export buildsListScreen = frame {
           }
 
           vList = frame {
+            width: .auto,
+            height: .auto,
+            layout: {stack: {direction: .row, align-items: .center}},
             padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
             children: vListT,
 
             vListT = text {
+              width: .auto,
               fill: colors.colors.muted,
               contents: strings.builds.list,
               font-size: numbers.fontSize.bodySm

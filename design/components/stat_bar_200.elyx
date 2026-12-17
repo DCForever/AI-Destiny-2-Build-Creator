@@ -36,6 +36,8 @@ export statBar = frame {
     children: [fillNormal, goldFill, tickMid, targetTick],
 
     fillNormal = frame {
+      left: 0px,
+      top: 0px,
       width: 30%,
       height: 100%,
       fill: colors.colors.trackFill
@@ -43,6 +45,7 @@ export statBar = frame {
 
     goldFill = frame {
       left: 50%,
+      top: 0px,
       width: 15%,
       height: 100%,
       display: .none,
@@ -53,6 +56,7 @@ export statBar = frame {
 
     tickMid = frame {
       left: 50%,
+      top: 0px,
       width: 1px,
       height: 100%,
       opacity: 0.5,
@@ -62,6 +66,7 @@ export statBar = frame {
 
     targetTick = frame {
       left: 50%,
+      top: 0px,
       width: 1.5px,
       height: 100%,
       display: .none,
@@ -131,6 +136,10 @@ statBarTargeted = frame : statBar {
 statBarShort = frame : statBar {
   left: 0px,
   top: 128px,
+  padding-top: lengths.lengths.spaceLg,
+  padding-left: lengths.lengths.spaceMd,
+  padding-bottom: lengths.lengths.spaceLg,
+  padding-right: lengths.lengths.spaceMd,
   border[0].color: colors.colors.tier100Plus,
   border[0].dash: 3px,
   border[0].width: lengths.lengths.hairline,
@@ -163,7 +172,7 @@ statBarShort = frame : statBar {
 
 statBarGoldTier = frame : statBar {
   left: 0px,
-  top: 192px,
+  top: 220px,
 
   trackWrap {
     targetTick {
