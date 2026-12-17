@@ -10,14 +10,14 @@ import "design/components/build_card.elyx" as cards
 import "design/components/table.elyx" as table
 
 export buildsListScreen = frame {
-  doc: "Builds workspace — filters rail + build card grid (synthetic).",
+  doc: "Builds workspace — filters rail + build card grid with real Warlock builds.",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/builds/new_ui_builds_workspace.dart"
   },
   left: 0px,
   top: 0px,
   width: lengths.lengths.screenWidth,
-  height: lengths.lengths.screenHeight,
+  height: 1100px,
   layout: {stack: {align-items: .stretch}},
   fill: colors.colors.background,
   overflow: .clip,
@@ -63,7 +63,7 @@ export buildsListScreen = frame {
 
         ftCount = text {
           fill: colors.colors.muted,
-          contents: "3 of 12",
+          contents: strings.builds.showingCount,
           font-size: numbers.fontSize.caption,
           font-family: "Inter"
         }
@@ -319,26 +319,60 @@ export buildsListScreen = frame {
         layout: {
           grid: {
             columns: [1fr, 1fr, 1fr],
-            rows: [.auto, .auto],
+            rows: [.auto, .auto, .auto],
             column-gap: lengths.lengths.spaceMd,
             row-gap: lengths.lengths.spaceMd
           }
         },
-        children: [card1, card2, card3],
+        children: [
+          card1,
+          card2,
+          card3,
+          card4,
+          card5,
+          card6,
+          card7,
+          card8
+        ],
 
         card1 = frame : cards.buildCard {
           width: 100%,
-          height: lengths.lengths.cardGridExtent
+          height: .auto
         }
 
         card2 = frame : cards.buildCardFilled {
           width: 100%,
-          height: lengths.lengths.cardGridExtent
+          height: .auto
         }
 
         card3 = frame : cards.buildCardSolar {
           width: 100%,
-          height: lengths.lengths.cardGridExtent
+          height: .auto
+        }
+
+        card4 = frame : cards.buildCardArc {
+          width: 100%,
+          height: .auto
+        }
+
+        card5 = frame : cards.buildCardVoid {
+          width: 100%,
+          height: .auto
+        }
+
+        card6 = frame : cards.buildCardStasis {
+          width: 100%,
+          height: .auto
+        }
+
+        card7 = frame : cards.buildCardStrand {
+          width: 100%,
+          height: .auto
+        }
+
+        card8 = frame : cards.buildCardSolipsism {
+          width: 100%,
+          height: .auto
         }
       }
     }

@@ -9,7 +9,7 @@ import "design/components/stat_bar_200.elyx" as stats
 import "design/blocks/detail_header.elyx" as header
 
 export buildDetailOverview = frame {
-  doc: "Build detail Overview — loop, armor, stats, set bonuses (synthetic).",
+  doc: "Build detail Overview — loop, armor, stats, set bonuses for Dawn Chorus + Ergo Sum · Orbs.",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/detail/new_ui_build_detail_page.dart"
   },
@@ -63,39 +63,56 @@ export buildDetailOverview = frame {
           border: colors.colors.hairline,
           corner-radius: 2px,
           padding: lengths.lengths.spaceMd,
-          children: [loopHead, loopBody, kvSet],
+          children: [doesHead, doesBody, loopHead, loopBody, kvSet],
 
-          loopHead = frame {
+          doesHead = frame {
             width: 100%,
             layout: {
               stack: {justify-content: .space-between, align-items: .center}
             },
-            children: [loopTitle, loopSrc],
+            children: [doesTitle, doesSrc],
 
-            loopTitle = text {
+            doesTitle = text {
               fill: colors.colors.foreground,
-              contents: strings.detail.loop,
+              contents: strings.detail.does,
               font-size: numbers.fontSize.label,
               font-style: "Bold",
               letter-spacing: numbers.letterSpacing.section
             }
 
-            loopSrc = text {
+            doesSrc = text {
               fill: colors.colors.muted,
-              contents: strings.fixtures.sourceCreator,
+              contents: strings.showcase.sourceCreator,
               font-size: numbers.fontSize.caption
             }
           }
 
-          loopBody = text {
+          doesBody = text {
+            width: 100%,
             fill: colors.colors.foreground,
-            contents: strings.fixtures.loopCopy,
+            contents: strings.showcase.doesCopy,
+            font-size: numbers.fontSize.bodySm
+          }
+
+          loopHead = text {
+            fill: colors.colors.foreground,
+            contents: strings.detail.loop,
+            font-size: numbers.fontSize.label,
+            font-style: "Bold",
+            letter-spacing: numbers.letterSpacing.section
+          }
+
+          loopBody = text {
+            width: 100%,
+            fill: colors.colors.foreground,
+            contents: strings.showcase.loopCopy,
             font-size: numbers.fontSize.bodyLg
           }
 
           kvSet = text {
+            width: 100%,
             fill: colors.colors.muted,
-            contents: "Set proposal · 2pc CODA + 2pc Seventh Seraph · Subclass Prismatic",
+            contents: "Set proposal · 2pc CODA + 2pc Seventh Seraph (alt: 4pc CODA) · Subclass Prismatic",
             font-size: numbers.fontSize.bodySm
           }
         }
@@ -128,19 +145,19 @@ export buildDetailOverview = frame {
 
           a2 = text {
             fill: colors.colors.foreground,
-            contents: "Gauntlets · Channeling Wraps (CODA) · Equipped",
+            contents: "Gauntlets · CODA Gloves · Equipped",
             font-size: numbers.fontSize.bodySm
           }
 
           a3 = text {
             fill: colors.colors.foreground,
-            contents: "Chest · Channeling Robes (CODA) · Equipped",
+            contents: "Chest · Seventh Seraph Robes · Equipped",
             font-size: numbers.fontSize.bodySm
           }
 
           a4 = text {
             fill: colors.colors.foreground,
-            contents: "Legs · Seventh Seraph Boots · Equipped",
+            contents: "Legs · CODA Boots · Equipped",
             font-size: numbers.fontSize.bodySm
           }
 
@@ -171,22 +188,25 @@ export buildDetailOverview = frame {
           }
 
           w1 = text {
-            fill: colors.colors.muted,
-            contents: "Kinetic · Not in DIM link",
+            width: 100%,
+            fill: colors.colors.foreground,
+            contents: "Kinetic · Mint Retrograde · Auto-Loading Holster / Chill Clip",
             font-size: numbers.fontSize.bodySm
           }
 
           w2 = text {
-            fill: colors.colors.muted,
-            contents: "Energy · Not in DIM link",
-            font-size: numbers.fontSize.bodySm
+            width: 100%,
+            fill: colors.colors.exoticGold,
+            contents: "Energy · Ergo Sum · Perfect Fifth",
+            font-size: numbers.fontSize.bodySm,
+            font-style: "SemiBold"
           }
 
           w3 = text {
-            fill: colors.colors.exoticGold,
-            contents: "Power · Ergo Sum",
-            font-size: numbers.fontSize.bodySm,
-            font-style: "SemiBold"
+            width: 100%,
+            fill: colors.colors.foreground,
+            contents: "Power · Refurbished A499 · Envious Arsenal / Bait and Switch",
+            font-size: numbers.fontSize.bodySm
           }
         }
       }
@@ -342,22 +362,25 @@ export buildDetailOverview = frame {
           children: [setTitle, set1, set2],
 
           setTitle = text {
+            width: 100%,
             fill: colors.colors.foreground,
-            contents: "SET BONUSES · 2pc CODA + 2pc Seventh Seraph",
+            contents: "SET BONUSES · 2pc CODA + 2pc Seventh Seraph (alt: 4pc CODA)",
             font-size: numbers.fontSize.label,
             font-style: "Bold",
             letter-spacing: numbers.letterSpacing.section
           }
 
           set1 = text {
+            width: 100%,
             fill: colors.colors.foreground,
-            contents: "2pc Between Poles — CODA · Synthetic set bonus description.",
+            contents: strings.showcase.betweenPoles,
             font-size: numbers.fontSize.bodySm
           }
 
           set2 = text {
+            width: 100%,
             fill: colors.colors.foreground,
-            contents: "2pc Rasputin's Wrath — Seventh Seraph · Synthetic Warmind line.",
+            contents: strings.showcase.rasputinsWrath,
             font-size: numbers.fontSize.bodySm
           }
         }

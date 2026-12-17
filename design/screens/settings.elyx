@@ -9,7 +9,7 @@ import "design/components/nav_rail.elyx" as nav
 import "design/components/buttons.elyx" as buttons
 
 export settingsScreen = frame {
-  doc: "Settings — account, sync, features, appearance, manifest (synthetic).",
+  doc: "Settings — account, sync, features, appearance, manifest with real library metadata.",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/settings/new_ui_settings_page.dart"
   },
@@ -259,8 +259,9 @@ export settingsScreen = frame {
           }
 
           mxPath = text {
+            width: 100%,
             fill: colors.colors.foreground,
-            contents: "…\\warlock-matrix.json",
+            contents: "1,745 Warlock builds · Prismatic 431 · Solar 351 · Void 298 · Strand 244 · Arc 219 · Stasis 183",
             font-size: numbers.fontSize.bodyLg,
             font-family: "Inter"
           }
@@ -493,8 +494,9 @@ export settingsScreen = frame {
           }
 
           manMeta = text {
+            width: 100%,
             fill: colors.colors.foreground,
-            contents: "Version: synthetic-245114 · Entity cache: Built · 56 armor sets",
+            contents: strings.settings.appMeta,
             font-size: numbers.fontSize.bodyLg
           }
 

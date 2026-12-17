@@ -10,7 +10,7 @@ import "design/components/buttons.elyx" as buttons
 import "design/components/table.elyx" as table
 
 export catalogScreen = frame {
-  doc: "Catalog — saved filter collections + owned armor table (synthetic).",
+  doc: "Catalog — saved filter collections + owned armor table from the Warlock library.",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/catalog/new_ui_catalog_page.dart#NewUiCatalogPage"
   },
@@ -152,7 +152,7 @@ export catalogScreen = frame {
 
           collCCount = text {
             fill: colors.colors.muted,
-            contents: "5",
+            contents: "47",
             font-size: numbers.fontSize.bodySm,
             font-family: "Inter"
           }
@@ -355,7 +355,7 @@ export catalogScreen = frame {
 
           i1 = text {
             fill: colors.colors.foreground,
-            contents: "Channeling Cowl (CODA)",
+            contents: "CODA Cowl",
             font-size: numbers.fontSize.bodyLg,
             font-style: "Medium"
           }
@@ -469,7 +469,7 @@ export catalogScreen = frame {
 
           i3 = text {
             fill: colors.colors.foreground,
-            contents: "Channeling Wraps (CODA)",
+            contents: "CODA Gloves",
             font-size: numbers.fontSize.bodyLg,
             font-style: "Medium"
           }
