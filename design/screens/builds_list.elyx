@@ -1,11 +1,11 @@
+import "design/components/chips.elyx" as chips
 import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
+import "design/components/build_card.elyx" as cards
 import "design/tokens/strings.elyx" as strings
 import "design/components/nav_rail.elyx" as nav
-import "design/components/chips.elyx" as chips
 import "design/components/table.elyx" as table
-import "design/components/build_card.elyx" as cards
 
 export buildsListScreen = frame {
   doc: "Builds workspace — filters rail + build card grid (synthetic).",
@@ -63,7 +63,7 @@ export buildsListScreen = frame {
           fill: colors.colors.muted,
           contents: "3 of 12",
           font-size: numbers.fontSize.caption,
-          font-family: "JetBrains Mono"
+          font-family: "Inter"
         }
       }
 
@@ -271,20 +271,16 @@ export buildsListScreen = frame {
           width: .auto,
           height: .auto,
           layout: {
-            stack: {
-              direction: .row,
-              align-items: .center,
-              item-gap: lengths.lengths.spaceXs
-            }
+            stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}
           },
-          border: {color: colors.colors.hairlineStrong, width: 1px},
+          border: colors.colors.hairlineStrong,
           corner-radius: 2px,
           children: [vGrid, vList],
 
           vGrid = frame {
             width: .auto,
             height: .auto,
-            layout: {stack: {direction: .row, align-items: .center}},
+            layout: {stack: {align-items: .center}},
             fill: colors.colors.panelRaised,
             padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
             children: vGridT,
@@ -301,7 +297,7 @@ export buildsListScreen = frame {
           vList = frame {
             width: .auto,
             height: .auto,
-            layout: {stack: {direction: .row, align-items: .center}},
+            layout: {stack: {align-items: .center}},
             padding: [lengths.lengths.spaceXs, lengths.lengths.spaceMd],
             children: vListT,
 

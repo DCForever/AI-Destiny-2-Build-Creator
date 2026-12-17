@@ -1,10 +1,12 @@
+use "flutter/apps/windows_host/assets/google_fonts/Inter-Medium.ttf"
+
+import "design/components/chips.elyx" as chips
 import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
 import "design/tokens/strings.elyx" as strings
 import "design/components/nav_rail.elyx" as nav
 import "design/components/buttons.elyx" as buttons
-import "design/components/chips.elyx" as chips
 
 export settingsScreen = frame {
   doc: "Settings — account, sync, features, appearance, manifest (synthetic).",
@@ -260,7 +262,7 @@ export settingsScreen = frame {
             fill: colors.colors.foreground,
             contents: "…\\warlock-matrix.json",
             font-size: numbers.fontSize.bodyLg,
-            font-family: "JetBrains Mono"
+            font-family: "Inter"
           }
 
           mxBtn = frame : buttons.btnSecondary {

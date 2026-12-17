@@ -1,3 +1,5 @@
+use "flutter/apps/windows_host/assets/google_fonts/Inter-Regular.ttf"
+
 import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
@@ -154,7 +156,7 @@ export focusChip = frame {
     fill: colors.colors.muted,
     contents: "",
     font-size: numbers.fontSize.labelXs,
-    font-family: "JetBrains Mono"
+    font-family: "Inter"
   }
 }
 
