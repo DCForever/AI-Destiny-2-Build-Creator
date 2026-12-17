@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, type ReactNode } from "react";
 
 import "./neon.css";
 import "./utilities.css";
@@ -17,12 +19,12 @@ export function RenderRoot({
   children: ReactNode;
   colorScheme: "light" | "dark";
 }) {
-  if (typeof document !== "undefined") {
+  useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", colorScheme);
     root.setAttribute("data-theme-pref", colorScheme);
     root.style.colorScheme = colorScheme;
-  }
+  }, [colorScheme]);
 
   return <ThemeProvider>{children}</ThemeProvider>;
 }
