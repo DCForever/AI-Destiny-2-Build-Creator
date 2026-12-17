@@ -1,0 +1,365 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+import "design/tokens/strings.elyx" as strings
+import "design/components/nav_rail.elyx" as nav
+import "design/components/stat_bar_200.elyx" as stats
+import "design/blocks/detail_header.elyx" as header
+
+export buildDetailOverview = frame {
+  doc: "Build detail Overview — loop, armor, stats, set bonuses (synthetic).",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/detail/new_ui_build_detail_page.dart"
+  },
+  left: 0px,
+  top: 0px,
+  width: lengths.lengths.screenWidth,
+  height: lengths.lengths.screenHeight,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.colors.background,
+  overflow: .clip,
+  children: [rail, splitter, main],
+
+  rail = frame : nav.navRailBuilds {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+
+  splitter = frame {
+    width: lengths.lengths.hairline,
+    height: 100%,
+    fill: colors.colors.hairlineStrong
+  }
+
+  main = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column, align-items: .stretch}},
+    children: [pageHeader, content],
+
+    pageHeader = frame : header.detailHeaderFilled {
+      width: 100%
+    }
+
+    content = frame {
+      width: 100%,
+      height: 100%,
+      layout: {grid: {columns: [3fr, 2fr], column-gap: lengths.lengths.spaceMd}},
+      padding: lengths.lengths.spaceMd,
+      children: [leftCol, rightCol],
+
+      leftCol = frame {
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceMd}},
+        children: [loopPanel, armorPanel, weaponsPanel],
+
+        loopPanel = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceSm}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [loopHead, loopBody, kvSet],
+
+          loopHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [loopTitle, loopSrc],
+
+            loopTitle = text {
+              fill: colors.colors.foreground,
+              contents: strings.detail.loop,
+              font-size: numbers.fontSize.label,
+              font-style: "Bold",
+              letter-spacing: numbers.letterSpacing.section
+            }
+
+            loopSrc = text {
+              fill: colors.colors.muted,
+              contents: strings.fixtures.sourceCreator,
+              font-size: numbers.fontSize.caption
+            }
+          }
+
+          loopBody = text {
+            fill: colors.colors.foreground,
+            contents: strings.fixtures.loopCopy,
+            font-size: numbers.fontSize.bodyLg
+          }
+
+          kvSet = text {
+            fill: colors.colors.muted,
+            contents: "Set proposal · 2pc CODA + 2pc Seventh Seraph · Subclass Prismatic",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+
+        armorPanel = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceXs}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [armorTitle, a1, a2, a3, a4, a5],
+
+          armorTitle = text {
+            fill: colors.colors.foreground,
+            contents: "ARMOR · Pieces chosen for the sets below",
+            font-size: numbers.fontSize.label,
+            font-style: "Bold",
+            letter-spacing: numbers.letterSpacing.section
+          }
+
+          a1 = text {
+            fill: colors.colors.exoticGold,
+            contents: "Helmet · Dawn Chorus · Exotic · Equipped",
+            font-size: numbers.fontSize.bodySm,
+            font-style: "SemiBold"
+          }
+
+          a2 = text {
+            fill: colors.colors.foreground,
+            contents: "Gauntlets · Channeling Wraps (CODA) · Equipped",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          a3 = text {
+            fill: colors.colors.foreground,
+            contents: "Chest · Channeling Robes (CODA) · Equipped",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          a4 = text {
+            fill: colors.colors.foreground,
+            contents: "Legs · Seventh Seraph Boots · Equipped",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          a5 = text {
+            fill: colors.colors.foreground,
+            contents: "Class Item · Seventh Seraph Bond · Equipped",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+
+        weaponsPanel = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceXs}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [wTitle, w1, w2, w3],
+
+          wTitle = text {
+            fill: colors.colors.foreground,
+            contents: "WEAPONS",
+            font-size: numbers.fontSize.label,
+            font-style: "Bold",
+            letter-spacing: numbers.letterSpacing.section
+          }
+
+          w1 = text {
+            fill: colors.colors.muted,
+            contents: "Kinetic · Not in DIM link",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          w2 = text {
+            fill: colors.colors.muted,
+            contents: "Energy · Not in DIM link",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          w3 = text {
+            fill: colors.colors.exoticGold,
+            contents: "Power · Ergo Sum",
+            font-size: numbers.fontSize.bodySm,
+            font-style: "SemiBold"
+          }
+        }
+      }
+
+      rightCol = frame {
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceMd}},
+        children: [statsPanel, setPanel],
+
+        statsPanel = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceSm}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [stHead, sb1, sb2, sb3, sb4, sb5, sb6],
+
+          stHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [stTitle, stTrail],
+
+            stTitle = text {
+              fill: colors.colors.foreground,
+              contents: strings.detail.stats,
+              font-size: numbers.fontSize.label,
+              font-style: "Bold",
+              letter-spacing: numbers.letterSpacing.section
+            }
+
+            stTrail = text {
+              fill: colors.colors.tier100Plus,
+              contents: "1 below target",
+              font-size: numbers.fontSize.caption,
+              font-style: "SemiBold"
+            }
+          }
+
+          sb1 = frame : stats.statBar {
+            width: 100%,
+
+            statLabel {
+              contents: "HEALTH"
+            }
+
+            valueCol {
+              valueText {
+                contents: "70 / 200"
+              }
+
+              tierText {
+                contents: "Current tier 7"
+              }
+            }
+          }
+
+          sb2 = frame : stats.statBar {
+            width: 100%,
+
+            trackWrap {
+              fillNormal {
+                width: 40%
+              }
+            }
+
+            statLabel {
+              contents: "MELEE"
+            }
+
+            valueCol {
+              valueText {
+                contents: "80 / 200"
+              }
+
+              tierText {
+                contents: "Current tier 8"
+              }
+            }
+          }
+
+          sb3 = frame : stats.statBarTargeted {
+            width: 100%,
+
+            statLabel {
+              contents: "GRENADE"
+            }
+          }
+
+          sb4 = frame : stats.statBar {
+            width: 100%,
+
+            trackWrap {
+              fillNormal {
+                width: 45%
+              }
+            }
+
+            statLabel {
+              contents: "SUPER"
+            }
+
+            valueCol {
+              valueText {
+                contents: "90 / 200"
+              }
+
+              tierText {
+                contents: "Current tier 9"
+              }
+            }
+          }
+
+          sb5 = frame : stats.statBar {
+            width: 100%,
+
+            statLabel {
+              contents: "CLASS"
+            }
+
+            valueCol {
+              valueText {
+                contents: "60 / 200"
+              }
+
+              tierText {
+                contents: "Current tier 6"
+              }
+            }
+          }
+
+          sb6 = frame : stats.statBarShort {
+            width: 100%,
+
+            statLabel {
+              contents: "WEAPONS"
+            }
+          }
+        }
+
+        setPanel = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceSm}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [setTitle, set1, set2],
+
+          setTitle = text {
+            fill: colors.colors.foreground,
+            contents: "SET BONUSES · 2pc CODA + 2pc Seventh Seraph",
+            font-size: numbers.fontSize.label,
+            font-style: "Bold",
+            letter-spacing: numbers.letterSpacing.section
+          }
+
+          set1 = text {
+            fill: colors.colors.foreground,
+            contents: "2pc Between Poles — CODA · Synthetic set bonus description.",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          set2 = text {
+            fill: colors.colors.foreground,
+            contents: "2pc Rasputin's Wrath — Seventh Seraph · Synthetic Warmind line.",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+      }
+    }
+  }
+}

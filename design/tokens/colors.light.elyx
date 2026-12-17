@@ -1,0 +1,38 @@
+import "design/tokens/colors.elyx" as base
+
+// Cool-technical light overrides for New UI board.
+@context(appearance="light")
+file {}
+
+export lightColors = tokens : base.colors {
+  background: rgb(95.6863%, 96.8627%, 98.0392%),
+  panel: rgb(95.6863%, 96.8627%, 98.0392%),
+  panelRaised: .white,
+  signal: rgb(0%, 42.7451%, 49.4118%),
+  signalStrong: rgb(0%, 30.5882%, 35.2941%),
+  signalDim: rgb(0%, 42.7451%, 49.4118%, 12.1569%),
+  foreground: rgb(7.0588%, 9.0196%, 11.3725%),
+  muted: rgb(35.2941%, 39.6078%, 44.7059%),
+  hairline: rgb(0%, 0%, 0%, 16.0784%),
+  hairlineStrong: rgb(0%, 0%, 0%, 27.8431%),
+  tier100Plus: rgb(60.3922%, 43.5294%, 0%),
+  tier100PlusHatch: rgb(60.3922%, 43.5294%, 0%, 54.902%),
+  exoticGold: rgb(60.3922%, 43.5294%, 0%),
+  success: rgb(8.6275%, 39.6078%, 20.3922%),
+  warning: rgb(96.0784%, 77.2549%, 25.8824%),
+  danger: rgb(70.5882%, 13.7255%, 9.4118%),
+  settingsOk: rgb(8.6275%, 39.6078%, 20.3922%),
+  settingsWarn: rgb(60.3922%, 43.5294%, 0%),
+  elementKinetic: rgb(16.4706%, 17.6471%, 21.1765%),
+  elementArc: rgb(10.1961%, 43.5294%, 61.1765%),
+  elementSolar: rgb(76.8627%, 35.2941%, 7.0588%),
+  elementVoid: rgb(47.8431%, 30.1961%, 58.8235%),
+  elementStasis: rgb(18.4314%, 37.2549%, 76.8627%),
+  elementStrand: rgb(10.1961%, 60.3922%, 25.8824%),
+  elementPrismatic: rgb(60.3922%, 24.7059%, 69.0196%),
+  overlayScrim: rgb(0%, 0%, 0%, 40%),
+  disabledFill: rgb(93.3333%, 94.902%, 96.8627%),
+  disabledText: rgb(54.5098%, 59.2157%, 64.7059%),
+  trackFill: rgb(7.0588%, 9.0196%, 11.3725%, 61.9608%),
+  trackEmpty: rgb(0%, 0%, 0%, 7.8431%)
+}

@@ -1,0 +1,197 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+
+@variants(statBarTargeted, statBarShort, statBarGoldTier)
+export statBar = frame {
+  doc: "0–200 New UI stat bar (gold hatch past 100, cyan target tick).",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/widgets/stat_bar_200.dart#StatBar200"
+  },
+  left: 0px,
+  top: 0px,
+  width: 420px,
+  layout: {
+    grid: {
+      columns: [64px, 1fr, 120px],
+      rows: .auto,
+      column-gap: lengths.lengths.spaceMd,
+      align-items: .center
+    }
+  },
+  children: [statLabel, trackWrap, valueCol],
+
+  statLabel = text {
+    fill: colors.colors.foreground,
+    contents: "HEALTH",
+    font-size: numbers.fontSize.label,
+    font-style: "Bold"
+  }
+
+  trackWrap = frame {
+    height: lengths.lengths.trackHeight,
+    fill: colors.colors.trackEmpty,
+    corner-radius: lengths.lengths.radiusControl,
+    overflow: .clip,
+    children: [fillNormal, goldFill, tickMid, targetTick],
+
+    fillNormal = frame {
+      width: 30%,
+      height: 100%,
+      fill: colors.colors.trackFill
+    }
+
+    goldFill = frame {
+      left: 50%,
+      width: 15%,
+      height: 100%,
+      display: .none,
+      opacity: 0.55,
+      ignore-stack: .true,
+      fill: colors.colors.tier100Plus
+    }
+
+    tickMid = frame {
+      left: 50%,
+      width: 1px,
+      height: 100%,
+      opacity: 0.5,
+      ignore-stack: .true,
+      fill: colors.colors.muted
+    }
+
+    targetTick = frame {
+      left: 50%,
+      width: 1.5px,
+      height: 100%,
+      display: .none,
+      ignore-stack: .true,
+      fill: colors.colors.signal
+    }
+  }
+
+  valueCol = frame {
+    layout: {stack: {direction: .column, align-items: .end, item-gap: 2px}},
+    children: [valueText, tierText, bonusText],
+
+    valueText = text {
+      width: .auto,
+      fill: colors.colors.foreground,
+      contents: "60 / 200",
+      font-size: numbers.fontSize.bodySm,
+      font-style: "SemiBold",
+      align: .right
+    }
+
+    tierText = text {
+      width: .auto,
+      fill: colors.colors.muted,
+      contents: "Current tier 6",
+      font-size: numbers.fontSize.labelXs,
+      align: .right
+    }
+
+    bonusText = text {
+      width: .auto,
+      display: .none,
+      fill: colors.colors.tier100Plus,
+      contents: "",
+      font-size: numbers.fontSize.labelXs,
+      font-style: "SemiBold",
+      align: .right
+    }
+  }
+}
+
+statBarTargeted = frame : statBar {
+  left: 0px,
+  top: 64px,
+
+  trackWrap {
+    fillNormal {
+      width: 50%
+    }
+
+    targetTick {
+      display: .visible
+    }
+  }
+
+  valueCol {
+    valueText {
+      contents: "100 / 100"
+    }
+
+    tierText {
+      contents: "Target 100 · current tier 10"
+    }
+  }
+}
+
+statBarShort = frame : statBar {
+  left: 0px,
+  top: 128px,
+  border[0].color: colors.colors.tier100Plus,
+  border[0].dash: 3px,
+  border[0].width: lengths.lengths.hairline,
+
+  trackWrap {
+    fillNormal {
+      width: 45%
+    }
+
+    targetTick {
+      display: .visible
+    }
+  }
+
+  valueCol {
+    bonusText {
+      contents: "short by 10",
+      display: .visible
+    }
+
+    tierText {
+      contents: "Target 100 · current tier 9"
+    }
+
+    valueText {
+      contents: "90 / 100"
+    }
+  }
+}
+
+statBarGoldTier = frame : statBar {
+  left: 0px,
+  top: 192px,
+
+  trackWrap {
+    targetTick {
+      left: 60%,
+      display: .visible
+    }
+
+    fillNormal {
+      width: 50%
+    }
+
+    goldFill {
+      display: .visible
+    }
+  }
+
+  valueCol {
+    valueText {
+      contents: "130 / 120"
+    }
+
+    tierText {
+      contents: "Target 120 · current tier 13"
+    }
+
+    bonusText {
+      contents: "+9% melee ability damage",
+      display: .visible
+    }
+  }
+}

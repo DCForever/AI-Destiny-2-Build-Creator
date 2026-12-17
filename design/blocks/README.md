@@ -1,1 +1,2 @@
-Larger sections built from components: library rails, build identity, slot boards, catalog filters, and page chrome.
+Larger New UI sections composed from components: desktop shell chrome and
+build-detail header (breadcrumb, title, actions, tabs).

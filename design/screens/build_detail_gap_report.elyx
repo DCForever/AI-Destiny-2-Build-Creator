@@ -1,0 +1,322 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+import "design/tokens/strings.elyx" as strings
+import "design/components/nav_rail.elyx" as nav
+import "design/components/chips.elyx" as chips
+import "design/components/stat_bar_200.elyx" as stats
+import "design/blocks/detail_header.elyx" as header
+
+export buildDetailGapReport = frame {
+  doc: "Build detail Gap report — ideal needs vs owned inventory (synthetic).",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/detail/new_ui_gap_report_tab.dart"
+  },
+  left: 0px,
+  top: 0px,
+  width: lengths.lengths.screenWidth,
+  height: lengths.lengths.screenHeight,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.colors.background,
+  overflow: .clip,
+  children: [rail, splitter, main],
+
+  rail = frame : nav.navRailBuilds {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+
+  splitter = frame {
+    width: lengths.lengths.hairline,
+    height: 100%,
+    fill: colors.colors.hairlineStrong
+  }
+
+  main = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column}},
+    children: [pageHeader, content],
+
+    pageHeader = frame : header.detailHeaderFilled {
+      width: 100%,
+
+      tabs {
+        tabOverview {
+          fill[0].color: colors.colors.muted,
+          font-style: "Medium"
+        }
+
+        tabGap {
+          fill[0].color: colors.colors.foreground,
+          contents: "Gap report (2)",
+          font-style: "Bold"
+        }
+      }
+    }
+
+    content = frame {
+      width: 100%,
+      height: 100%,
+      layout: {grid: {columns: [1fr, 1fr], column-gap: lengths.lengths.spaceLg}},
+      padding: lengths.lengths.spaceLg,
+      children: [left, right],
+
+      left = frame {
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceLg}},
+        children: [ideal, missing],
+
+        ideal = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceSm}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [iHead, g1, g2, g3, g4, g5],
+
+          iHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [iTitle, iBadge],
+
+            iTitle = text {
+              fill: colors.colors.foreground,
+              contents: strings.detail.idealNeed,
+              font-size: numbers.fontSize.label,
+              font-style: "Bold",
+              letter-spacing: numbers.letterSpacing.section
+            }
+
+            iBadge = frame : chips.chipBase {
+              border[0].color: colors.colors.tier100Plus,
+
+              chipLabel {
+                fill[0].color: colors.colors.tier100Plus,
+                contents: "2 gaps"
+              }
+            }
+          }
+
+          g1 = text {
+            fill: colors.colors.foreground,
+            contents: "Exotic · Dawn Chorus — Owned · Met",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          g2 = text {
+            fill: colors.colors.foreground,
+            contents: "2pc CODA — 2 of 2 pieces owned · Met",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          g3 = text {
+            fill: colors.colors.tier100Plus,
+            contents: "2pc Seventh Seraph — 1 of 2 pieces owned · Missing",
+            font-size: numbers.fontSize.bodySm,
+            font-style: "SemiBold"
+          }
+
+          g4 = text {
+            fill: colors.colors.signal,
+            contents: "Grenade 100 — Best kit reaches 100 · Met",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          g5 = text {
+            fill: colors.colors.tier100Plus,
+            contents: "Weapons 100 — Best kit reaches 90 · short by 10 · Missing",
+            font-size: numbers.fontSize.bodySm,
+            font-style: "SemiBold"
+          }
+        }
+
+        missing = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceMd}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [mTitle, m1, m2],
+
+          mTitle = text {
+            fill: colors.colors.foreground,
+            contents: strings.detail.missingShort,
+            font-size: numbers.fontSize.label,
+            font-style: "Bold",
+            letter-spacing: numbers.letterSpacing.section
+          }
+
+          m1 = frame {
+            layout: {stack: {direction: .column, item-gap: 4px}},
+            children: [m1t, m1d, m1a],
+
+            m1t = text {
+              fill: colors.colors.foreground,
+              contents: "Seventh Seraph · one more piece",
+              font-size: numbers.fontSize.bodyLg,
+              font-style: "SemiBold"
+            }
+
+            m1d = text {
+              fill: colors.colors.muted,
+              contents: "You own 1 of the 2 pieces needed; missing Class",
+              font-size: numbers.fontSize.caption
+            }
+
+            m1a = text {
+              fill: colors.colors.signal,
+              contents: "Find in Catalog →",
+              font-size: numbers.fontSize.bodySm,
+              font-style: "SemiBold"
+            }
+          }
+
+          m2 = frame {
+            layout: {stack: {direction: .column, item-gap: 4px}},
+            children: [m2t, m2d, m2a],
+
+            m2t = text {
+              fill: colors.colors.foreground,
+              contents: "Weapons short by 10",
+              font-size: numbers.fontSize.bodyLg,
+              font-style: "SemiBold"
+            }
+
+            m2d = text {
+              fill: colors.colors.muted,
+              contents: "Best owned kit totals 90 against a target of 100",
+              font-size: numbers.fontSize.caption
+            }
+
+            m2a = text {
+              fill: colors.colors.signal,
+              contents: "Weapons",
+              font-size: numbers.fontSize.bodySm,
+              font-style: "SemiBold"
+            }
+          }
+        }
+      }
+
+      right = frame {
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceMd}},
+        children: [best, statsPanel],
+
+        best = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceXs}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [bTitle, b1, b2, b3, b4, b5],
+
+          bTitle = text {
+            fill: colors.colors.foreground,
+            contents: strings.detail.bestOwned,
+            font-size: numbers.fontSize.label,
+            font-style: "Bold",
+            letter-spacing: numbers.letterSpacing.section
+          }
+
+          b1 = text {
+            fill: colors.colors.foreground,
+            contents: "Helmet · Dawn Chorus",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          b2 = text {
+            fill: colors.colors.foreground,
+            contents: "Arms · Channeling Wraps (CODA)",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          b3 = text {
+            fill: colors.colors.foreground,
+            contents: "Chest · Channeling Robes (CODA)",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          b4 = text {
+            fill: colors.colors.foreground,
+            contents: "Legs · Seventh Seraph Boots",
+            font-size: numbers.fontSize.bodySm
+          }
+
+          b5 = text {
+            fill: colors.colors.foreground,
+            contents: "Class · Seventh Seraph Bond",
+            font-size: numbers.fontSize.bodySm
+          }
+        }
+
+        statsPanel = frame {
+          width: 100%,
+          layout: {
+            stack: {direction: .column, item-gap: lengths.lengths.spaceSm}
+          },
+          fill: colors.colors.panelRaised,
+          border: colors.colors.hairline,
+          corner-radius: 2px,
+          padding: lengths.lengths.spaceMd,
+          children: [stHead, sbG, sbW, legend],
+
+          stHead = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [stT, stTrail],
+
+            stT = text {
+              fill: colors.colors.foreground,
+              contents: strings.detail.stats,
+              font-size: numbers.fontSize.label,
+              font-style: "Bold",
+              letter-spacing: numbers.letterSpacing.section
+            }
+
+            stTrail = text {
+              fill: colors.colors.tier100Plus,
+              contents: "1 below target",
+              font-size: numbers.fontSize.caption,
+              font-style: "SemiBold"
+            }
+          }
+
+          sbG = frame : stats.statBarTargeted {
+            width: 100%,
+
+            statLabel {
+              contents: "GRENADE"
+            }
+          }
+
+          sbW = frame : stats.statBarShort {
+            width: 100%,
+
+            statLabel {
+              contents: "WEAPONS"
+            }
+          }
+
+          legend = text {
+            fill: colors.colors.muted,
+            contents: "Each row: Target N · current tier (value ÷ 10). Dashed outline = short of target.",
+            font-size: numbers.fontSize.labelXs
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+
+@variants(btnPrimary, btnSecondary, btnGhost, btnDisabled)
+export btnBase = frame {
+  left: 0px,
+  top: 0px,
+  width: .auto,
+  height: lengths.lengths.controlHeight,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: colors.colors.panelRaised,
+  border: {color: colors.colors.hairlineStrong, width: lengths.lengths.hairline},
+  corner-radius: lengths.lengths.radiusControl,
+  padding-left: lengths.lengths.spaceLg,
+  padding-right: lengths.lengths.spaceLg,
+  children: btnLabel,
+
+  btnLabel = text {
+    width: .auto,
+    fill: colors.colors.foreground,
+    contents: "Button",
+    font-size: numbers.fontSize.bodyLg,
+    font-style: "Medium",
+    align: .center
+  }
+}
+
+btnPrimary = frame : btnBase {
+  left: 140px,
+  top: 0px,
+  border[0].visible: .false,
+  fill[0].color: colors.colors.signal,
+
+  btnLabel {
+    fill[0].color: colors.colors.panel,
+    contents: "Primary"
+  }
+}
+
+btnSecondary = frame : btnBase {
+  left: 280px,
+  top: 0px,
+  border[0].color: colors.colors.hairlineStrong,
+  fill[0].color: .transparent,
+
+  btnLabel {
+    contents: "Secondary"
+  }
+}
+
+btnGhost = frame : btnBase {
+  left: 440px,
+  top: 0px,
+  border[0].visible: .false,
+  fill[0].color: .transparent,
+
+  btnLabel {
+    fill[0].color: colors.colors.muted,
+    contents: "Ghost"
+  }
+}
+
+btnDisabled = frame : btnBase {
+  left: 580px,
+  top: 0px,
+  border[0].visible: .false,
+  fill[0].color: colors.colors.disabledFill,
+
+  btnLabel {
+    fill[0].color: colors.colors.disabledText,
+    contents: "Disabled"
+  }
+}

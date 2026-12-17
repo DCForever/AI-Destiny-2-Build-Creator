@@ -1,0 +1,174 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+import "design/tokens/strings.elyx" as strings
+
+// Desktop NewUiShell navigation rail — Catalog / Sets / Builds / Settings.
+@variants(navRailCatalog, navRailSets, navRailBuilds, navRailSettings)
+export navRail = frame {
+  left: 0px,
+  top: 0px,
+  width: lengths.lengths.railWidth,
+  height: 400px,
+  layout: {
+    stack: {
+      direction: .column,
+      align-items: .center,
+      item-gap: lengths.lengths.spaceMd
+    }
+  },
+  fill: colors.colors.panel,
+  padding-top: lengths.lengths.spaceLg,
+  padding-bottom: lengths.lengths.spaceLg,
+  children: [destCatalog, destSets, destBuilds, destSettings],
+
+  destCatalog = frame : navDest {
+    destIcon {
+      fill[0].color: colors.colors.muted
+    }
+
+    destLabel {
+      fill[0].color: colors.colors.muted,
+      contents: strings.nav.catalog
+    }
+  }
+
+  destSets = frame : navDest {
+    destIcon {
+      fill[0].color: colors.colors.muted
+    }
+
+    destLabel {
+      fill[0].color: colors.colors.muted,
+      contents: strings.nav.sets
+    }
+  }
+
+  destBuilds = frame : navDest {
+    destIcon {
+      fill[0].color: colors.colors.muted
+    }
+
+    destLabel {
+      fill[0].color: colors.colors.muted,
+      contents: strings.nav.builds
+    }
+  }
+
+  destSettings = frame : navDest {
+    destIcon {
+      fill[0].color: colors.colors.muted
+    }
+
+    destLabel {
+      fill[0].color: colors.colors.muted,
+      contents: strings.nav.settings
+    }
+  }
+}
+
+export navDest = frame {
+  left: 120px,
+  top: 0px,
+  width: 64px,
+  height: 56px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: lengths.lengths.spaceXs
+    }
+  },
+  corner-radius: lengths.lengths.radiusControl,
+  children: [destIcon, destLabel],
+
+  destIcon = shape {
+    width: lengths.lengths.iconMd,
+    height: lengths.lengths.iconMd,
+    fill: colors.colors.muted,
+    type: .rect,
+    corner-radius: 2px
+  }
+
+  destLabel = text {
+    width: .auto,
+    fill: colors.colors.muted,
+    contents: "Nav",
+    font-size: numbers.fontSize.bodyMd,
+    font-style: "SemiBold",
+    align: .center
+  }
+}
+
+navRailCatalog = frame : navRail {
+  left: 220px,
+  top: 0px,
+
+  destCatalog {
+    fill[0].color: colors.colors.signalDim,
+
+    destIcon {
+      fill[0].color: colors.colors.signal
+    }
+
+    destLabel {
+      fill[0].color: colors.colors.signal,
+      font-style: "Bold"
+    }
+  }
+}
+
+navRailSets = frame : navRail {
+  left: 320px,
+  top: 0px,
+
+  destSets {
+    fill[0].color: colors.colors.signalDim,
+
+    destIcon {
+      fill[0].color: colors.colors.signal
+    }
+
+    destLabel {
+      fill[0].color: colors.colors.signal,
+      font-style: "Bold"
+    }
+  }
+}
+
+navRailBuilds = frame : navRail {
+  left: 420px,
+  top: 0px,
+
+  destBuilds {
+    fill[0].color: colors.colors.signalDim,
+
+    destIcon {
+      fill[0].color: colors.colors.signal
+    }
+
+    destLabel {
+      fill[0].color: colors.colors.signal,
+      font-style: "Bold"
+    }
+  }
+}
+
+navRailSettings = frame : navRail {
+  left: 520px,
+  top: 0px,
+
+  destSettings {
+    fill[0].color: colors.colors.signalDim,
+
+    destIcon {
+      fill[0].color: colors.colors.signal
+    }
+
+    destLabel {
+      fill[0].color: colors.colors.signal,
+      font-style: "Bold"
+    }
+  }
+}

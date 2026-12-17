@@ -1,0 +1,131 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+import "design/components/nav_rail.elyx" as nav
+import "design/components/buttons.elyx" as buttons
+
+export autoBackupCleanup = frame {
+  doc: "Settings subpage — clean up untouched Apply auto-backups (synthetic).",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/settings/new_ui_auto_backup_cleanup_page.dart"
+  },
+  left: 0px,
+  top: 0px,
+  width: lengths.lengths.screenWidth,
+  height: lengths.lengths.screenHeight,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.colors.background,
+  overflow: .clip,
+  children: [rail, splitter, body],
+
+  rail = frame : nav.navRailSettings {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+
+  splitter = frame {
+    width: lengths.lengths.hairline,
+    height: 100%,
+    fill: colors.colors.hairlineStrong
+  }
+
+  body = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceLg}},
+    padding: lengths.lengths.spaceLg,
+    children: [head, cards, actions],
+
+    head = frame {
+      layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceXs}},
+      children: [back, title, sub],
+
+      back = text {
+        fill: colors.colors.signal,
+        contents: "← Settings",
+        font-size: numbers.fontSize.bodySm,
+        font-style: "SemiBold"
+      }
+
+      title = text {
+        fill: colors.colors.foreground,
+        contents: "Clean up auto-backed-up builds",
+        font-size: numbers.fontSize.pageTitle,
+        font-style: "Bold"
+      }
+
+      sub = text {
+        fill: colors.colors.muted,
+        contents: "Only untouched auto-backups can be selected. Touched or promoted builds stay in your library.",
+        font-size: numbers.fontSize.bodyLg
+      }
+    }
+
+    cards = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceMd}},
+      fill: colors.colors.panelRaised,
+      border: colors.colors.hairline,
+      corner-radius: lengths.lengths.radiusSettings,
+      padding: lengths.lengths.spaceLg,
+      children: [cTitle, row1, row2],
+
+      cTitle = text {
+        fill: colors.colors.muted,
+        contents: "AUTO-BACKUPS · 2 selectable · 3 total",
+        font-size: numbers.fontSize.label,
+        font-style: "Bold",
+        letter-spacing: numbers.letterSpacing.rail
+      }
+
+      row1 = frame {
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: lengths.lengths.spaceMd}
+        },
+        children: [cb1, r1t],
+
+        cb1 = shape {
+          width: 14px,
+          height: 14px,
+          fill: colors.colors.signal,
+          border: colors.colors.signal,
+          type: .rect
+        }
+
+        r1t = text {
+          fill: colors.colors.foreground,
+          contents: "Auto backup · Warlock · 2026-12-17 3:58 PM · Untouched",
+          font-size: numbers.fontSize.bodyLg
+        }
+      }
+
+      row2 = frame {
+        width: 100%,
+        layout: {
+          stack: {align-items: .center, item-gap: lengths.lengths.spaceMd}
+        },
+        children: [cb2, r2t],
+
+        cb2 = shape {
+          width: 14px,
+          height: 14px,
+          border: colors.colors.muted,
+          type: .rect
+        }
+
+        r2t = text {
+          fill: colors.colors.muted,
+          contents: "Auto backup · Warlock · 2026-12-10 1:12 PM · Edited — not selectable",
+          font-size: numbers.fontSize.bodyLg
+        }
+      }
+    }
+
+    actions = frame : buttons.btnPrimary {
+      btnLabel {
+        contents: "Delete selected (1)"
+      }
+    }
+  }
+}

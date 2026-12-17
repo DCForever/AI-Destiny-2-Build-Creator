@@ -1,0 +1,47 @@
+import "design/tokens/colors.light.elyx" as light
+
+// New UI dark board is the context-free default (elyx.json baseAppearance=dark).
+// Cool-technical light values live under appearance=light — see colors.light.elyx.
+file {}
+
+@variants(light.lightColors)
+export colors = tokens {
+  // Canvas / panels (New UI dark)
+  background: rgb(5.4902%, 7.8431%, 10.5882%),
+  panel: rgb(5.4902%, 7.8431%, 10.5882%),
+  panelRaised: rgb(8.6275%, 11.7647%, 15.6863%),
+  // Signal cyan
+  signal: rgb(29.8039%, 78.8235%, 87.8431%),
+  signalStrong: rgb(47.8431%, 86.6667%, 94.1176%),
+  signalDim: rgb(29.8039%, 78.8235%, 87.8431%, 14.902%),
+  // Ink
+  foreground: rgb(94.902%, 96.0784%, 97.2549%),
+  muted: rgb(54.5098%, 59.2157%, 64.7059%),
+  // Structure
+  hairline: rgb(100%, 100%, 100%, 10.1961%),
+  hairlineStrong: rgb(100%, 100%, 100%, 21.9608%),
+  // Gold 100+ tier
+  tier100Plus: rgb(87.8431%, 70.5882%, 22.7451%),
+  tier100PlusHatch: rgb(78.8235%, 59.2157%, 10.1961%, 54.902%),
+  exoticGold: rgb(80.7843%, 68.2353%, 20%),
+  // Status
+  success: rgb(18.0392%, 90.1961%, 65.098%),
+  warning: rgb(96.0784%, 77.2549%, 25.8824%),
+  danger: rgb(89.8039%, 45.098%, 45.098%),
+  settingsOk: rgb(23.9216%, 60.3922%, 37.2549%),
+  settingsWarn: rgb(78.8235%, 63.5294%, 15.2941%),
+  // Destiny element ink (dark board)
+  elementKinetic: .white,
+  elementArc: rgb(52.1569%, 77.2549%, 92.549%),
+  elementSolar: rgb(94.902%, 44.7059%, 10.5882%),
+  elementVoid: rgb(69.4118%, 51.7647%, 77.2549%),
+  elementStasis: rgb(30.1961%, 53.3333%, 100%),
+  elementStrand: rgb(20.7843%, 89.0196%, 40%),
+  elementPrismatic: rgb(83.9216%, 49.4118%, 88.6274%),
+  // Overlays / disabled
+  overlayScrim: rgb(0%, 0%, 0%, 60%),
+  disabledFill: rgb(16.4706%, 20%, 25.098%),
+  disabledText: rgb(35.2941%, 39.6078%, 44.7059%),
+  trackFill: rgb(94.902%, 96.0784%, 97.2549%, 61.9608%),
+  trackEmpty: rgb(100%, 100%, 100%, 7.8431%)
+}

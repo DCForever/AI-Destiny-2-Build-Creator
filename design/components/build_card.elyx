@@ -1,0 +1,246 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+import "design/tokens/strings.elyx" as strings
+import "design/components/chips.elyx" as chips
+
+@variants(buildCardFilled, buildCardSolar)
+export buildCard = frame {
+  doc: "Builds grid card — synthetic Dawn Chorus + Ergo Sum fixture.",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/builds/new_ui_build_card.dart#NewUiBuildCard"
+  },
+  left: 0px,
+  top: 0px,
+  width: 360px,
+  height: lengths.lengths.cardGridExtent,
+  layout: {
+    stack: {
+      direction: .column,
+      align-items: .stretch,
+      item-gap: lengths.lengths.spaceSm
+    }
+  },
+  fill: colors.colors.panelRaised,
+  border: {color: colors.colors.hairlineStrong, width: lengths.lengths.hairline},
+  corner-radius: lengths.lengths.radiusCard,
+  padding: lengths.lengths.spaceMd,
+  children: [titleRow, exoticRow, loopLine, setRow, focusRow, footerRow],
+
+  titleRow = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        justify-content: .space-between,
+        item-gap: lengths.lengths.spaceSm
+      }
+    },
+    children: [titleLeft, status],
+
+    titleLeft = frame {
+      width: 70%,
+      layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceSm}},
+      children: [glyph, titleText],
+
+      glyph = shape {
+        width: lengths.lengths.iconMd,
+        height: lengths.lengths.iconMd,
+        fill: colors.colors.elementPrismatic,
+        type: .ellipse,
+        corner-radius: 8px
+      }
+
+      titleText = text {
+        width: .auto,
+        fill: colors.colors.foreground,
+        contents: strings.fixtures.buildTitle,
+        font-size: numbers.fontSize.titleSm,
+        font-style: "Bold"
+      }
+    }
+
+    status = frame : chips.chipWarn {
+      width: .auto
+    }
+  }
+
+  exoticRow = frame {
+    width: 100%,
+    layout: {
+      grid: {
+        columns: [1fr, 1fr],
+        column-gap: lengths.lengths.spaceSm,
+        align-items: .stretch
+      }
+    },
+    children: [exoArmor, exoWeapon],
+
+    exoArmor = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      border: {
+        color: colors.colors.exoticGold,
+        width: lengths.lengths.goldStripe,
+        sides: .left
+      },
+      padding-left: lengths.lengths.spaceSm,
+      children: [exoArmorLabel, exoArmorName],
+
+      exoArmorLabel = text {
+        fill: colors.colors.muted,
+        contents: strings.builds.exoticArmor,
+        font-size: numbers.fontSize.labelXs,
+        font-style: "SemiBold"
+      }
+
+      exoArmorName = text {
+        fill: colors.colors.exoticGold,
+        contents: strings.fixtures.exoticArmor,
+        font-size: numbers.fontSize.bodySm,
+        font-style: "SemiBold"
+      }
+    }
+
+    exoWeapon = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      border: {
+        color: colors.colors.exoticGold,
+        width: lengths.lengths.goldStripe,
+        sides: .left
+      },
+      padding-left: lengths.lengths.spaceSm,
+      children: [exoWeaponLabel, exoWeaponName],
+
+      exoWeaponLabel = text {
+        fill: colors.colors.muted,
+        contents: strings.builds.exoticWeapon,
+        font-size: numbers.fontSize.labelXs,
+        font-style: "SemiBold"
+      }
+
+      exoWeaponName = text {
+        fill: colors.colors.exoticGold,
+        contents: strings.fixtures.exoticWeapon,
+        font-size: numbers.fontSize.bodySm,
+        font-style: "SemiBold"
+      }
+    }
+  }
+
+  loopLine = text {
+    width: 100%,
+    fill: colors.colors.muted,
+    contents: "Synthetic loop for golden capture only",
+    font-size: numbers.fontSize.bodySm
+  }
+
+  setRow = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}},
+    children: [setChipA, setChipB],
+
+    setChipA = frame : chips.chipMuted {
+      chipLabel {
+        contents: "2pc CODA"
+      }
+    }
+
+    setChipB = frame : chips.chipMuted {
+      chipLabel {
+        contents: "2pc Seventh Seraph"
+      }
+    }
+  }
+
+  focusRow = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}},
+    children: [focusA, focusB, focusC],
+
+    focusA = frame : chips.focusChipGold {
+      focusLabel {
+        contents: "Grenade"
+      }
+    }
+
+    focusB = frame : chips.focusChip {
+      focusLabel {
+        contents: "Melee"
+      }
+    }
+
+    focusC = frame : chips.focusChip {
+      focusLabel {
+        contents: "Super"
+      }
+    }
+  }
+
+  footerRow = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [source, subclass],
+
+    source = text {
+      fill: colors.colors.muted,
+      contents: "Ace Plays",
+      font-size: numbers.fontSize.caption,
+      font-family: "JetBrains Mono"
+    }
+
+    subclass = frame : chips.chipPrismatic {
+      width: .auto
+    }
+  }
+}
+
+buildCardFilled = frame : buildCard {
+  left: 440px,
+  top: 0px,
+
+  titleRow {
+    overrides: [
+      insert(statusOk, after = buildCard.titleRow.titleLeft),
+      remove(buildCard.titleRow.status)
+    ]
+  }
+
+  statusOk = frame : chips.chipOk {
+    width: .auto
+  }
+}
+
+buildCardSolar = frame : buildCard {
+  left: 880px,
+  top: 0px,
+
+  footerRow {
+    overrides: [
+      insert(subclassSolar, after = buildCard.footerRow.source),
+      remove(buildCard.footerRow.subclass)
+    ]
+  }
+
+  exoticRow {
+    exoArmor {
+      exoArmorName {
+        contents: "Seventh Seraph Hood"
+      }
+    }
+  }
+
+  titleRow {
+    titleLeft {
+      glyph {
+        fill[0].color: colors.colors.elementSolar
+      }
+
+      titleText {
+        contents: strings.fixtures.solarBuildTitle
+      }
+    }
+  }
+
+  subclassSolar = frame : chips.chipSolar {
+    width: .auto
+  }
+}

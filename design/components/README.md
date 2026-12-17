@@ -1,1 +1,3 @@
-Reusable controls: buttons, chips, badges, fields, flap rows, and icons. Compose screens from these instead of rebuilding them.
+Reusable New UI controls: nav rail, buttons, chips/badges, 0–200 stat bar,
+build card, panels, search field, synergy toggle. Instantiate these from
+screens instead of rebuilding chrome.

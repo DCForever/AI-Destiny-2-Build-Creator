@@ -1,0 +1,72 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/components/nav_rail.elyx" as nav
+
+// New UI desktop shell: nav rail + splitter + content slot.
+@variants(shellCatalog, shellBuilds, shellSettings)
+export shell = frame {
+  doc: "Windows New UI shell chrome (rail + content).",
+  meta: {
+    code: "flutter/apps/windows_host/lib/new_ui/shell/new_ui_shell.dart#NewUiShell"
+  },
+  left: 0px,
+  top: 0px,
+  width: lengths.lengths.screenWidth,
+  height: lengths.lengths.screenHeight,
+  layout: {stack: {align-items: .stretch}},
+  fill: colors.colors.background,
+  children: [rail, splitter, content],
+
+  rail = frame : nav.navRailBuilds {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+
+  splitter = frame {
+    width: lengths.lengths.hairline,
+    height: 100%,
+    fill: colors.colors.hairlineStrong
+  }
+
+  content = frame {
+    width: 100%,
+    height: 100%,
+    layout: {stack: {direction: .column}},
+    fill: colors.colors.background,
+    children: contentPlaceholder,
+
+    contentPlaceholder = text {
+      display: .none,
+      fill: colors.colors.muted,
+      contents: "Content",
+      font-size: 14
+    }
+  }
+}
+
+shellCatalog = frame : shell {
+  left: 0px,
+  top: 980px,
+  overrides: [insert(railCatalog, after = .nil), remove(shell.rail)],
+
+  railCatalog = frame : nav.navRailCatalog {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+}
+
+shellBuilds = frame : shell {
+  left: 0px,
+  top: 1960px
+}
+
+shellSettings = frame : shell {
+  left: 0px,
+  top: 2940px,
+  overrides: [insert(railSettings, after = .nil), remove(shell.rail)],
+
+  railSettings = frame : nav.navRailSettings {
+    width: lengths.lengths.railWidth,
+    height: 100%
+  }
+}

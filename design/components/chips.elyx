@@ -1,0 +1,171 @@
+import "design/tokens/colors.elyx" as colors
+import "design/tokens/lengths.elyx" as lengths
+import "design/tokens/numbers.elyx" as numbers
+
+@variants(
+  chipSignal,
+  chipWarn,
+  chipOk,
+  chipMuted,
+  chipPrismatic,
+  chipSolar,
+  chipInclude,
+  chipExclude
+)
+export chipBase = frame {
+  doc: "Status / filter / subclass chip base.",
+  left: 0px,
+  top: 0px,
+  height: .auto,
+  layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}},
+  fill: .transparent,
+  border: {color: colors.colors.hairlineStrong, width: lengths.lengths.hairline},
+  corner-radius: lengths.lengths.radiusControl,
+  padding: [lengths.lengths.spaceXs, lengths.lengths.spaceSm],
+  children: chipLabel,
+
+  chipLabel = text {
+    width: .auto,
+    fill: colors.colors.muted,
+    contents: "Chip",
+    font-size: numbers.fontSize.caption,
+    font-style: "SemiBold"
+  }
+}
+
+chipSignal = frame : chipBase {
+  left: 120px,
+  top: 0px,
+  border[0].color: colors.colors.signal,
+  fill[0].color: colors.colors.signalDim,
+
+  chipLabel {
+    fill[0].color: colors.colors.signal,
+    contents: "Signal"
+  }
+}
+
+chipWarn = frame : chipBase {
+  left: 260px,
+  top: 0px,
+  border[0].color: colors.colors.warning,
+
+  chipLabel {
+    fill[0].color: colors.colors.warning,
+    contents: "⚠ Not filled in yet"
+  }
+}
+
+chipOk = frame : chipBase {
+  left: 500px,
+  top: 0px,
+  border[0].color: colors.colors.success,
+
+  chipLabel {
+    fill[0].color: colors.colors.success,
+    contents: "✓ Filled In"
+  }
+}
+
+chipMuted = frame : chipBase {
+  left: 680px,
+  top: 0px,
+
+  chipLabel {
+    fill[0].color: colors.colors.muted,
+    contents: "2pc CODA"
+  }
+}
+
+chipPrismatic = frame : chipBase {
+  left: 820px,
+  top: 0px,
+  border[0].color: colors.colors.elementPrismatic,
+
+  chipLabel {
+    fill[0].color: colors.colors.elementPrismatic,
+    contents: "Prismatic"
+  }
+}
+
+chipSolar = frame : chipBase {
+  left: 980px,
+  top: 0px,
+  border[0].color: colors.colors.elementSolar,
+
+  chipLabel {
+    fill[0].color: colors.colors.elementSolar,
+    contents: "Solar"
+  }
+}
+
+chipInclude = frame : chipBase {
+  left: 0px,
+  top: 80px,
+  border[0].color: colors.colors.signal,
+  fill[0].color: colors.colors.signalDim,
+
+  chipLabel {
+    fill[0].color: colors.colors.signal,
+    contents: "+ CODA"
+  }
+}
+
+chipExclude = frame : chipBase {
+  left: 160px,
+  top: 80px,
+  border[0].color: colors.colors.danger,
+
+  chipLabel {
+    fill[0].color: colors.colors.danger,
+    contents: "− Seventh Seraph"
+  }
+}
+
+@variants(focusChipGold)
+export focusChip = frame {
+  doc: "Focus-stat chip; gold 100+ tier badge when applicable.",
+  left: 0px,
+  top: 160px,
+  layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}},
+  border: {color: colors.colors.hairlineStrong, width: lengths.lengths.hairline},
+  corner-radius: lengths.lengths.radiusControl,
+  padding: [lengths.lengths.spaceXs, lengths.lengths.spaceSm],
+  children: [focusGlyph, focusLabel, focusTier],
+
+  focusGlyph = shape {
+    width: 11px,
+    height: 11px,
+    fill: colors.colors.muted,
+    type: .rect
+  }
+
+  focusLabel = text {
+    width: .auto,
+    fill: colors.colors.foreground,
+    contents: "Grenade",
+    font-size: numbers.fontSize.caption,
+    font-style: "SemiBold"
+  }
+
+  focusTier = text {
+    width: .auto,
+    display: .none,
+    fill: colors.colors.muted,
+    contents: "",
+    font-size: numbers.fontSize.labelXs,
+    font-family: "JetBrains Mono"
+  }
+}
+
+focusChipGold = frame : focusChip {
+  left: 200px,
+  top: 160px,
+  border[0].color: colors.colors.tier100Plus,
+
+  focusTier {
+    fill[0].color: colors.colors.tier100Plus,
+    display: .visible,
+    contents: "100+"
+  }
+}
