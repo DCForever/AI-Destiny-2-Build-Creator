@@ -57,8 +57,15 @@ export buildDetailWeapons = frame {
 
     content = frame {
       width: 100%,
-      height: 100%,
-      layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceLg}},
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          item-gap: lengths.lengths.spaceLg,
+          justify-content: .start,
+          align-items: .stretch
+        }
+      },
       padding: lengths.lengths.spaceLg,
       children: [curHead, curRow, recHead, recTable],
 
@@ -72,15 +79,23 @@ export buildDetailWeapons = frame {
 
       curRow = frame {
         width: 100%,
+        height: .auto,
         layout: {
-          grid: {columns: [1fr, 1fr, 1fr], column-gap: lengths.lengths.spaceMd}
+          grid: {
+            columns: [1fr, 1fr, 1fr],
+            column-gap: lengths.lengths.spaceMd,
+            justify-items: .stretch,
+            align-items: .stretch
+          }
         },
         children: [kSlot, eSlot, pSlot],
 
         kSlot = frame {
+          width: 100%,
+          height: .auto,
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: {color: colors.colors.hairline, width: 1px},
+          border: {color: colors.colors.hairlineStrong, width: 1px},
           corner-radius: 2px,
           padding: lengths.lengths.spaceMd,
           children: [kL, kV, kS],
@@ -109,6 +124,8 @@ export buildDetailWeapons = frame {
         }
 
         eSlot = frame {
+          width: 100%,
+          height: .auto,
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
           border: {
@@ -144,9 +161,11 @@ export buildDetailWeapons = frame {
         }
 
         pSlot = frame {
+          width: 100%,
+          height: .auto,
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: {color: colors.colors.hairline, width: 1px},
+          border: {color: colors.colors.hairlineStrong, width: 1px},
           corner-radius: 2px,
           padding: lengths.lengths.spaceMd,
           children: [pL, pV, pS],

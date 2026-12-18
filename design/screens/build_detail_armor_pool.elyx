@@ -57,8 +57,15 @@ export buildDetailArmorPool = frame {
 
     content = frame {
       width: 100%,
-      height: 100%,
-      layout: {grid: {columns: [3fr, 2fr], column-gap: lengths.lengths.spaceLg}},
+      height: .auto,
+      layout: {
+        grid: {
+          columns: [3fr, 2fr],
+          column-gap: lengths.lengths.spaceLg,
+          align-items: .start,
+          justify-items: .stretch
+        }
+      },
       padding: lengths.lengths.spaceLg,
       children: [left, right],
 

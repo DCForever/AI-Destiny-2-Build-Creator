@@ -64,10 +64,19 @@ export buildDetailFillInDrawer = frame {
       pageBody = frame {
         width: 100%,
         height: 100%,
+        layout: {
+          stack: {
+            direction: .column,
+            justify-content: .start,
+            align-items: .stretch
+          }
+        },
         padding: lengths.lengths.spaceLg,
         children: hint,
 
         hint = text {
+          width: 100%,
+          height: .auto,
           fill: colors.colors.muted,
           contents: "Armor pool behind drawer · Fill In dry run open",
           font-size: numbers.fontSize.bodyLg

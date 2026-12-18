@@ -87,16 +87,20 @@ export buildCard = frame {
 
   exoticRow = frame {
     width: 100%,
+    height: .auto,
     layout: {
       grid: {
         columns: [1fr, 1fr],
         column-gap: lengths.lengths.spaceSm,
-        align-items: .stretch
+        align-items: .stretch,
+        justify-items: .stretch
       }
     },
     children: [exoArmor, exoWeapon],
 
     exoArmor = frame {
+      width: 100%,
+      height: .auto,
       layout: {stack: {direction: .column, item-gap: 2px}},
       fill: colors.colors.panel,
       border: {
@@ -107,6 +111,7 @@ export buildCard = frame {
       children: [exoArmorLabel, exoArmorLine],
 
       exoArmorLabel = text {
+        width: 100%,
         fill: colors.colors.muted,
         contents: strings.builds.exoticArmor,
         font-size: numbers.fontSize.labelXs,
@@ -115,6 +120,7 @@ export buildCard = frame {
 
       exoArmorLine = frame {
         width: 100%,
+        height: 14px,
         layout: {
           stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}
         },
@@ -124,6 +130,7 @@ export buildCard = frame {
           sides: .left
         },
         padding-left: lengths.lengths.spaceXs,
+        overflow: .clip,
         children: [exoArmorIcon, exoArmorName],
 
         exoArmorIcon = asset {
@@ -134,16 +141,19 @@ export buildCard = frame {
         }
 
         exoArmorName = text {
-          width: 100%,
+          width: .auto,
+          height: 14px,
           fill: colors.colors.exoticGold,
           contents: strings.showcase.build1Armor,
-          font-size: numbers.fontSize.bodySm,
+          font-size: numbers.fontSize.caption,
           font-style: "SemiBold"
         }
       }
     }
 
     exoWeapon = frame {
+      width: 100%,
+      height: .auto,
       layout: {stack: {direction: .column, item-gap: 2px}},
       fill: colors.colors.panel,
       border: {
@@ -154,6 +164,7 @@ export buildCard = frame {
       children: [exoWeaponLabel, exoWeaponLine],
 
       exoWeaponLabel = text {
+        width: 100%,
         fill: colors.colors.muted,
         contents: strings.builds.exoticWeapon,
         font-size: numbers.fontSize.labelXs,
@@ -162,6 +173,7 @@ export buildCard = frame {
 
       exoWeaponLine = frame {
         width: 100%,
+        height: 14px,
         layout: {
           stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}
         },
@@ -171,6 +183,7 @@ export buildCard = frame {
           sides: .left
         },
         padding-left: lengths.lengths.spaceXs,
+        overflow: .clip,
         children: [exoWeaponIcon, exoWeaponName],
 
         exoWeaponIcon = asset {
@@ -181,10 +194,11 @@ export buildCard = frame {
         }
 
         exoWeaponName = text {
-          width: 100%,
+          width: .auto,
+          height: 14px,
           fill: colors.colors.exoticGold,
           contents: strings.showcase.build1Weapon,
-          font-size: numbers.fontSize.bodySm,
+          font-size: numbers.fontSize.caption,
           font-style: "SemiBold"
         }
       }
@@ -193,6 +207,7 @@ export buildCard = frame {
 
   loopLine = text {
     width: 100%,
+    height: .auto,
     fill: colors.colors.muted,
     contents: strings.showcase.build1Loop,
     font-size: numbers.fontSize.bodySm
