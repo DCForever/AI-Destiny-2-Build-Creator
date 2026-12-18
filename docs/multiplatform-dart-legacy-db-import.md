@@ -1,4 +1,4 @@
-# Legacy Next.js `app.db` → StorageRoot import (DART-048)
+# Legacy local `app.db` → StorageRoot import (DART-048)
 
 **Status:** implemented  
 **Updated:** 2026-07-25  
@@ -9,7 +9,7 @@
 
 | Step | Action |
 | ---- | ------ |
-| 1 | Locate the Next.js local SQLite file: repo **`.cache/app.db`** (or a copy of that file). |
+| 1 | Locate the legacy local SQLite file: repo **`.cache/app.db`** (or a copy of that file). |
 | 2 | **Dry-run** against destination `StorageRoot.appDbPath` (Windows: path_provider application-support `app.db`). |
 | 3 | Review row counts / warnings. Fix source path if `canApply` is false. |
 | 4 | **Apply** (full **replace**). Existing target is copied to `app.db.bak-<UTC timestamp>` first. |

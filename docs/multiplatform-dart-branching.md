@@ -104,4 +104,4 @@ git -C F:\Destiny2BuildCreator worktree remove F:\Destiny2BuildCreator-044-dart-
 
 ## Product worktree
 
-`F:\Destiny2BuildCreator` remains for Next.js product features. Do not leave multiplatform-only files uncommitted there; commit them on the multiplatform line instead.
+`F:\Destiny2BuildCreator` is the main checkout. Prefer committing Dart/Flutter work on the multiplatform line / feature branches rather than leaving it uncommitted on an unrelated worktree.

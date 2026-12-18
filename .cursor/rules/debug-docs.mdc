@@ -1,13 +1,13 @@
 ---
-description: Keep DEBUG.md in sync when debug UI, catalog, inventory, or Bungie sync changes
-globs: web/NextJS/src/app/debug/**,web/NextJS/src/app/api/catalog/**,web/NextJS/src/app/api/user/inventory/**,web/NextJS/src/app/api/bungie/**,specs/**/quickstart.md,specs/**/contracts/*debug*,specs/**/contracts/inventory*,DEBUG.md
+description: Keep DEBUG.md in sync when Flutter operator verification, catalog, inventory, or Bungie sync changes
+globs: flutter/apps/**/lib/**,flutter/apps/**/test/**,specs/**/quickstart.md,specs/**/contracts/*debug*,specs/**/contracts/inventory*,DEBUG.md
 alwaysApply: false
 ---
 
 # Debug documentation
 
-Root `DEBUG.md` is the **canonical operator guide** for `/debug/*` flows and prerequisites.
+Root `DEBUG.md` is the **canonical operator guide** for Flutter verification flows and prerequisites.
 
-**Enforced in CI:** `node scripts/ci/check-debug-docs.mjs` — every `web/NextJS/src/app/debug/*/page.tsx` must appear as `/debug/<name>` in `DEBUG.md`, and `layout.tsx` must `notFound()` in production.
+**Enforced in CI:** `node scripts/ci/check-debug-docs.mjs` — `DEBUG.md` must mention Flutter / `windows_host` / `verify-destiny-flutter`, and must not reintroduce retired Node web debug trees.
 
-When your change affects debug routes, owned catalog/inventory/sync, or prerequisites, **update `DEBUG.md` in the same commit** and bump **Last reviewed**. Feature `quickstart.md` files stay scenario checklists — link here for cross-cutting prerequisites.
+When your change affects operator verification, owned catalog/inventory/sync, or prerequisites, **update `DEBUG.md` in the same commit** and bump **Last reviewed**. Feature `quickstart.md` files stay scenario checklists — link here for cross-cutting prerequisites.

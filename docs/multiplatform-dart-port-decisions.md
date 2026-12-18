@@ -6,9 +6,9 @@
 **Related report:** session scratch `flutter-port-exploration.md` (run `explore-flutter-port`)  
 **Branching / worktrees:** [`multiplatform-dart-branching.md`](./multiplatform-dart-branching.md) — **all** Spec Kit work for this port lives on `feature/multiplatform-dart` (+ child feature branches), in the dedicated worktree — not on product slices (e.g. `043-*`).  
 **Slice roadmap (Spec Kit / system):** [`multiplatform-dart-slice-roadmap.md`](./multiplatform-dart-slice-roadmap.md) — IDs **`DART-001`…** (parallel workstream; not product `0NN`)  
-**Feature gaps vs Next (planned work):** [`multiplatform-dart-feature-gaps.md`](./multiplatform-dart-feature-gaps.md) — system → DART; UI/UX → [ux-redesign](./ux-redesign/README.md)
+**Feature gaps (planned work):** [`multiplatform-dart-feature-gaps.md`](./multiplatform-dart-feature-gaps.md) — system → DART; UI/UX → [ux-redesign](./ux-redesign/README.md)
 
-This note freezes port *architecture* choices. It does **not** change live product domain rules (DBR/DAC/BR). Next.js remains production until explicit cutover gates pass.
+This note freezes port *architecture* choices. It does **not** change live product domain rules (DBR/DAC/BR). Flutter hosts are the product shells; cutover gates record when retirement criteria passed.
 
 ## Target platforms
 
@@ -29,7 +29,7 @@ Shared pure-Dart packages own domain/data contracts. UI is **not** one shared wi
 2. Drift/data + manifest adapters (pure Dart I/O).
 3. First user-visible shell: **Flutter Windows**.
 4. Flutter mobile (reduced density).
-5. Jaspr web + cutover gates; retire Next domain routes when parity is proven.
+5. Jaspr web + cutover gates; retire any residual dual-run ops when parity is proven.
 
 ## Locked decisions
 
@@ -37,7 +37,7 @@ Shared pure-Dart packages own domain/data contracts. UI is **not** one shared wi
 | -- | ----- | -------- |
 | D-PATH | Migration shape | Incremental monorepo: pure domain → data/manifest → Flutter Windows → mobile → Jaspr |
 | D-SHELL-1 | First shell after domain | **Windows Flutter** |
-| D-IO | Sidecar / dual runtime | **Pure Dart I/O only** — no temporary Node/Next host for DB, domain, or Bungie token exchange in new shells. Next.js stays the *current* product binary until cutover; it is not a runtime dependency of Dart shells. |
+| D-IO | Sidecar / dual runtime | **Pure Dart I/O only** — no temporary Node host for DB, domain, or Bungie token exchange in Flutter/Jaspr shells. |
 | D-WEB-DB (Q1) | Jaspr SQLite | **1a — Drift + sqlite WASM + OPFS**, with an explicit **single-tab writer** policy (other tabs read-only or blocked with UX). No local helper process for DB. Prefer **prebuilt entity bundles** on web; full raw manifest rebuild is a desktop (Windows) concern first. |
 | D-WEB-AUTH | Jaspr vs confidential cookies | **Public + PKCE** on pure clients. Do **not** pursue confidential + iron-session cookie parity via a local BFF/helper for Jaspr. Do **not** embed `BUNGIE_CLIENT_SECRET` or `SESSION_SECRET` in Flutter/Jaspr. |
 | D-BUNGIE (Q2) | Bungie application layout | **Hybrid** (see below). |
@@ -47,10 +47,9 @@ Shared pure-Dart packages own domain/data contracts. UI is **not** one shared wi
 ### D-BUNGIE hybrid detail
 
 - **Dart shells (Flutter Windows/Android/iOS + Jaspr):** OAuth type **Public + PKCE** (S256). Tokens in platform secure storage (not plaintext prefs; not shipping refresh tokens in SQLite).
-- **Legacy Next (until cutover):** keep existing **Confidential** app + httpOnly session cookies. Secrets stay server-only.
 - **Dev:** one Public application with a **multi-redirect matrix** (loopback / debug schemes per platform) is fine while Windows is the only shell.
 - **Prod:** start with one Public app + production redirects; **split** (e.g. mobile vs desktop/web, or per store) when redirect/ops/store-review pain warrants it — not required on day one.
-- Document platform → exact `redirect_uri` → Bungie app name the same way README documents `https://127.0.0.1:3000/api/auth/callback` today.
+- Document platform → exact `redirect_uri` → Bungie app name (Windows host: `https://127.0.0.1:8765/callback`).
 - **Not decided:** optional **Confidential Windows desktop** for DIM-like refresh (~90d). Public policy means no `refresh_token` today; local Owned survives access expiry. Implications + Flutter options: [flutter-confidential-desktop-oauth-note.md](./flutter-confidential-desktop-oauth-note.md). Would require ADR carve-out from “no secret in Flutter” (operator-only secret, local helper, or BFF) — not the default.
 
 ## Implications by phase
@@ -58,15 +57,15 @@ Shared pure-Dart packages own domain/data contracts. UI is **not** one shared wi
 | Phase | Implication of these decisions |
 | ----- | ------------------------------ |
 | 0 Domain | Zero IO/UI deps in domain packages; port hard/soft evaluators + golden tests first. |
-| 1 Data | Drift schema mirrors `src/lib/db`; Flutter Windows uses native SQLite; app-support path (not repo `.cache` CWD). |
+| 1 Data | Drift schema for builds/sets/synergies/inventory; Flutter Windows uses native SQLite; app-support path (not repo `.cache` CWD). |
 | 2 Auth | New Public+PKCE Bungie app; Windows loopback/deep-link first; no client secret in binary. |
 | 3–4 Compose/equip | In-process use cases on Flutter hosts; optimizer off UI isolate on mobile. |
 | 5 Jaspr | Same Drift schema package via WASM/OPFS; single-writer UX; Public+PKCE; prebuilt entities; legacy `app.db` import path: DART-048 (desktop dry-run/apply → StorageRoot; see `docs/multiplatform-dart-legacy-db-import.md`). |
 
 ## Still open (not decided here)
 
-- ~~When Next.js stops being production host~~ — **criteria documented** in [multiplatform-dart-cutover-parity-checklist.md](./multiplatform-dart-cutover-parity-checklist.md) (DART-049). **Re-gate (DART-061):** `PRODUCTION_CUTOVER: GO` (2026-07-25) with all `RC-*` PASS including RC-BRANCH; merge of `feature/multiplatform-dart` toward production/`main` allowed only after GO ([branching.md](./multiplatform-dart-branching.md)); offline `dart run tool/production_cutover_regate.dart`. Actual main merge + Next route retirement remain human/release follow-on.
-- Entity-cache / raw-manifest tree copy from Next `.cache` (DART-048 covers `app.db` only; re-refresh on Windows).
+- ~~Production cutover criteria~~ — **criteria documented** in [multiplatform-dart-cutover-parity-checklist.md](./multiplatform-dart-cutover-parity-checklist.md) (DART-049). **Re-gate (DART-061):** `PRODUCTION_CUTOVER: GO` (2026-07-25) with all `RC-*` PASS including RC-BRANCH; merge of `feature/multiplatform-dart` toward production/`main` allowed only after GO ([branching.md](./multiplatform-dart-branching.md)); offline `dart run tool/production_cutover_regate.dart`. Actual main merge ops remain human/release follow-on.
+- Entity-cache / raw-manifest tree copy from a legacy `.cache` folder (DART-048 covers `app.db` only; re-refresh on Windows).
 - ~~Prebuilt entity bundle distribution channel~~ — **decided (DART-059):** **hybrid** (ship-in-app primary + optional CDN); see [multiplatform-dart-entity-bundle-channel.md](./multiplatform-dart-entity-bundle-channel.md). RB-05 cleared / RC-WEB-DATA PASS.
 - Accessibility WCAG target (still open in PRODUCT.md) and whether mobile raises the bar before web cutover.
 
@@ -75,7 +74,7 @@ Shared pure-Dart packages own domain/data contracts. UI is **not** one shared wi
 - `/debug/*` and gap-scan operator surfaces as first-class Dart nav.
 - Multi-pass LLM generator / Analyze as primary spine.
 - dim.gg share and full DIM product parity.
-- Re-cloning the full Next `/api` tree as the multiplatform contract.
+- Re-cloning a retired HTTP `/api` tree as the multiplatform contract.
 - Cloud multi-tenant / Edge multi-worker SQLite.
 - Local Node/Dart helper solely for web DB or confidential cookie parity.
 
@@ -90,8 +89,5 @@ Domain truth remains `specs/domain-business-rules.md`, `specs/domain-acceptance-
 
 ## DART-069 — Nested Dart workspace root (`flutter/`)
 
-**Decision (2026-08-01):** The Melos/pub workspace root is `flutter/` under the monorepo. Next.js remains repository root. Packages, apps (Windows/mobile/Jaspr web), and Dart `tool/` live under `flutter/`. Specs and multiplatform docs stay at monorepo root. Contributor convention: run Dart workspace commands with cwd `flutter/`. See `specs/dart-069-nest-flutter-workspace/` and ProjectTracker `DEC-2026-08-01-001`.
+**Decision (2026-08-01):** The Melos/pub workspace root is `flutter/` under the monorepo. Packages, apps (Windows/mobile/Jaspr web), and Dart `tool/` live under `flutter/`. Specs and multiplatform docs stay at monorepo root. Contributor convention: run Dart workspace commands with cwd `flutter/`. See `specs/dart-069-nest-flutter-workspace/` and ProjectTracker `DEC-2026-08-01-001`. Layout is Flutter-only (no root Node product app); enforced by `scripts/ci/check-monorepo-layout.mjs`.
 
-## Next.js nested under web/NextJS
-
-**Decision (2026-08-01):** Next.js app root is `web/NextJS/`. Monorepo root hosts shared docs/specs and `flutter/`. Root `package.json` proxies npm scripts into `web/NextJS`. See `specs/045-nest-nextjs-web/`. 

@@ -682,7 +682,7 @@ for dnc in as_arr(report.do_not_change) {
 }
 let parity = as_arr(report.next_parity_notes);
 if parity.len() > 0 {
-    md += "\n## Next.js token parity notes\n\n";
+    md += "\n## Cross-host token parity notes\n\n";
     for n2 in parity {
         md += "- " + as_str(n2) + "\n";
     }

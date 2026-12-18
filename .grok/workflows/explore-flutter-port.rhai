@@ -208,7 +208,7 @@ phase("Map");
 let map_prompt = "";
 map_prompt += "You are mapping Destiny 2 Build Creator for a multiplatform Dart port feasibility study. ";
 map_prompt += "Target stack direction: Web via Jaspr (Dart), Windows desktop + Android + iOS via Flutter — shared Dart packages where possible. ";
-map_prompt += "This is a local-first Next.js Destiny 2 build composition app (intent → compose → equip). ";
+map_prompt += "This is a local-first Flutter/Dart Destiny 2 build composition app (intent → compose → equip). ";
 map_prompt += "Use read-only tools (read_file, list_dir, grep). Do NOT answer from memory alone. ";
 map_prompt += "Read at least: PRODUCT.md, README.md, package.json, specs/domain-business-rules.md (skim headings + key DBR), ";
 map_prompt += "src/app/ (routes), src/lib/ (top-level modules), src/components/ (surfaces). ";
@@ -256,7 +256,7 @@ let dimensions = [
     #{
         id: "architecture",
         title: "Architecture & shared Dart packages",
-        brief: "Assess how cleanly domain/logic can separate from Next.js UI/API for a multiplatform Dart monorepo: shared packages + Jaspr web shell + Flutter desktop/mobile shells. Look at src/lib/* vs src/app/api/* vs components. Propose package layout (domain / data / application / jaspr_ui / flutter_ui).",
+        brief: "Assess domain/logic package boundaries for a multiplatform Dart monorepo: shared packages + Jaspr web shell + Flutter desktop/mobile shells. Look at flutter/packages/* and flutter/apps/*. Propose package layout (domain / data / application / jaspr_ui / flutter_ui).",
     },
     #{
         id: "data-local",
@@ -345,8 +345,8 @@ synth_prompt += "Synthesize a multiplatform Dart port exploration report for Des
 synth_prompt += "Platforms: Web via Jaspr (Dart), Windows desktop via Flutter, Android + iOS via Flutter, with shared pure-Dart packages. ";
 synth_prompt += "You must use read-only tools to spot-check any claim that seems overconfident. ";
 synth_prompt += "Compare realistic options, not hype: e.g. (1) full Dart monorepo rewrite (Jaspr+Flutter+shared domain), ";
-synth_prompt += "(2) Flutter/Jaspr UI + local Node/sidecar for domain, (3) mobile companion only while web stays Next.js, ";
-synth_prompt += "(4) extract pure domain to shared Dart package first then grow shells, (5) stay Next.js web and only add Flutter mobile. ";
+synth_prompt += "(2) Flutter/Jaspr UI + local Node/sidecar for domain, (3) mobile companion only while desktop leads, ";
+synth_prompt += "(4) extract pure domain to shared Dart package first then grow shells, (5) Flutter Windows first then Jaspr web + mobile. ";
 synth_prompt += "Call out Jaspr vs Flutter web tradeoffs explicitly (user prefers Jaspr for web). ";
 synth_prompt += "Product is local-first, desktop-first, Bungie OAuth + SQLite, complex domain (builds/sets/synergies/variants/optimizer/equip). ";
 synth_prompt += "Preserve domain constraints: soft suggestions never auto-apply; illegal kits hard-block; private per-user data. ";
@@ -360,7 +360,7 @@ if focus != "" {
 }
 synth_prompt += "Pick one recommended_option by name matching an options[].name. ";
 synth_prompt += "phased_plan should be realistic MVP-first (auth+manifest+catalog browse before full composer). ";
-synth_prompt += "do_not_port_yet: things that should stay Next.js initially (debug tools, full LLM generator, etc.). ";
+synth_prompt += "do_not_port_yet: things deferred initially (full LLM generator, niche operator tools, etc.). ";
 synth_prompt += "Return JSON only per schema.";
 
 let plan_r = agent(synth_prompt, #{

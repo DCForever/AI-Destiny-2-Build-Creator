@@ -14,7 +14,7 @@ Jaspr **client-mode** web shell for the multiplatform Destiny 2 Build Creator po
 | Auth | **Public + PKCE** (DART-045) — no `CLIENT_SECRET` |
 | Compose | Builds / Sets / Synergies + hard/soft parity (DART-046) |
 | Equip / DIM | Equip-ready + DIM jsonOnly + optional equip (DART-047) |
-| Next.js | **Not a dependency** |
+| Node web runtime | **Not a dependency** |
 
 ## What this host includes
 

@@ -2,7 +2,7 @@
 """Download official Bungie CDN icons for offline Widgetbook / hosts.
 
 Sources:
-  - Paths in destiny_official_icons.dart + Next catalogFilterVisuals.ts (meta/frame)
+  - Paths in destiny_official_icons.dart (meta/frame)
   - Curated weapon item icons in EXTRA_WEAPON_ICONS (fixture catalog art)
 
 Stores under assets/bungie-content/icons/ and regenerates
@@ -22,15 +22,6 @@ ROOT = Path(__file__).resolve().parents[1]
 ICONS_DIR = ROOT / "assets" / "bungie-content" / "icons"
 GEN = ROOT / "lib" / "src" / "bungie_content_local_assets.g.dart"
 OFFICIAL_DART = ROOT / "lib" / "src" / "destiny_official_icons.dart"
-WEB_FILTERS = (
-    ROOT.parents[2]
-    / "web"
-    / "NextJS"
-    / "src"
-    / "lib"
-    / "destiny"
-    / "catalogFilterVisuals.ts"
-)
 
 # Fixture / demo weapon plates (basename must match CDN).
 # Sourced from DestinyInventoryItemDefinition displayProperties.icon.
@@ -62,10 +53,8 @@ BASE = "https://www.bungie.net"
 
 def collect_paths() -> list[str]:
     paths: set[str] = set(EXTRA_WEAPON_ICONS)
-    for src in (OFFICIAL_DART, WEB_FILTERS):
-        if not src.is_file():
-            continue
-        text = src.read_text(encoding="utf-8")
+    if OFFICIAL_DART.is_file():
+        text = OFFICIAL_DART.read_text(encoding="utf-8")
         for m in re.finditer(
             r"/common/destiny2_content/icons/[A-Za-z0-9_.-]+\.(?:png|jpg|jpeg)",
             text,

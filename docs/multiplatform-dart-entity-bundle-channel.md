@@ -66,7 +66,7 @@ Web loader: `apps/web_host/lib/catalog/entity_bundle_loader.dart`
 | Builds / sets / synergies | Domain + Drift | OPFS / IndexedDB (DART-043 single-writer) |
 | Inventory owned join | Bundle defs + Drift inventory | OPFS + entities |
 
-**Forbidden on web entity path:** Next.js `/api/manifest*`, `/api/entities`, browser isolate raw rebuild, `CLIENT_SECRET`.
+**Forbidden on web entity path:** browser isolate raw rebuild, server-only `/api/manifest*` or `/api/entities` proxies, `CLIENT_SECRET`.
 
 Compose works offline once the writer tab has OPFS open and entity channel has loaded (or Catalog was loaded earlier in-session). No Next runtime dependency (D-IO).
 

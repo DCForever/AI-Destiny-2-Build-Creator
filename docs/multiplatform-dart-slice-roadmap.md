@@ -2,7 +2,7 @@
 
 **Status:** active program plan  
 **Updated:** 2026-08-06 (lanes: Spec Kit = **system/non-UI only**; UI/UX via area-ux; DART-071/072 system-scoped; cutover GO unchanged)  
-**Workstream ID:** **DART** (parallel to product Spec Kit `001`–`043+` on the Next.js line)  
+**Workstream ID:** **DART** (system Spec Kit slices; UI/UX uses `docs/ux-redesign/`)  
 **Integration base:** `feature/multiplatform-dart`  
 **Worktree:** `F:\Destiny2BuildCreator-multiplatform-dart`  
 **Pipeline per slice:** Spec Kit `specify → (clarify) → plan → tasks → implement → finish-spec` → **merge into `feature/multiplatform-dart` only** → update this table  
@@ -30,7 +30,7 @@ This is the **canonical list of Spec Kit slices** for **system / non-UI** port w
 
 | Line | ID pattern | Examples | Spec dir / branch |
 | ---- | ---------- | -------- | ----------------- |
-| **Product (Next.js)** | Sequential Spec Kit `001`… | `043-default-variant-composer` | `specs/043-…` |
+| **Historical product Spec Kit** | Sequential Spec Kit `001`… (archived) | `043-default-variant-composer` | `specs/_archive/` / retired |
 | **Multiplatform Dart (this doc)** | **`DART-NNN`** | **`DART-001`**, `DART-002`, … | `specs/dart-001-…` / branch `dart-001-…` |
 
 - **Do not** continue product numbers (`044`, `045`, …) for this port.

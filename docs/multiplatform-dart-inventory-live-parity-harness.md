@@ -6,7 +6,7 @@
 **Closes:** GAP-INV-05, PROC-03; advances PROC-04 / PROC-05  
 **Related:** [feature gaps](./multiplatform-dart-feature-gaps.md), [cutover checklist RC-SYNC](./multiplatform-dart-cutover-parity-checklist.md), DART-050–053 inventory fidelity program
 
-This document is the **dual-run procedure** and inventory fidelity gate contract for Next.js vs multiplatform Dart inventory counts.
+This document is the **dual-run procedure** and inventory fidelity gate contract for baseline vs multiplatform Dart inventory counts.
 
 ## Markers (machine-checked)
 
@@ -21,7 +21,7 @@ The offline gate requires these markers to remain in this file:
 
 ## Why this exists (GAP-INV-05 / PROC-03)
 
-Vault/postmaster and enrichment regressions shipped while pure unit tests stayed green (empty `equipmentBucketLookup` still “worked”). Live dual-use then showed Dart under-counting vault copies vs Next for the same membership.
+Vault/postmaster and enrichment regressions shipped while pure unit tests stayed green (empty `equipmentBucketLookup` still “worked”). Live dual-use then showed Dart under-counting vault copies vs a baseline host for the same membership.
 
 DART-050–053 fixed product fidelity (lookup wiring, roll tags, sockets, diagnostics UI). **DART-054** prevents silent drift by requiring:
 
@@ -34,9 +34,9 @@ DART-050–053 fixed product fidelity (lookup wiring, roll tags, sockets, diagno
 | Gate | Command | What it proves |
 | ---- | ------- | -------------- |
 | Pure domain **p0_parity_gate** | `dart run tool/p0_parity_gate.dart` | Domain packages clean + pure suite green; soft never auto-applies at domain layer |
-| **INVENTORY_FIDELITY_GATE** | `dart run tool/inventory_fidelity_gate.dart` | Procedure doc present + fixture Next-vs-Dart count parity (byLocation/byBucket/resolution) |
+| **INVENTORY_FIDELITY_GATE** | `dart run tool/inventory_fidelity_gate.dart` | Procedure doc present + fixture baseline-vs-Dart count parity (byLocation/byBucket/resolution) |
 
-**p0_parity_gate green does not claim inventory sameness vs Next.** Claiming inventory parity after inventory-sync changes requires the fidelity gate (and operator dual-run when changing production parse/resolve paths).
+**p0_parity_gate green does not claim inventory sameness vs a baseline snapshot.** Claiming inventory parity after inventory-sync changes requires the fidelity gate (and operator dual-run when changing production parse/resolve paths).
 
 Soft guidance never auto-applies. No `CLIENT_SECRET` / session secrets in clients or harness fixtures.
 
@@ -49,18 +49,18 @@ Operator path for live same-membership compare (not run in CI).
 ### Prerequisites
 
 - Same Bungie membership on both hosts (membershipType + membershipId).
-- Next app signed in (confidential session as today).
+- Baseline host signed in (same membership as Dart).
 - Dart Windows host signed in (Public + PKCE; no client secret in binary).
 - Manifest / entity cache available on Dart so Owned is not empty solely for entity reasons (GAP-INV-06).
 - Prefer capturing both sides within a short window to avoid inventory churn mid-session.
 
 ### Steps
 
-1. **Next**
+1. **Baseline host**
    - Open Settings → inventory sync (or existing product sync path).
    - Run a full inventory sync.
-   - From server logs / diagnostics (or debugger), capture `InventoryParseDiagnostics` fields listed under [INVENTORY_FIDELITY_SNAPSHOT](#inventory_fidelity_snapshot).
-   - Save as `next.json` using the snapshot schema below.
+   - From diagnostics (or debugger), capture `InventoryParseDiagnostics` fields listed under [INVENTORY_FIDELITY_SNAPSHOT](#inventory_fidelity_snapshot).
+   - Save as `baseline.json` using the snapshot schema below.
 
 2. **Dart (Windows)**
    - Open Settings → inventory sync card.
@@ -71,11 +71,11 @@ Operator path for live same-membership compare (not run in CI).
 
 3. **Compare**
    ```text
-   dart run tool/inventory_fidelity_compare.dart --next next.json --dart dart.json
+   dart run tool/inventory_fidelity_compare.dart --next baseline.json --dart dart.json
    ```
    Default **tolerance** is `0` (exact). For exploratory mid-session churn only:
    ```text
-   dart run tool/inventory_fidelity_compare.dart --next next.json --dart dart.json --tolerance 2
+   dart run tool/inventory_fidelity_compare.dart --next baseline.json --dart dart.json --tolerance 2
    ```
    Permanent thinning must open/update a GAP/RB residual (PROC-06), not hide under tolerance.
 
@@ -95,7 +95,7 @@ JSON object. Optional fields may be omitted; compare treats missing map keys as 
 
 ```json
 {
-  "source": "next",
+  "source": "baseline",
   "capturedAt": "2026-07-25T12:00:00Z",
   "membership": {
     "membershipType": 3,
@@ -230,5 +230,5 @@ dart run tool/inventory_fidelity_gate.dart
 dart run tool/p0_parity_gate.dart
 
 # Live dual-run compare
-dart run tool/inventory_fidelity_compare.dart --next next.json --dart dart.json
+dart run tool/inventory_fidelity_compare.dart --next baseline.json --dart dart.json
 ```

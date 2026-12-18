@@ -1,6 +1,6 @@
 # Agent guide — Dart / Flutter / Jaspr (`flutter/`)
 
-Parent: [`../AGENTS.md`](../AGENTS.md). Read parent first for domain + product-map.
+Parent: [`../AGENTS.md`](../AGENTS.md). Read parent first for domain rules.
 
 ## Workspace
 
@@ -9,7 +9,7 @@ Parent: [`../AGENTS.md`](../AGENTS.md). Read parent first for domain + product-m
 - Launch helpers: skill `run-flutter-windows`, or `pwsh -File scripts/run-flutter-windows.ps1` from monorepo root.
 - Package map: [`packages/README.md`](packages/README.md). Port decisions: [`../docs/multiplatform-dart-port-decisions.md`](../docs/multiplatform-dart-port-decisions.md).
 
-Layout nest (Next vs Dart) is enforced by `node scripts/ci/check-monorepo-layout.mjs`.
+Layout (Flutter-only under `flutter/`) is enforced by `node scripts/ci/check-monorepo-layout.mjs`.
 
 ## Purity & layering
 
@@ -21,21 +21,17 @@ Layout nest (Next vs Dart) is enforced by `node scripts/ci/check-monorepo-layout
 
 - Dart shells default to **Public + PKCE**. **Never** embed `BUNGIE_CLIENT_SECRET` / `SESSION_SECRET` via `fromEnvironment`, dart-define, or source literals.
 - Windows host only: optional Confidential mode — user pastes credential into Settings; Credential Manager key `destiny2.bungie.oauth.client`. CI/release stay Public when unset.
-- **Enforced:** `dart run tool/client_secret_scan.dart` (+ CI). Do not ship Next’s confidential secret into Flutter binaries.
+- **Enforced:** `dart run tool/client_secret_scan.dart` (+ CI). Do not ship a confidential Bungie client secret into Flutter binaries.
 - Paid Bungie write surface bans: `node scripts/ci/check-bungie-writes.mjs`.
 
 ## Gates
 
-From **`flutter/`**: `p0_parity_gate`, `pure_package_graph_guard`, `dual_run_ops_gate`, `production_cutover_regate` under `tool/`. Dual-run Next paths are monorepo-relative (`web/NextJS/...`).
+From **`flutter/`**: `p0_parity_gate`, `pure_package_graph_guard`, `dual_run_ops_gate`, `production_cutover_regate` under `tool/`. Dual-host paths are monorepo-relative (`flutter/apps/...`).
 
-## Product map / Spec Kit
+## Spec Kit / UI
 
-- Same surface IDs as Next; hub edits via monorepo `docs/product-map/` + `npm run product-map:sync`.
 - Spec Kit `specs/dart-*`: **non-UI / system** only. UI/UX: [`docs/ux-redesign/`](../docs/ux-redesign/README.md). Policy **D-LANES** in port decisions.
-
-## When touching Next.js
-
-Stop and open [`../web/NextJS/AGENTS.md`](../web/NextJS/AGENTS.md). Shared product rules stay in monorepo `specs/` — do not duplicate rule text only in Dart.
+- Shared product rules stay in monorepo `specs/` — do not duplicate rule text only in Dart.
 
 ## Specialized Grok Build Agents
 

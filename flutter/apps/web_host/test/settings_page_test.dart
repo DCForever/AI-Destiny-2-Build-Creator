@@ -12,7 +12,7 @@ void main() {
 
       expect(find.text(SettingsPage.titleText), findsOneComponent);
       expect(find.text(SettingsPage.helloText), findsOneComponent);
-      expect(find.textContaining('No Next.js'), findsOneComponent);
+      expect(find.textContaining('No Node web runtime dependency'), findsOneComponent);
       expect(find.textContaining('Jaspr'), findsComponents);
       expect(find.textContaining('Public+PKCE'), findsComponents);
     });

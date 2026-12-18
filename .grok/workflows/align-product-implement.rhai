@@ -1,6 +1,6 @@
 let meta = #{
     name: "align-product-implement",
-    description: "Align multiplatform Dart with product requirements + domain specs (SSoT); prioritize packages; optionally implement and verify. NextJS is not SSoT.",
+    description: "Align multiplatform Dart with product requirements + domain specs (SSoT); prioritize packages; optionally implement and verify. Specs + product reqs are SSoT.",
     when_to_use: "When closing product/code gaps on multiplatform Dart hosts, running a domain or feature-gap pass, or implementing the next DBR/DAC/DART package from specs and product requirements",
     phases: [
         #{ title: "Context", detail: "load product reqs + specs SSoT, Dart feature gaps, PRODUCT" },
@@ -204,7 +204,7 @@ log("align-product-implement mode=" + mode + " focus=" + (if focus == "" { "(all
 // 1. Product requirements (Obsidian ProjectTracker via requirements/) — intent, framing, Domains/Areas/Destiny Objects
 // 2. Specs — enforceable DBR-* / DAC-* / BR-* in specs/ (+ PRODUCT.md whole-product framing)
 // 3. Dart implementation under flutter/ — code under test
-// NextJS (web/NextJS/) is NOT a source of truth. Do not treat Next behavior, tests, or "golden parity with Next"
+// Retired hosts are NOT a source of truth. Do not treat archived behavior, tests, or "golden parity with a retired host"
 // as acceptance criteria. Do not invent product rules from Next. Optional legacy reference only if user asks.
 //
 // Vault mount: requirements/ → C:\Users\Owner\SyncThing\Obsidian\ProjectTracker (gitignored junction).
@@ -218,8 +218,8 @@ ssot_rules += "SOURCE OF TRUTH (mandatory):\n";
 ssot_rules += "1. Product requirements — " + product_req_paths + "\n";
 ssot_rules += "2. Specs — DBR/DAC/BR in specs/ (enforceable). PRODUCT.md for whole-product framing.\n";
 ssot_rules += "3. Dart code under flutter/ packages and apps — implementation evidence only.\n";
-ssot_rules += "PRECEDENCE: On conflict, specs (DBR/DAC/BR) win over vault prose; vault prose informs intent/scope language; both win over any legacy code (including NextJS).\n";
-ssot_rules += "NextJS (web/NextJS/, residual src/) is NOT SSoT. Forbidden as acceptance: \"match Next\", \"port Next Phase X\", \"golden parity with Next tests\", cloning Next behavior without a DBR/DAC/BR or product-req citation.\n";
+ssot_rules += "PRECEDENCE: On conflict, specs (DBR/DAC/BR) win over vault prose; vault prose informs intent/scope language; both win over any legacy residual code.\n";
+ssot_rules += "Retired hosts are NOT SSoT. Forbidden as acceptance: \"match a retired host\", \"port Phase X from archive\", \"golden parity with retired tests\", cloning archived behavior without a DBR/DAC/BR or product-req citation.\n";
 ssot_rules += "You may open Next only as optional historical reference if a gap note already points there — never to invent rules or override specs/product reqs.\n";
 
 // =============================================================================
@@ -241,7 +241,7 @@ context_prompt += "MUST also read (all that exist):\n";
 context_prompt += "- " + domain_paths + "\n";
 context_prompt += "- docs/multiplatform-dart-feature-gaps.md inventory + open GAP-* rows\n";
 context_prompt += "- docs/multiplatform-dart-slice-roadmap.md for DART-NNN ownership\n";
-context_prompt += "- Do NOT treat web/NextJS as authoritative; skip Next unless a gap note requires a historical cite.\n\n";
+context_prompt += "- Do NOT treat retired hosts as authoritative; skip archive probes unless a gap note requires a historical cite.\n\n";
 if focus != "" {
     context_prompt += "FOCUS filter (prioritize related open gaps): " + focus + "\n\n";
 }
@@ -249,7 +249,7 @@ context_prompt += "Produce open_gaps from: (1) Obsidian product descriptions vs 
 context_prompt += "status values: Gap | Partial | Done | OK | N/A.\n";
 context_prompt += "Only include open items (Gap or Partial) in open_gaps unless focus names a Done item for regression check.\n";
 context_prompt += "List solid_areas briefly (shipped FEAT / pure packages).\n";
-context_prompt += "product_map_notes: docs/product-map/ when present; else multiplatform-dart-ui-fidelity.md.\n";
+context_prompt += "ui_notes: docs/ux-redesign/ + multiplatform-dart-ui-fidelity.md.\n";
 context_prompt += "sources_read: paths you actually opened (include requirements/ vault notes + specs).\n";
 
 let ctx = agent(context_prompt, #{
@@ -302,7 +302,7 @@ for t in themes {
     pp += "Cross-check vault Domains/Areas notes for this theme against Dart code; cite requirements/... and specs/ rule IDs.\n";
     pp += "For each relevant DBR/DAC/BR/GAP/DART item in this theme, report status with evidence_path (real file under flutter/, specs/, docs/, or requirements/).\n";
     pp += "Prefer packages/domain and packages/app evidence for product rules; flutter/apps/* for host UI.\n";
-    pp += "Do NOT open web/NextJS unless a feature-gap row already names a historical residual; never status a gap as Gap solely because Next differs.\n";
+    pp += "Do NOT open archived Spec Kit unless a feature-gap row already names a historical residual; never status a gap as Gap solely because archive differs.\n";
     pp += "Empty findings only if you searched and theme is fully OK.\n";
     pp += "suggested_fix: concrete next Dart/doc step grounded in specs/product reqs, not vague and not \"port from Next\".\n";
     pp += "theme field in output MUST be exactly: " + t + "\n";
@@ -491,8 +491,8 @@ if !selected_ok {
             title: package_id,
             priority: "P0",
             rule_ids: [],
-            scope: "Implement package_id=" + package_id + " from product requirements (requirements/) + specs DBR/DAC/BR. Do not substitute a different package. Do not use NextJS as SSoT.",
-            out_of_scope: "Other packages; NextJS ports as definition of done",
+            scope: "Implement package_id=" + package_id + " from product requirements (requirements/) + specs DBR/DAC/BR. Do not substitute a different package. Specs + product reqs are SSoT.",
+            out_of_scope: "Other packages; retired-host ports as definition of done",
             acceptance: "Package intent met against product requirements and specs; Dart tests green; docs updated if rules/gaps close",
             estimate: "unknown",
             touches_ui: false,
@@ -519,7 +519,7 @@ if package_id == "" {
     gate_msg += "Priority: " + selected_pkg.priority + "\n";
     gate_msg += "Rules: " + json_encode(selected_pkg.rule_ids) + "\n";
     gate_msg += "Scope: " + selected_pkg.scope + "\n\n";
-    gate_msg += "SSoT: product requirements + specs (not NextJS).\n";
+    gate_msg += "SSoT: product requirements + specs (not retired hosts).\n";
     gate_msg += "Resume to implement this package.\n";
     gate_msg += "Or re-run with args.package_id set to another package_id from the list.\n";
     await_user("user", gate_msg);
@@ -541,10 +541,10 @@ plan_prompt += "Specs: " + domain_paths + "\n";
 plan_prompt += "Package JSON:\n" + json_encode(selected_pkg) + "\n\n";
 plan_prompt += "Related probe findings:\n" + json_encode(all_findings) + "\n\n";
 plan_prompt += "steps: ordered implementation steps grounded in DBR/DAC/BR + product reqs.\n";
-plan_prompt += "files: paths under flutter/packages/, flutter/apps/, flutter/tool/, specs/, docs/ only (do not plan edits under web/NextJS).\n";
+plan_prompt += "files: paths under flutter/packages/, flutter/apps/, flutter/tool/, specs/, docs/ only.\n";
 plan_prompt += "tests: dart/flutter test for packages and hosts; tool/*_gate.dart as applicable. Tests assert product/spec behavior — not Next fixtures.\n";
 plan_prompt += "docs: multiplatform-dart-feature-gaps.md, slice roadmap, DBR/DAC/BR if product rules change; vault product notes only if description meaning changes (requirements/ / Obsidian).\n";
-plan_prompt += "product_map: use docs/product-map when present; else ui-fidelity / host notes.\n";
+plan_prompt += "ui: use docs/ux-redesign when present; else ui-fidelity / host notes.\n";
 plan_prompt += "risks: short.\n";
 plan_prompt += "Pure UI polish without product semantics stays out of domain P1/P2 (AGENTS.md); track under docs/ui-polish-tracker.md if needed.\n";
 
@@ -587,12 +587,12 @@ impl_prompt += "1. Update domain docs (DBR/DAC/BR) in the same change when you s
 impl_prompt += "2. Update docs/multiplatform-dart-feature-gaps.md (and slice roadmap) when closing GAP/DART items.\n";
 impl_prompt += "3. Prefer flutter/packages/domain + app pure logic; wire flutter/apps/* only as needed.\n";
 if skip_product_map {
-    impl_prompt += "4. skip_product_map=true — note UI fidelity follow-up instead of product-map sync.\n";
+    impl_prompt += "4. Note UI fidelity follow-up under docs/ux-redesign or multiplatform-dart-ui-fidelity.md.\n";
 } else {
-    impl_prompt += "4. If docs/product-map exists and UI structure changes, sync it; otherwise update multiplatform-dart-ui-fidelity.md notes.\n";
+    impl_prompt += "4. If UI structure changes, update docs/ux-redesign briefs and multiplatform-dart-ui-fidelity.md notes.\n";
 }
-impl_prompt += "5. Prefer pure Dart evaluators + hard gates + package tests derived from specs/product reqs — do NOT port NextJS as the design authority.\n";
-impl_prompt += "6. Do not edit web/NextJS for this package unless the user explicitly asked; default is Dart-only.\n";
+impl_prompt += "5. Prefer pure Dart evaluators + hard gates + package tests derived from specs/product reqs — do NOT use a retired host as the design authority.\n";
+impl_prompt += "6. Default is Dart-only under flutter/; do not revive deleted Node product trees.\n";
 impl_prompt += "7. Do NOT git commit unless commit flag is true (currently " + do_commit.to_string() + ").\n";
 if do_commit {
     impl_prompt += "8. If commit=true: stage only related files, conventional commit message, do not push unless user already requested push in args (not set by default).\n";

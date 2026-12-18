@@ -37,10 +37,7 @@ $RelativeFiles = @(
   "flutter\apps\windows_host\certs\loopback-key.pem",
   # Mobile Android SDK path (local machine)
   "flutter\apps\mobile_host\android\local.properties",
-  # Next.js (if building web stack from a worktree)
-  ".env.local",
-  "web\NextJS\.env.local",
-  # Shared local TLS material used by some Next/dev scripts
+  # Optional shared local TLS material
   "certificates\localhost.pem",
   "certificates\localhost-key.pem",
   # Legacy monorepo-root Windows env path (if present)

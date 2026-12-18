@@ -20,14 +20,14 @@
 
 ### Bungie OAuth (required for Sign in)
 
-The Windows host uses **Public + PKCE** and a **loopback** callback. It is **not** the same as the Next.js Confidential app.
+The Windows host uses **Public + PKCE** and a **loopback** callback (not a server-held Confidential client).
 
-| | Next.js (product) | Flutter Windows host |
-|--|-------------------|----------------------|
+| | DIM-style Confidential | Flutter Windows host |
+|--|------------------------|----------------------|
 | Client type | **Confidential** | **Public** |
-| Redirect | `https://127.0.0.1:3000/api/auth/callback` | `https://127.0.0.1:8765/callback` |
+| Redirect | Server callback (app-specific) | `https://127.0.0.1:8765/callback` |
 | Secret | `BUNGIE_CLIENT_SECRET` on server | **Never** ship a secret |
-| Refresh token | Yes (~90 days) — DIM-like multi-day session | **No** (Bungie Public policy) — live access ~1h |
+| Refresh token | Yes (~90 days) — multi-day session | **No** (Bungie Public policy) — live access ~1h |
 | After access expires | Silent refresh | Re-sign-in for **Sync / live API** only; **Catalog Owned uses local DB** |
 
 **Why not like DIM?** DIM uses a **Confidential** Bungie app (server-held secret + refresh). This host is Public+PKCE by design (no secret on device). That is not a mapping bug — Bungie docs state Public clients do not receive `refresh_token`.
@@ -38,7 +38,7 @@ The Windows host uses **Public + PKCE** and a **loopback** callback. It is **not
 2. OAuth type: **Public**.
 3. Redirect URL: **`https://127.0.0.1:8765/callback`** (exact string — **https**, not http).
 4. Use that app’s **Client Id** and API key for `--dart-define` / `.env.windows.local`.
-5. Do **not** reuse the Confidential Next redirect (`:3000/api/auth/callback`).
+5. Do **not** reuse a Confidential server redirect (`:3000/api/auth/callback`).
 6. First browser visit may warn about a **self-signed certificate** (`certs/loopback-*.pem`). Choose Advanced → continue to 127.0.0.1 (local OAuth only).
 7. `.\run-windows.ps1` auto-generates missing `certs/loopback-cert.pem` + `loopback-key.pem` via `openssl` + `certs/loopback.cnf` (Git for Windows openssl is fine). The private key is gitignored.
 

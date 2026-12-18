@@ -7,7 +7,7 @@ description: >
   Browser Public+PKCE OAuth + origin-scoped token storage (DART-045).
   Compose spine: builds / sets / synergies + hard/soft parity (DART-046).
   Equip-ready + DIM jsonOnly + optional equip (DART-047).
-  No Next.js runtime dependency; no confidential secrets.
+  No Node web runtime dependency; no confidential secrets.
 publish_to: none
 version: 0.0.1+1
 

@@ -40,7 +40,7 @@ class SettingsPage extends StatelessComponent {
       'Jaspr web host — Matte Flap tokens, client routing, Drift WASM/OPFS, '
       'hybrid entity channel for Catalog (DART-059), Public+PKCE Bungie sign-in, '
       'inventory sync with vault/postmaster resolution (DART-056). '
-      'No Next.js dependency. Single-tab writer for local SQLite. '
+      'No Node web runtime dependency. Single-tab writer for local SQLite. '
       'No confidential client secret.';
 
   static const String blockedBannerText =
@@ -165,7 +165,7 @@ class SettingsPage extends StatelessComponent {
               'Catalog uses production hybrid entity channel (DART-059): pointer '
               '/entities/channel.json → ship-in-app /entities/prod/bundle.json '
               '(optional CDN first when cdnUrl is set). No full raw manifest rebuild '
-              'in the browser; no Next.js manifest API. Offline after install uses '
+              'in the browser; no server manifest API. Offline after install uses '
               'ship-in-app static assets. Legacy demo: /entities/prebuilt/bundle.json.',
             ),
           ]),

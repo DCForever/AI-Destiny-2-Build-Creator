@@ -11,7 +11,7 @@
 
 Bungie **Public** clients **do not receive `refresh_token`** (portal OAuth docs). Access lasts ~1 hour. After expiry the Windows host must re-run browser OAuth for **live** API/Sync. Local inventory still powers Catalog Owned (see `findLastSyncedBungieUser` / `OwnedCatalogBridge`).
 
-**DIM** and **Next.js** stay signed in for weeks because they use a **Confidential** Bungie app: token exchange returns `refresh_token` + `refresh_expires_in` (~90 days). Silent refresh on cold start = no hourly login.
+**DIM** stays signed in for weeks because it uses a **Confidential** Bungie app: token exchange returns `refresh_token` + `refresh_expires_in` (~90 days). Silent refresh on cold start = no hourly login.
 
 This note records **implications** and a **Flutter-shaped path** if product decides Confidential desktop is worth the security tradeoff.
 
@@ -19,10 +19,10 @@ This note records **implications** and a **Flutter-shaped path** if product deci
 
 | | Today (Public, Windows Flutter) | Potential (Confidential desktop) |
 | --- | --- | --- |
-| Bungie app type | Public | Confidential (new or shared with Next) |
+| Bungie app type | Public | Confidential (new desktop-only app) |
 | Token exchange | `client_id` + PKCE; **no** secret | Basic auth or `client_secret` body |
 | Refresh token | **None** | Expected (~90d) |
-| Live session UX | Re-sign-in ~hourly for Sync/API | Silent refresh like DIM / Next |
+| Live session UX | Re-sign-in ~hourly for Sync/API | Silent refresh like DIM |
 | Secret storage | N/A | **Must not** ship in binary/repo |
 | Cutover gates | `client_secret_scan` forbids secret in client trees | Scan rules / architecture exception needed |
 | Redirect | `https://127.0.0.1:8765/callback` | Same loopback **or** dedicated Confidential redirect |
@@ -100,8 +100,8 @@ Prefer **optional Windows-only** Confidential, keep Public default for other she
 3. **`run-windows.ps1`:** pass secret only via `--dart-define` when present; **never** log it.
 4. **`BungieOAuthClient`:**
    - Detect confidential mode when secret non-empty.
-   - Token POST: include `client_secret` **or** `Authorization: Basic base64(id:secret)` (match Next `web/NextJS/src/lib/bungie/oauth.ts`).
-   - PKCE: keep for defense-in-depth if portal allows; Next confidential code exchange historically uses Basic without PKCE — confirm portal rules for that app.
+   - Token POST: include `client_secret` **or** `Authorization: Basic base64(id:secret)` (Bungie confidential exchange).
+   - PKCE: keep for defense-in-depth if portal allows; confidential code exchange historically may use Basic without PKCE — confirm portal rules for that app.
 5. **`mapTokenResponse`:** already accepts refresh; assert/warn if confidential exchange returns empty refresh.
 6. **`WindowsOAuthSession.restore`:** existing refresh path already works when `refreshToken` non-empty.
 7. **Gates:**
@@ -116,7 +116,7 @@ Prefer **optional Windows-only** Confidential, keep Public default for other she
 
 **When:** want Confidential without secret inside Flutter package.
 
-1. Tiny local process (Dart CLI / PowerShell / existing Next on localhost) holds secret.
+1. Tiny local process (Dart CLI / PowerShell helper on localhost) holds secret.
 2. Flutter opens browser OAuth → code → posts **code only** to `https://127.0.0.1:9xxx/token` on the helper.
 3. Helper exchanges with Bungie (secret) → returns tokens to Flutter over loopback.
 4. Flutter still stores tokens in DualTokenStore; refresh either:
@@ -126,11 +126,11 @@ Prefer **optional Windows-only** Confidential, keep Public default for other she
 **Pros:** Secret never in Flutter binary.  
 **Cons:** Second process; install complexity; closer to a BFF (`D-WEB-AUTH` caution).
 
-### Option C — Shared Next / remote BFF (largest)
+### Option C — Remote BFF (largest)
 
 **When:** multi-device product wants one identity.
 
-1. Flutter redirects to product web OAuth (Next Confidential).
+1. Flutter redirects to a server-held Confidential OAuth flow.
 2. Session via backend; desktop uses API with short-lived tokens from backend.
 3. Aligns with server-held secrets; biggest product/infra change.
 
@@ -155,9 +155,9 @@ Prefer **optional Windows-only** Confidential, keep Public default for other she
 | `WindowsOAuthSession` | Log “confidential refresh enabled” without secret length leakage |
 | Token tests | Fixture with refresh required when confidential |
 | `tool/client_secret_scan.dart` | Document allowed env-only patterns |
-| Product-map / Settings UI | Optional “Session: Public (~1h) / Confidential (refresh)” diagnostic |
+| Settings UI | Optional “Session: Public (~1h) / Confidential (refresh)” diagnostic |
 
-Reference implementation already in repo: `web/NextJS/src/lib/bungie/oauth.ts` (Basic auth + required `refresh_token` in response).
+Reference: Bungie confidential token exchange (Basic auth + required `refresh_token` in response); see `destiny2_bungie` OAuth client.
 
 ## Non-goals of this note
 

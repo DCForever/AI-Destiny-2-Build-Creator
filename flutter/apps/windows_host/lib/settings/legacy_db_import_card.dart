@@ -77,7 +77,7 @@ class _LegacyDbImportCardState extends State<LegacyDbImportCard> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Import Next.js .cache/app.db into this app’s StorageRoot '
+              'Import legacy .cache/app.db into this app’s StorageRoot '
               '(full replace). Soft guidance is never auto-applied.',
               key: const Key('legacy_db_import_help'),
               style: Theme.of(context).textTheme.bodyMedium,
