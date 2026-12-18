@@ -2,6 +2,10 @@ import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
 import "design/tokens/strings.elyx" as strings
+import "design/assets/icons/nav_catalog.svg" as iconCatalog
+import "design/assets/icons/nav_sets.svg" as iconSets
+import "design/assets/icons/nav_builds.svg" as iconBuilds
+import "design/assets/icons/nav_settings.svg" as iconSettings
 
 // Desktop NewUiShell navigation rail — Catalog / Sets / Builds / Settings.
 @variants(navRailCatalog, navRailSets, navRailBuilds, navRailSettings)
@@ -24,7 +28,8 @@ export navRail = frame {
 
   destCatalog = frame : navDest {
     destIcon {
-      fill[0].color: colors.colors.muted
+      fill[0].color: colors.colors.muted,
+      contents: iconCatalog
     }
 
     destLabel {
@@ -35,7 +40,8 @@ export navRail = frame {
 
   destSets = frame : navDest {
     destIcon {
-      fill[0].color: colors.colors.muted
+      fill[0].color: colors.colors.muted,
+      contents: iconSets
     }
 
     destLabel {
@@ -46,7 +52,8 @@ export navRail = frame {
 
   destBuilds = frame : navDest {
     destIcon {
-      fill[0].color: colors.colors.muted
+      fill[0].color: colors.colors.muted,
+      contents: iconBuilds
     }
 
     destLabel {
@@ -57,7 +64,8 @@ export navRail = frame {
 
   destSettings = frame : navDest {
     destIcon {
-      fill[0].color: colors.colors.muted
+      fill[0].color: colors.colors.muted,
+      contents: iconSettings
     }
 
     destLabel {
@@ -83,12 +91,11 @@ export navDest = frame {
   corner-radius: lengths.lengths.radiusControl,
   children: [destIcon, destLabel],
 
-  destIcon = shape {
+  destIcon = asset {
     width: lengths.lengths.iconMd,
     height: lengths.lengths.iconMd,
     fill: colors.colors.muted,
-    type: .rect,
-    corner-radius: 2px
+    contents: iconCatalog
   }
 
   destLabel = text {

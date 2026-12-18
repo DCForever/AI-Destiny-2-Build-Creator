@@ -8,6 +8,7 @@ import "design/components/nav_rail.elyx" as nav
 import "design/components/chips.elyx" as chips
 import "design/components/build_card.elyx" as cards
 import "design/components/table.elyx" as table
+import "design/assets/icons/chevron_down.svg" as iconChevron
 
 export buildsListScreen = frame {
   doc: "Builds workspace — filters rail + build card grid with real Warlock builds.",
@@ -93,44 +94,20 @@ export buildsListScreen = frame {
           width: 100%
         }
 
-        eArc = frame : chips.chipBase {
-          width: 100%,
-          border[0].color: colors.colors.elementArc,
-
-          chipLabel {
-            fill[0].color: colors.colors.elementArc,
-            contents: "Arc"
-          }
+        eArc = frame : chips.chipArc {
+          width: 100%
         }
 
-        eVoid = frame : chips.chipBase {
-          width: 100%,
-          border[0].color: colors.colors.elementVoid,
-
-          chipLabel {
-            fill[0].color: colors.colors.elementVoid,
-            contents: "Void"
-          }
+        eVoid = frame : chips.chipVoid {
+          width: 100%
         }
 
-        eStasis = frame : chips.chipBase {
-          width: 100%,
-          border[0].color: colors.colors.elementStasis,
-
-          chipLabel {
-            fill[0].color: colors.colors.elementStasis,
-            contents: "Stasis"
-          }
+        eStasis = frame : chips.chipStasis {
+          width: 100%
         }
 
-        eStrand = frame : chips.chipBase {
-          width: 100%,
-          border[0].color: colors.colors.elementStrand,
-
-          chipLabel {
-            fill[0].color: colors.colors.elementStrand,
-            contents: "Strand"
-          }
+        eStrand = frame : chips.chipStrand {
+          width: 100%
         }
 
         ePrism = frame : chips.chipPrismatic {
@@ -155,7 +132,7 @@ export buildsListScreen = frame {
           border: colors.colors.hairlineStrong,
           corner-radius: 2px,
           padding: lengths.lengths.spaceSm,
-          children: [dArmorL, dArmorV],
+          children: [dArmorL, dArmorRow],
 
           dArmorL = text {
             fill: colors.colors.muted,
@@ -163,10 +140,25 @@ export buildsListScreen = frame {
             font-size: numbers.fontSize.label
           }
 
-          dArmorV = text {
-            fill: colors.colors.foreground,
-            contents: "Any",
-            font-size: numbers.fontSize.bodySm
+          dArmorRow = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [dArmorV, dArmorChevron],
+
+            dArmorV = text {
+              fill: colors.colors.foreground,
+              contents: "Any",
+              font-size: numbers.fontSize.bodySm
+            }
+
+            dArmorChevron = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.colors.muted,
+              contents: iconChevron
+            }
           }
         }
 
@@ -175,7 +167,7 @@ export buildsListScreen = frame {
           border: colors.colors.hairlineStrong,
           corner-radius: 2px,
           padding: lengths.lengths.spaceSm,
-          children: [dWeaponL, dWeaponV],
+          children: [dWeaponL, dWeaponRow],
 
           dWeaponL = text {
             fill: colors.colors.muted,
@@ -183,10 +175,25 @@ export buildsListScreen = frame {
             font-size: numbers.fontSize.label
           }
 
-          dWeaponV = text {
-            fill: colors.colors.foreground,
-            contents: "Any",
-            font-size: numbers.fontSize.bodySm
+          dWeaponRow = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [dWeaponV, dWeaponChevron],
+
+            dWeaponV = text {
+              fill: colors.colors.foreground,
+              contents: "Any",
+              font-size: numbers.fontSize.bodySm
+            }
+
+            dWeaponChevron = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.colors.muted,
+              contents: iconChevron
+            }
           }
         }
 
@@ -195,7 +202,7 @@ export buildsListScreen = frame {
           border: colors.colors.hairlineStrong,
           corner-radius: 2px,
           padding: lengths.lengths.spaceSm,
-          children: [dSetL, dSetV],
+          children: [dSetL, dSetRow],
 
           dSetL = text {
             fill: colors.colors.muted,
@@ -203,10 +210,25 @@ export buildsListScreen = frame {
             font-size: numbers.fontSize.label
           }
 
-          dSetV = text {
-            fill: colors.colors.foreground,
-            contents: "Any",
-            font-size: numbers.fontSize.bodySm
+          dSetRow = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [dSetV, dSetChevron],
+
+            dSetV = text {
+              fill: colors.colors.foreground,
+              contents: "Any",
+              font-size: numbers.fontSize.bodySm
+            }
+
+            dSetChevron = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.colors.muted,
+              contents: iconChevron
+            }
           }
         }
 
@@ -215,7 +237,7 @@ export buildsListScreen = frame {
           border: colors.colors.hairlineStrong,
           corner-radius: 2px,
           padding: lengths.lengths.spaceSm,
-          children: [dReadyL, dReadyV],
+          children: [dReadyL, dReadyRow],
 
           dReadyL = text {
             fill: colors.colors.muted,
@@ -223,10 +245,25 @@ export buildsListScreen = frame {
             font-size: numbers.fontSize.label
           }
 
-          dReadyV = text {
-            fill: colors.colors.foreground,
-            contents: "Any",
-            font-size: numbers.fontSize.bodySm
+          dReadyRow = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [dReadyV, dReadyChevron],
+
+            dReadyV = text {
+              fill: colors.colors.foreground,
+              contents: "Any",
+              font-size: numbers.fontSize.bodySm
+            }
+
+            dReadyChevron = asset {
+              width: 12px,
+              height: 12px,
+              fill: colors.colors.muted,
+              contents: iconChevron
+            }
           }
         }
       }

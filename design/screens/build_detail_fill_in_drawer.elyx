@@ -193,8 +193,8 @@ export buildDetailFillInDrawer = frame {
 
             s1d = text {
               width: 100%,
-              fill: colors.colors.muted,
-              contents: "Adds · Helmet · Dawn Chorus",
+              fill: colors.colors.success,
+              contents: "+ Helmet · Dawn Chorus",
               font-size: numbers.fontSize.caption
             }
           }
@@ -212,8 +212,8 @@ export buildDetailFillInDrawer = frame {
 
             s2d = text {
               width: 100%,
-              fill: colors.colors.muted,
-              contents: "Changes · Gauntlets · CODA Gloves · Chest · Seventh Seraph Robes · Legs · CODA Boots · Class · Seventh Seraph Bond",
+              fill: colors.colors.warning,
+              contents: "~ Gauntlets · CODA Gloves · Chest · Seventh Seraph Robes · Legs · CODA Boots · Class · Seventh Seraph Bond",
               font-size: numbers.fontSize.caption
             }
           }
@@ -231,8 +231,8 @@ export buildDetailFillInDrawer = frame {
 
             s3d = text {
               width: 100%,
-              fill: colors.colors.muted,
-              contents: "Adds · Energy · Ergo Sum (Perfect Fifth) · Keeps · Kinetic · Mint Retrograde · Power · Refurbished A499",
+              fill: colors.colors.foreground,
+              contents: "+ Energy · Ergo Sum (Perfect Fifth) · = Kinetic · Mint Retrograde · = Power · Refurbished A499",
               font-size: numbers.fontSize.caption
             }
           }
@@ -250,8 +250,8 @@ export buildDetailFillInDrawer = frame {
 
             s4d = text {
               width: 100%,
-              fill: colors.colors.muted,
-              contents: "Keeps · Prismatic · Song of Flame · Feed the Void · Hellion",
+              fill: colors.colors.signal,
+              contents: "= Prismatic · Song of Flame · Feed the Void · Hellion",
               font-size: numbers.fontSize.caption
             }
           }
@@ -270,16 +270,70 @@ export buildDetailFillInDrawer = frame {
             s5d = text {
               width: 100%,
               fill: colors.colors.muted,
-              contents: "Skips · No mod changes · Keeps · Grenade-focused targets",
+              contents: "− No mod changes · = Grenade-focused targets",
               font-size: numbers.fontSize.caption
             }
           }
         }
 
-        legend = text {
-          fill: colors.colors.muted,
-          contents: "Adds · Changes · Keeps · Skips",
-          font-size: numbers.fontSize.labelXs
+        legend = frame {
+          width: 100%,
+          layout: {
+            stack: {
+              direction: .column,
+              item-gap: lengths.lengths.spaceXs
+            }
+          },
+          border: {color: colors.colors.hairline, sides: .top},
+          padding-top: lengths.lengths.spaceSm,
+          children: [legTitle, legRow],
+
+          legTitle = text {
+            fill: colors.colors.muted,
+            contents: "Legend",
+            font-size: numbers.fontSize.labelXs,
+            font-style: "SemiBold"
+          }
+
+          legRow = frame {
+            width: 100%,
+            layout: {
+              stack: {
+                item-gap: lengths.lengths.spaceMd,
+                wrap: .true,
+                line-gap: lengths.lengths.spaceXs
+              }
+            },
+            children: [legAdds, legChanges, legKeeps, legSkips],
+
+            legAdds = text {
+              fill: colors.colors.success,
+              contents: "+ Adds",
+              font-size: numbers.fontSize.caption,
+              font-style: "SemiBold"
+            }
+
+            legChanges = text {
+              fill: colors.colors.warning,
+              contents: "~ Changes",
+              font-size: numbers.fontSize.caption,
+              font-style: "SemiBold"
+            }
+
+            legKeeps = text {
+              fill: colors.colors.signal,
+              contents: "= Keeps",
+              font-size: numbers.fontSize.caption,
+              font-style: "SemiBold"
+            }
+
+            legSkips = text {
+              fill: colors.colors.muted,
+              contents: "− Skips",
+              font-size: numbers.fontSize.caption,
+              font-style: "SemiBold"
+            }
+          }
         }
       }
 

@@ -1,7 +1,9 @@
 import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
+import "design/tokens/strings.elyx" as strings
 import "design/components/nav_rail.elyx" as nav
+import "design/components/chips.elyx" as chips
 import "design/components/table.elyx" as table
 import "design/blocks/detail_header.elyx" as header
 
@@ -57,7 +59,7 @@ export buildDetailSubclass = frame {
       height: 100%,
       layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceLg}},
       padding: lengths.lengths.spaceLg,
-      children: [subHead, abilities, aspects, fragments, mods, note],
+      children: [subHead, abilities, aspects, fragments, mods, artifacts, note],
 
       subHead = frame {
         width: 100%,
@@ -208,7 +210,7 @@ export buildDetailSubclass = frame {
 
         asHead = text {
           fill: colors.colors.foreground,
-          contents: "ASPECTS · 2 of 2",
+          contents: "ASPECTS 2 of 2",
           font-size: numbers.fontSize.label,
           font-style: "Bold",
           letter-spacing: numbers.letterSpacing.section
@@ -270,7 +272,7 @@ export buildDetailSubclass = frame {
 
         frHead = text {
           fill: colors.colors.foreground,
-          contents: "FRAGMENTS · 4 of 5",
+          contents: "FRAGMENTS 4 of 5",
           font-size: numbers.fontSize.label,
           font-style: "Bold",
           letter-spacing: numbers.letterSpacing.section
@@ -497,6 +499,46 @@ export buildDetailSubclass = frame {
               contents: "No mods",
               font-size: numbers.fontSize.caption,
               font-style: "Italic"
+            }
+          }
+        }
+      }
+
+      artifacts = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceSm}},
+        children: [artHead, artRow],
+
+        artHead = text {
+          fill: colors.colors.foreground,
+          contents: strings.detail.artifactPerks,
+          font-size: numbers.fontSize.label,
+          font-style: "Bold",
+          letter-spacing: numbers.letterSpacing.section
+        }
+
+        artRow = frame {
+          width: 100%,
+          layout: {
+            stack: {
+              direction: .row,
+              align-items: .center,
+              item-gap: lengths.lengths.spaceSm,
+              wrap: .true,
+              line-gap: lengths.lengths.spaceXs
+            }
+          },
+          children: [art1, art2],
+
+          art1 = frame : chips.chipMuted {
+            chipLabel {
+              contents: "Anti-Barrier Hand Cannon"
+            }
+          }
+
+          art2 = frame : chips.chipMuted {
+            chipLabel {
+              contents: "Elemental Siphon"
             }
           }
         }

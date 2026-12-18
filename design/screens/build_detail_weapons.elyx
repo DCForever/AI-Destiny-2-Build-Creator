@@ -3,6 +3,8 @@ import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
 import "design/tokens/strings.elyx" as strings
 import "design/components/nav_rail.elyx" as nav
+import "design/components/chips.elyx" as chips
+import "design/components/buttons.elyx" as buttons
 import "design/components/table.elyx" as table
 import "design/blocks/detail_header.elyx" as header
 
@@ -212,7 +214,7 @@ export buildDetailWeapons = frame {
           width: 100%,
           layout: {
             grid: {
-              columns: [90px, 1fr, 1fr, 110px],
+              columns: [90px, 1.4fr, 1fr, 140px],
               column-gap: lengths.lengths.spaceMd,
               align-items: .center
             }
@@ -232,7 +234,7 @@ export buildDetailWeapons = frame {
           h2 = text {
             fill: colors.colors.muted,
             width: .auto,
-            contents: "WEAPON",
+            contents: "WEAPON · PERKS",
             font-size: numbers.fontSize.labelXs,
             font-style: "SemiBold"
           }
@@ -258,7 +260,7 @@ export buildDetailWeapons = frame {
           width: 100%,
           layout: {
             grid: {
-              columns: [90px, 1fr, 1fr, 110px],
+              columns: [90px, 1.4fr, 1fr, 140px],
               column-gap: lengths.lengths.spaceMd,
               align-items: .center
             }
@@ -287,10 +289,29 @@ export buildDetailWeapons = frame {
             font-size: numbers.fontSize.bodySm
           }
 
-          c4 = text {
-            fill: colors.colors.signal,
-            contents: "In build",
-            font-size: numbers.fontSize.bodySm
+          c4 = frame {
+            layout: {
+              stack: {
+                direction: .column,
+                item-gap: lengths.lengths.spaceXs,
+                align-items: .start
+              }
+            },
+            children: [c4badge, c4btn],
+
+            c4badge = frame : chips.chipSignal {
+              chipLabel {
+                contents: "In build"
+              }
+            }
+
+            c4btn = frame : buttons.btnGhost {
+              display: .none,
+
+              btnLabel {
+                contents: "Add to build"
+              }
+            }
           }
         }
 
@@ -298,7 +319,7 @@ export buildDetailWeapons = frame {
           width: 100%,
           layout: {
             grid: {
-              columns: [90px, 1fr, 1fr, 110px],
+              columns: [90px, 1.4fr, 1fr, 140px],
               column-gap: lengths.lengths.spaceMd,
               align-items: .center
             }
@@ -328,10 +349,10 @@ export buildDetailWeapons = frame {
             font-size: numbers.fontSize.bodySm
           }
 
-          d4 = text {
-            fill: colors.colors.signal,
-            contents: "In build",
-            font-size: numbers.fontSize.bodySm
+          d4 = frame : chips.chipSignal {
+            chipLabel {
+              contents: "In build"
+            }
           }
         }
 
@@ -339,7 +360,7 @@ export buildDetailWeapons = frame {
           width: 100%,
           layout: {
             grid: {
-              columns: [90px, 1fr, 1fr, 110px],
+              columns: [90px, 1.4fr, 1fr, 140px],
               column-gap: lengths.lengths.spaceMd,
               align-items: .center
             }
@@ -356,21 +377,38 @@ export buildDetailWeapons = frame {
           e2 = text {
             width: 100%,
             fill: colors.colors.foreground,
-            contents: "Refurbished A499 · Envious Arsenal / Bait and Switch",
+            contents: "Seventh Seraph SAW · Feeding Frenzy / Rampage",
             font-size: numbers.fontSize.bodySm
           }
 
           e3 = text {
             width: 100%,
             fill: colors.colors.muted,
-            contents: "Heavy damage once orbs and amplification are up",
+            contents: "Rasputin's Wrath synergy for Warmind Charges",
             font-size: numbers.fontSize.bodySm
           }
 
-          e4 = text {
-            fill: colors.colors.signal,
-            contents: "In build",
-            font-size: numbers.fontSize.bodySm
+          e4 = frame {
+            layout: {
+              stack: {
+                direction: .column,
+                item-gap: lengths.lengths.spaceXs,
+                align-items: .start
+              }
+            },
+            children: [e4badge, e4btn],
+
+            e4badge = frame : chips.chipOk {
+              chipLabel {
+                contents: "Owned"
+              }
+            }
+
+            e4btn = frame : buttons.btnSecondary {
+              btnLabel {
+                contents: "Add to build"
+              }
+            }
           }
         }
       }

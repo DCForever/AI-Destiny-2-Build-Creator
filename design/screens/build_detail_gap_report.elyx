@@ -102,36 +102,144 @@ export buildDetailGapReport = frame {
             }
           }
 
-          g1 = text {
-            fill: colors.colors.foreground,
-            contents: "Exotic · Dawn Chorus — Owned · Met",
-            font-size: numbers.fontSize.bodySm
+          g1 = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [g1copy, g1badge],
+
+            g1copy = frame {
+              layout: {stack: {direction: .column, item-gap: 2px}},
+              children: [g1t, g1d],
+
+              g1t = text {
+                fill: colors.colors.foreground,
+                contents: "Exotic · Dawn Chorus",
+                font-size: numbers.fontSize.bodySm,
+                font-style: "SemiBold"
+              }
+
+              g1d = text {
+                fill: colors.colors.muted,
+                contents: "Owned",
+                font-size: numbers.fontSize.caption
+              }
+            }
+
+            g1badge = frame : chips.chipMet {}
           }
 
-          g2 = text {
-            fill: colors.colors.foreground,
-            contents: "2pc CODA — 2 of 2 pieces owned · Met",
-            font-size: numbers.fontSize.bodySm
+          g2 = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [g2copy, g2badge],
+
+            g2copy = frame {
+              layout: {stack: {direction: .column, item-gap: 2px}},
+              children: [g2t, g2d],
+
+              g2t = text {
+                fill: colors.colors.foreground,
+                contents: "2pc CODA",
+                font-size: numbers.fontSize.bodySm,
+                font-style: "SemiBold"
+              }
+
+              g2d = text {
+                fill: colors.colors.muted,
+                contents: "2 of 2 pieces owned",
+                font-size: numbers.fontSize.caption
+              }
+            }
+
+            g2badge = frame : chips.chipMet {}
           }
 
-          g3 = text {
-            fill: colors.colors.tier100Plus,
-            contents: "2pc Seventh Seraph — 1 of 2 pieces owned · Missing",
-            font-size: numbers.fontSize.bodySm,
-            font-style: "SemiBold"
+          g3 = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [g3copy, g3badge],
+
+            g3copy = frame {
+              layout: {stack: {direction: .column, item-gap: 2px}},
+              children: [g3t, g3d],
+
+              g3t = text {
+                fill: colors.colors.foreground,
+                contents: "2pc Seventh Seraph",
+                font-size: numbers.fontSize.bodySm,
+                font-style: "SemiBold"
+              }
+
+              g3d = text {
+                fill: colors.colors.muted,
+                contents: "1 of 2 pieces owned",
+                font-size: numbers.fontSize.caption
+              }
+            }
+
+            g3badge = frame : chips.chipMissing {}
           }
 
-          g4 = text {
-            fill: colors.colors.signal,
-            contents: "Grenade 100 — Best kit reaches 100 · Met",
-            font-size: numbers.fontSize.bodySm
+          g4 = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [g4copy, g4badge],
+
+            g4copy = frame {
+              layout: {stack: {direction: .column, item-gap: 2px}},
+              children: [g4t, g4d],
+
+              g4t = text {
+                fill: colors.colors.foreground,
+                contents: "Grenade 100",
+                font-size: numbers.fontSize.bodySm,
+                font-style: "SemiBold"
+              }
+
+              g4d = text {
+                fill: colors.colors.muted,
+                contents: "Best kit reaches 100",
+                font-size: numbers.fontSize.caption
+              }
+            }
+
+            g4badge = frame : chips.chipMet {}
           }
 
-          g5 = text {
-            fill: colors.colors.tier100Plus,
-            contents: "Weapons 100 — Best kit reaches 90 · short by 10 · Missing",
-            font-size: numbers.fontSize.bodySm,
-            font-style: "SemiBold"
+          g5 = frame {
+            width: 100%,
+            layout: {
+              stack: {justify-content: .space-between, align-items: .center}
+            },
+            children: [g5copy, g5badge],
+
+            g5copy = frame {
+              layout: {stack: {direction: .column, item-gap: 2px}},
+              children: [g5t, g5d],
+
+              g5t = text {
+                fill: colors.colors.foreground,
+                contents: "Weapons 100",
+                font-size: numbers.fontSize.bodySm,
+                font-style: "SemiBold"
+              }
+
+              g5d = text {
+                fill: colors.colors.muted,
+                contents: "Best kit reaches 90 — short by 10",
+                font-size: numbers.fontSize.caption
+              }
+            }
+
+            g5badge = frame : chips.chipMissing {}
           }
         }
 
@@ -269,7 +377,7 @@ export buildDetailGapReport = frame {
           border: colors.colors.hairline,
           corner-radius: 2px,
           padding: lengths.lengths.spaceMd,
-          children: [stHead, sbG, sbW, legend],
+          children: [stHead, sbH, sbM, sbG, sbS, sbC, sbW, legend],
 
           stHead = frame {
             width: 100%,
@@ -294,11 +402,43 @@ export buildDetailGapReport = frame {
             }
           }
 
+          sbH = frame : stats.statBar {
+            width: 100%,
+
+            statLabel {
+              contents: "HEALTH"
+            }
+          }
+
+          sbM = frame : stats.statBar {
+            width: 100%,
+
+            statLabel {
+              contents: "MELEE"
+            }
+          }
+
           sbG = frame : stats.statBarTargeted {
             width: 100%,
 
             statLabel {
               contents: "GRENADE"
+            }
+          }
+
+          sbS = frame : stats.statBar {
+            width: 100%,
+
+            statLabel {
+              contents: "SUPER"
+            }
+          }
+
+          sbC = frame : stats.statBar {
+            width: 100%,
+
+            statLabel {
+              contents: "CLASS"
             }
           }
 

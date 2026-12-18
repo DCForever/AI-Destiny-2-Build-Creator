@@ -4,6 +4,7 @@ import "design/tokens/numbers.elyx" as numbers
 import "design/tokens/strings.elyx" as strings
 import "design/components/chips.elyx" as chips
 import "design/components/buttons.elyx" as buttons
+import "flutter/packages/ui_flutter/assets/destiny-icons/general/class_warlock.svg" as iconWarlock
 
 @variants(detailHeaderFilled, detailHeaderWarn)
 export detailHeader = frame {
@@ -45,12 +46,22 @@ export detailHeader = frame {
         },
         children: [seal, title],
 
-        seal = shape {
+        seal = frame {
           width: lengths.lengths.iconTitle,
           height: lengths.lengths.iconTitle,
+          layout: {
+            stack: {justify-content: .center, align-items: .center}
+          },
           fill: colors.colors.elementPrismatic,
-          type: .ellipse,
-          corner-radius: 14px
+          corner-radius: 14px,
+          children: sealMark,
+
+          sealMark = asset {
+            width: 16px,
+            height: 16px,
+            fill: colors.colors.foreground,
+            contents: iconWarlock
+          }
         }
 
         title = text {

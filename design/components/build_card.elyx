@@ -3,6 +3,9 @@ import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
 import "design/tokens/strings.elyx" as strings
+import "flutter/packages/ui_flutter/assets/destiny-icons/general/class_warlock.svg" as iconWarlock
+import "design/assets/icons/exotic_armor.svg" as iconExoArmor
+import "design/assets/icons/exotic_weapon.svg" as iconExoWeapon
 
 @variants(
   buildCardFilled,
@@ -50,12 +53,22 @@ export buildCard = frame {
       layout: {stack: {align-items: .start, item-gap: lengths.lengths.spaceSm}},
       children: [glyph, titleText],
 
-      glyph = shape {
+      glyph = frame {
         width: lengths.lengths.iconMd,
         height: lengths.lengths.iconMd,
+        layout: {
+          stack: {justify-content: .center, align-items: .center}
+        },
         fill: colors.colors.elementPrismatic,
-        type: .ellipse,
-        corner-radius: 8px
+        corner-radius: 8px,
+        children: glyphMark,
+
+        glyphMark = asset {
+          width: 11px,
+          height: 11px,
+          fill: colors.colors.foreground,
+          contents: iconWarlock
+        }
       }
 
       titleText = text {
@@ -85,13 +98,13 @@ export buildCard = frame {
 
     exoArmor = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
+      fill: colors.colors.panel,
       border: {
-        color: colors.colors.exoticGold,
-        width: lengths.lengths.goldStripe,
-        sides: .left
+        color: colors.colors.hairline,
+        width: lengths.lengths.hairline
       },
-      padding-left: lengths.lengths.spaceSm,
-      children: [exoArmorLabel, exoArmorName],
+      padding: [lengths.lengths.spaceXs, lengths.lengths.spaceSm],
+      children: [exoArmorLabel, exoArmorLine],
 
       exoArmorLabel = text {
         fill: colors.colors.muted,
@@ -100,24 +113,45 @@ export buildCard = frame {
         font-style: "SemiBold"
       }
 
-      exoArmorName = text {
+      exoArmorLine = frame {
         width: 100%,
-        fill: colors.colors.exoticGold,
-        contents: strings.showcase.build1Armor,
-        font-size: numbers.fontSize.bodySm,
-        font-style: "SemiBold"
+        layout: {
+          stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}
+        },
+        border: {
+          color: colors.colors.exoticGold,
+          width: lengths.lengths.goldStripe,
+          sides: .left
+        },
+        padding-left: lengths.lengths.spaceXs,
+        children: [exoArmorIcon, exoArmorName],
+
+        exoArmorIcon = asset {
+          width: 12px,
+          height: 12px,
+          fill: colors.colors.exoticGold,
+          contents: iconExoArmor
+        }
+
+        exoArmorName = text {
+          width: 100%,
+          fill: colors.colors.exoticGold,
+          contents: strings.showcase.build1Armor,
+          font-size: numbers.fontSize.bodySm,
+          font-style: "SemiBold"
+        }
       }
     }
 
     exoWeapon = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
+      fill: colors.colors.panel,
       border: {
-        color: colors.colors.exoticGold,
-        width: lengths.lengths.goldStripe,
-        sides: .left
+        color: colors.colors.hairline,
+        width: lengths.lengths.hairline
       },
-      padding-left: lengths.lengths.spaceSm,
-      children: [exoWeaponLabel, exoWeaponName],
+      padding: [lengths.lengths.spaceXs, lengths.lengths.spaceSm],
+      children: [exoWeaponLabel, exoWeaponLine],
 
       exoWeaponLabel = text {
         fill: colors.colors.muted,
@@ -126,12 +160,33 @@ export buildCard = frame {
         font-style: "SemiBold"
       }
 
-      exoWeaponName = text {
+      exoWeaponLine = frame {
         width: 100%,
-        fill: colors.colors.exoticGold,
-        contents: strings.showcase.build1Weapon,
-        font-size: numbers.fontSize.bodySm,
-        font-style: "SemiBold"
+        layout: {
+          stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}
+        },
+        border: {
+          color: colors.colors.exoticGold,
+          width: lengths.lengths.goldStripe,
+          sides: .left
+        },
+        padding-left: lengths.lengths.spaceXs,
+        children: [exoWeaponIcon, exoWeaponName],
+
+        exoWeaponIcon = asset {
+          width: 12px,
+          height: 12px,
+          fill: colors.colors.exoticGold,
+          contents: iconExoWeapon
+        }
+
+        exoWeaponName = text {
+          width: 100%,
+          fill: colors.colors.exoticGold,
+          contents: strings.showcase.build1Weapon,
+          font-size: numbers.fontSize.bodySm,
+          font-style: "SemiBold"
+        }
       }
     }
   }
@@ -179,17 +234,9 @@ export buildCard = frame {
       }
     }
 
-    focusB = frame : chips.focusChip {
-      focusLabel {
-        contents: "Melee"
-      }
-    }
+    focusB = frame : chips.focusChipMelee {}
 
-    focusC = frame : chips.focusChip {
-      focusLabel {
-        contents: "Super"
-      }
-    }
+    focusC = frame : chips.focusChipSuper {}
   }
 
   footerRow = frame {
@@ -233,14 +280,18 @@ buildCardFilled = frame : buildCard {
 
   exoticRow {
     exoArmor {
-      exoArmorName {
-        contents: strings.showcase.build2Armor
+      exoArmorLine {
+        exoArmorName {
+          contents: strings.showcase.build2Armor
+        }
       }
     }
 
     exoWeapon {
-      exoWeaponName {
-        contents: strings.showcase.build2Weapon
+      exoWeaponLine {
+        exoWeaponName {
+          contents: strings.showcase.build2Weapon
+        }
       }
     }
   }
@@ -306,14 +357,18 @@ buildCardSolar = frame : buildCard {
 
   exoticRow {
     exoArmor {
-      exoArmorName {
-        contents: strings.showcase.build3Armor
+      exoArmorLine {
+        exoArmorName {
+          contents: strings.showcase.build3Armor
+        }
       }
     }
 
     exoWeapon {
-      exoWeaponName {
-        contents: strings.showcase.build3Weapon
+      exoWeaponLine {
+        exoWeaponName {
+          contents: strings.showcase.build3Weapon
+        }
       }
     }
   }
@@ -379,14 +434,18 @@ buildCardArc = frame : buildCard {
 
   exoticRow {
     exoArmor {
-      exoArmorName {
-        contents: strings.showcase.build4Armor
+      exoArmorLine {
+        exoArmorName {
+          contents: strings.showcase.build4Armor
+        }
       }
     }
 
     exoWeapon {
-      exoWeaponName {
-        contents: strings.showcase.build4Weapon
+      exoWeaponLine {
+        exoWeaponName {
+          contents: strings.showcase.build4Weapon
+        }
       }
     }
   }
@@ -447,14 +506,18 @@ buildCardVoid = frame : buildCard {
 
   exoticRow {
     exoArmor {
-      exoArmorName {
-        contents: strings.showcase.build5Armor
+      exoArmorLine {
+        exoArmorName {
+          contents: strings.showcase.build5Armor
+        }
       }
     }
 
     exoWeapon {
-      exoWeaponName {
-        contents: strings.showcase.build5Weapon
+      exoWeaponLine {
+        exoWeaponName {
+          contents: strings.showcase.build5Weapon
+        }
       }
     }
   }
@@ -516,14 +579,18 @@ buildCardStasis = frame : buildCard {
 
   exoticRow {
     exoArmor {
-      exoArmorName {
-        contents: strings.showcase.build6Armor
+      exoArmorLine {
+        exoArmorName {
+          contents: strings.showcase.build6Armor
+        }
       }
     }
 
     exoWeapon {
-      exoWeaponName {
-        contents: strings.showcase.build6Weapon
+      exoWeaponLine {
+        exoWeaponName {
+          contents: strings.showcase.build6Weapon
+        }
       }
     }
   }
@@ -589,14 +656,18 @@ buildCardStrand = frame : buildCard {
 
   exoticRow {
     exoArmor {
-      exoArmorName {
-        contents: strings.showcase.build7Armor
+      exoArmorLine {
+        exoArmorName {
+          contents: strings.showcase.build7Armor
+        }
       }
     }
 
     exoWeapon {
-      exoWeaponName {
-        contents: strings.showcase.build7Weapon
+      exoWeaponLine {
+        exoWeaponName {
+          contents: strings.showcase.build7Weapon
+        }
       }
     }
   }
@@ -658,14 +729,18 @@ buildCardSolipsism = frame : buildCard {
 
   exoticRow {
     exoArmor {
-      exoArmorName {
-        contents: strings.showcase.build8Armor
+      exoArmorLine {
+        exoArmorName {
+          contents: strings.showcase.build8Armor
+        }
       }
     }
 
     exoWeapon {
-      exoWeaponName {
-        contents: strings.showcase.build8Weapon
+      exoWeaponLine {
+        exoWeaponName {
+          contents: strings.showcase.build8Weapon
+        }
       }
     }
   }
