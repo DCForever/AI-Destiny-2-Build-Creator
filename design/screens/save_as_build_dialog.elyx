@@ -4,7 +4,7 @@ import "design/tokens/numbers.elyx" as numbers
 import "design/components/buttons.elyx" as buttons
 
 export saveAsBuildDialog = frame {
-  doc: "Save-as-build modal over dark scrim (synthetic auto-backup name).",
+  doc: "Save-as-build modal over dark scrim with a real auto-backup name.",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/detail/new_ui_save_as_build_dialog.dart"
   },
@@ -59,7 +59,7 @@ export saveAsBuildDialog = frame {
 
       fieldValue = text {
         fill: colors.colors.foreground,
-        contents: "2026-03-09 12:00 PM Warlock Equipped",
+        contents: "Auto-backup · Dawn Chorus + Ergo Sum · Dec 17",
         font-size: numbers.fontSize.bodyLg
       }
     }

@@ -34,7 +34,7 @@ export lengths = tokens {
   exoticStripe: 3,
   goldStripe: 2,
   // Layout extents
-  cardGridExtent: 204,
+  cardGridExtent: 228,
   cardListExtent: 176,
   saveDialogWidth: 360,
   recentAppliesMax: 148,

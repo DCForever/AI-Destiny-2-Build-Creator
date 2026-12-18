@@ -9,7 +9,7 @@ import "design/components/table.elyx" as table
 import "design/blocks/detail_header.elyx" as header
 
 export buildDetailFillInDrawer = frame {
-  doc: "Fill In dry-run drawer over Armor pool (synthetic steps).",
+  doc: "Fill In dry-run drawer over Armor pool with real Warlock item steps.",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/detail/new_ui_fill_in_drawer.dart"
   },
@@ -117,7 +117,7 @@ export buildDetailFillInDrawer = frame {
 
             dTitle = text {
               fill: colors.colors.foreground,
-              contents: strings.fixtures.buildTitle,
+              contents: strings.showcase.buildTitle,
               font-size: numbers.fontSize.bodyMd,
               font-style: "Bold"
             }
@@ -178,7 +178,7 @@ export buildDetailFillInDrawer = frame {
           layout: {
             stack: {direction: .column, item-gap: lengths.lengths.spaceMd}
           },
-          children: [s1, s2, s3, s4],
+          children: [s1, s2, s3, s4, s5],
 
           s1 = frame {
             layout: {stack: {direction: .column, item-gap: 4px}},
@@ -186,14 +186,15 @@ export buildDetailFillInDrawer = frame {
 
             s1t = text {
               fill: colors.colors.foreground,
-              contents: "1. Sets",
+              contents: "1. Exotic armor",
               font-size: numbers.fontSize.bodyLg,
               font-style: "SemiBold"
             }
 
             s1d = text {
+              width: 100%,
               fill: colors.colors.muted,
-              contents: "~ Legs: Seventh Seraph Boots → Channeling Boots (CODA)",
+              contents: "Adds · Helmet · Dawn Chorus",
               font-size: numbers.fontSize.caption
             }
           }
@@ -204,14 +205,15 @@ export buildDetailFillInDrawer = frame {
 
             s2t = text {
               fill: colors.colors.foreground,
-              contents: "2. Stats",
+              contents: "2. Armor sets",
               font-size: numbers.fontSize.bodyLg,
               font-style: "SemiBold"
             }
 
             s2d = text {
+              width: 100%,
               fill: colors.colors.muted,
-              contents: "= Left as is",
+              contents: "Changes · Gauntlets · CODA Gloves · Chest · Seventh Seraph Robes · Legs · CODA Boots · Class · Seventh Seraph Bond",
               font-size: numbers.fontSize.caption
             }
           }
@@ -228,8 +230,9 @@ export buildDetailFillInDrawer = frame {
             }
 
             s3d = text {
+              width: 100%,
               fill: colors.colors.muted,
-              contents: "+ Kinetic · Seventh Seraph Carbine",
+              contents: "Adds · Energy · Ergo Sum (Perfect Fifth) · Keeps · Kinetic · Mint Retrograde · Power · Refurbished A499",
               font-size: numbers.fontSize.caption
             }
           }
@@ -240,14 +243,34 @@ export buildDetailFillInDrawer = frame {
 
             s4t = text {
               fill: colors.colors.foreground,
-              contents: "4. Aspects, fragments and mods",
+              contents: "4. Subclass",
               font-size: numbers.fontSize.bodyLg,
               font-style: "SemiBold"
             }
 
             s4d = text {
+              width: 100%,
               fill: colors.colors.muted,
-              contents: "= Left as is",
+              contents: "Keeps · Prismatic · Song of Flame · Feed the Void · Hellion",
+              font-size: numbers.fontSize.caption
+            }
+          }
+
+          s5 = frame {
+            layout: {stack: {direction: .column, item-gap: 4px}},
+            children: [s5t, s5d],
+
+            s5t = text {
+              fill: colors.colors.foreground,
+              contents: "5. Stats and mods",
+              font-size: numbers.fontSize.bodyLg,
+              font-style: "SemiBold"
+            }
+
+            s5d = text {
+              width: 100%,
+              fill: colors.colors.muted,
+              contents: "Skips · No mod changes · Keeps · Grenade-focused targets",
               font-size: numbers.fontSize.caption
             }
           }
@@ -255,7 +278,7 @@ export buildDetailFillInDrawer = frame {
 
         legend = text {
           fill: colors.colors.muted,
-          contents: "+ Adds · ~ Changes · = Keeps · – Skips",
+          contents: "Adds · Changes · Keeps · Skips",
           font-size: numbers.fontSize.labelXs
         }
       }

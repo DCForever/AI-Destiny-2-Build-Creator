@@ -4,16 +4,24 @@ import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
 import "design/tokens/strings.elyx" as strings
 
-@variants(buildCardFilled, buildCardSolar)
+@variants(
+  buildCardFilled,
+  buildCardSolar,
+  buildCardArc,
+  buildCardVoid,
+  buildCardStasis,
+  buildCardStrand,
+  buildCardSolipsism
+)
 export buildCard = frame {
-  doc: "Builds grid card — synthetic Dawn Chorus + Ergo Sum fixture.",
+  doc: "Builds grid card — Dawn Chorus + Ergo Sum · Orbs (Prismatic).",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/builds/new_ui_build_card.dart#NewUiBuildCard"
   },
   left: 0px,
   top: 0px,
   width: 360px,
-  height: lengths.lengths.cardGridExtent,
+  height: .auto,
   layout: {
     stack: {
       direction: .column,
@@ -39,7 +47,7 @@ export buildCard = frame {
 
     titleLeft = frame {
       width: 70%,
-      layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceSm}},
+      layout: {stack: {align-items: .start, item-gap: lengths.lengths.spaceSm}},
       children: [glyph, titleText],
 
       glyph = shape {
@@ -51,15 +59,15 @@ export buildCard = frame {
       }
 
       titleText = text {
-        width: .auto,
+        width: 100%,
         fill: colors.colors.foreground,
-        contents: strings.fixtures.buildTitle,
+        contents: strings.showcase.build1Title,
         font-size: numbers.fontSize.titleSm,
         font-style: "Bold"
       }
     }
 
-    status = frame : chips.chipWarn {
+    status = frame : chips.chipReady {
       width: .auto
     }
   }
@@ -93,8 +101,9 @@ export buildCard = frame {
       }
 
       exoArmorName = text {
+        width: 100%,
         fill: colors.colors.exoticGold,
-        contents: strings.fixtures.exoticArmor,
+        contents: strings.showcase.build1Armor,
         font-size: numbers.fontSize.bodySm,
         font-style: "SemiBold"
       }
@@ -118,8 +127,9 @@ export buildCard = frame {
       }
 
       exoWeaponName = text {
+        width: 100%,
         fill: colors.colors.exoticGold,
-        contents: strings.fixtures.exoticWeapon,
+        contents: strings.showcase.build1Weapon,
         font-size: numbers.fontSize.bodySm,
         font-style: "SemiBold"
       }
@@ -129,24 +139,31 @@ export buildCard = frame {
   loopLine = text {
     width: 100%,
     fill: colors.colors.muted,
-    contents: "Synthetic loop for golden capture only",
+    contents: strings.showcase.build1Loop,
     font-size: numbers.fontSize.bodySm
   }
 
   setRow = frame {
     width: 100%,
-    layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}},
+    layout: {
+      stack: {
+        align-items: .center,
+        item-gap: lengths.lengths.spaceXs,
+        wrap: .true,
+        line-gap: lengths.lengths.spaceXs
+      }
+    },
     children: [setChipA, setChipB],
 
     setChipA = frame : chips.chipMuted {
       chipLabel {
-        contents: "2pc CODA"
+        contents: strings.showcase.build1SetA
       }
     }
 
     setChipB = frame : chips.chipMuted {
       chipLabel {
-        contents: "2pc Seventh Seraph"
+        contents: strings.showcase.build1SetB
       }
     }
   }
@@ -182,7 +199,7 @@ export buildCard = frame {
 
     source = text {
       fill: colors.colors.muted,
-      contents: "Ace Plays",
+      contents: strings.showcase.build1Creator,
       font-size: numbers.fontSize.caption,
       font-family: "Inter"
     }
@@ -202,9 +219,66 @@ buildCardFilled = frame : buildCard {
       insert(statusOk, after = buildCard.titleRow.titleLeft),
       remove(buildCard.titleRow.status)
     ]
+
+    titleLeft {
+      glyph {
+        fill[0].color: colors.colors.elementSolar
+      }
+
+      titleText {
+        contents: strings.showcase.build2Title
+      }
+    }
+  }
+
+  exoticRow {
+    exoArmor {
+      exoArmorName {
+        contents: strings.showcase.build2Armor
+      }
+    }
+
+    exoWeapon {
+      exoWeaponName {
+        contents: strings.showcase.build2Weapon
+      }
+    }
+  }
+
+  loopLine {
+    contents: strings.showcase.build2Loop
+  }
+
+  setRow {
+    overrides: [
+      insert(setOnly, after = buildCard.setRow.setChipA),
+      remove(buildCard.setRow.setChipA),
+      remove(buildCard.setRow.setChipB)
+    ]
+  }
+
+  footerRow {
+    overrides: [
+      insert(subclassSolar, after = buildCard.footerRow.source),
+      remove(buildCard.footerRow.subclass)
+    ]
+
+    source {
+      contents: strings.showcase.build2Creator
+    }
   }
 
   statusOk = frame : chips.chipOk {
+    width: .auto
+  }
+
+  setOnly = frame : chips.chipMuted {
+    chipLabel {
+      contents: strings.showcase.build2SetA
+    }
+  }
+
+  subclassSolar = frame : chips.chipSolar {
     width: .auto
   }
 }
@@ -213,34 +287,414 @@ buildCardSolar = frame : buildCard {
   left: 880px,
   top: 0px,
 
-  footerRow {
+  titleRow {
     overrides: [
-      insert(subclassSolar, after = buildCard.footerRow.source),
-      remove(buildCard.footerRow.subclass)
+      insert(statusOpt, after = buildCard.titleRow.titleLeft),
+      remove(buildCard.titleRow.status)
     ]
+
+    titleLeft {
+      glyph {
+        fill[0].color: colors.colors.elementArc
+      }
+
+      titleText {
+        contents: strings.showcase.build3Title
+      }
+    }
   }
 
   exoticRow {
     exoArmor {
       exoArmorName {
-        contents: "Seventh Seraph Hood"
+        contents: strings.showcase.build3Armor
+      }
+    }
+
+    exoWeapon {
+      exoWeaponName {
+        contents: strings.showcase.build3Weapon
       }
     }
   }
+
+  loopLine {
+    contents: strings.showcase.build3Loop
+  }
+
+  setRow {
+    setChipA {
+      chipLabel {
+        contents: strings.showcase.build3SetA
+      }
+    }
+
+    setChipB {
+      chipLabel {
+        contents: strings.showcase.build3SetB
+      }
+    }
+  }
+
+  footerRow {
+    overrides: [
+      insert(subclassArc, after = buildCard.footerRow.source),
+      remove(buildCard.footerRow.subclass)
+    ]
+
+    source {
+      contents: strings.showcase.build3Creator
+    }
+  }
+
+  statusOpt = frame : chips.chipOptimized {
+    width: .auto
+  }
+
+  subclassArc = frame : chips.chipArc {
+    width: .auto
+  }
+}
+
+buildCardArc = frame : buildCard {
+  left: 0px,
+  top: 260px,
+
+  titleRow {
+    overrides: [
+      insert(statusWarn, after = buildCard.titleRow.titleLeft),
+      remove(buildCard.titleRow.status)
+    ]
+
+    titleLeft {
+      glyph {
+        fill[0].color: colors.colors.elementArc
+      }
+
+      titleText {
+        contents: strings.showcase.build4Title
+      }
+    }
+  }
+
+  exoticRow {
+    exoArmor {
+      exoArmorName {
+        contents: strings.showcase.build4Armor
+      }
+    }
+
+    exoWeapon {
+      exoWeaponName {
+        contents: strings.showcase.build4Weapon
+      }
+    }
+  }
+
+  loopLine {
+    contents: strings.showcase.build4Loop
+  }
+
+  setRow {
+    overrides: [
+      insert(setOnly, after = buildCard.setRow.setChipA),
+      remove(buildCard.setRow.setChipA),
+      remove(buildCard.setRow.setChipB)
+    ]
+  }
+
+  footerRow {
+    overrides: [
+      insert(subclassArc, after = buildCard.footerRow.source),
+      remove(buildCard.footerRow.subclass)
+    ]
+
+    source {
+      contents: strings.showcase.build4Creator
+    }
+  }
+
+  statusWarn = frame : chips.chipWarn {
+    width: .auto
+  }
+
+  setOnly = frame : chips.chipMuted {
+    chipLabel {
+      contents: strings.showcase.build4SetA
+    }
+  }
+
+  subclassArc = frame : chips.chipArc {
+    width: .auto
+  }
+}
+
+buildCardVoid = frame : buildCard {
+  left: 440px,
+  top: 260px,
 
   titleRow {
     titleLeft {
       glyph {
-        fill[0].color: colors.colors.elementSolar
+        fill[0].color: colors.colors.elementVoid
       }
 
       titleText {
-        contents: strings.fixtures.solarBuildTitle
+        contents: strings.showcase.build5Title
       }
     }
   }
 
-  subclassSolar = frame : chips.chipSolar {
+  exoticRow {
+    exoArmor {
+      exoArmorName {
+        contents: strings.showcase.build5Armor
+      }
+    }
+
+    exoWeapon {
+      exoWeaponName {
+        contents: strings.showcase.build5Weapon
+      }
+    }
+  }
+
+  loopLine {
+    contents: strings.showcase.build5Loop
+  }
+
+  setRow {
+    setChipA {
+      chipLabel {
+        contents: strings.showcase.build5SetA
+      }
+    }
+
+    setChipB {
+      chipLabel {
+        contents: strings.showcase.build5SetB
+      }
+    }
+  }
+
+  footerRow {
+    overrides: [
+      insert(subclassVoid, after = buildCard.footerRow.source),
+      remove(buildCard.footerRow.subclass)
+    ]
+
+    source {
+      contents: strings.showcase.build5Creator
+    }
+  }
+
+  subclassVoid = frame : chips.chipVoid {
     width: .auto
+  }
+}
+
+buildCardStasis = frame : buildCard {
+  left: 880px,
+  top: 260px,
+
+  titleRow {
+    overrides: [
+      insert(statusOk, after = buildCard.titleRow.titleLeft),
+      remove(buildCard.titleRow.status)
+    ]
+
+    titleLeft {
+      glyph {
+        fill[0].color: colors.colors.elementStasis
+      }
+
+      titleText {
+        contents: strings.showcase.build6Title
+      }
+    }
+  }
+
+  exoticRow {
+    exoArmor {
+      exoArmorName {
+        contents: strings.showcase.build6Armor
+      }
+    }
+
+    exoWeapon {
+      exoWeaponName {
+        contents: strings.showcase.build6Weapon
+      }
+    }
+  }
+
+  loopLine {
+    contents: strings.showcase.build6Loop
+  }
+
+  setRow {
+    setChipA {
+      chipLabel {
+        contents: strings.showcase.build6SetA
+      }
+    }
+
+    setChipB {
+      chipLabel {
+        contents: strings.showcase.build6SetB
+      }
+    }
+  }
+
+  footerRow {
+    overrides: [
+      insert(subclassStasis, after = buildCard.footerRow.source),
+      remove(buildCard.footerRow.subclass)
+    ]
+
+    source {
+      contents: strings.showcase.build6Creator
+    }
+  }
+
+  statusOk = frame : chips.chipOk {
+    width: .auto
+  }
+
+  subclassStasis = frame : chips.chipStasis {
+    width: .auto
+  }
+}
+
+buildCardStrand = frame : buildCard {
+  left: 0px,
+  top: 520px,
+
+  titleRow {
+    overrides: [
+      insert(statusWarn, after = buildCard.titleRow.titleLeft),
+      remove(buildCard.titleRow.status)
+    ]
+
+    titleLeft {
+      glyph {
+        fill[0].color: colors.colors.elementStrand
+      }
+
+      titleText {
+        contents: strings.showcase.build7Title
+      }
+    }
+  }
+
+  exoticRow {
+    exoArmor {
+      exoArmorName {
+        contents: strings.showcase.build7Armor
+      }
+    }
+
+    exoWeapon {
+      exoWeaponName {
+        contents: strings.showcase.build7Weapon
+      }
+    }
+  }
+
+  loopLine {
+    contents: strings.showcase.build7Loop
+  }
+
+  setRow {
+    setChipA {
+      chipLabel {
+        contents: strings.showcase.build7SetA
+      }
+    }
+
+    setChipB {
+      chipLabel {
+        contents: strings.showcase.build7SetB
+      }
+    }
+  }
+
+  footerRow {
+    overrides: [
+      insert(subclassStrand, after = buildCard.footerRow.source),
+      remove(buildCard.footerRow.subclass)
+    ]
+
+    source {
+      contents: strings.showcase.build7Creator
+    }
+  }
+
+  statusWarn = frame : chips.chipWarn {
+    width: .auto
+  }
+
+  subclassStrand = frame : chips.chipStrand {
+    width: .auto
+  }
+}
+
+buildCardSolipsism = frame : buildCard {
+  left: 440px,
+  top: 520px,
+
+  titleRow {
+    overrides: [
+      insert(statusOpt, after = buildCard.titleRow.titleLeft),
+      remove(buildCard.titleRow.status)
+    ]
+
+    titleLeft {
+      titleText {
+        contents: strings.showcase.build8Title
+      }
+    }
+  }
+
+  exoticRow {
+    exoArmor {
+      exoArmorName {
+        contents: strings.showcase.build8Armor
+      }
+    }
+
+    exoWeapon {
+      exoWeaponName {
+        contents: strings.showcase.build8Weapon
+      }
+    }
+  }
+
+  loopLine {
+    contents: strings.showcase.build8Loop
+  }
+
+  setRow {
+    overrides: [
+      insert(setOnly, after = buildCard.setRow.setChipA),
+      remove(buildCard.setRow.setChipA),
+      remove(buildCard.setRow.setChipB)
+    ]
+  }
+
+  footerRow {
+    source {
+      contents: strings.showcase.build8Creator
+    }
+  }
+
+  statusOpt = frame : chips.chipOptimized {
+    width: .auto
+  }
+
+  setOnly = frame : chips.chipMuted {
+    chipLabel {
+      contents: strings.showcase.build8SetA
+    }
   }
 }

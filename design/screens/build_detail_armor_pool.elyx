@@ -8,7 +8,7 @@ import "design/components/buttons.elyx" as buttons
 import "design/blocks/detail_header.elyx" as header
 
 export buildDetailArmorPool = frame {
-  doc: "Build detail Armor pool — optimize results + set counts (synthetic).",
+  doc: "Build detail Armor pool — optimize results + set counts for Dawn Chorus + Ergo Sum.",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/detail/new_ui_armor_pool_tab.dart"
   },
@@ -161,7 +161,7 @@ export buildDetailArmorPool = frame {
 
               r1t = text {
                 fill: colors.colors.foreground,
-                contents: "#1 Best 4pc CODA",
+                contents: "#1 Best 2pc CODA + 2pc Seventh Seraph",
                 font-size: numbers.fontSize.bodyLg,
                 font-style: "SemiBold"
               }
@@ -176,7 +176,7 @@ export buildDetailArmorPool = frame {
 
             r1s = text {
               fill: colors.colors.muted,
-              contents: "Between Poles + So Very Thin",
+              contents: "Between Poles + Rasputin's Wrath",
               font-size: numbers.fontSize.caption
             }
 
@@ -198,14 +198,14 @@ export buildDetailArmorPool = frame {
 
             r2t = text {
               fill: colors.colors.foreground,
-              contents: "#2 2pc CODA + 2pc Dark Age",
+              contents: "#2 Alt 4pc CODA",
               font-size: numbers.fontSize.bodyLg,
               font-style: "SemiBold"
             }
 
             r2s = text {
               fill: colors.colors.muted,
-              contents: "Between Poles + Taking Initiative",
+              contents: "Between Poles + So Very Thin",
               font-size: numbers.fontSize.caption
             }
 

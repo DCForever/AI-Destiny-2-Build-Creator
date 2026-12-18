@@ -78,10 +78,10 @@ export buildDetailWeapons = frame {
         kSlot = frame {
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: {color: colors.colors.hairline, dash: 3px},
+          border: {color: colors.colors.hairline, width: 1px},
           corner-radius: 2px,
           padding: lengths.lengths.spaceMd,
-          children: [kL, kV],
+          children: [kL, kV, kS],
 
           kL = text {
             fill: colors.colors.muted,
@@ -91,20 +91,32 @@ export buildDetailWeapons = frame {
           }
 
           kV = text {
+            width: 100%,
+            fill: colors.colors.foreground,
+            contents: "Mint Retrograde",
+            font-size: numbers.fontSize.bodyLg,
+            font-style: "SemiBold"
+          }
+
+          kS = text {
+            width: 100%,
             fill: colors.colors.muted,
-            contents: "Empty in the link",
-            font-size: numbers.fontSize.bodySm,
-            font-style: "Italic"
+            contents: "Auto-Loading Holster / Chill Clip",
+            font-size: numbers.fontSize.caption
           }
         }
 
         eSlot = frame {
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: {color: colors.colors.hairline, dash: 3px},
+          border: {
+            color: colors.colors.exoticGold,
+            width: lengths.lengths.exoticStripe,
+            sides: .left
+          },
           corner-radius: 2px,
           padding: lengths.lengths.spaceMd,
-          children: [eL, eV],
+          children: [eL, eV, eS],
 
           eL = text {
             fill: colors.colors.muted,
@@ -114,21 +126,25 @@ export buildDetailWeapons = frame {
           }
 
           eV = text {
+            width: 100%,
+            fill: colors.colors.exoticGold,
+            contents: "Ergo Sum",
+            font-size: numbers.fontSize.bodyLg,
+            font-style: "SemiBold"
+          }
+
+          eS = text {
+            width: 100%,
             fill: colors.colors.muted,
-            contents: "Empty in the link",
-            font-size: numbers.fontSize.bodySm,
-            font-style: "Italic"
+            contents: "Exotic · Perfect Fifth",
+            font-size: numbers.fontSize.caption
           }
         }
 
         pSlot = frame {
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: {
-            color: colors.colors.exoticGold,
-            width: lengths.lengths.exoticStripe,
-            sides: .left
-          },
+          border: {color: colors.colors.hairline, width: 1px},
           corner-radius: 2px,
           padding: lengths.lengths.spaceMd,
           children: [pL, pV, pS],
@@ -141,15 +157,17 @@ export buildDetailWeapons = frame {
           }
 
           pV = text {
-            fill: colors.colors.exoticGold,
-            contents: "Ergo Sum",
+            width: 100%,
+            fill: colors.colors.foreground,
+            contents: "Refurbished A499",
             font-size: numbers.fontSize.bodyLg,
             font-style: "SemiBold"
           }
 
           pS = text {
+            width: 100%,
             fill: colors.colors.muted,
-            contents: "Exotic · From the DIM link",
+            contents: "Envious Arsenal / Bait and Switch",
             font-size: numbers.fontSize.caption
           }
         }
@@ -256,20 +274,22 @@ export buildDetailWeapons = frame {
           }
 
           c2 = text {
+            width: 100%,
             fill: colors.colors.foreground,
-            contents: "Seventh Seraph Carbine · Kinetic Auto Rifle",
+            contents: "Mint Retrograde · Auto-Loading Holster / Chill Clip",
             font-size: numbers.fontSize.bodySm
           }
 
           c3 = text {
+            width: 100%,
             fill: colors.colors.muted,
-            contents: "Warmind Charge synergy with the set proposal",
+            contents: "Chill Clip kinetic for champion and boss damage",
             font-size: numbers.fontSize.bodySm
           }
 
           c4 = text {
-            fill: colors.colors.foreground,
-            contents: "Owned",
+            fill: colors.colors.signal,
+            contents: "In build",
             font-size: numbers.fontSize.bodySm
           }
         }
@@ -294,20 +314,23 @@ export buildDetailWeapons = frame {
           }
 
           d2 = text {
-            fill: colors.colors.foreground,
-            contents: "Seventh Seraph CQC-12 · Solar Shotgun",
-            font-size: numbers.fontSize.bodySm
+            width: 100%,
+            fill: colors.colors.exoticGold,
+            contents: "Ergo Sum · Perfect Fifth",
+            font-size: numbers.fontSize.bodySm,
+            font-style: "SemiBold"
           }
 
           d3 = text {
+            width: 100%,
             fill: colors.colors.muted,
-            contents: "Fits CODA Between Poles loop",
+            contents: "Exotic that prints orbs and keeps the amplified loop",
             font-size: numbers.fontSize.bodySm
           }
 
           d4 = text {
-            fill: colors.colors.foreground,
-            contents: "Owned",
+            fill: colors.colors.signal,
+            contents: "In build",
             font-size: numbers.fontSize.bodySm
           }
         }
@@ -331,15 +354,16 @@ export buildDetailWeapons = frame {
           }
 
           e2 = text {
-            fill: colors.colors.exoticGold,
-            contents: "Ergo Sum · Exotic Sword",
-            font-size: numbers.fontSize.bodySm,
-            font-style: "SemiBold"
+            width: 100%,
+            fill: colors.colors.foreground,
+            contents: "Refurbished A499 · Envious Arsenal / Bait and Switch",
+            font-size: numbers.fontSize.bodySm
           }
 
           e3 = text {
+            width: 100%,
             fill: colors.colors.muted,
-            contents: "Exotic weapon that keeps the amplified loop going",
+            contents: "Heavy damage once orbs and amplification are up",
             font-size: numbers.fontSize.bodySm
           }
 

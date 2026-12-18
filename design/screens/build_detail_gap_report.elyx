@@ -8,7 +8,7 @@ import "design/components/stat_bar_200.elyx" as stats
 import "design/blocks/detail_header.elyx" as header
 
 export buildDetailGapReport = frame {
-  doc: "Build detail Gap report — ideal needs vs owned inventory (synthetic).",
+  doc: "Build detail Gap report — ideal needs vs owned inventory for Dawn Chorus + Ergo Sum.",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/detail/new_ui_gap_report_tab.dart"
   },
@@ -237,19 +237,19 @@ export buildDetailGapReport = frame {
 
           b2 = text {
             fill: colors.colors.foreground,
-            contents: "Arms · Channeling Wraps (CODA)",
+            contents: "Arms · CODA Gloves",
             font-size: numbers.fontSize.bodySm
           }
 
           b3 = text {
             fill: colors.colors.foreground,
-            contents: "Chest · Channeling Robes (CODA)",
+            contents: "Chest · Seventh Seraph Robes",
             font-size: numbers.fontSize.bodySm
           }
 
           b4 = text {
             fill: colors.colors.foreground,
-            contents: "Legs · Seventh Seraph Boots",
+            contents: "Legs · CODA Boots",
             font-size: numbers.fontSize.bodySm
           }
 

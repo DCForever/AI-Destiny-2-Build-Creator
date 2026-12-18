@@ -5,7 +5,7 @@ import "design/components/nav_rail.elyx" as nav
 import "design/components/buttons.elyx" as buttons
 
 export autoBackupCleanup = frame {
-  doc: "Settings subpage — clean up untouched Apply auto-backups (synthetic).",
+  doc: "Settings subpage — clean up untouched Apply auto-backups.",
   meta: {
     code: "flutter/apps/windows_host/lib/new_ui/settings/new_ui_auto_backup_cleanup_page.dart"
   },
@@ -94,8 +94,9 @@ export autoBackupCleanup = frame {
         }
 
         r1t = text {
+          width: 100%,
           fill: colors.colors.foreground,
-          contents: "Auto backup · Warlock · 2026-12-17 3:58 PM · Untouched",
+          contents: "Auto-backup · Dawn Chorus + Ergo Sum · Dec 17 · Untouched",
           font-size: numbers.fontSize.bodyLg
         }
       }
@@ -115,8 +116,9 @@ export autoBackupCleanup = frame {
         }
 
         r2t = text {
+          width: 100%,
           fill: colors.colors.muted,
-          contents: "Auto backup · Warlock · 2026-12-10 1:12 PM · Edited — not selectable",
+          contents: "Auto-backup · Cenotaph Mask + Coldheart · Dec 15 · Edited — not selectable",
           font-size: numbers.fontSize.bodyLg
         }
       }

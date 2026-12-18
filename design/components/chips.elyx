@@ -8,9 +8,15 @@ import "design/tokens/numbers.elyx" as numbers
   chipSignal,
   chipWarn,
   chipOk,
+  chipReady,
+  chipOptimized,
   chipMuted,
   chipPrismatic,
   chipSolar,
+  chipArc,
+  chipVoid,
+  chipStasis,
+  chipStrand,
   chipInclude,
   chipExclude
 )
@@ -69,8 +75,30 @@ chipOk = frame : chipBase {
   }
 }
 
-chipMuted = frame : chipBase {
+chipReady = frame : chipBase {
   left: 680px,
+  top: 0px,
+  border[0].color: colors.colors.signal,
+
+  chipLabel {
+    fill[0].color: colors.colors.signal,
+    contents: "Ready"
+  }
+}
+
+chipOptimized = frame : chipBase {
+  left: 820px,
+  top: 0px,
+  border[0].color: colors.colors.tier100Plus,
+
+  chipLabel {
+    fill[0].color: colors.colors.tier100Plus,
+    contents: "Optimized"
+  }
+}
+
+chipMuted = frame : chipBase {
+  left: 980px,
   top: 0px,
 
   chipLabel {
@@ -80,8 +108,8 @@ chipMuted = frame : chipBase {
 }
 
 chipPrismatic = frame : chipBase {
-  left: 820px,
-  top: 0px,
+  left: 0px,
+  top: 80px,
   border[0].color: colors.colors.elementPrismatic,
 
   chipLabel {
@@ -91,8 +119,8 @@ chipPrismatic = frame : chipBase {
 }
 
 chipSolar = frame : chipBase {
-  left: 980px,
-  top: 0px,
+  left: 160px,
+  top: 80px,
   border[0].color: colors.colors.elementSolar,
 
   chipLabel {
@@ -101,9 +129,53 @@ chipSolar = frame : chipBase {
   }
 }
 
+chipArc = frame : chipBase {
+  left: 320px,
+  top: 80px,
+  border[0].color: colors.colors.elementArc,
+
+  chipLabel {
+    fill[0].color: colors.colors.elementArc,
+    contents: "Arc"
+  }
+}
+
+chipVoid = frame : chipBase {
+  left: 440px,
+  top: 80px,
+  border[0].color: colors.colors.elementVoid,
+
+  chipLabel {
+    fill[0].color: colors.colors.elementVoid,
+    contents: "Void"
+  }
+}
+
+chipStasis = frame : chipBase {
+  left: 560px,
+  top: 80px,
+  border[0].color: colors.colors.elementStasis,
+
+  chipLabel {
+    fill[0].color: colors.colors.elementStasis,
+    contents: "Stasis"
+  }
+}
+
+chipStrand = frame : chipBase {
+  left: 700px,
+  top: 80px,
+  border[0].color: colors.colors.elementStrand,
+
+  chipLabel {
+    fill[0].color: colors.colors.elementStrand,
+    contents: "Strand"
+  }
+}
+
 chipInclude = frame : chipBase {
   left: 0px,
-  top: 80px,
+  top: 160px,
   border[0].color: colors.colors.signal,
   fill[0].color: colors.colors.signalDim,
 
@@ -115,7 +187,7 @@ chipInclude = frame : chipBase {
 
 chipExclude = frame : chipBase {
   left: 160px,
-  top: 80px,
+  top: 160px,
   border[0].color: colors.colors.danger,
 
   chipLabel {
@@ -128,7 +200,7 @@ chipExclude = frame : chipBase {
 export focusChip = frame {
   doc: "Focus-stat chip; gold 100+ tier badge when applicable.",
   left: 0px,
-  top: 160px,
+  top: 240px,
   layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}},
   border: {color: colors.colors.hairlineStrong, width: lengths.lengths.hairline},
   corner-radius: lengths.lengths.radiusControl,
@@ -162,7 +234,7 @@ export focusChip = frame {
 
 focusChipGold = frame : focusChip {
   left: 200px,
-  top: 160px,
+  top: 240px,
   border[0].color: colors.colors.tier100Plus,
 
   focusTier {

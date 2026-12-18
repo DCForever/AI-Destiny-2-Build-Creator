@@ -20,7 +20,7 @@ export detailHeader = frame {
 
   breadcrumb = text {
     fill: colors.colors.muted,
-    contents: strings.fixtures.breadcrumb,
+    contents: strings.showcase.breadcrumb,
     font-size: numbers.fontSize.caption
   }
 
@@ -54,16 +54,18 @@ export detailHeader = frame {
         }
 
         title = text {
+          width: .auto,
           fill: colors.colors.foreground,
-          contents: strings.fixtures.buildTitle,
+          contents: strings.showcase.buildTitle,
           font-size: numbers.fontSize.headline,
           font-style: "Bold"
         }
       }
 
       metaLine = text {
+        width: 100%,
         fill: colors.colors.muted,
-        contents: strings.fixtures.buildMeta,
+        contents: strings.showcase.buildMeta,
         font-size: numbers.fontSize.bodySm
       }
 
@@ -160,7 +162,7 @@ export detailHeader = frame {
 
 detailHeaderFilled = frame : detailHeader {
   left: 0px,
-  top: 220px,
+  top: 280px,
 
   titleRow {
     identity {
@@ -181,5 +183,5 @@ detailHeaderFilled = frame : detailHeader {
 
 detailHeaderWarn = frame : detailHeader {
   left: 0px,
-  top: 440px
+  top: 560px
 }

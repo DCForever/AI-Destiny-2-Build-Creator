@@ -102,7 +102,7 @@ export buildDetailSubclass = frame {
 
           ab1n = text {
             fill: colors.colors.foreground,
-            contents: "Well of Radiance",
+            contents: "Song of Flame",
             font-size: numbers.fontSize.caption,
             font-style: "SemiBold"
           }
@@ -171,7 +171,7 @@ export buildDetailSubclass = frame {
 
           ab4n = text {
             fill: colors.colors.foreground,
-            contents: "Celestial Fire",
+            contents: "Incinerator Snap",
             font-size: numbers.fontSize.caption,
             font-style: "SemiBold"
           }
@@ -237,7 +237,7 @@ export buildDetailSubclass = frame {
             as1t = text {
               width: .auto,
               fill: colors.colors.foreground,
-              contents: "Starcrossed",
+              contents: "Feed the Void",
               font-size: numbers.fontSize.bodySm,
               font-style: "SemiBold"
             }
@@ -255,7 +255,7 @@ export buildDetailSubclass = frame {
             as2t = text {
               width: .auto,
               fill: colors.colors.foreground,
-              contents: "Feed the Void",
+              contents: "Hellion",
               font-size: numbers.fontSize.bodySm,
               font-style: "SemiBold"
             }
@@ -270,7 +270,7 @@ export buildDetailSubclass = frame {
 
         frHead = text {
           fill: colors.colors.foreground,
-          contents: "FRAGMENTS · 3 of 5",
+          contents: "FRAGMENTS · 4 of 5",
           font-size: numbers.fontSize.label,
           font-style: "Bold",
           letter-spacing: numbers.letterSpacing.section
@@ -299,7 +299,7 @@ export buildDetailSubclass = frame {
             fr1t = text {
               width: .auto,
               fill: colors.colors.foreground,
-              contents: "Echo of Vestige",
+              contents: "Facet of Purpose",
               font-size: numbers.fontSize.caption
             }
           }
@@ -316,7 +316,7 @@ export buildDetailSubclass = frame {
             fr2t = text {
               width: .auto,
               fill: colors.colors.foreground,
-              contents: "Facet of Courage",
+              contents: "Facet of Protection",
               font-size: numbers.fontSize.caption
             }
           }
@@ -333,7 +333,7 @@ export buildDetailSubclass = frame {
             fr3t = text {
               width: .auto,
               fill: colors.colors.foreground,
-              contents: "Facet of Grace",
+              contents: "Facet of Courage",
               font-size: numbers.fontSize.caption
             }
           }
@@ -342,16 +342,16 @@ export buildDetailSubclass = frame {
             width: .auto,
             height: .auto,
             layout: {stack: {direction: .row, align-items: .center}},
-            border: {color: colors.colors.hairlineStrong, width: 1px, dash: 3px},
+            fill: colors.colors.panelRaised,
+            border: {color: colors.colors.hairline, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: fr4t,
 
             fr4t = text {
               width: .auto,
-              fill: colors.colors.muted,
-              contents: "Open slot",
-              font-size: numbers.fontSize.caption,
-              font-style: "Italic"
+              fill: colors.colors.foreground,
+              contents: "Facet of Dawn",
+              font-size: numbers.fontSize.caption
             }
           }
 
