@@ -5,9 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   checkDebugDocs,
-  debugMdMentionsRoute,
-  layoutHasProductionNotFound,
-  listDebugRoutes,
+  debugMdMentionsMarker,
+  hasForbiddenNextDebugTree,
 } from "../../scripts/ci/check-debug-docs.mjs";
 
 function ok(name, fn) {
@@ -15,72 +14,46 @@ function ok(name, fn) {
   console.log(`PASS ${name}`);
 }
 
-const GOOD_LAYOUT = `
-import { notFound } from "next/navigation";
-export default function DebugLayout({ children }) {
-  if (process.env.NODE_ENV === "production") {
-    notFound();
-  }
-  return children;
-}
+const GOOD_MD = `# Debug
+
+Flutter operator verification for windows_host.
+Use the verify-destiny-flutter skill for dry-run evidence.
 `;
 
-function makeTree(root, { md, routes = ["sets", "builds"], layout = GOOD_LAYOUT }) {
-  mkdirSync(join(root, "web/NextJS/src/app/debug"), { recursive: true });
-  for (const r of routes) {
-    mkdirSync(join(root, "web/NextJS/src/app/debug", r), { recursive: true });
+function makeTree(root, { md = GOOD_MD, withNextDebug = false } = {}) {
+  writeFileSync(join(root, "DEBUG.md"), md);
+  if (withNextDebug) {
+    mkdirSync(join(root, "web/NextJS/src/app/debug"), { recursive: true });
     writeFileSync(
-      join(root, "web/NextJS/src/app/debug", r, "page.tsx"),
-      "export default function Page(){return null}",
+      join(root, "web/NextJS/src/app/debug/layout.tsx"),
+      "export default function L(){return null}",
     );
   }
-  writeFileSync(join(root, "web/NextJS/src/app/debug/layout.tsx"), layout);
-  writeFileSync(join(root, "DEBUG.md"), md);
 }
 
-ok("listDebugRoutes finds page.tsx dirs", () => {
-  const root = mkdtempSync(join(tmpdir(), "debug-docs-list-"));
+ok("debugMdMentionsMarker substring match", () => {
+  if (!debugMdMentionsMarker("see windows_host here", "windows_host")) {
+    throw new Error("should match");
+  }
+  if (debugMdMentionsMarker("no host named", "windows_host")) {
+    throw new Error("should miss");
+  }
+});
+
+ok("hasForbiddenNextDebugTree detects reintroduction", () => {
+  const root = mkdtempSync(join(tmpdir(), "debug-docs-forbid-"));
   try {
-    makeTree(root, {
-      md: "/debug/sets\n/debug/builds\n",
-      routes: ["sets", "builds", "catalog"],
-    });
-    // catalog missing from md but still listed
-    const routes = listDebugRoutes(join(root, "web/NextJS/src/app/debug"));
-    if (JSON.stringify(routes) !== JSON.stringify(["builds", "catalog", "sets"])) {
-      throw new Error(JSON.stringify(routes));
-    }
+    makeTree(root, { withNextDebug: true });
+    if (!hasForbiddenNextDebugTree(root)) throw new Error("expected true");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-ok("debugMdMentionsRoute requires /debug/<name>", () => {
-  if (!debugMdMentionsRoute("see `/debug/llm-propose`", "llm-propose")) {
-    throw new Error("should match");
-  }
-  if (debugMdMentionsRoute("llm-propose without path", "llm-propose")) {
-    throw new Error("bare name must not count");
-  }
-});
-
-ok("layoutHasProductionNotFound requires both gates", () => {
-  if (!layoutHasProductionNotFound(GOOD_LAYOUT)) throw new Error("good");
-  if (layoutHasProductionNotFound('if (process.env.NODE_ENV === "production") {}')) {
-    throw new Error("missing notFound");
-  }
-  if (layoutHasProductionNotFound("notFound();")) {
-    throw new Error("missing NODE_ENV");
-  }
-});
-
-ok("complete DEBUG.md + layout passes", () => {
+ok("complete Flutter DEBUG.md passes", () => {
   const root = mkdtempSync(join(tmpdir(), "debug-docs-ok-"));
   try {
-    makeTree(root, {
-      md: "| [`/debug/sets`](...) |\n| [`/debug/builds`](...) |\n",
-      routes: ["sets", "builds"],
-    });
+    makeTree(root);
     const { ok: passed, findings } = checkDebugDocs(root);
     if (!passed) throw new Error(JSON.stringify(findings));
   } finally {
@@ -88,16 +61,13 @@ ok("complete DEBUG.md + layout passes", () => {
   }
 });
 
-ok("missing route in DEBUG.md fails", () => {
+ok("missing Flutter marker fails", () => {
   const root = mkdtempSync(join(tmpdir(), "debug-docs-miss-"));
   try {
-    makeTree(root, {
-      md: "| `/debug/sets` |\n",
-      routes: ["sets", "synergy-gaps"],
-    });
+    makeTree(root, { md: "# Debug\nFlutter only\n" });
     const { ok: passed, findings } = checkDebugDocs(root);
     if (passed) throw new Error("expected fail");
-    if (!findings.some((f) => f.includes("/debug/synergy-gaps"))) {
+    if (!findings.some((f) => f.includes("windows_host"))) {
       throw new Error(JSON.stringify(findings));
     }
   } finally {
@@ -105,17 +75,29 @@ ok("missing route in DEBUG.md fails", () => {
   }
 });
 
-ok("missing production notFound fails", () => {
-  const root = mkdtempSync(join(tmpdir(), "debug-docs-prod-"));
+ok("reintroduced Next debug tree fails", () => {
+  const root = mkdtempSync(join(tmpdir(), "debug-docs-next-"));
+  try {
+    makeTree(root, { withNextDebug: true });
+    const { ok: passed, findings } = checkDebugDocs(root);
+    if (passed) throw new Error("expected fail");
+    if (!findings.some((f) => f.includes("web/NextJS/src/app/debug"))) {
+      throw new Error(JSON.stringify(findings));
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+ok("DEBUG.md mentioning retired Node path fails", () => {
+  const root = mkdtempSync(join(tmpdir(), "debug-docs-ref-"));
   try {
     makeTree(root, {
-      md: "/debug/sets\n",
-      routes: ["sets"],
-      layout: "export default function L({children}){return children}",
+      md: GOOD_MD + "\nSee also web/NextJS for legacy.\n",
     });
     const { ok: passed, findings } = checkDebugDocs(root);
     if (passed) throw new Error("expected fail");
-    if (!findings.some((f) => f.includes("notFound"))) {
+    if (!findings.some((f) => f.includes("must not reference"))) {
       throw new Error(JSON.stringify(findings));
     }
   } finally {

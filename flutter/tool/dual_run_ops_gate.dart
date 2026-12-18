@@ -5,7 +5,7 @@
 //
 // Exit 0 only when:
 //   1) dual-run runbook exists with required markers (incl. EXECUTED_ONCE)
-//   2) Next + Windows host + web host trees are present (structural dual-run availability)
+//   2) Windows host + web host trees are present (structural dual-host availability)
 //   3) cutover checklist references the runbook / RC-OPS dual-run evidence
 
 import 'dart:io';

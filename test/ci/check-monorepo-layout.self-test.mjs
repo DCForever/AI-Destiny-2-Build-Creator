@@ -14,16 +14,11 @@ function ok(name, fn) {
 }
 
 function makeValidTree(root) {
-  mkdirSync(join(root, "web/NextJS/src/app"), { recursive: true });
   mkdirSync(join(root, "flutter/packages"), { recursive: true });
   mkdirSync(join(root, "flutter/apps"), { recursive: true });
   writeFileSync(
     join(root, "package.json"),
-    JSON.stringify({ name: "mono", private: true, scripts: {} }),
-  );
-  writeFileSync(
-    join(root, "web/NextJS/package.json"),
-    JSON.stringify({ name: "next-app", dependencies: { next: "15.0.0" } }),
+    JSON.stringify({ name: "mono", private: true, type: "module" }),
   );
   writeFileSync(join(root, "flutter/pubspec.yaml"), "name: workspace\n");
 }
@@ -47,6 +42,21 @@ ok("root src/ fails", () => {
     const { ok: passed, findings } = checkMonorepoLayout(root);
     if (passed) throw new Error("expected fail");
     if (!findings.some((f) => f.includes("`src/`"))) {
+      throw new Error(JSON.stringify(findings));
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+ok("root web/ fails", () => {
+  const root = mkdtempSync(join(tmpdir(), "mono-layout-web-"));
+  try {
+    makeValidTree(root);
+    mkdirSync(join(root, "web/NextJS"), { recursive: true });
+    const { ok: passed, findings } = checkMonorepoLayout(root);
+    if (passed) throw new Error("expected fail");
+    if (!findings.some((f) => f.includes("`web/`"))) {
       throw new Error(JSON.stringify(findings));
     }
   } finally {
@@ -98,8 +108,6 @@ ok("stray pubspec outside flutter fails", () => {
 ok("missing flutter/pubspec fails", () => {
   const root = mkdtempSync(join(tmpdir(), "mono-layout-missing-"));
   try {
-    mkdirSync(join(root, "web/NextJS/src/app"), { recursive: true });
-    writeFileSync(join(root, "web/NextJS/package.json"), "{}");
     writeFileSync(join(root, "package.json"), "{}");
     // flutter dirs missing entirely
     const { ok: passed, findings } = checkMonorepoLayout(root);
