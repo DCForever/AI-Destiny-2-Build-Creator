@@ -3,9 +3,13 @@ import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
 import "design/tokens/strings.elyx" as strings
-import "flutter/packages/ui_flutter/assets/destiny-icons/general/class_warlock.svg" as iconWarlock
-import "design/assets/icons/exotic_armor.svg" as iconExoArmor
-import "design/assets/icons/exotic_weapon.svg" as iconExoWeapon
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png" as iconSolar
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_092d066688b879c807c3b460afdd61e6.png" as iconArc
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_ceb2f6197dccf3958bb31cc783eb97a0.png" as iconVoid
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_530c4c3e7981dc2aefd24fd3293482bf.png" as iconStasis
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_b2fe51a94f3533f97079dfa0d27a4096.png" as iconStrand
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/fab506e62fa4f188bfe2fb6d56b39614.png" as iconPrismatic
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/2a2a95b819312fc6fef728911cfd6fa2.jpg" as iconColdheart
 
 @variants(
   buildCardFilled,
@@ -59,15 +63,12 @@ export buildCard = frame {
         layout: {
           stack: {justify-content: .center, align-items: .center}
         },
-        fill: colors.colors.elementPrismatic,
-        corner-radius: 8px,
         children: glyphMark,
 
         glyphMark = asset {
-          width: 11px,
-          height: 11px,
-          fill: colors.colors.foreground,
-          contents: iconWarlock
+          width: lengths.lengths.iconMd,
+          height: lengths.lengths.iconMd,
+          contents: iconPrismatic
         }
       }
 
@@ -131,14 +132,7 @@ export buildCard = frame {
         },
         padding-left: lengths.lengths.spaceXs,
         overflow: .clip,
-        children: [exoArmorIcon, exoArmorName],
-
-        exoArmorIcon = asset {
-          width: 12px,
-          height: 12px,
-          fill: colors.colors.exoticGold,
-          contents: iconExoArmor
-        }
+        children: exoArmorName,
 
         exoArmorName = text {
           width: .auto,
@@ -189,8 +183,8 @@ export buildCard = frame {
         exoWeaponIcon = asset {
           width: 12px,
           height: 12px,
-          fill: colors.colors.exoticGold,
-          contents: iconExoWeapon
+          display: .none,
+          contents: iconColdheart
         }
 
         exoWeaponName = text {
@@ -243,11 +237,7 @@ export buildCard = frame {
     layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}},
     children: [focusA, focusB, focusC],
 
-    focusA = frame : chips.focusChipGold {
-      focusLabel {
-        contents: "Grenade"
-      }
-    }
+    focusA = frame : chips.focusChipGold {}
 
     focusB = frame : chips.focusChipMelee {}
 
@@ -267,7 +257,11 @@ export buildCard = frame {
     }
 
     subclass = frame : chips.chipPrismatic {
-      width: .auto
+      width: .auto,
+
+      chipLabel {
+        display: .none
+      }
     }
   }
 }
@@ -284,7 +278,9 @@ buildCardFilled = frame : buildCard {
 
     titleLeft {
       glyph {
-        fill[0].color: colors.colors.elementSolar
+        glyphMark {
+          contents: iconSolar
+        }
       }
 
       titleText {
@@ -345,7 +341,11 @@ buildCardFilled = frame : buildCard {
   }
 
   subclassSolar = frame : chips.chipSolar {
-    width: .auto
+    width: .auto,
+
+    chipLabel {
+      display: .none
+    }
   }
 }
 
@@ -361,7 +361,9 @@ buildCardSolar = frame : buildCard {
 
     titleLeft {
       glyph {
-        fill[0].color: colors.colors.elementArc
+        glyphMark {
+          contents: iconArc
+        }
       }
 
       titleText {
@@ -422,7 +424,11 @@ buildCardSolar = frame : buildCard {
   }
 
   subclassArc = frame : chips.chipArc {
-    width: .auto
+    width: .auto,
+
+    chipLabel {
+      display: .none
+    }
   }
 }
 
@@ -438,7 +444,9 @@ buildCardArc = frame : buildCard {
 
     titleLeft {
       glyph {
-        fill[0].color: colors.colors.elementArc
+        glyphMark {
+          contents: iconArc
+        }
       }
 
       titleText {
@@ -458,6 +466,10 @@ buildCardArc = frame : buildCard {
 
     exoWeapon {
       exoWeaponLine {
+        exoWeaponIcon {
+          display: .visible
+        }
+
         exoWeaponName {
           contents: strings.showcase.build4Weapon
         }
@@ -499,7 +511,11 @@ buildCardArc = frame : buildCard {
   }
 
   subclassArc = frame : chips.chipArc {
-    width: .auto
+    width: .auto,
+
+    chipLabel {
+      display: .none
+    }
   }
 }
 
@@ -510,7 +526,9 @@ buildCardVoid = frame : buildCard {
   titleRow {
     titleLeft {
       glyph {
-        fill[0].color: colors.colors.elementVoid
+        glyphMark {
+          contents: iconVoid
+        }
       }
 
       titleText {
@@ -567,7 +585,11 @@ buildCardVoid = frame : buildCard {
   }
 
   subclassVoid = frame : chips.chipVoid {
-    width: .auto
+    width: .auto,
+
+    chipLabel {
+      display: .none
+    }
   }
 }
 
@@ -583,7 +605,9 @@ buildCardStasis = frame : buildCard {
 
     titleLeft {
       glyph {
-        fill[0].color: colors.colors.elementStasis
+        glyphMark {
+          contents: iconStasis
+        }
       }
 
       titleText {
@@ -644,7 +668,11 @@ buildCardStasis = frame : buildCard {
   }
 
   subclassStasis = frame : chips.chipStasis {
-    width: .auto
+    width: .auto,
+
+    chipLabel {
+      display: .none
+    }
   }
 }
 
@@ -660,7 +688,9 @@ buildCardStrand = frame : buildCard {
 
     titleLeft {
       glyph {
-        fill[0].color: colors.colors.elementStrand
+        glyphMark {
+          contents: iconStrand
+        }
       }
 
       titleText {
@@ -721,7 +751,11 @@ buildCardStrand = frame : buildCard {
   }
 
   subclassStrand = frame : chips.chipStrand {
-    width: .auto
+    width: .auto,
+
+    chipLabel {
+      display: .none
+    }
   }
 }
 
