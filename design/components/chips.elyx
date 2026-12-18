@@ -9,12 +9,12 @@ import "design/assets/icons/stat_super.svg" as iconSuper
 import "design/assets/icons/stat_class.svg" as iconClass
 import "design/assets/icons/stat_health.svg" as iconHealth
 import "design/assets/icons/stat_weapons.svg" as iconWeapons
-import "design/assets/icons/element_solar.svg" as iconSolar
-import "design/assets/icons/element_arc.svg" as iconArc
-import "design/assets/icons/element_void.svg" as iconVoid
-import "design/assets/icons/element_stasis.svg" as iconStasis
-import "design/assets/icons/element_strand.svg" as iconStrand
-import "design/assets/icons/element_prismatic.svg" as iconPrismatic
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_2a1773e10968f2d088b97c22b22bba9e.png" as iconSolar
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_092d066688b879c807c3b460afdd61e6.png" as iconArc
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_ceb2f6197dccf3958bb31cc783eb97a0.png" as iconVoid
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_530c4c3e7981dc2aefd24fd3293482bf.png" as iconStasis
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/DestinyDamageTypeDefinition_b2fe51a94f3533f97079dfa0d27a4096.png" as iconStrand
+import "flutter/packages/ui_flutter/assets/bungie-content/icons/fab506e62fa4f188bfe2fb6d56b39614.png" as iconPrismatic
 
 @variants(
   chipSignal,
@@ -50,7 +50,6 @@ export chipBase = frame {
     width: 10px,
     height: 10px,
     display: .none,
-    fill: colors.colors.muted,
     contents: iconPrismatic
   }
 
@@ -136,7 +135,6 @@ chipPrismatic = frame : chipBase {
 
   elGlyph {
     display: .visible,
-    fill[0].color: colors.colors.elementPrismatic,
     contents: iconPrismatic
   }
 
@@ -153,7 +151,6 @@ chipSolar = frame : chipBase {
 
   elGlyph {
     display: .visible,
-    fill[0].color: colors.colors.elementSolar,
     contents: iconSolar
   }
 
@@ -170,7 +167,6 @@ chipArc = frame : chipBase {
 
   elGlyph {
     display: .visible,
-    fill[0].color: colors.colors.elementArc,
     contents: iconArc
   }
 
@@ -187,7 +183,6 @@ chipVoid = frame : chipBase {
 
   elGlyph {
     display: .visible,
-    fill[0].color: colors.colors.elementVoid,
     contents: iconVoid
   }
 
@@ -204,7 +199,6 @@ chipStasis = frame : chipBase {
 
   elGlyph {
     display: .visible,
-    fill[0].color: colors.colors.elementStasis,
     contents: iconStasis
   }
 
@@ -221,7 +215,6 @@ chipStrand = frame : chipBase {
 
   elGlyph {
     display: .visible,
-    fill[0].color: colors.colors.elementStrand,
     contents: iconStrand
   }
 
@@ -286,28 +279,20 @@ chipMissing = frame : chipBase {
   focusChipWeapons
 )
 export focusChip = frame {
-  doc: "Focus-stat chip; gold 100+ tier badge when applicable.",
+  doc: "Icon-only focus-stat chip; gold 100+ tier badge when applicable.",
   left: 0px,
   top: 240px,
   layout: {stack: {align-items: .center, item-gap: lengths.lengths.spaceXs}},
   border: {color: colors.colors.hairlineStrong, width: lengths.lengths.hairline},
   corner-radius: lengths.lengths.radiusControl,
   padding: [lengths.lengths.spaceXs, lengths.lengths.spaceSm],
-  children: [focusGlyph, focusLabel, focusTier],
+  children: [focusGlyph, focusTier],
 
   focusGlyph = asset {
     width: 11px,
     height: 11px,
     fill: colors.colors.muted,
     contents: iconGrenade
-  }
-
-  focusLabel = text {
-    width: .auto,
-    fill: colors.colors.foreground,
-    contents: "Grenade",
-    font-size: numbers.fontSize.caption,
-    font-style: "SemiBold"
   }
 
   focusTier = text {
@@ -339,10 +324,6 @@ focusChipMelee = frame : focusChip {
   focusGlyph {
     contents: iconMelee
   }
-
-  focusLabel {
-    contents: "Melee"
-  }
 }
 
 focusChipSuper = frame : focusChip {
@@ -351,10 +332,6 @@ focusChipSuper = frame : focusChip {
 
   focusGlyph {
     contents: iconSuper
-  }
-
-  focusLabel {
-    contents: "Super"
   }
 }
 
@@ -365,10 +342,6 @@ focusChipClass = frame : focusChip {
   focusGlyph {
     contents: iconClass
   }
-
-  focusLabel {
-    contents: "Class"
-  }
 }
 
 focusChipHealth = frame : focusChip {
@@ -378,10 +351,6 @@ focusChipHealth = frame : focusChip {
   focusGlyph {
     contents: iconHealth
   }
-
-  focusLabel {
-    contents: "Health"
-  }
 }
 
 focusChipWeapons = frame : focusChip {
@@ -390,9 +359,5 @@ focusChipWeapons = frame : focusChip {
 
   focusGlyph {
     contents: iconWeapons
-  }
-
-  focusLabel {
-    contents: "Weapons"
   }
 }
