@@ -1,7 +1,9 @@
 import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
+import "design/tokens/strings.elyx" as strings
 import "design/components/nav_rail.elyx" as nav
+import "design/components/chips.elyx" as chips
 import "design/components/table.elyx" as table
 import "design/blocks/detail_header.elyx" as header
 
@@ -54,10 +56,17 @@ export buildDetailSubclass = frame {
 
     content = frame {
       width: 100%,
-      height: 100%,
-      layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceLg}},
+      height: .auto,
+      layout: {
+        stack: {
+          direction: .column,
+          item-gap: lengths.lengths.spaceLg,
+          justify-content: .start,
+          align-items: .stretch
+        }
+      },
       padding: lengths.lengths.spaceLg,
-      children: [subHead, abilities, aspects, fragments, mods, note],
+      children: [subHead, abilities, aspects, fragments, mods, artifacts, note],
 
       subHead = frame {
         width: 100%,
@@ -77,18 +86,23 @@ export buildDetailSubclass = frame {
 
       abilities = frame {
         width: 100%,
+        height: .auto,
         layout: {
           grid: {
             columns: [1fr, 1fr, 1fr, 1fr, 1fr],
-            column-gap: lengths.lengths.spaceSm
+            column-gap: lengths.lengths.spaceSm,
+            justify-items: .stretch,
+            align-items: .stretch
           }
         },
         children: [ab1, ab2, ab3, ab4, ab5],
 
         ab1 = frame {
+          width: 100%,
+          height: .auto,
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: colors.colors.hairline,
+          border: {color: colors.colors.hairlineStrong, width: 1px},
           corner-radius: 2px,
           padding: lengths.lengths.spaceSm,
           children: [ab1l, ab1n],
@@ -101,6 +115,7 @@ export buildDetailSubclass = frame {
           }
 
           ab1n = text {
+            width: 100%,
             fill: colors.colors.foreground,
             contents: "Song of Flame",
             font-size: numbers.fontSize.caption,
@@ -109,9 +124,11 @@ export buildDetailSubclass = frame {
         }
 
         ab2 = frame {
+          width: 100%,
+          height: .auto,
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: colors.colors.hairline,
+          border: {color: colors.colors.hairlineStrong, width: 1px},
           corner-radius: 2px,
           padding: lengths.lengths.spaceSm,
           children: [ab2l, ab2n],
@@ -124,6 +141,7 @@ export buildDetailSubclass = frame {
           }
 
           ab2n = text {
+            width: 100%,
             fill: colors.colors.foreground,
             contents: "Phoenix Dive",
             font-size: numbers.fontSize.caption,
@@ -132,9 +150,11 @@ export buildDetailSubclass = frame {
         }
 
         ab3 = frame {
+          width: 100%,
+          height: .auto,
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: colors.colors.hairline,
+          border: {color: colors.colors.hairlineStrong, width: 1px},
           corner-radius: 2px,
           padding: lengths.lengths.spaceSm,
           children: [ab3l, ab3n],
@@ -147,6 +167,7 @@ export buildDetailSubclass = frame {
           }
 
           ab3n = text {
+            width: 100%,
             fill: colors.colors.foreground,
             contents: "Strafe Glide",
             font-size: numbers.fontSize.caption,
@@ -155,9 +176,11 @@ export buildDetailSubclass = frame {
         }
 
         ab4 = frame {
+          width: 100%,
+          height: .auto,
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: colors.colors.hairline,
+          border: {color: colors.colors.hairlineStrong, width: 1px},
           corner-radius: 2px,
           padding: lengths.lengths.spaceSm,
           children: [ab4l, ab4n],
@@ -170,6 +193,7 @@ export buildDetailSubclass = frame {
           }
 
           ab4n = text {
+            width: 100%,
             fill: colors.colors.foreground,
             contents: "Incinerator Snap",
             font-size: numbers.fontSize.caption,
@@ -178,9 +202,11 @@ export buildDetailSubclass = frame {
         }
 
         ab5 = frame {
+          width: 100%,
+          height: .auto,
           layout: {stack: {direction: .column, item-gap: 4px}},
           fill: colors.colors.panelRaised,
-          border: colors.colors.hairline,
+          border: {color: colors.colors.hairlineStrong, width: 1px},
           corner-radius: 2px,
           padding: lengths.lengths.spaceSm,
           children: [ab5l, ab5n],
@@ -193,6 +219,7 @@ export buildDetailSubclass = frame {
           }
 
           ab5n = text {
+            width: 100%,
             fill: colors.colors.foreground,
             contents: "Vortex Grenade",
             font-size: numbers.fontSize.caption,
@@ -208,7 +235,7 @@ export buildDetailSubclass = frame {
 
         asHead = text {
           fill: colors.colors.foreground,
-          contents: "ASPECTS · 2 of 2",
+          contents: "ASPECTS 2 of 2",
           font-size: numbers.fontSize.label,
           font-style: "Bold",
           letter-spacing: numbers.letterSpacing.section
@@ -270,7 +297,7 @@ export buildDetailSubclass = frame {
 
         frHead = text {
           fill: colors.colors.foreground,
-          contents: "FRAGMENTS · 4 of 5",
+          contents: "FRAGMENTS 4 of 5",
           font-size: numbers.fontSize.label,
           font-style: "Bold",
           letter-spacing: numbers.letterSpacing.section
@@ -389,18 +416,23 @@ export buildDetailSubclass = frame {
 
         modGrid = frame {
           width: 100%,
+          height: .auto,
           layout: {
             grid: {
               columns: [1fr, 1fr, 1fr, 1fr, 1fr],
-              column-gap: lengths.lengths.spaceSm
+              column-gap: lengths.lengths.spaceSm,
+              justify-items: .stretch,
+              align-items: .stretch
             }
           },
           children: [m1, m2, m3, m4, m5],
 
           m1 = frame {
+            width: 100%,
+            height: .auto,
             layout: {stack: {direction: .column, item-gap: 4px}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairlineStrong, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: [m1l, m1v],
 
@@ -411,6 +443,7 @@ export buildDetailSubclass = frame {
             }
 
             m1v = text {
+              width: 100%,
               fill: colors.colors.foreground,
               contents: "Ashes to Assets",
               font-size: numbers.fontSize.caption
@@ -418,9 +451,11 @@ export buildDetailSubclass = frame {
           }
 
           m2 = frame {
+            width: 100%,
+            height: .auto,
             layout: {stack: {direction: .column, item-gap: 4px}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairlineStrong, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: [m2l, m2v],
 
@@ -431,6 +466,7 @@ export buildDetailSubclass = frame {
             }
 
             m2v = text {
+              width: 100%,
               fill: colors.colors.muted,
               contents: "No mods",
               font-size: numbers.fontSize.caption,
@@ -439,9 +475,11 @@ export buildDetailSubclass = frame {
           }
 
           m3 = frame {
+            width: 100%,
+            height: .auto,
             layout: {stack: {direction: .column, item-gap: 4px}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairlineStrong, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: [m3l, m3v],
 
@@ -452,6 +490,7 @@ export buildDetailSubclass = frame {
             }
 
             m3v = text {
+              width: 100%,
               fill: colors.colors.muted,
               contents: "No mods",
               font-size: numbers.fontSize.caption,
@@ -460,9 +499,11 @@ export buildDetailSubclass = frame {
           }
 
           m4 = frame {
+            width: 100%,
+            height: .auto,
             layout: {stack: {direction: .column, item-gap: 4px}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairlineStrong, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: [m4l, m4v],
 
@@ -473,6 +514,7 @@ export buildDetailSubclass = frame {
             }
 
             m4v = text {
+              width: 100%,
               fill: colors.colors.foreground,
               contents: "Grenade Kickstart",
               font-size: numbers.fontSize.caption
@@ -480,9 +522,11 @@ export buildDetailSubclass = frame {
           }
 
           m5 = frame {
+            width: 100%,
+            height: .auto,
             layout: {stack: {direction: .column, item-gap: 4px}},
             fill: colors.colors.panelRaised,
-            border: colors.colors.hairline,
+            border: {color: colors.colors.hairlineStrong, width: 1px},
             padding: lengths.lengths.spaceSm,
             children: [m5l, m5v],
 
@@ -493,6 +537,7 @@ export buildDetailSubclass = frame {
             }
 
             m5v = text {
+              width: 100%,
               fill: colors.colors.muted,
               contents: "No mods",
               font-size: numbers.fontSize.caption,
@@ -502,13 +547,57 @@ export buildDetailSubclass = frame {
         }
       }
 
+      artifacts = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, item-gap: lengths.lengths.spaceSm}},
+        children: [artHead, artRow],
+
+        artHead = text {
+          fill: colors.colors.foreground,
+          contents: strings.detail.artifactPerks,
+          font-size: numbers.fontSize.label,
+          font-style: "Bold",
+          letter-spacing: numbers.letterSpacing.section
+        }
+
+        artRow = frame {
+          width: 100%,
+          layout: {
+            stack: {
+              direction: .row,
+              align-items: .center,
+              item-gap: lengths.lengths.spaceSm,
+              wrap: .true,
+              line-gap: lengths.lengths.spaceXs
+            }
+          },
+          children: [art1, art2],
+
+          art1 = frame : chips.chipMuted {
+            chipLabel {
+              contents: "Anti-Barrier Hand Cannon"
+            }
+          }
+
+          art2 = frame : chips.chipMuted {
+            chipLabel {
+              contents: "Elemental Siphon"
+            }
+          }
+        }
+      }
+
       note = frame {
         width: 100%,
+        height: .auto,
+        layout: {stack: {align-items: .center}},
         fill: colors.colors.signalDim,
-        padding: lengths.lengths.spaceMd,
+        padding: [lengths.lengths.spaceSm, lengths.lengths.spaceMd],
         children: noteT,
 
         noteT = text {
+          width: 100%,
+          height: .auto,
           fill: colors.colors.muted,
           contents: "Subclass changes are written to the build draft only. Equipping from Apply to character needs no confirmation, except one optional backup of what you're wearing.",
           font-size: numbers.fontSize.caption

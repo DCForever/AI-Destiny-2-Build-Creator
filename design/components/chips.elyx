@@ -3,6 +3,18 @@ use "flutter/apps/windows_host/assets/google_fonts/Inter-Regular.ttf"
 import "design/tokens/colors.elyx" as colors
 import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
+import "design/assets/icons/stat_grenade.svg" as iconGrenade
+import "design/assets/icons/stat_melee.svg" as iconMelee
+import "design/assets/icons/stat_super.svg" as iconSuper
+import "design/assets/icons/stat_class.svg" as iconClass
+import "design/assets/icons/stat_health.svg" as iconHealth
+import "design/assets/icons/stat_weapons.svg" as iconWeapons
+import "design/assets/icons/element_solar.svg" as iconSolar
+import "design/assets/icons/element_arc.svg" as iconArc
+import "design/assets/icons/element_void.svg" as iconVoid
+import "design/assets/icons/element_stasis.svg" as iconStasis
+import "design/assets/icons/element_strand.svg" as iconStrand
+import "design/assets/icons/element_prismatic.svg" as iconPrismatic
 
 @variants(
   chipSignal,
@@ -18,7 +30,9 @@ import "design/tokens/numbers.elyx" as numbers
   chipStasis,
   chipStrand,
   chipInclude,
-  chipExclude
+  chipExclude,
+  chipMet,
+  chipMissing
 )
 export chipBase = frame {
   doc: "Status / filter / subclass chip base.",
@@ -30,7 +44,15 @@ export chipBase = frame {
   border: {color: colors.colors.hairlineStrong, width: lengths.lengths.hairline},
   corner-radius: lengths.lengths.radiusControl,
   padding: [lengths.lengths.spaceXs, lengths.lengths.spaceSm],
-  children: chipLabel,
+  children: [elGlyph, chipLabel],
+
+  elGlyph = asset {
+    width: 10px,
+    height: 10px,
+    display: .none,
+    fill: colors.colors.muted,
+    contents: iconPrismatic
+  }
 
   chipLabel = text {
     width: .auto,
@@ -112,6 +134,12 @@ chipPrismatic = frame : chipBase {
   top: 80px,
   border[0].color: colors.colors.elementPrismatic,
 
+  elGlyph {
+    display: .visible,
+    fill[0].color: colors.colors.elementPrismatic,
+    contents: iconPrismatic
+  }
+
   chipLabel {
     fill[0].color: colors.colors.elementPrismatic,
     contents: "Prismatic"
@@ -122,6 +150,12 @@ chipSolar = frame : chipBase {
   left: 160px,
   top: 80px,
   border[0].color: colors.colors.elementSolar,
+
+  elGlyph {
+    display: .visible,
+    fill[0].color: colors.colors.elementSolar,
+    contents: iconSolar
+  }
 
   chipLabel {
     fill[0].color: colors.colors.elementSolar,
@@ -134,6 +168,12 @@ chipArc = frame : chipBase {
   top: 80px,
   border[0].color: colors.colors.elementArc,
 
+  elGlyph {
+    display: .visible,
+    fill[0].color: colors.colors.elementArc,
+    contents: iconArc
+  }
+
   chipLabel {
     fill[0].color: colors.colors.elementArc,
     contents: "Arc"
@@ -144,6 +184,12 @@ chipVoid = frame : chipBase {
   left: 440px,
   top: 80px,
   border[0].color: colors.colors.elementVoid,
+
+  elGlyph {
+    display: .visible,
+    fill[0].color: colors.colors.elementVoid,
+    contents: iconVoid
+  }
 
   chipLabel {
     fill[0].color: colors.colors.elementVoid,
@@ -156,6 +202,12 @@ chipStasis = frame : chipBase {
   top: 80px,
   border[0].color: colors.colors.elementStasis,
 
+  elGlyph {
+    display: .visible,
+    fill[0].color: colors.colors.elementStasis,
+    contents: iconStasis
+  }
+
   chipLabel {
     fill[0].color: colors.colors.elementStasis,
     contents: "Stasis"
@@ -166,6 +218,12 @@ chipStrand = frame : chipBase {
   left: 700px,
   top: 80px,
   border[0].color: colors.colors.elementStrand,
+
+  elGlyph {
+    display: .visible,
+    fill[0].color: colors.colors.elementStrand,
+    contents: iconStrand
+  }
 
   chipLabel {
     fill[0].color: colors.colors.elementStrand,
@@ -196,7 +254,37 @@ chipExclude = frame : chipBase {
   }
 }
 
-@variants(focusChipGold)
+chipMet = frame : chipBase {
+  left: 360px,
+  top: 160px,
+  border[0].color: colors.colors.signal,
+  fill[0].color: colors.colors.signalDim,
+
+  chipLabel {
+    fill[0].color: colors.colors.signal,
+    contents: "Met"
+  }
+}
+
+chipMissing = frame : chipBase {
+  left: 460px,
+  top: 160px,
+  border[0].color: colors.colors.warning,
+
+  chipLabel {
+    fill[0].color: colors.colors.warning,
+    contents: "Missing"
+  }
+}
+
+@variants(
+  focusChipGold,
+  focusChipMelee,
+  focusChipSuper,
+  focusChipClass,
+  focusChipHealth,
+  focusChipWeapons
+)
 export focusChip = frame {
   doc: "Focus-stat chip; gold 100+ tier badge when applicable.",
   left: 0px,
@@ -207,11 +295,11 @@ export focusChip = frame {
   padding: [lengths.lengths.spaceXs, lengths.lengths.spaceSm],
   children: [focusGlyph, focusLabel, focusTier],
 
-  focusGlyph = shape {
+  focusGlyph = asset {
     width: 11px,
     height: 11px,
     fill: colors.colors.muted,
-    type: .rect
+    contents: iconGrenade
   }
 
   focusLabel = text {
@@ -241,5 +329,70 @@ focusChipGold = frame : focusChip {
     fill[0].color: colors.colors.tier100Plus,
     display: .visible,
     contents: "100+"
+  }
+}
+
+focusChipMelee = frame : focusChip {
+  left: 360px,
+  top: 240px,
+
+  focusGlyph {
+    contents: iconMelee
+  }
+
+  focusLabel {
+    contents: "Melee"
+  }
+}
+
+focusChipSuper = frame : focusChip {
+  left: 500px,
+  top: 240px,
+
+  focusGlyph {
+    contents: iconSuper
+  }
+
+  focusLabel {
+    contents: "Super"
+  }
+}
+
+focusChipClass = frame : focusChip {
+  left: 640px,
+  top: 240px,
+
+  focusGlyph {
+    contents: iconClass
+  }
+
+  focusLabel {
+    contents: "Class"
+  }
+}
+
+focusChipHealth = frame : focusChip {
+  left: 780px,
+  top: 240px,
+
+  focusGlyph {
+    contents: iconHealth
+  }
+
+  focusLabel {
+    contents: "Health"
+  }
+}
+
+focusChipWeapons = frame : focusChip {
+  left: 920px,
+  top: 240px,
+
+  focusGlyph {
+    contents: iconWeapons
+  }
+
+  focusLabel {
+    contents: "Weapons"
   }
 }

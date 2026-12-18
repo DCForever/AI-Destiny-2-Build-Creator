@@ -5,6 +5,7 @@ import "design/tokens/lengths.elyx" as lengths
 import "design/tokens/numbers.elyx" as numbers
 import "design/components/nav_rail.elyx" as nav
 import "design/components/buttons.elyx" as buttons
+import "design/components/table.elyx" as table
 import "design/blocks/detail_header.elyx" as header
 
 export buildDetailArmorPool = frame {
@@ -56,8 +57,15 @@ export buildDetailArmorPool = frame {
 
     content = frame {
       width: 100%,
-      height: 100%,
-      layout: {grid: {columns: [3fr, 2fr], column-gap: lengths.lengths.spaceLg}},
+      height: .auto,
+      layout: {
+        grid: {
+          columns: [3fr, 2fr],
+          column-gap: lengths.lengths.spaceLg,
+          align-items: .start,
+          justify-items: .stretch
+        }
+      },
       padding: lengths.lengths.spaceLg,
       children: [left, right],
 
@@ -89,7 +97,7 @@ export buildDetailArmorPool = frame {
             layout: {
               stack: {justify-content: .space-between, align-items: .center}
             },
-            children: [rankL, rankOff],
+            children: [rankL, rankToggle],
 
             rankL = text {
               fill: colors.colors.foreground,
@@ -97,12 +105,7 @@ export buildDetailArmorPool = frame {
               font-size: numbers.fontSize.bodyLg
             }
 
-            rankOff = text {
-              fill: colors.colors.muted,
-              contents: "Off",
-              font-size: numbers.fontSize.caption,
-              font-style: "SemiBold"
-            }
+            rankToggle = frame : table.synergyToggleOff {}
           }
 
           optHelp = text {
@@ -161,7 +164,7 @@ export buildDetailArmorPool = frame {
 
               r1t = text {
                 fill: colors.colors.foreground,
-                contents: "#1 Best 2pc CODA + 2pc Seventh Seraph",
+                contents: "#1 Best · 2pc CODA + 2pc Seventh Seraph",
                 font-size: numbers.fontSize.bodyLg,
                 font-style: "SemiBold"
               }
@@ -180,11 +183,166 @@ export buildDetailArmorPool = frame {
               font-size: numbers.fontSize.caption
             }
 
-            r1b = text {
-              fill: colors.colors.foreground,
-              contents: "HER 70 · MEL 130 · GRE 50 · SUP 40 · CLA 60 · WEA 40",
-              font-size: numbers.fontSize.caption,
-              font-family: "Inter"
+            r1b = frame {
+              width: 100%,
+              layout: {
+                grid: {
+                  columns: [1fr, 1fr, 1fr, 1fr, 1fr, 1fr],
+                  column-gap: lengths.lengths.spaceXs
+                }
+              },
+              children: [sHer, sMel, sGre, sSup, sCla, sWea],
+
+              sHer = frame {
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [sHerL, sHerBar],
+
+                sHerL = text {
+                  fill: colors.colors.muted,
+                  contents: "HER 70",
+                  font-size: numbers.fontSize.labelXs,
+                  font-family: "Inter"
+                }
+
+                sHerBar = frame {
+                  width: 100%,
+                  height: 4px,
+                  fill: colors.colors.trackEmpty,
+                  children: sHerFill,
+
+                  sHerFill = frame {
+                    width: 35%,
+                    height: 100%,
+                    fill: colors.colors.trackFill
+                  }
+                }
+              }
+
+              sMel = frame {
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [sMelL, sMelBar],
+
+                sMelL = text {
+                  fill: colors.colors.foreground,
+                  contents: "MEL 130",
+                  font-size: numbers.fontSize.labelXs,
+                  font-family: "Inter",
+                  font-style: "SemiBold"
+                }
+
+                sMelBar = frame {
+                  width: 100%,
+                  height: 4px,
+                  fill: colors.colors.trackEmpty,
+                  children: sMelFill,
+
+                  sMelFill = frame {
+                    width: 65%,
+                    height: 100%,
+                    fill: colors.colors.tier100Plus
+                  }
+                }
+              }
+
+              sGre = frame {
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [sGreL, sGreBar],
+
+                sGreL = text {
+                  fill: colors.colors.muted,
+                  contents: "GRE 50",
+                  font-size: numbers.fontSize.labelXs,
+                  font-family: "Inter"
+                }
+
+                sGreBar = frame {
+                  width: 100%,
+                  height: 4px,
+                  fill: colors.colors.trackEmpty,
+                  children: sGreFill,
+
+                  sGreFill = frame {
+                    width: 25%,
+                    height: 100%,
+                    fill: colors.colors.trackFill
+                  }
+                }
+              }
+
+              sSup = frame {
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [sSupL, sSupBar],
+
+                sSupL = text {
+                  fill: colors.colors.muted,
+                  contents: "SUP 40",
+                  font-size: numbers.fontSize.labelXs,
+                  font-family: "Inter"
+                }
+
+                sSupBar = frame {
+                  width: 100%,
+                  height: 4px,
+                  fill: colors.colors.trackEmpty,
+                  children: sSupFill,
+
+                  sSupFill = frame {
+                    width: 20%,
+                    height: 100%,
+                    fill: colors.colors.trackFill
+                  }
+                }
+              }
+
+              sCla = frame {
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [sClaL, sClaBar],
+
+                sClaL = text {
+                  fill: colors.colors.muted,
+                  contents: "CLA 60",
+                  font-size: numbers.fontSize.labelXs,
+                  font-family: "Inter"
+                }
+
+                sClaBar = frame {
+                  width: 100%,
+                  height: 4px,
+                  fill: colors.colors.trackEmpty,
+                  children: sClaFill,
+
+                  sClaFill = frame {
+                    width: 30%,
+                    height: 100%,
+                    fill: colors.colors.trackFill
+                  }
+                }
+              }
+
+              sWea = frame {
+                layout: {stack: {direction: .column, item-gap: 2px}},
+                children: [sWeaL, sWeaBar],
+
+                sWeaL = text {
+                  fill: colors.colors.muted,
+                  contents: "WEA 40",
+                  font-size: numbers.fontSize.labelXs,
+                  font-family: "Inter"
+                }
+
+                sWeaBar = frame {
+                  width: 100%,
+                  height: 4px,
+                  fill: colors.colors.trackEmpty,
+                  children: sWeaFill,
+
+                  sWeaFill = frame {
+                    width: 20%,
+                    height: 100%,
+                    fill: colors.colors.trackFill
+                  }
+                }
+              }
             }
           }
 
@@ -198,7 +356,7 @@ export buildDetailArmorPool = frame {
 
             r2t = text {
               fill: colors.colors.foreground,
-              contents: "#2 Alt 4pc CODA",
+              contents: "#2 Alt · 4pc CODA",
               font-size: numbers.fontSize.bodyLg,
               font-style: "SemiBold"
             }
@@ -299,19 +457,31 @@ export buildDetailArmorPool = frame {
 
           th = frame {
             width: 100%,
-            layout: {stack: {justify-content: .space-between}},
-            children: [th1, th2],
+            layout: {
+              grid: {
+                columns: [72px, 1fr, 90px],
+                column-gap: lengths.lengths.spaceSm
+              }
+            },
+            children: [th1, th2, th3],
 
             th1 = text {
               fill: colors.colors.muted,
-              contents: "SET",
+              contents: "SLOT",
               font-size: numbers.fontSize.labelXs,
               font-style: "SemiBold"
             }
 
             th2 = text {
               fill: colors.colors.muted,
-              contents: "PIECES OWNED",
+              contents: "PIECE",
+              font-size: numbers.fontSize.labelXs,
+              font-style: "SemiBold"
+            }
+
+            th3 = text {
+              fill: colors.colors.muted,
+              contents: "TOP STATS",
               font-size: numbers.fontSize.labelXs,
               font-style: "SemiBold"
             }
@@ -319,116 +489,195 @@ export buildDetailArmorPool = frame {
 
           t1 = frame {
             width: 100%,
-            layout: {stack: {justify-content: .space-between}},
-            children: [a, b],
+            layout: {
+              grid: {
+                columns: [72px, 1fr, 90px],
+                column-gap: lengths.lengths.spaceSm
+              }
+            },
+            children: [a, b, c],
 
             a = text {
-              fill: colors.colors.foreground,
-              contents: "Apostate's Blade",
+              fill: colors.colors.muted,
+              contents: "Helmet",
               font-size: numbers.fontSize.bodySm
             }
 
             b = text {
+              width: 100%,
+              fill: colors.colors.exoticGold,
+              contents: "Dawn Chorus",
+              font-size: numbers.fontSize.bodySm,
+              font-style: "SemiBold"
+            }
+
+            c = text {
               fill: colors.colors.muted,
-              contents: "2",
-              font-size: numbers.fontSize.bodySm
+              contents: "GRE 28 · SUP 22",
+              font-size: numbers.fontSize.labelXs,
+              font-family: "Inter"
             }
           }
 
           t2 = frame {
             width: 100%,
-            layout: {stack: {justify-content: .space-between}},
-            children: [a, b],
+            layout: {
+              grid: {
+                columns: [72px, 1fr, 90px],
+                column-gap: lengths.lengths.spaceSm
+              }
+            },
+            children: [a, b, c],
 
             a = text {
-              fill: colors.colors.foreground,
-              contents: "CODA",
+              fill: colors.colors.muted,
+              contents: "Arms",
               font-size: numbers.fontSize.bodySm
             }
 
             b = text {
-              fill: colors.colors.muted,
-              contents: "5",
+              width: 100%,
+              fill: colors.colors.foreground,
+              contents: "CODA Gloves",
               font-size: numbers.fontSize.bodySm
+            }
+
+            c = text {
+              fill: colors.colors.muted,
+              contents: "MEL 30 · GRE 24",
+              font-size: numbers.fontSize.labelXs,
+              font-family: "Inter"
             }
           }
 
           t3 = frame {
             width: 100%,
-            layout: {stack: {justify-content: .space-between}},
-            children: [a, b],
+            layout: {
+              grid: {
+                columns: [72px, 1fr, 90px],
+                column-gap: lengths.lengths.spaceSm
+              }
+            },
+            children: [a, b, c],
 
             a = text {
-              fill: colors.colors.foreground,
-              contents: "Dark Age",
+              fill: colors.colors.muted,
+              contents: "Chest",
               font-size: numbers.fontSize.bodySm
             }
 
             b = text {
-              fill: colors.colors.muted,
-              contents: "4",
+              width: 100%,
+              fill: colors.colors.foreground,
+              contents: "Seventh Seraph Robes",
               font-size: numbers.fontSize.bodySm
+            }
+
+            c = text {
+              fill: colors.colors.muted,
+              contents: "HER 26 · CLA 20",
+              font-size: numbers.fontSize.labelXs,
+              font-family: "Inter"
             }
           }
 
           t4 = frame {
             width: 100%,
-            layout: {stack: {justify-content: .space-between}},
-            children: [a, b],
+            layout: {
+              grid: {
+                columns: [72px, 1fr, 90px],
+                column-gap: lengths.lengths.spaceSm
+              }
+            },
+            children: [a, b, c],
 
             a = text {
-              fill: colors.colors.foreground,
-              contents: "Dreambane",
+              fill: colors.colors.muted,
+              contents: "Legs",
               font-size: numbers.fontSize.bodySm
             }
 
             b = text {
-              fill: colors.colors.muted,
-              contents: "2",
+              width: 100%,
+              fill: colors.colors.foreground,
+              contents: "CODA Boots",
               font-size: numbers.fontSize.bodySm
+            }
+
+            c = text {
+              fill: colors.colors.muted,
+              contents: "MEL 28 · WEA 18",
+              font-size: numbers.fontSize.labelXs,
+              font-family: "Inter"
             }
           }
 
           t5 = frame {
             width: 100%,
-            layout: {stack: {justify-content: .space-between}},
-            children: [a, b],
+            layout: {
+              grid: {
+                columns: [72px, 1fr, 90px],
+                column-gap: lengths.lengths.spaceSm
+              }
+            },
+            children: [a, b, c],
 
             a = text {
-              fill: colors.colors.foreground,
-              contents: "Legacy's Oath",
+              fill: colors.colors.muted,
+              contents: "Class",
               font-size: numbers.fontSize.bodySm
             }
 
             b = text {
-              fill: colors.colors.muted,
-              contents: "3",
+              width: 100%,
+              fill: colors.colors.foreground,
+              contents: "Seventh Seraph Bond",
               font-size: numbers.fontSize.bodySm
+            }
+
+            c = text {
+              fill: colors.colors.muted,
+              contents: "CLA 24 · GRE 16",
+              font-size: numbers.fontSize.labelXs,
+              font-family: "Inter"
             }
           }
 
           t6 = frame {
             width: 100%,
-            layout: {stack: {justify-content: .space-between}},
-            children: [a, b],
+            layout: {
+              grid: {
+                columns: [72px, 1fr, 90px],
+                column-gap: lengths.lengths.spaceSm
+              }
+            },
+            children: [a, b, c],
 
             a = text {
-              fill: colors.colors.foreground,
-              contents: "Seventh Seraph",
+              fill: colors.colors.muted,
+              contents: "Sets",
               font-size: numbers.fontSize.bodySm
             }
 
             b = text {
+              width: 100%,
               fill: colors.colors.muted,
-              contents: "3",
+              contents: "CODA 5 · Seraph 3 · Dark Age 4",
               font-size: numbers.fontSize.bodySm
+            }
+
+            c = text {
+              fill: colors.colors.muted,
+              contents: "6 sets",
+              font-size: numbers.fontSize.labelXs,
+              font-family: "Inter"
             }
           }
         }
 
         apFoot = text {
           fill: colors.colors.muted,
-          contents: "Aggregate counts only. No item rows are stored in this app's shared files.",
+          contents: "Owned Warlock pieces from DIM Armor CSV. Stats shown are top two on each piece.",
           font-size: numbers.fontSize.labelXs
         }
       }
