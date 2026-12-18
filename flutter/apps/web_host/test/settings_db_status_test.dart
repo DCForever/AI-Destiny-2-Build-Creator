@@ -49,7 +49,7 @@ void main() {
       );
 
       expect(find.textContaining('Single-tab writer'), findsComponents);
-      expect(find.textContaining('No Next.js'), findsOneComponent);
+      expect(find.textContaining('No Node web runtime dependency'), findsOneComponent);
       expect(find.textContaining('D-WEB-DB'), findsOneComponent);
     });
   });

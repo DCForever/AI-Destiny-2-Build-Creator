@@ -103,7 +103,6 @@ export function isSkillOrMarkdownProsePath(path) {
 export function isExcludedFromProduction(path) {
   if (!path) return true;
   if (/^docs(\/|$)/.test(path)) return true;
-  if (/^docs-site(\/|$)/.test(path)) return true;
   if (/^test(\/|$)/.test(path)) return true;
   if (/^tests(\/|$)/.test(path)) return true;
   if (/(^|\/)__tests__\//.test(path)) return true;

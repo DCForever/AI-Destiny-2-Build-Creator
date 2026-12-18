@@ -1,95 +1,73 @@
 #!/usr/bin/env node
 /**
- * Keep DEBUG.md route inventory + production 404 gate in sync with code.
+ * Keep DEBUG.md aligned with Flutter-only operator verification.
+ * Anti-regression: Node web /debug tree must stay gone.
  * Self-tests: test/ci/check-debug-docs.self-test.mjs
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DEBUG_MD = "DEBUG.md";
-const DEBUG_APP = "web/NextJS/src/app/debug";
-const LAYOUT = "web/NextJS/src/app/debug/layout.tsx";
-
-/**
- * @param {string} debugAppDir
- * @returns {string[]} route names (directory under debug/)
- */
-export function listDebugRoutes(debugAppDir) {
-  if (!existsSync(debugAppDir)) return [];
-  return readdirSync(debugAppDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name)
-    .filter((name) => existsSync(join(debugAppDir, name, "page.tsx")))
-    .sort();
-}
+const FORBIDDEN_NEXT_DEBUG = "web/NextJS/src/app/debug";
+const REQUIRED_MD_MARKERS = [
+  "Flutter",
+  "windows_host",
+  "verify-destiny-flutter",
+];
 
 /**
  * @param {string} debugMdText
- * @param {string} route
+ * @param {string} marker
  * @returns {boolean}
  */
-export function debugMdMentionsRoute(debugMdText, route) {
-  const needle = `/debug/${route}`;
-  return debugMdText.includes(needle);
+export function debugMdMentionsMarker(debugMdText, marker) {
+  return debugMdText.includes(marker);
 }
 
 /**
- * Production must 404 /debug/* — gate lives in DebugLayout.
- * @param {string} layoutText
+ * Fail closed if a retired Node web debug tree is reintroduced.
+ * @param {string} repoRoot
  * @returns {boolean}
  */
-export function layoutHasProductionNotFound(layoutText) {
-  return (
-    /NODE_ENV\s*===\s*["']production["']/.test(layoutText) &&
-    /\bnotFound\s*\(/.test(layoutText)
-  );
+export function hasForbiddenNextDebugTree(repoRoot) {
+  return existsSync(join(repoRoot, FORBIDDEN_NEXT_DEBUG));
 }
 
 /**
  * @param {string} repoRoot
- * @returns {{ findings: string[], routes: string[], ok: boolean }}
+ * @returns {{ findings: string[], ok: boolean }}
  */
 export function checkDebugDocs(repoRoot) {
   const findings = [];
   const debugMdPath = join(repoRoot, DEBUG_MD);
-  const debugAppDir = join(repoRoot, DEBUG_APP);
-  const layoutPath = join(repoRoot, LAYOUT);
 
   if (!existsSync(debugMdPath)) {
     findings.push(`missing \`${DEBUG_MD}\``);
   }
-  if (!existsSync(debugAppDir)) {
-    findings.push(`missing \`${DEBUG_APP}\``);
-  }
-  if (!existsSync(layoutPath)) {
-    findings.push(`missing \`${LAYOUT}\``);
-  }
 
-  const routes = existsSync(debugAppDir) ? listDebugRoutes(debugAppDir) : [];
-  if (existsSync(debugAppDir) && routes.length === 0) {
-    findings.push(`no debug page.tsx routes under \`${DEBUG_APP}\``);
+  if (hasForbiddenNextDebugTree(repoRoot)) {
+    findings.push(
+      `forbidden retired path \`${FORBIDDEN_NEXT_DEBUG}\` (Node web app removed)`,
+    );
   }
 
   const md = existsSync(debugMdPath) ? readFileSync(debugMdPath, "utf8") : "";
-  for (const route of routes) {
-    if (!debugMdMentionsRoute(md, route)) {
+  for (const marker of REQUIRED_MD_MARKERS) {
+    if (!debugMdMentionsMarker(md, marker)) {
       findings.push(
-        `DEBUG.md missing route \`/debug/${route}\` (page at ${DEBUG_APP}/${route}/page.tsx)`,
+        `DEBUG.md missing required Flutter verification marker \`${marker}\``,
       );
     }
   }
 
-  if (existsSync(layoutPath)) {
-    const layoutText = readFileSync(layoutPath, "utf8");
-    if (!layoutHasProductionNotFound(layoutText)) {
-      findings.push(
-        `${LAYOUT} must call notFound() when NODE_ENV === "production"`,
-      );
-    }
+  if (/web\/NextJS/i.test(md) || /docs-site/i.test(md)) {
+    findings.push(
+      "DEBUG.md must not reference `web/NextJS` or `docs-site` (Flutter-only)",
+    );
   }
 
-  return { findings, routes, ok: findings.length === 0 };
+  return { findings, ok: findings.length === 0 };
 }
 
 const isMain =
@@ -97,15 +75,13 @@ const isMain =
   fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-  const { findings, routes } = checkDebugDocs(repoRoot);
+  const { findings } = checkDebugDocs(repoRoot);
   const text = [
     "## Debug docs scan",
     "",
-    `Found **${routes.length}** debug routes: ${routes.map((r) => `\`/debug/${r}\``).join(", ") || "(none)"}`,
-    "",
     findings.length
       ? findings.map((f) => `- ${f}`).join("\n")
-      : "DEBUG.md mentions every debug route; production notFound gate present.",
+      : "DEBUG.md documents Flutter verification; Node web /debug tree absent.",
     "",
   ].join("\n");
   if (process.env.GITHUB_STEP_SUMMARY) {

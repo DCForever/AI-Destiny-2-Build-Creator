@@ -168,8 +168,8 @@ void main() {
 
       expect(await setting.load(), r'D:\matrix\keep.json');
 
-      await setting.save(r'D:\matrix\next.json');
-      expect(await setting.load(), r'D:\matrix\next.json');
+      await setting.save(r'D:\matrix\baseline.json');
+      expect(await setting.load(), r'D:\matrix\baseline.json');
       expect(tmp.existsSync(), isFalse);
     });
   });

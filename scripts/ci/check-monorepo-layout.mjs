@@ -1,16 +1,14 @@
 #!/usr/bin/env node
 /**
- * Enforce monorepo nest layout (Next under web/NextJS, Dart under flutter/).
+ * Enforce Flutter-only monorepo layout (Dart under flutter/; no Node web app tree).
  * Self-tests: test/ci/check-monorepo-layout.self-test.mjs
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const FORBIDDEN_ROOT_DIRS = ["src", "packages", "apps"];
+const FORBIDDEN_ROOT_DIRS = ["src", "packages", "apps", "web", "docs-site"];
 const REQUIRED_PATHS = [
-  "web/NextJS/package.json",
-  "web/NextJS/src/app",
   "flutter/pubspec.yaml",
   "flutter/packages",
   "flutter/apps",
@@ -27,7 +25,7 @@ export function checkMonorepoLayout(repoRoot) {
     const abs = join(repoRoot, dir);
     if (existsSync(abs) && statSync(abs).isDirectory()) {
       findings.push(
-        `forbidden monorepo-root directory \`${dir}/\` (Next lives in web/NextJS/; Dart in flutter/)`,
+        `forbidden monorepo-root directory \`${dir}/\` (Flutter-only; Dart lives under flutter/)`,
       );
     }
   }
@@ -54,12 +52,12 @@ export function checkMonorepoLayout(repoRoot) {
       };
       if (deps.next) {
         findings.push(
-          "root package.json must not depend on `next` (app is web/NextJS)",
+          "root package.json must not depend on `next` (Node web app removed)",
         );
       }
       if (deps.react || deps["react-dom"]) {
         findings.push(
-          "root package.json must not depend on React (app is web/NextJS)",
+          "root package.json must not depend on React (Node web app removed)",
         );
       }
     }
@@ -138,7 +136,7 @@ if (isMain) {
     "",
     findings.length
       ? findings.map((f) => `- ${f}`).join("\n")
-      : "Layout OK: Next under `web/NextJS/`, Dart under `flutter/`.",
+      : "Layout OK: Flutter-only under `flutter/`; no Node web app tree.",
     "",
   ].join("\n");
   if (process.env.GITHUB_STEP_SUMMARY) {

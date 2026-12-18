@@ -1,7 +1,7 @@
-// CLI: compare Next vs Dart inventory fidelity snapshots (DART-054).
+// CLI: compare baseline vs Dart inventory fidelity snapshots (DART-054).
 //
-//   dart run tool/inventory_fidelity_compare.dart --next next.json --dart dart.json
-//   dart run tool/inventory_fidelity_compare.dart --next next.json --dart dart.json --tolerance 0
+//   dart run tool/inventory_fidelity_compare.dart --next baseline.json --dart dart.json
+//   dart run tool/inventory_fidelity_compare.dart --next baseline.json --dart dart.json --tolerance 0
 //
 // Exit 0 only when all compared counts are within tolerance and membership matches.
 
@@ -51,7 +51,7 @@ int runInventoryFidelityCompare(List<String> args) {
   final nextFile = File(nextPath);
   final dartFile = File(dartPath);
   if (!nextFile.existsSync()) {
-    stderr.writeln('Next snapshot not found: $nextPath');
+    stderr.writeln('Baseline snapshot not found: $nextPath');
     return 2;
   }
   if (!dartFile.existsSync()) {
@@ -81,7 +81,7 @@ int runInventoryFidelityCompare(List<String> args) {
 void _printUsage(IOSink sink) {
   sink.writeln(
     'Usage: dart run tool/inventory_fidelity_compare.dart '
-    '--next <next.json> --dart <dart.json> [--tolerance N]',
+    '--next <baseline.json> --dart <dart.json> [--tolerance N]',
   );
   sink.writeln(
     'Compares inventory count snapshots (byLocation/byBucket/raw/resolution).',

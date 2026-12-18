@@ -1,6 +1,6 @@
 /// Client entrypoint for the Jaspr web host (DART-042–056).
 ///
-/// Compiled to JavaScript and executed in the browser. No Next.js, no secrets.
+/// Compiled to JavaScript and executed in the browser. No Node web runtime dependency, no secrets.
 /// Opens Drift WASM + OPFS when this tab wins the single-tab writer lock.
 /// Loads production hybrid entity channel for offline Catalog (no raw rebuild).
 /// Public+PKCE OAuth with origin-scoped token storage (DART-045).

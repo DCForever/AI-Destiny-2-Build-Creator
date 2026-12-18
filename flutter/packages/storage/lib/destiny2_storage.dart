@@ -2,7 +2,7 @@
 ///
 /// Windows hosts: resolve `getApplicationSupportDirectory()` via path_provider,
 /// then `StorageRoot.windowsAppSupport(support.path)`. Never default to repo
-/// `.cache` (Next.js legacy only).
+/// `.cache` (legacy repo-root only).
 library;
 
 export 'src/bulk_fill_in_enabled_setting.dart';

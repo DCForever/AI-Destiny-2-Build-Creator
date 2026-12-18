@@ -2,7 +2,7 @@
 ///
 /// Production channel is **hybrid**: optional CDN first, then ship-in-app
 /// `/entities/prod/bundle.json`, then legacy prebuilt fallback. No raw rebuild;
-/// no Next.js manifest API.
+/// no server manifest API.
 library;
 
 import 'dart:convert';

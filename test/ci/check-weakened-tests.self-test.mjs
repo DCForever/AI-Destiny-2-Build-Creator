@@ -189,20 +189,20 @@ ok("expectLater and verify count as asserts", () => {
   }
 });
 
-ok("web .test.ts and __tests__ scanned", () => {
+ok("dart _test.dart and package test/ scanned", () => {
   const diff = [
-    "diff --git a/web/NextJS/src/foo.test.ts b/web/NextJS/src/foo.test.ts",
-    "--- a/web/NextJS/src/foo.test.ts",
-    "+++ b/web/NextJS/src/foo.test.ts",
+    "diff --git a/flutter/packages/domain/test/foo_test.dart b/flutter/packages/domain/test/foo_test.dart",
+    "--- a/flutter/packages/domain/test/foo_test.dart",
+    "+++ b/flutter/packages/domain/test/foo_test.dart",
     "@@ -1 +1 @@",
-    "-expect(1).toBe(1);",
-    "+const x = 1;",
-    "diff --git a/web/NextJS/__tests__/bar.ts b/web/NextJS/__tests__/bar.ts",
-    "--- a/web/NextJS/__tests__/bar.ts",
-    "+++ b/web/NextJS/__tests__/bar.ts",
+    "-expect(1, 1);",
+    "+final x = 1;",
+    "diff --git a/flutter/packages/app/test/bar_test.dart b/flutter/packages/app/test/bar_test.dart",
+    "--- a/flutter/packages/app/test/bar_test.dart",
+    "+++ b/flutter/packages/app/test/bar_test.dart",
     "@@ -1 +1 @@",
-    "-expect(2).toBe(2);",
-    "+const y = 2;",
+    "-expect(2, 2);",
+    "+final y = 2;",
   ].join("\n");
   const f = analyzeWeakenedDiff(diff);
   if (f.filter((x) => x.kind === "dropped-asserts").length < 2) {

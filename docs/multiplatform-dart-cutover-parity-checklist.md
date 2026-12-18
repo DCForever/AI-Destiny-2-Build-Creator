@@ -9,11 +9,11 @@
 **Integration base:** `feature/multiplatform-dart`  
 **Architecture:** [multiplatform-dart-port-decisions.md](./multiplatform-dart-port-decisions.md)  
 **Roadmap:** [multiplatform-dart-slice-roadmap.md](./multiplatform-dart-slice-roadmap.md)  
-**Product production nav source:** `src/components/AppShell.tsx` (`NAV_LINKS`)  
+**Product production nav source:** Flutter Windows host shell / UX redesign area briefs  
 **Product intent:** `PRODUCT.md` (compose→equip spine)  
 **Offline re-gate:** `dart run tool/production_cutover_regate.dart` (DART-061)
 
-This document is the **canonical written parity checklist** for retiring Next.js as the production host. **`PRODUCTION_CUTOVER: GO` authorizes** merge of `feature/multiplatform-dart` toward production/`main` and Next retirement ops; it does **not** auto-merge or delete the Next tree.
+This document is the **canonical written parity checklist** for production cutover of the multiplatform Dart line. **`PRODUCTION_CUTOVER: GO` authorizes** merge of `feature/multiplatform-dart` toward production/`main`; it does **not** auto-merge.
 
 ---
 

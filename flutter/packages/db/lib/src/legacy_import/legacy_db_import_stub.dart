@@ -100,7 +100,7 @@ class LegacyDbImportException implements Exception {
   }
 }
 
-/// Legacy Next.js SQLite → platform StorageRoot importer (unsupported on web).
+/// Legacy local SQLite → platform StorageRoot importer (unsupported on web).
 class LegacyDbImporter {
   const LegacyDbImporter();
 

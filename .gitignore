@@ -1,25 +1,9 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# curated doc site
-docs-site/node_modules/
-docs-site/dist/
-docs-site/.astro/
 docs/projecttracker
 
-# monorepo / Next app (web/NextJS)
-web/NextJS/node_modules/
-web/NextJS/.next/
-web/NextJS/out/
-web/NextJS/build/
-web/NextJS/coverage/
-web/NextJS/.cache/
-web/NextJS/certificates/
-web/NextJS/.env*
-!web/NextJS/.env.local.example
-web/NextJS/*.tsbuildinfo
-web/NextJS/next-env.d.ts
 
-# legacy root Next locations (if any leftover)
+# legacy root Node/tooling locations (if any leftover)
 /node_modules
 /.pnp
 .pnp.*
@@ -57,7 +41,6 @@ yarn-debug.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
 # Cursor IDE / speckit agent logs
 .cursor/*.log

@@ -183,7 +183,7 @@ Optimizer chrome density at 1080p: progressive disclosure OK if Capture readabil
 ## Risks
 
 1. **God-page extract** — `SetsLibraryPage` is large; incomplete extract reintroduces Catalog embed or dual apply paths.  
-2. **DBR-SETB-003 supersession** — Next.js still singular-family; dual-run must not regress Next until ported, but Dart domain must match G-SET-013 for this MVP.  
+2. **DBR-SETB-003 supersession** — Dart domain must match G-SET-013 for this MVP (singular-family historical behavior is not acceptance).  
 3. **Instance identity** — name-only pins break multi-copy honesty; compare/apply must carry `instanceId`.  
 4. **Optimizer matrix density** — wide DIM-like table may fail Capture readability at 1080p.  
 5. **Tag vocab source** — must use real Synergy Type labels, not only concept tags (sandbox/app designation chrome).  

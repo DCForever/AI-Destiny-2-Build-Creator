@@ -3,7 +3,6 @@
   "assets": {
     "include": [
       "design/assets",
-      "web/NextJS/public",
       "flutter/packages/ui_flutter/assets/destiny-icons",
       "flutter/packages/ui_flutter/assets/bungie-content",
       "flutter/apps/web_host/web/images"
@@ -18,7 +17,7 @@
   },
   "code": {
     "include": [
-      "web/NextJS/src/components/ui"
+      "design"
     ]
   },
   "git": {

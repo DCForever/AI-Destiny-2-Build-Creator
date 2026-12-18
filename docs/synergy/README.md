@@ -11,8 +11,8 @@ Daniel review surface (updated 2026-12-05 round 3): every offline entity-store d
 | Source snapshot (CI input) | [`source-snapshot.json.gz`](./source-snapshot.json.gz) |
 | Build loops (911 per-video) | [`build-loops.json`](./build-loops.json) — projected from local JSONL |
 | Flutter bundle (byte-identical) | `flutter/apps/windows_host/assets/synergy/` |
-| Tag vocabulary | `web/NextJS/src/lib/synergies/staticCoverageTags.ts` |
-| Coverage generator | `web/NextJS/scripts/synergy/generate-coverage-table.mts` |
+| Tag vocabulary | `scripts/synergy/lib/staticCoverageTags.ts` |
+| Coverage generator | `scripts/synergy/generate-coverage-table.mts` |
 | Build-loops projector | `scripts/synergy/project-build-loops.mjs` |
 
 ## Tag columns (deterministic, word-boundary, case-insensitive aliases)
@@ -56,7 +56,7 @@ armor-mod, artifact-perk, weapon-perk (includes barrels/mags/sights), weapon-int
 ## Regenerate
 
 ```bash
-# cwd = web/NextJS, after entity cache exists
+# cwd = monorepo root, after entity cache / snapshot exists
 npx tsx scripts/synergy/generate-coverage-table.mts --from-entities
 npx tsx scripts/synergy/generate-coverage-table.mts --check
 ```

@@ -221,7 +221,7 @@ plan_prompt += "PNG presence alone does NOT close visual-parity gaps (e.g. perk 
 plan_prompt += "REQUIRED: ste_map — end-of-plan STE (Simplified Technical English) map from architecture to files. ";
 plan_prompt += "Each ste_map row: architecture (product/layer concept in plain words), task (one short active-voice STE sentence: what you change), file (path or small path group). ";
 plan_prompt += "Rules for STE task text: one idea per sentence; active voice; no marketing fluff; prefer verb+object (Add X. Wire Y. Extend Z.). ";
-plan_prompt += "Cover pure domain/app APIs (if any), ui_flutter widgets, host wire, tests, Widgetbook, docs/product-map when relevant. ";
+plan_prompt += "Cover pure domain/app APIs (if any), ui_flutter widgets, host wire, tests, Widgetbook, docs/ux-redesign when relevant. ";
 plan_prompt += "ste_map must make architecture→file changes scannable without reading the full file list. ";
 plan_prompt += "Do not change design system tokens. Do not reintroduce stripped unrelated areas. Honor purity. USE tools to inspect existing packages.";
 

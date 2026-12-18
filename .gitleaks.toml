@@ -11,10 +11,3 @@ description = "Bungie OAuth client secret assignment (must not be committed)"
 regex = '''(?i)(?:BUNGIE_CLIENT_SECRET\s*=\s*['"][A-Za-z0-9_\-]{12,}['"]|['"]client_secret['"]\s*:\s*['"][A-Za-z0-9_\-]{12,}['"])'''
 keywords = ["BUNGIE_CLIENT_SECRET", "client_secret"]
 
-[[allowlists]]
-description = "generic-api-key FP in PRD prose"
-targetRules = ["generic-api-key"]
-condition = "AND"
-paths = ['''^docs-site/src/content/docs/prd/area-build\.md$''']
-regexTarget = "match"
-regexes = ['''Catalog/Sets/Synergy''']

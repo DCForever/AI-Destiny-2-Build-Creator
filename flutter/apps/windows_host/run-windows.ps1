@@ -1,6 +1,6 @@
 # Launch Flutter Windows host with Public OAuth defines.
 # Credentials: fill .env.windows.local (gitignored) or pass -ApiKey / -ClientId.
-# Never pass BUNGIE_CLIENT_SECRET. Never use the Next.js port-3000 redirect.
+# Never pass BUNGIE_CLIENT_SECRET. Never use a port-3000 Confidential redirect.
 # Missing certs/loopback-*.pem are generated automatically via openssl + certs/loopback.cnf.
 
 param(
@@ -178,7 +178,7 @@ Missing BUNGIE_CLIENT_ID.
    BUNGIE_REDIRECT_URI=$RedirectUri
 3. Run: .\run-windows.ps1
 
-Do not use only the Confidential Next.js app (redirect ends in :3000/api/auth/callback).
+Do not use only a Confidential Bungie app redirect ending in :3000/api/auth/callback.
 "@
   exit 1
 }
@@ -193,12 +193,12 @@ if ($envMap.ContainsKey("BUNGIE_CLIENT_SECRET") -and $envMap["BUNGIE_CLIENT_SECR
 }
 
 if ($RedirectUri -match "3000") {
-  Write-Error "Redirect URI must not be the Next.js callback (port 3000). Use the Public app loopback (8765)."
+  Write-Error "Redirect URI must not be a Confidential port-3000 callback. Use the Public app loopback (8765)."
   exit 1
 }
 
 if ($RedirectUri -match "/api/auth/callback") {
-  Write-Error "Redirect URI looks like the Next.js Confidential callback. Windows host needs Public + PKCE loopback."
+  Write-Error "Redirect URI looks like a Confidential /api/auth/callback. Windows host needs Public + PKCE loopback."
   exit 1
 }
 

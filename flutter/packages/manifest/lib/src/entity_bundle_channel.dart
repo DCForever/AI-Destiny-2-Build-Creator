@@ -196,7 +196,7 @@ class EntityBundleUrlCandidate {
 
 /// Resolve ordered URLs to try for a channel (CDN → ship-in-app → legacy).
 ///
-/// Never emits Next.js `/api` manifest paths — static entities or CDN only.
+/// Never emits server `/api` manifest paths — static entities or CDN only.
 List<EntityBundleUrlCandidate> resolveEntityBundleCandidates(
   EntityBundleChannel channel, {
   bool includeLegacyPrebuiltFallback = true,
@@ -243,7 +243,7 @@ List<EntityBundleUrlCandidate> resolveEntityBundleCandidates(
   return out;
 }
 
-/// True when [url] looks like a Next.js manifest API path (forbidden for web entities).
+/// True when [url] looks like a server manifest API path (forbidden for web entities).
 bool isForbiddenNextManifestEntityUrl(String url) {
   final lower = url.trim().toLowerCase();
   if (lower.contains('/api/manifest')) return true;

@@ -1,4 +1,4 @@
-# Multiplatform Dart — Feature Gap Catalog vs Next.js
+# Multiplatform Dart — Feature Gap Catalog
 
 **Status:** active planning artifact  
 **Updated:** 2026-08-08 (GAP-PERF-01/02 host partial: debounce + tree memo + scroll-spy throttle; PERF-03–06 still open; PRODUCTION_CUTOVER GO **unchanged**)  
@@ -206,7 +206,7 @@ Shell columns: **cutover** spine (destination present) vs **fidelity** host dens
 
 ## Master gap table
 
-| ID | Area | Severity | Status | Next.js evidence | Dart today | Planned slices | Cutover link |
+| ID | Area | Severity | Status | Historical evidence | Dart today | Planned slices | Cutover link |
 | -- | ---- | -------- | ------ | ---------------- | ---------- | -------------- | ------------ |
 | **GAP-INV-01** | Vault/postmaster bucket resolution | **P0** | `closed` (DART-050) | `buildEquipmentBucketLookup` + `resolveTransferContainerBuckets` in `src/lib/bungie/syncInventory.ts` | `buildEquipmentBucketLookup` + host wiring on Windows Settings/equip + Jaspr equip; package+host fixtures assert `resolvedFromTransfer > 0` | **DART-050** done | RB-06 partial (enrichment/harness remain 051–054) |
 | **GAP-INV-02** | Roll tags enrichment | **P1** | `closed` (DART-051; web channel) | `computeRollTags` + weapon-perks / WeaponRecord | Pure + Windows raw + web catalog-seed/inject builders | **DART-051** done | Residual: plug hash not in entity map |
@@ -234,7 +234,7 @@ Shell columns: **cutover** spine (destination present) vs **fidelity** host dens
 
 **Note:** PRODUCTION_CUTOVER **GO** unchanged. These rows track host presentation vs Next atlas + BR/DAC/DBR surface rules. Soft never auto-applies; no CLIENT_SECRET.
 
-| ID | Area | Severity | Status | Next.js evidence | Dart today | Planned slices | Cutover link |
+| ID | Area | Severity | Status | Historical evidence | Dart today | Planned slices | Cutover link |
 | -- | ---- | -------- | ------ | ---------------- | ---------- | -------------- | ------------ |
 | **GAP-UI-CATALOG-01** | Catalog multi-facet include/exclude UI | **P1** | `closed` | CatalogScreen chips slot/class/archetype/element/ammo/exotic OR/AND | Windows+Jaspr chips wired; pure filter OR/AND/exclude | **DART-062** | Not cutover; fidelity |
 | **GAP-UI-CATALOG-02** | Catalog group-by | **P1** | `closed` | groupCatalogItems multi-dim | Pure `groupCatalogItems` + host group chips | **DART-062** | Not cutover; fidelity |

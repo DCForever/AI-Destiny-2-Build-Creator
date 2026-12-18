@@ -18,7 +18,7 @@ Secondary audience jobs (supporting, not primary): curate a reusable library of 
 
 ## Product Purpose
 
-**Destiny 2 Build Creator** is a **local-first** web app for assembling and maintaining Destiny 2 builds on the final **9.7.0 / Edge of Fate** sandbox model (Armor 3.0 stats, set bonuses, artifacts, etc.).
+**Destiny 2 Build Creator** is a **local-first** Flutter / Dart app for assembling and maintaining Destiny 2 builds on the final **9.7.0 / Edge of Fate** sandbox model (Armor 3.0 stats, set bonuses, artifacts, etc.).
 
 Primary success journey: **intent → compose → equip**.
 
@@ -41,12 +41,12 @@ Neighboring tools (DIM loadouts, LO, generic AI generators) can move gear or spi
 
 ## Operating Context
 
-- **Desktop-first browser** app (Next.js), typically `npm run dev` / local HTTPS for Bungie OAuth (`https://127.0.0.1:3000`).
+- **Desktop-first Flutter** host (`flutter/apps/windows_host`), plus optional Jaspr web host (`flutter/apps/web_host`). Public + PKCE OAuth loopback by default (`https://127.0.0.1:8765/callback` on Windows).
 - **Bungie API**: manifest refresh, OAuth sign-in, inventory sync, in-game equip / transfer.
-- **SQLite** local DB (`.cache/app.db`) for inventory, builds, sets, synergies—single-process local use.
+- **SQLite** local DB (Drift under platform StorageRoot) for inventory, builds, sets, synergies—single-writer local use.
 - Optional **local or remote LLM** (OpenAI-compatible / Ollama / Grok) for generation and propose-for-confirm synergy discovery; not required for core manual compose.
 - Optional **DIM** export / dim.gg when configured.
-- Production surfaces include Build, Sets, Catalog, Synergy, Loadouts, Analyze, Settings; **`/debug/*`** remains operator/service tooling, not primary nav.
+- Production surfaces include Catalog, Settings, and compose areas restored via UX redesign (Build, Sets, Synergy, …). Operator verification is Flutter-only ([`DEBUG.md`](./DEBUG.md)).
 - Domain truth lives in `specs/domain-business-rules.md` (`DBR-*`), `specs/domain-acceptance-criteria.md` (`DAC-*`), and feature BRs in `specs/business-rules.md`.
 - **High-level product requirements** (domain concepts + UI areas): **Obsidian** ProjectTracker → `Projects/Destiny 2 Build Creator/` (working copy). Local soft link: [`requirements/`](./requirements/) (recreate with `scripts/link-projecttracker-requirements.ps1`). Git pointer: [`docs/products/README.md`](./docs/products/README.md).
 
@@ -76,7 +76,7 @@ Neighboring tools (DIM loadouts, LO, generic AI generators) can move gear or spi
 
 - Full **DIM product parity** (notes, tags, ornaments, full vault transfer UI, cloning DIM LO as compose, etc.). Presentation of Destiny data still follows DIM as North Star (`DBR-UI-*`); product workflows and feature set do not need to match DIM.
 - Restoring **Generator / multi-pass LLM** as the primary nav tab.
-- Deleting `/debug/*` power-user tools.
+- Removing Flutter operator verification tooling (`DEBUG.md` / Driver skills).
 - Fabricating testimonials, competitive benchmarks, or cloud multi-user claims.
 
 ### Open product decisions
@@ -88,7 +88,7 @@ Neighboring tools (DIM loadouts, LO, generic AI generators) can move gear or spi
 ## Brand Commitments
 
 - **Product name:** Destiny 2 Build Creator.
-- **UI system name in-repo:** “Matte Flap Ledger” (`src/components/ui`) — shared primitives (Panel, FlapRow, Workspace, chips, hotspots, etc.); production screens should compose these rather than one-off chrome.
+- **UI system name in-repo:** “Matte Flap Ledger” (`destiny2_ui_tokens` / `destiny2_ui_flutter`) — shared primitives (Panel, FlapRow, Workspace, chips, hotspots, etc.); production screens should compose these rather than one-off chrome.
 - **Voice:** Operator / arsenal clarity—precise Destiny terminology (class, subclass, synergy type, set, variant, pin, equip-ready). Prefer plain status and coverage language over hype.
 - **Visual world is not decided here.** Incumbent implementation exists (dark matte flap-board shell, Barlow Condensed + IBM Plex, Destiny iconography). Document or redesign via Impeccable `document` / design commands; do not invent a new brand system in this file.
 - **Destiny data presentation** follows **DIM as North Star** (`DBR-UI-001`); prefer **icons and assets over text** (`DBR-UI-005`). Shell chrome and brand system remain Matte Flap Ledger. Main UX divergence: build creation workflow (`DBR-UI-002`).
@@ -97,13 +97,13 @@ Neighboring tools (DIM loadouts, LO, generic AI generators) can move gear or spi
 ## Evidence on Hand
 
 - Canonical domain: `specs/domain-business-rules.md`, `specs/domain-acceptance-criteria.md`, `specs/business-rules.md`.
-- Feature slices: `specs/00N-*/` (through armor set optimizer and prior compose/equip work).
-- Operator docs: `README.md`, `DEBUG.md`, `PLAN.md`, `docs/ui-polish-tracker.md`.
+- Feature slices: `specs/dart-*` (system) and UX redesign under `docs/ux-redesign/`.
+- Operator docs: `README.md`, `DEBUG.md`, `docs/ui-polish-tracker.md`.
 - High-level product requirements: **Obsidian** `Projects/Destiny 2 Build Creator/` via local `requirements/` mount (Domains + Areas + Destiny Objects); pointer `docs/products/README.md`.
-- Product map / App Atlas: `docs/product-map/README.md` (`npm run product-map:view`).
+- UX redesign / App Atlas notes: `docs/ux-redesign/`, `docs/atlas/README.md`.
 - DIM presentation refs: `docs/dim-reference-screenshots/`.
-- UI primitives notes: `src/components/ui/README.md`.
-- Runnable app with production routes under `src/app/` (build, sets, catalog, synergy, loadouts, analyze, settings) and debug under `src/app/debug/`.
+- UI primitives: `flutter/packages/ui_tokens`, `flutter/packages/ui_flutter`.
+- Runnable hosts: `flutter/apps/windows_host`, `flutter/apps/web_host`.
 - **Do not fabricate:** user testimonials, press, usage metrics, App Store listings, or multiplayer/social proof.
 
 ## Product Principles

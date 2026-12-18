@@ -10,7 +10,7 @@
 **Architecture:** [multiplatform-dart-port-decisions.md](./multiplatform-dart-port-decisions.md)  
 **Related:** [cutover parity checklist](./multiplatform-dart-cutover-parity-checklist.md), [inventory live parity harness](./multiplatform-dart-inventory-live-parity-harness.md), [prod Public OAuth matrix](./multiplatform-dart-prod-public-oauth-matrix.md)
 
-This document is the **DUAL_RUN_RUNBOOK** for simultaneous availability of **Next.js (sole production)** and multiplatform **Dart** shells (Windows Flutter + Jaspr web), plus **ROLLBACK_PROCEDURE** and dated **EXECUTION_NOTES**.
+This document is the **DUAL_RUN_RUNBOOK** for simultaneous availability of **Flutter Windows** and **Jaspr web** hosts (Flutter is sole production), plus **ROLLBACK_PROCEDURE** and dated **EXECUTION_NOTES**.
 
 ## Markers (machine-checked)
 
@@ -24,7 +24,7 @@ The offline ops gate requires these markers to remain in this file:
 - `equip-ready`
 - `Bungie equip partial`
 - `DIM jsonOnly`
-- `keep Next sole production`
+- `Flutter is sole production`
 - `soft never auto-applies`
 - `CLIENT_SECRET`
 - `RC-OPS`
@@ -37,7 +37,7 @@ The offline ops gate requires these markers to remain in this file:
 
 Program slices through DART-059 made Windows + Jaspr feature-ready, but **RC-OPS** stayed **FAIL** because dual-run + rollback had not been **written and executed once**. Compose→equip **RC-EQUIP** was historically PASS from slice merges; cutover requires **re-verify in a dual-run window**, not historical claims only.
 
-Soft guidance never auto-applies. No `BUNGIE_CLIENT_SECRET` / `SESSION_SECRET` in Flutter/Jaspr clients. Pure Dart I/O only (no Node sidecar for Dart shells). Next Confidential secrets stay server-only.
+Soft guidance never auto-applies. No `BUNGIE_CLIENT_SECRET` / `SESSION_SECRET` in Flutter/Jaspr clients. Pure Dart I/O only (no Node sidecar for Dart shells). No confidential Bungie client secret may ship in Flutter/Jaspr clients.
 
 Inventory count dual-run remains under [inventory live parity harness](./multiplatform-dart-inventory-live-parity-harness.md) (DART-054). This runbook owns **ops dual-run + rollback + compose→equip re-verify**.
 
@@ -49,9 +49,8 @@ Inventory count dual-run remains under [inventory live parity harness](./multipl
 
 | Shell | Role in dual-run | Availability check |
 | ----- | ---------------- | ------------------ |
-| **Next.js** | **Sole production** host | `package.json` + `src/app` product tree; `npm run dev` / existing prod deploy |
-| **Flutter Windows** | Cutover-primary Dart desktop | `apps/windows_host` builds/runs (`run-windows.ps1`) |
-| **Jaspr web** | Cutover-primary Dart web | `apps/web_host` serves with entity channel + OPFS |
+| **Flutter Windows** | Sole production desktop host | `flutter/apps/windows_host` builds/runs (`run-windows.ps1`) |
+| **Jaspr web** | Sole production web host | `flutter/apps/web_host` serves with entity channel + OPFS |
 | Mobile Flutter | Optional only | Not required for RC-OPS |
 
 Also:
@@ -62,13 +61,13 @@ Also:
 
 ### Dual-run start (release window)
 
-1. **Confirm Next remains sole production**
-   - Do **not** set `PRODUCTION_CUTOVER: GO`.
-   - Production traffic / DNS / Confidential OAuth stay on Next.
-2. **Start Dart Windows** (parallel validation host)
+1. **Confirm Flutter is sole production**
+   - Product hosts are Flutter Windows + Jaspr web only.
+   - Do **not** reintroduce a Node web product tree.
+2. **Start Flutter Windows** (production desktop host)
    - `cd apps/windows_host` → `.\run-windows.ps1`
    - Settings: sign-in (Public+PKCE), inventory sync with vault resolution, entity/manifest ready.
-3. **Start Dart Jaspr web** (parallel validation host)
+3. **Start Jaspr web** (production web host)
    - Serve `apps/web_host` with prod entity channel assets; single-tab writer.
    - Settings: sign-in, Sync now; Catalog Owned usable for pins.
 4. **Optional inventory fidelity dual-run**
@@ -167,7 +166,7 @@ dart test test/dim_export_format_test.dart test/dim_export_controller_test.dart
 
 ## ROLLBACK_PROCEDURE
 
-**Rollback path = keep Next sole production.**
+**Rollback path = Flutter is sole production.**
 
 | Step | Action |
 | ---- | ------ |
@@ -214,7 +213,7 @@ dart test tool/test/dual_run_ops_gate_test.dart
 
 | Shell | Status this window | Notes |
 | ----- | ------------------ | ----- |
-| Next.js | **Available** (sole production) | Product tree present (`package.json`, `src/app`); dual-run keeps Next as sole prod |
+| Flutter Windows | **Available** (sole production desktop) | `flutter/apps/windows_host` present and runnable |
 | Flutter Windows | **Available** | `apps/windows_host` present; equip/DIM host tests re-run |
 | Jaspr web | **Available** | `apps/web_host` present; equip/DIM host tests re-run |
 | Mobile | Optional | Not required for RC-OPS |
@@ -232,7 +231,7 @@ dart test tool/test/dual_run_ops_gate_test.dart
 
 #### Rollback confirmation
 
-- **ROLLBACK_PROCEDURE** exercised as definitional confirmation: dual-run did **not** flip production; **keep Next sole production**.
+- **ROLLBACK_PROCEDURE** exercised as definitional confirmation: dual-run did **not** flip production; **Flutter is sole production**.
 - Cutover checklist: **PRODUCTION_CUTOVER: NO-GO** remains after this slice (DART-061 owns GO).
 - No production DNS/traffic change performed.
 

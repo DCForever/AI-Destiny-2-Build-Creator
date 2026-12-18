@@ -1,6 +1,6 @@
 let meta = #{
     name: "dart-gaps-analysis",
-    description: "Compare Next.js product vs multiplatform Dart port; refresh feature-gap catalog and planned DART-050+ slices",
+    description: "Compare product requirements + specs vs multiplatform Dart port; refresh feature-gap catalog and planned DART-050+ slices",
     when_to_use: "After dual-use findings or before planning next DART slices; keeps gaps documented and planned",
     phases: [
         #{ title: "Seed", detail: "load gap catalog + cutover + Next surfaces" },
@@ -128,10 +128,10 @@ log("dart-gaps-analysis: worktree=" + worktree);
 phase("Seed");
 // =============================================================================
 let seed_p = "";
-seed_p += "You are seeding a Next.js vs multiplatform Dart gaps analysis. ";
+seed_p += "You are seeding a product-reqs/specs vs multiplatform Dart gaps analysis. ";
 seed_p += "Read with tools (read_file, list_dir, grep) — do not invent paths. ";
 seed_p += "PRIMARY worktree (Dart port): " + worktree + " ";
-seed_p += "PRODUCT root (Next.js): " + product_root + " ";
+seed_p += "PRODUCT root (monorepo): " + product_root + " ";
 seed_p += "Required reads: ";
 seed_p += worktree + "/docs/multiplatform-dart-feature-gaps.md (Product feature inventory FEAT-* + GAP-* tables) ; ";
 seed_p += worktree + "/docs/multiplatform-dart-slice-roadmap.md (header + DART-050+ rows + Current pointer) ; ";

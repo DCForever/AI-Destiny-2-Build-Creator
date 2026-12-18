@@ -34,7 +34,7 @@ Rules: DBR-PUR-002, DBR-ROLL-001/007/008/010, DBR-UI-001/005/006/007, BR-CAT-*, 
 - Live craft pool / pattern data when entity stores expose it (`craftAvailable` stays false until columns exist).
 - Armor/Universal polish; mobile dual-pane push.
 - Live Set/Synergy create remains universal-only (not weapons detail).
-- `product-map:sync` may need `web/NextJS` yaml install for generated inventory/drawio.
+- Product-map sync tooling is retired; track UI structure via `docs/ux-redesign/` + domain specs.
 
 ## Implementation shots (next redesign input)
 

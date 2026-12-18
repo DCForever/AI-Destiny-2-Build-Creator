@@ -1,5 +1,6 @@
 // Dual-run ops markers (DART-060 / GAP-OPS-01 / RB-04 / RC-OPS).
 // Shared by gate CLI and unit tests.
+// After Node web retirement: Flutter Windows + Jaspr web are the sole product hosts.
 
 /// Relative path from workspace root to the dual-run runbook.
 const String kDualRunRunbookRelativePath =
@@ -19,7 +20,7 @@ const List<String> kDualRunRunbookRequiredMarkers = [
   'equip-ready',
   'Bungie equip partial',
   'DIM jsonOnly',
-  'keep Next sole production',
+  'Flutter is sole production',
   'soft never auto-applies',
   'CLIENT_SECRET',
   'RC-OPS',
@@ -28,13 +29,9 @@ const List<String> kDualRunRunbookRequiredMarkers = [
   'NO-GO',
 ];
 
-/// Paths that must exist for dual-run shell availability (structural).
+/// Paths that must exist for dual-host availability (structural).
 /// Relative to monorepo root (not nested Dart workspace root).
 const List<String> kDualRunShellRelativePaths = [
-  // Next sole production tree
-  'web/NextJS/package.json',
-  'web/NextJS/src/app',
-  // Dart cutover-primary hosts (DART-069: under flutter/)
   'flutter/apps/windows_host',
   'flutter/apps/web_host',
 ];

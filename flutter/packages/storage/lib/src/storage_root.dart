@@ -8,7 +8,7 @@ import 'version_dir.dart';
 /// Production hosts (Flutter Windows first) resolve the base via
 /// **path_provider** `getApplicationSupportDirectory()` and pass that path
 /// into [StorageRoot.windowsAppSupport]. Do **not** use process CWD or the
-/// Next.js repo `.cache` tree as the production root.
+/// legacy repo `.cache` tree as the production root.
 ///
 /// Layout (relative to [basePath]):
 /// ```text

@@ -12,17 +12,14 @@ Closes the loop from **product requirements + domain specs → ranked packages �
 | **2** | **Enforceable specs** | `specs/domain-business-rules.md`, `domain-acceptance-criteria.md`, `business-rules.md` | `DBR-*` / `DAC-*` / `BR-*` |
 | **2b** | Whole-product framing | `PRODUCT.md` | Purpose, positioning, principles |
 | **3** | Implementation | `flutter/packages/*`, `flutter/apps/*` | Code under test |
-| **Not SSoT** | **NextJS** | `web/NextJS/` | Legacy residual only |
 
-**Precedence:** Specs win over vault prose on conflict; vault prose informs intent and acceptance language; **both beat any legacy code**, including NextJS.
+**Precedence:** Specs win over vault prose on conflict; vault prose informs intent and acceptance language; **both beat any legacy residual code**.
 
 ### Explicitly forbidden as acceptance criteria
 
-- “Match Next” / “port Next Phase X” / “golden parity with Next tests”
-- Cloning Next behavior without a **DBR / DAC / BR** or product-requirement citation
-- Using Next as the definition of done for a package
-
-Next may be opened only as **optional historical reference** when a gap note already points there — never to invent rules.
+- “Match a retired host” / “port Phase X from archived Spec Kit” without a **DBR / DAC / BR** or product-requirement citation
+- Cloning archived behavior without a domain or product-requirement citation
+- Using any retired tree as the definition of done for a package
 
 Recreate product-req mount: `pwsh -File scripts/link-projecttracker-requirements.ps1`  
 Git pointer when mount missing: [`docs/products/README.md`](../products/README.md)
@@ -34,7 +31,7 @@ Git pointer when mount missing: [`docs/products/README.md`](../products/README.m
 | Dart feature gaps | `docs/multiplatform-dart-feature-gaps.md` | `GAP-*` |
 | Slice roadmap | `docs/multiplatform-dart-slice-roadmap.md` | `DART-NNN` |
 | Host UI fidelity | `docs/multiplatform-dart-ui-fidelity.md` | `GAP-UI-*` |
-| Product map | `docs/product-map/` | surfaces / flows |
+| UX redesign | `docs/ux-redesign/` | area briefs |
 
 FEAT cutover **PASS** does **not** override open BR/DAC gaps.
 
@@ -53,7 +50,6 @@ FEAT cutover **PASS** does **not** override open BR/DAC gaps.
 | Gates | `flutter/tool/*_gate.dart` |
 | Product reqs | `requirements/Projects/Destiny 2 Build Creator/` |
 | Specs | `specs/` |
-| NextJS | **Do not probe by default** |
 
 ## Modes
 
@@ -71,8 +67,7 @@ FEAT cutover **PASS** does **not** override open BR/DAC gaps.
   "focus": "optional theme or rule id substring, e.g. DBR-SYN or GAP-UI",
   "package_id": "optional slug from a prior scan",
   "max_packages": 5,
-  "commit": false,
-  "skip_product_map": false
+  "commit": false
 }
 ```
 
@@ -83,7 +78,6 @@ FEAT cutover **PASS** does **not** override open BR/DAC gaps.
 | `package_id` | recommended | **Required for unattended implement**; workflow forces this id if synthesis omits it |
 | `max_packages` | `5` | Cap 1–8 |
 | `commit` | `false` | If true, implement agent may commit related files only (no push by default) |
-| `skip_product_map` | `false` | When true, skip product-map sync and note fidelity follow-up |
 
 ## How to run (Grok)
 
@@ -115,7 +109,7 @@ Watch progress in `/workflows`. Resume pauses with `/workflow resume <display-na
 
 1. **Context** — product requirements + specs SSoT + feature-gap inventory  
 2. **Probe** — sets, builds/kit, synergy, completeness/UI, **host-ui-fidelity** (Flutter vs product/specs)  
-3. **Packages** — ranked vertical slices (acceptance cites DBR/DAC/BR, not Next)  
+3. **Packages** — ranked vertical slices (acceptance cites DBR/DAC/BR)  
 4. **Select** — `await_user` unless `package_id` provided; **never silently replace** an explicit `package_id`  
 5. **Plan** — files under `flutter/` + `specs/` / `docs/`  
 6. **Implement** — Dart code + gap/domain docs  
