@@ -182,6 +182,7 @@ class PruneOptions {
     this.lockedExoticItemHash,
     this.lockedExoticEquivalentHashes,
     this.setBonusGoals,
+    this.statThresholds,
   });
 
   final List<ArmorStatName>? priorities;
@@ -189,6 +190,11 @@ class PruneOptions {
   final int? lockedExoticItemHash;
   final Set<int>? lockedExoticEquivalentHashes;
   final List<SetBonusCoverageGoal>? setBonusGoals;
+
+  /// Soft kit targets. Prune keeps up to one piece per threshold per slot
+  /// (closest fair-share contribution) in addition to top-K — so low targets
+  /// that are not in [priorities] still survive (BUG-20261218-024).
+  final Map<ArmorStatName, int>? statThresholds;
 
   Set<int> get effectiveLockedExoticHashes {
     if (lockedExoticEquivalentHashes != null &&

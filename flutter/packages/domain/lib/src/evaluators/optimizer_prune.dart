@@ -25,6 +25,31 @@ List<CandidatePiece> _topK(
   return sorted.sublist(0, k);
 }
 
+/// One piece whose [stat] is closest to the per-slot fair share of [threshold].
+///
+/// Kit targets are shared across [armorOptimizerSlots]; without a fair-share
+/// hint, top-K by total stats drops the low-contribution piece that fits a
+/// low soft target (e.g. Melee 20).
+CandidatePiece? _closestToStatThreshold(
+  List<CandidatePiece> pieces,
+  ArmorStatName stat,
+  int threshold,
+) {
+  if (pieces.isEmpty) return null;
+  final fairShare = threshold / armorOptimizerSlots.length;
+  CandidatePiece? best;
+  var bestDist = double.infinity;
+  for (final piece in pieces) {
+    final value = (piece.statValues[stat] ?? 0).toDouble();
+    final dist = (value - fairShare).abs();
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = piece;
+    }
+  }
+  return best;
+}
+
 List<CandidatePiece> prunePiecesForSlot(
   List<CandidatePiece> pieces,
   PruneOptions options,
@@ -39,6 +64,14 @@ List<CandidatePiece> prunePiecesForSlot(
   }
 
   retain(_topK(pieces, options.priorities, k));
+
+  final thresholds = options.statThresholds;
+  if (thresholds != null) {
+    for (final entry in thresholds.entries) {
+      final closest = _closestToStatThreshold(pieces, entry.key, entry.value);
+      if (closest != null) retain([closest]);
+    }
+  }
 
   final locked = options.effectiveLockedExoticHashes;
   if (locked.isNotEmpty) {
