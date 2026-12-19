@@ -1,3 +1,5 @@
+import 'package:destiny2_domain/destiny2_domain.dart' show DimStatHashes;
+
 import '../raw/raw_types.dart';
 import '../types/records.dart';
 import '../types/services.dart';
@@ -7,14 +9,14 @@ import 'common.dart';
 final _fragmentTypeRe = RegExp(r'Fragment$');
 final _fragmentCatRe = RegExp(r'\.fragments$');
 
-/// Legacy six armor stats used by fragment investment stats in product fixtures.
+/// Armor 3.0 investment stat hashes used by fragment investment stats.
 const _armorStatHashes = <int>{
   2996146975, // Mobility / Weapons (hash reuse across eras)
   392767087, // Resilience / Health
   1943323491, // Recovery / Class
   1735777505, // Discipline / Grenade
   144602215, // Intellect / Super
-  4244567560, // Strength
+  DimStatHashes.melee, // Melee (Armor 3.0; was legacy Strength 4244567560)
 };
 
 class FragmentsExtractor implements EntityExtractor {
