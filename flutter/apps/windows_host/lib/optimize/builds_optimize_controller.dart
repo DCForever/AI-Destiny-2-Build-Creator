@@ -477,9 +477,17 @@ class BuildsOptimizeController extends ChangeNotifier {
           }
         }
       }
+      // Lock the build's exotic when that piece exists in the armor CSV pool
+      // (BUG-017). Absent from pool → no lock (same as before; never crash).
+      final lockedExoticHash = lockedExoticItemHashFromArmorPool(
+        exoticArmorName: build.exoticArmor,
+        armorItems: _armorItems,
+        guardianClass: guardianClass,
+      );
       final request = ArmorOptimizeRequest(
         candidates: candidates,
         constraints: KitConstraints(
+          lockedExoticItemHash: lockedExoticHash,
           setBonusGoals: setGoals.isEmpty ? null : setGoals,
         ),
         statPriorities: maximizePriorities,
@@ -848,4 +856,26 @@ class BuildsOptimizeController extends ChangeNotifier {
     _disposed = true;
     super.dispose();
   }
+}
+
+/// Resolve [exoticArmorName] to an exotic armor [itemHash] in [armorItems].
+///
+/// Returns null when the name is empty or no matching exotic armor piece is
+/// in the pool for [guardianClass] (caller leaves the lock unset).
+int? lockedExoticItemHashFromArmorPool({
+  required String exoticArmorName,
+  required List<FillInInventoryItem> armorItems,
+  required GuardianClass guardianClass,
+}) {
+  final want = exoticArmorName.trim().toLowerCase();
+  if (want.isEmpty) return null;
+  for (final item in armorItems) {
+    if (!item.isExotic) continue;
+    if (item.guardianClass != guardianClass) continue;
+    if (!EquipmentSlot.armorSlots.contains(item.slot)) continue;
+    if ((item.name ?? '').trim().toLowerCase() == want) {
+      return item.itemHash;
+    }
+  }
+  return null;
 }
