@@ -65,9 +65,8 @@ void main() {
       mode: BuildsOptimizeMode.panel,
     );
 
-    final request = capture.lastRequest;
-    expect(request, isNotNull);
-    expect(request!.constraints.setBonusGoals, [
+    expect(capture.requests, hasLength(1));
+    expect(capture.requests.single.constraints.setBonusGoals, [
       const SetBonusCoverageGoal(setBonusKey: 'Techsec', minPieces: 4),
     ]);
   });
@@ -98,7 +97,8 @@ void main() {
       mode: BuildsOptimizeMode.panel,
     );
 
-    final request = capture.lastRequest!;
+    expect(capture.requests, hasLength(1));
+    final request = capture.requests.single;
     expect(request.statThresholds, preferred);
     expect(request.requireThresholds, isFalse);
   });
@@ -118,7 +118,9 @@ void main() {
         ),
       );
 
-      expect(response.combinations, isNotEmpty);
+      // Locked exotic helmet × 2 arms × flat chest/legs/class = 2 kits
+      // (legendary helmet path is excluded by the lock).
+      expect(response.combinations, hasLength(2));
       for (final combo in response.combinations) {
         expect(
           combo.pieces.any((p) => p.itemHash == lockedHash),
@@ -144,10 +146,11 @@ void main() {
           maxResults: 50,
         ),
       );
-      expect(response.combinations, isNotEmpty);
+      // 2^5 kits, no dual exotic.
+      expect(response.combinations, hasLength(32));
 
       final oracle = bruteForceOracleByTotalStats(candidates: candidates);
-      expect(oracle, isNotEmpty);
+      expect(oracle, hasLength(32));
 
       expect(
         oracleKitInstanceKey(response.combinations.first),

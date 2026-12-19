@@ -40,9 +40,7 @@ void main() {
           (r) => r.hash == 99001,
         );
 
-    expect(harness.statModifiers, isA<Map<String, int>>());
-    expect(harness.statModifiers, isNotEmpty);
     // Fixture labels 392767087 as Resilience (legacy name) — value 10.
-    expect(harness.statModifiers['Resilience'], 10);
+    expect(harness.statModifiers, {'Resilience': 10});
   });
 }
