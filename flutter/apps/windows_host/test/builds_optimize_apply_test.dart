@@ -67,7 +67,11 @@ void main() {
     expect(next.stats.any((s) => s.id == MockStatId.health && s.value == 70),
         isTrue);
     expect(next.setBonuses, isNotEmpty);
-    expect(next.exoticArmor, 'Opt arms');
+    // BUG-017: Apply must keep the build's exoticArmor (was 'Opt arms' from the
+    // combo exotic piece — that pinned the rename bug). Equal-or-stronger:
+    // stays the fixture build exotic, not the result piece name.
+    expect(next.exoticArmor, baseline.exoticArmor);
+    expect(next.exoticArmor, 'Osmiomancy Gloves');
     final helmet = next.slots.singleWhere((s) => s.slot == 'helmet');
     expect(helmet.pieceName, 'Opt helmet');
     expect(helmet.filledIn, isTrue);

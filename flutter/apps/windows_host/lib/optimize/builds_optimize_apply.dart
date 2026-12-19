@@ -139,9 +139,8 @@ MockBuild applyOptimizeCombinationToBuild({
       statTotal: total,
       filledIn: true,
     );
-    if (piece.isExotic) {
-      exoticArmor = name;
-    }
+    // Keep [MockBuild.exoticArmor] as the build's exotic — Optimize locks it
+    // (BUG-017); never rename from a different result exotic piece.
   }
 
   final stats = <MockStatTotal>[];

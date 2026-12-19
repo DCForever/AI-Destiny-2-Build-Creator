@@ -92,9 +92,8 @@ void main() {
     await c.refreshArmorCsv();
     await c.runOptimize(build: swarmersBuild(), mode: BuildsOptimizeMode.panel);
 
-    expect(capture.requests, hasLength(1));
     expect(
-      capture.lastRequest!.constraints.lockedExoticItemHash,
+      capture.requests.single.constraints.lockedExoticItemHash,
       swarmersHash,
       reason: 'BUG-017: Builds Optimize must lock the build exotic armor',
     );
@@ -109,10 +108,10 @@ void main() {
       );
     }
 
-    final applied = await c.applySelectedResult(build: swarmersBuild(), index: 0);
-    expect(applied, isNotNull);
+    final applied =
+        await c.applySelectedResult(build: swarmersBuild(), index: 0);
     expect(
-      applied!.exoticArmor,
+      applied?.exoticArmor,
       'Swarmers',
       reason: 'BUG-017: Apply must not replace the build exotic armor',
     );
@@ -141,9 +140,8 @@ void main() {
         mode: BuildsOptimizeMode.panel,
       );
 
-      expect(capture.requests, hasLength(1));
       expect(
-        capture.lastRequest!.constraints.lockedExoticItemHash,
+        capture.requests.single.constraints.lockedExoticItemHash,
         isNull,
         reason: 'BUG-017: missing pool exotic must not lock or crash',
       );
