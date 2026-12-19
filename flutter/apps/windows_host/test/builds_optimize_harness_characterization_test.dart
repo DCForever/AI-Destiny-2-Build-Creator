@@ -65,7 +65,6 @@ void main() {
       mode: BuildsOptimizeMode.panel,
     );
 
-    expect(capture.requests, hasLength(1));
     expect(capture.requests.single.constraints.setBonusGoals, [
       const SetBonusCoverageGoal(setBonusKey: 'Techsec', minPieces: 4),
     ]);
@@ -97,7 +96,6 @@ void main() {
       mode: BuildsOptimizeMode.panel,
     );
 
-    expect(capture.requests, hasLength(1));
     final request = capture.requests.single;
     expect(request.statThresholds, preferred);
     expect(request.requireThresholds, isFalse);
