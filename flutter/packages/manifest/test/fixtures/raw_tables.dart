@@ -53,9 +53,9 @@ final Map<String, dynamic> fixtureStatTable = {
     'hash': 144602215,
     'displayProperties': _dp('Intellect', 'Super recharge.'),
   },
-  '4244567560': {
-    'hash': 4244567560,
-    'displayProperties': _dp('Strength', 'Melee recharge.'),
+  '4244567218': {
+    'hash': 4244567218,
+    'displayProperties': _dp('Melee', 'Melee recharge.'),
   },
   '2223994109': {
     'hash': 2223994109,
@@ -315,7 +315,7 @@ final Map<String, dynamic> fixtureItemTable = {
       'itemTypeDisplayName': 'Void Fragment',
       'plug': {'plugCategoryIdentifier': 'shared.void.fragments'},
       'investmentStats': [
-        {'statTypeHash': 4244567560, 'value': -10},
+        {'statTypeHash': 4244567218, 'value': -10},
       ],
     },
   ),

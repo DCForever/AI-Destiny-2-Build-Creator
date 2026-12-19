@@ -92,7 +92,7 @@ void main() {
       final echo = records.cast<FragmentRecord>().firstWhere(
             (r) => r.name == 'Echo of Undermining',
           );
-      expect(echo.statModifiers['Strength'], -10);
+      expect(echo.statModifiers['Melee'], -10);
     });
   });
 
