@@ -282,7 +282,11 @@ void main() {
     await tester.runAsync(() async {
       final db = await openAppDatabaseGuarded(root.appDbPath);
       final user = await findLastSyncedBungieUser(db);
-      expect(user, isNotNull, reason: 'setup: synced user present');
+      expect(
+        user?.bungieMembershipId,
+        'synthetic-local-user',
+        reason: 'setup: synced synthetic user present',
+      );
       final status = await getInventoryStatus(db, user!.id);
       itemCountBefore = status!.itemCount;
       syncVersionBefore = status.syncVersion;

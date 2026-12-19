@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:destiny2_app/destiny2_app.dart';
+import 'package:destiny2_bungie/destiny2_bungie.dart';
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
@@ -92,6 +93,11 @@ class BuildsOptimizeController extends ChangeNotifier {
 
   /// Optional offline catalog by item hash for class / name / exotic annotate.
   Map<int, CatalogItem>? armorPoolCatalogByHash;
+
+  /// Optional local-manifest plug resolver for base+tuning pool stats (BUG-022).
+  ///
+  /// Null → synced current stats are left as-is (cannot back out contributions).
+  PlugStatSource? Function(int hash)? armorPoolPlugResolver;
 
   List<FillInInventoryItem> _weaponItems = const [];
   bool _hasWeaponsCsv = false;
@@ -268,6 +274,7 @@ class BuildsOptimizeController extends ChangeNotifier {
           root: root,
           catalogByHash: armorPoolCatalogByHash,
           keepClass: guardianClass,
+          resolvePlug: armorPoolPlugResolver,
         );
         if (live != null && live.isNotEmpty) {
           _armorItems = List<FillInInventoryItem>.unmodifiable(live);

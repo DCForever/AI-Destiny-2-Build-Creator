@@ -7,12 +7,14 @@ library;
 
 import 'dart:io';
 
+import 'package:destiny2_bungie/destiny2_bungie.dart';
 import 'package:destiny2_db/destiny2_db.dart';
 import 'package:destiny2_domain/destiny2_domain.dart';
 import 'package:destiny2_manifest/destiny2_manifest.dart';
 import 'package:destiny2_storage/destiny2_storage.dart';
 
 import '../optimizer/optimizer_candidate_map.dart';
+import 'builds_optimize_synced_stats.dart';
 
 /// Load armor-bucket rows from the last local inventory sync as Fill In items.
 ///
@@ -24,10 +26,14 @@ import '../optimizer/optimizer_candidate_map.dart';
 /// When the catalog is empty/absent, every armor-bucket row is kept and
 /// [FillInInventoryItem.guardianClass] is left null (no class guessed from
 /// the bucket).
+///
+/// [statValues] use [syncedArmorPoolStatValues] (base + tuning when
+/// [resolvePlug] can resolve contributions; otherwise synced current stats).
 Future<List<FillInInventoryItem>?> loadSyncedArmorPoolItems({
   required StorageRoot root,
   Map<int, CatalogItem>? catalogByHash,
   GuardianClass keepClass = GuardianClass.warlock,
+  PlugStatSource? Function(int hash)? resolvePlug,
 }) async {
   final path = root.appDbPath;
   if (!File(path).existsSync()) return null;
@@ -75,7 +81,12 @@ Future<List<FillInInventoryItem>?> loadSyncedArmorPoolItems({
           guardianClass: guardianClass,
           name: cat?.name,
           location: item.location,
-          statValues: parseArmorStatValues(item.statValues),
+          statValues: syncedArmorPoolStatValues(
+            currentStatValues: item.statValues,
+            plugHashes: item.plugHashes,
+            isMasterwork: item.isMasterwork,
+            resolvePlug: resolvePlug,
+          ),
         ),
       );
     }
