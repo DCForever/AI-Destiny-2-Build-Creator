@@ -225,4 +225,97 @@ void main() {
           'BUG-022: with a sync and a CSV, the Optimize pool is exactly the synced inventory armor',
     );
   });
+
+  testWidgets(
+      'no sync keeps an imported DIM Armor CSV as the Optimize pool',
+      (tester) async {
+    final root = StorageRoot(basePath: (await _tempRoot(tester)).path);
+    await _writeCsvCache(tester, root);
+    final controller = _buildsController();
+    addTearDown(controller.dispose);
+    final optimize = BuildsOptimizeController(
+      loadArmorItems: () async {
+        final result = await DimArmorCsvImporter(root: root).loadCache();
+        return result.isOk ? result.items : null;
+      },
+    );
+    addTearDown(optimize.dispose);
+    await _openArmorPoolTab(tester, controller, optimize, root);
+
+    expect(
+      optimize.armorItems.map((i) => i.instanceId).toSet(),
+      {for (var i = 0; i < _csvTypes.length; i++) 'csv-$i'},
+      reason: 'BUG-022: without a sync, the Optimize pool stays the DIM Armor CSV',
+    );
+    expect(
+      optimize.armorPoolFromLiveInventory,
+      isFalse,
+      reason: 'BUG-022: CSV fallback must not claim live-inventory source',
+    );
+  });
+
+  testWidgets(
+      'no sync and no CSV still shows builds_armor_pool_no_csv',
+      (tester) async {
+    final root = StorageRoot(basePath: (await _tempRoot(tester)).path);
+    final controller = _buildsController();
+    addTearDown(controller.dispose);
+    final optimize = BuildsOptimizeController();
+    addTearDown(optimize.dispose);
+    await _openArmorPoolTab(tester, controller, optimize, root);
+
+    expect(
+      find.byKey(const Key('builds_armor_pool_no_csv')),
+      findsOneWidget,
+      reason: 'BUG-022: no sync and no CSV keeps the existing empty-state message',
+    );
+  });
+
+  testWidgets(
+      'loading the Optimize pool from a sync does not write inventory rows',
+      (tester) async {
+    final root = StorageRoot(basePath: (await _tempRoot(tester)).path);
+    await _seedSyncedInventory(tester, root);
+
+    late int itemCountBefore;
+    late int syncVersionBefore;
+    await tester.runAsync(() async {
+      final db = await openAppDatabaseGuarded(root.appDbPath);
+      final user = await findLastSyncedBungieUser(db);
+      expect(user, isNotNull, reason: 'setup: synced user present');
+      final status = await getInventoryStatus(db, user!.id);
+      itemCountBefore = status!.itemCount;
+      syncVersionBefore = status.syncVersion;
+      await db.close();
+    });
+
+    final controller = _buildsController();
+    addTearDown(controller.dispose);
+    final optimize = BuildsOptimizeController();
+    addTearDown(optimize.dispose);
+    await _openArmorPoolTab(tester, controller, optimize, root);
+
+    expect(
+      optimize.armorItems,
+      isNotEmpty,
+      reason: 'setup: pool loaded from sync',
+    );
+
+    await tester.runAsync(() async {
+      final db = await openAppDatabaseGuarded(root.appDbPath);
+      final user = await findLastSyncedBungieUser(db);
+      final status = await getInventoryStatus(db, user!.id);
+      expect(
+        status!.itemCount,
+        itemCountBefore,
+        reason: 'BUG-022: pool load must not rewrite inventory_items',
+      );
+      expect(
+        status.syncVersion,
+        syncVersionBefore,
+        reason: 'BUG-022: pool load must not bump inventory_sync_meta',
+      );
+      await db.close();
+    });
+  });
 }

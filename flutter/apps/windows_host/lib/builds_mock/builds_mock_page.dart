@@ -278,6 +278,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
             for (final s in _controller.fixture.sets) s.id,
           },
         );
+    // BUG-022: prefer local synced inventory over DIM Armor CSV when present.
+    // Also wire StorageRoot onto injected controllers so refreshArmorCsv can
+    // see the sync (tests inject optimizeController without a loader).
+    _optimize.storageRoot ??= widget.storageRoot;
     _optimize.addListener(_onOptimize);
     _search = TextEditingController(text: _controller.query);
     _buildsGridScroll = ScrollController();
@@ -374,6 +378,10 @@ class _BuildsMockPageState extends State<BuildsMockPage> {
       // Slot maps feed weapon enrichment — drop stale empty-weapon hits.
       _enrichmentCache.invalidate();
     });
+    // Class filter for synced armor pool (Warlock + class-agnostic).
+    _optimize.armorPoolCatalogByHash = {
+      for (final item in loaded) item.hash: item,
+    };
   }
 
   Future<List<FillInInventoryItem>?> _defaultArmorCsvLoader() async {
