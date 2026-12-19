@@ -67,6 +67,7 @@ ArmorOptimizeResponse optimizeArmorCore(ArmorOptimizeRequest request) {
       lockedExoticItemHash: constraints.lockedExoticItemHash,
       lockedExoticEquivalentHashes: constraints.lockedExoticEquivalentHashes,
       setBonusGoals: constraints.setBonusGoals,
+      statThresholds: request.statThresholds,
     ),
   );
 
