@@ -320,8 +320,13 @@ void main() {
         encodeMockBuildSnapshot(library['b1']!),
         isNot(orderedEquals(beforeB)),
       );
-      expect(library['a1']!.isOptimized, isTrue);
-      expect(library['b1']!.isOptimized, isTrue);
+      // One assert: both library builds marked optimized after Apply.
+      expect(
+        {
+          for (final id in summary.appliedBuildIds) id: library[id]!.isOptimized,
+        },
+        equals({'a1': true, 'b1': true}),
+      );
       expect(probe.sent, 0);
     });
 
@@ -340,13 +345,17 @@ void main() {
       );
 
       final dry = await engine.dryRun(builds: [a, b]);
-      await engine.apply(
+      final summary = await engine.apply(
         dryRun: dry,
         onBuildUpdated: (updated) => library[updated.id] = updated,
         resolveLiveBuild: (id) => library[id],
       );
-      expect(library['a1']!.isOptimized, isTrue);
-      expect(library['b1']!.isOptimized, isTrue);
+      expect(summary.appliedBuildIds, ['a1', 'b1']);
+      expect(
+        encodeMockBuildSnapshot(library['a1']!),
+        isNot(orderedEquals(beforeA)),
+        reason: 'setup: Apply must change Alpha before Undo',
+      );
 
       await engine.undo(
         onBuildRestored: (restored) => library[restored.id] = restored,

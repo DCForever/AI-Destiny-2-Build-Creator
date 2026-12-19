@@ -15,6 +15,7 @@ class NewUiBuildsBrowse extends StatelessWidget {
     required this.cardLayout,
     required this.onCardLayoutChanged,
     required this.cardBuilder,
+    this.bulkOptimizeAction,
     this.bulkFillInAction,
     this.recentApplies,
     this.cleanupBanner,
@@ -25,6 +26,7 @@ class NewUiBuildsBrowse extends StatelessWidget {
   final BuildsMockCardLayout cardLayout;
   final ValueChanged<BuildsMockCardLayout> onCardLayoutChanged;
   final Widget Function(MockBuild build, {required bool compact}) cardBuilder;
+  final Widget? bulkOptimizeAction;
   final Widget? bulkFillInAction;
 
   /// Optional "Recent applies" panel (New UI Apply log).
@@ -84,6 +86,10 @@ class NewUiBuildsBrowse extends StatelessWidget {
                 layout: cardLayout,
                 onChanged: onCardLayoutChanged,
               ),
+              if (bulkOptimizeAction != null) ...[
+                const SizedBox(width: NewUiTokens.spaceSm),
+                bulkOptimizeAction!,
+              ],
               if (bulkFillInAction != null) ...[
                 const SizedBox(width: NewUiTokens.spaceSm),
                 bulkFillInAction!,
